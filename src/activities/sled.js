@@ -17,6 +17,7 @@ import { $, R, V3, angDiff, clamp, damp, dampAngle, pick, rand } from '../util.j
 import { FOUNTAIN, addCircleCol, collide, colliders, groundH } from '../world.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 const SPEED = 4.6, LEASH = 2.3, LAT = 1.9;
 export const sl = { on: false, dog: null, owner: null, phase: '', t: 0, path: [], lat: 0, hits: 0, hitCd: 0, catT: 0, cat: null, leapT: 0, wetT: 0 };
@@ -116,7 +117,7 @@ export function updateSled(dt) {
     // the dog jumps into the fountain, the scooter stops dead at the rim and Petyus flies in after it
     sl.leapT += dt; const k = Math.min(1, sl.leapT / 0.55);
     an.pos.lerpVectors(sl.from, sl.to, k); an.y = Math.sin(k * Math.PI) * 0.9; an.sledSpd = 2;
-    if (k >= 1 && !sl.dogIn) { sl.dogIn = true; for (let i = 0; i < 25; i++) spawnFx(new V3(an.pos.x, 0.45, an.pos.z), new V3(R(-1.5, 1.5), R(1.5, 3.5), R(-1.5, 1.5)), pick([0x8fd8ff, 0xc9efff, 0xffffff]), 0.06, 0.8, 9.8); soundAt(an.pos.x, an.pos.z, () => noise(0.4, 900, 0.6, 0.3), 1.5); }
+    if (k >= 1 && !sl.dogIn) { sl.dogIn = true; for (let i = 0; i < 25; i++) spawnFx(new V3(an.pos.x, 0.45, an.pos.z), new V3(R(-1.5, 1.5), R(1.5, 3.5), R(-1.5, 1.5)), pick([0x8fd8ff, 0xc9efff, 0xffffff]), 0.06, 0.8, 9.8); soundAt(an.pos.x, an.pos.z, () => sfx.splash(), 1.5); }
     // the leash yanks him off: the scooter stops dead at the rim, Petyus flies over it head first
     if (sl.leapT > 0.22 && sl.flyT < 0) startFly();
     if (sl.flyT >= 0) { flyTick(dt); return leash(); }
@@ -156,7 +157,7 @@ function startFly() {
   addCircleCol(rimX, rimZ, 0.3, 1.0); G.rollerCol = colliders[colliders.length - 1]; G.rollerCol.soft = true;
   // a little to the side of the dog
   const side = 0.35; sl.flyFrom = new V3(rimX, 0, rimZ); sl.flyTo = new V3(ux * 1.75 - uz * side, 0, uz * 1.75 + ux * side);
-  tone('triangle', 600, 1200, 0.35, 0.08);
+  sfx.boing();
 }
 function flyTick(dt) {
   const a = G.petike, r = a.rig; sl.flyT += dt; const k = Math.min(1, sl.flyT / 0.75);
@@ -172,7 +173,7 @@ function flyTick(dt) {
 function splash() {
   const an = sl.dog, a = G.petike; sl.splashed = true; sl.flyT = -1;
   for (let i = 0; i < 70; i++) spawnFx(new V3(R(-0.8, 0.8) + a.pos.x, 0.5, R(-0.8, 0.8) + a.pos.z), new V3(R(-2.5, 2.5), R(2, 5), R(-2.5, 2.5)), pick([0x8fd8ff, 0xc9efff, 0x5ec2f2, 0xffffff]), 0.07, 1.1, 9.8);
-  soundAt(0, 0, () => { noise(0.9, 700, 0.5, 0.5); noise(1.2, 2200, 0.6, 0.22, 0.1); }, 2);
+  soundAt(0, 0, () => sfx.bigSplash(), 2);
   bigText('CSOBBANÁS!', 1.8);
   sl.phase = 'wet'; sl.wetT = 6.5; $('mini').style.display = 'none';
   const owner = sl.dog.owner;

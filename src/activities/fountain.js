@@ -9,6 +9,7 @@ import { say } from '../ui.js';
 import { $, R, V3, clamp, dampAngle, pick, rand } from '../util.js';
 import { FOUNTAIN, GX0, GX1, GZ0, GZ1, collide } from '../world.js';
 import { setPrompt } from './drinking.js';
+import * as sfx from '../sfx.js';
 
 // ---------- drinking from the FOUNTAIN (forbidden!) → dad runs over, lectures, chases Petyus back to Angi
 // pstate: toFountain → ftnDrink → caught → chased → atMom → free;  petyaMode: ftnStand → ftnRun → ftnScold → ftnChase → ftnWait → seat
@@ -77,7 +78,7 @@ export function updateFountainDrink(dt) {
     if (G.drinkT > 0.4) {
       const fx = Math.sin(a.heading), fz = Math.cos(a.heading);
       if (rand() < 0.5) spawnFx(new V3(a.pos.x + fx * 0.85, 0.62, a.pos.z + fz * 0.85), new V3(R(-0.4, 0.4), R(0.6, 1.2), R(-0.4, 0.4)), pick([0x8fd8ff, 0xc9efff, 0x5ec2f2]), 0.05, 0.4, 6);
-      G.gulpT -= dt; if (G.gulpT <= 0) { G.gulpT = 0.36; tone('sine', 230, 120, 0.09, 0.12); }
+      G.gulpT -= dt; if (G.gulpT <= 0) { G.gulpT = 0.36; sfx.gulp(1); }
       ftn.lineT -= dt; if (ftn.lineT <= 0) { ftn.lineT = R(2.6, 3.4); say(a, pick(FTN_SIP), 2.2); }
     }
   } else if (G.pstate === 'caught') {

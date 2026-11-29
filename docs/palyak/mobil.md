@@ -16,7 +16,7 @@ A játék érintőképernyőn is végigjátszható: minden pálya minden funkci�
 | **🧱** | 2. rész | T | a falak: átlátszó / lesüllyedő |
 | **👁** | 2. rész | V | belső nézet; húzással körülnézel |
 | **📖** | jobb fent | L | a pálya leírása (ez a leírás, a játékban; a kezdőképernyőn: „📖 Pályaleírások”) |
-| **🏠 · 📒 · 🔊** | jobb fent | – · N · M | vissza a főmenübe (mentéssel) · csibészség-napló · hang |
+| **🏠 · 📒 · 🔊** | jobb fent | – · N · M | vissza a főmenübe (mentéssel) · csibészség-napló · hang: 🔊 minden → 🔉 csak effektek, zene nélkül → 🔇 néma |
 | **Kihagyás ⏭** | filmes jeleneteknél | Enter | a nyitány átugrása |
 | két ujjas csippentés | mindig | görgő / + − | zoom |
 | egy ujjal húzás | a játéktéren | egérrel húzás | körülnézés (3 mp után visszaáll) |

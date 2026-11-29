@@ -13,6 +13,8 @@ import { FENCE, GX0, GX1, GZ0, GZ1, PITCH, TREES, groundH, partMesh, treeTop } f
 import { setPrompt } from './drinking.js';
 import { autoRun, ftn, ftnMom, runSeq } from './fountain.js';
 import { pig } from './pigeons.js';
+import * as sfx from '../sfx.js';
+import { stinger } from '../music.js';
 
 // ---------- idle on the pitch → Petyus plays alone → a cat attacks → dad throws the cat onto a tree
 // pstate: free → autoBall → catScared → catChased → catSafe → catToMom → catAtMom → free
@@ -24,7 +26,7 @@ export const cev = { idleT: 0, autoT: 0, cat: null, t: 0, lineT: 0, tree: null, 
 const CHASE_LOOP = { rx: 8, rz: 4.6 };                    // chase loop round the centre spot
 const loopPt = (ang) => [PITCH.cx + Math.cos(ang) * CHASE_LOOP.rx, PITCH.cz + Math.sin(ang) * CHASE_LOOP.rz];
 const catVoice = (an) => ({ headWorld: (v) => v.set(an.pos.x, (an.y || 0) + 0.7, an.pos.z) });
-const sHiss = () => { noise(0.55, 3400, 0.7, 0.2); noise(0.45, 5600, 1.2, 0.1, 0.05); };
+const sHiss = sfx.hiss;
 const CAT_HISS = ['FFFHHH!', 'Pssszt… FFFHHH!', 'Rrrrr… FFF!', 'HHHHH!'];
 const CAT_PANIC = ['Segítség! Macska!', 'Apaaa! Megesz a macska!', 'Nem bántottalak!!', 'Anyaaa!', 'Miért pont engem?!', 'Gyorsabb, mint én!!'];
 const CAT_DAD_RUN = ['Félre, jövök!', 'Cicc! Cicc… gyere csak ide!', 'Na megállj, te szőrgombóc!'];
@@ -84,7 +86,7 @@ export function updateEvtCat(an, dt) {
     }
   } else if (an.evt === 'approach') {
     const d = go(P.x, P.z, 3.4);
-    if (d < 1.4) { an.evt = 'hiss'; sHiss(); say(catVoice(an), 'FFFHHH!', 1.4, ''); G.pstate = 'catScared'; cev.t = 0; pvel.set(0, 0, 0); G.charging = false; G.petike.kickT = -1; $('charge').style.display = 'none'; setPrompt('');
+    if (d < 1.4) { an.evt = 'hiss'; sHiss(); stinger('scare'); say(catVoice(an), 'FFFHHH!', 1.4, ''); G.pstate = 'catScared'; cev.t = 0; pvel.set(0, 0, 0); G.charging = false; G.petike.kickT = -1; $('charge').style.display = 'none'; setPrompt('');
       say(G.petike, pick(['Á-á-á! Egy macska!', 'Jaj! Ez a cica nagyon mérges!']), 1.8);
       slowMo(0.35, 1.3); cineFocus(null, 3.8); cineCap('Ez nem fog jól végződni.', 2.4); }
   } else if (an.evt === 'hiss') {
@@ -103,7 +105,7 @@ export function updateEvtCat(an, dt) {
     an.pos.lerpVectors(cev.from, cev.to, k); an.y = lerp(cev.from.y, cev.to.y, k) + Math.sin(k * Math.PI) * 2.6;
     a.body.rotation.x = k * Math.PI * 4; moving = 1; spd = 4;
     if (k >= 1) { an.evt = 'tree'; an.y = cev.to.y; an.wait = CAT_TREE_MEOW;
-      noise(0.5, 900, 0.6, 0.25); for (let i = 0; i < 18; i++) spawnFx(new V3(an.pos.x, an.y + 0.2, an.pos.z), new V3(R(-1.5, 1.5), R(0.5, 2), R(-1.5, 1.5)), pick([0x4f9a3a, 0x6bbf4e, 0x3d7d2c]), 0.07, 0.8, 5);
+      sfx.rustleBush(); for (let i = 0; i < 18; i++) spawnFx(new V3(an.pos.x, an.y + 0.2, an.pos.z), new V3(R(-1.5, 1.5), R(0.5, 2), R(-1.5, 1.5)), pick([0x4f9a3a, 0x6bbf4e, 0x3d7d2c]), 0.07, 0.8, 5);
       scatterBirds(an.pos.x, an.y, an.pos.z);
       soundAt(an.pos.x, an.pos.z, sMeow, 1.4); say(catVoice(an), 'Miaú?!', 1.6, ''); onCatLanded(); }
   } else if (an.evt === 'tree') {
@@ -211,7 +213,7 @@ export function updateDadCat(dt) {
     else if (cat.evt === 'held') {
       cat.evt = 'flying'; cev.throwT = 0;
       cev.from.set(cat.pos.x, 1.9, cat.pos.z); cev.to.set(cev.tree.x, treeTop(cev.tree) - 0.12, cev.tree.z);
-      noise(0.35, 1500, 0.8, 0.2); say(p, 'HOPP!', 1.2); p.cheer = 0;
+      sfx.whoosh(0.3, 0.16); say(p, 'HOPP!', 1.2); p.cheer = 0;
       cev.from.y = 1.9; cat.y = 1.9;
       cineFocus(() => airFocus(cat.pos.x, cat.y || 0, cat.pos.z), 7.5);   // follow the flying cat
     }
@@ -262,7 +264,7 @@ function scatterBirds(x, y, z) {
     const a = rand() * Math.PI * 2, sp = R(3, 6.5);
     flock.push({ b, pos: new V3(x + R(-0.6, 0.6), y + R(-0.5, 0.4), z + R(-0.6, 0.6)), vel: new V3(Math.cos(a) * sp, R(1.2, 3.2), Math.sin(a) * sp), t: R(4.5, 7), ph: rand() * 6 });
   }
-  soundAt(x, z, () => { for (let i = 0; i < 6; i++) noise(0.25, R(600, 1100), 0.8, 0.1, i * 0.05); for (let i = 0; i < 5; i++) sBird(R(0, 0.8)); }, 1.6);
+  soundAt(x, z, () => sfx.flock(), 1.6);
 }
 export function updateFlock(dt) {
   for (let i = flock.length - 1; i >= 0; i--) {

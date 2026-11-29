@@ -17,6 +17,7 @@ import { $, R, V3, clamp, damp, dampAngle, lerp, pick, rand } from '../util.js';
 import { BUSHES, FAMILY_BENCH, GX0, GX1, GZ0, GZ1, TREES, collide } from '../world.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 const COUNT = 10, GIVE_UP = 60, SEE = 11, HEAR = 4.2, CLOSE = 1.5, AIR = 6, AREA = 30;
 export const hs = { on: false, phase: '', t: 0, hidden: 0, spots: [], target: null, lookT: 0, lineT: 0, air: 1, noise: 0, cover: null, crouch: 0, end: '', visits: 0 };
@@ -182,7 +183,7 @@ function seek(dt, moving, hold) {
 function found(how) {
   const p = G.petya, a = G.petike;
   hs.end = 'found'; hs.endT = 0; p.path = null; p.targetHeading = Math.atan2(a.pos.x - p.pos.x, a.pos.z - p.pos.z);
-  if (how === 'sneeze') { say(a, 'HAPCI!!', 1.4); noise(0.25, 1800, 0.8, 0.3); tone('sine', 700, 300, 0.2, 0.08); runSeq([[1.0, () => say(p, 'Egészségedre! …MEGVAGY!', 2.0)]]); }
+  if (how === 'sneeze') { say(a, 'HAPCI!!', 1.4); sfx.sneeze(); runSeq([[1.0, () => say(p, 'Egészségedre! …MEGVAGY!', 2.0)]]); }
   else if (how === 'heard') { say(a, '*szusz-szusz*', 1.0, ''); runSeq([[0.9, () => say(p, 'Hallom ám, hogy szuszogsz! MEGVAGY!', 2.2)]]); }
   else say(p, pick(FOUND), 1.8);
   p.point = 2; bigText('MEGVAGY!', 1.0);

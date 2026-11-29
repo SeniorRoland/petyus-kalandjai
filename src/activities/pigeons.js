@@ -11,6 +11,7 @@ import { say, toast } from '../ui.js';
 import { $, R, V3, clamp, damp, pick, rand } from '../util.js';
 import { groundH } from '../world.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 const LIMIT = 90, FAST = 60, MAX_BIRDS = 22, INTEREST = 8;
 export const pig = { active: false, t: 0, cool: 0, done: false, landed: 0, hudT: 0 };
@@ -50,7 +51,7 @@ export function scatterCrumbs() {
   }
   if (rand() < 0.35) say({ headWorld: (v) => v.set(P.x + R(-1, 1), 0.6, P.z + R(-1, 1)) }, pick(['Kurr!', 'Kurrr-kurr!', 'Gru-gru!']), 1.0, '');
 }
-const sCrumb = () => { tone('sine', 1500, 1900, 0.05, 0.04); tone('sine', 1700, 2100, 0.04, 0.03, 0.06); };
+const sCrumb = sfx.crumb;
 function follow(pg) { pg.state = 'follow'; pg.interest = INTEREST; pg.slot = pigeons.indexOf(pg); }
 export const followers = () => pigeons.filter((pg) => pg.state === 'follow');
 

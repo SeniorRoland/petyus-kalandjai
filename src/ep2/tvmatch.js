@@ -17,6 +17,8 @@ import { lerp, pick } from '../util.js';
 import { fx, seating } from './appliances.js';
 import { FY, SPOTS, doors, roomAt, toggleDoor } from './home.js';
 import { carrying, invHooks, moveItem } from './inventory.js';
+import * as sfx from '../sfx.js';
+import { stinger } from '../music.js';
 
 const T0 = 20 * 60, T_WATER = [20 * 60 + 9, 20 * 60 + 29], T_PEN = 20 * 60 + 19, T_END = 20 * 60 + 42;
 const TAP = { x: 8.6, z: 0.95, h: Math.PI };
@@ -34,7 +36,7 @@ invHooks.action = ((prev) => (id, p, look) => {
   if (!fx.tv || !fx.tv.isOn() || fx.tv.xboxOn()) return null;
   const r = roomAt(p.x, p.z); if (!r || r.id !== 'szulok') return null;
   const to = fx.tv.channel() === 'match' ? 'series' : 'match';
-  return { label: to === 'series' ? 'átkapcsolás a sorozatra' : 'átkapcsolás a meccsre', short: 'KAPCSOL', run: () => { fx.tv.setChannel(to); tone('square', 1500, 1500, 0.04, 0.04); switched(to); } };
+  return { label: to === 'series' ? 'átkapcsolás a sorozatra' : 'átkapcsolás a meccsre', short: 'KAPCSOL', run: () => { fx.tv.setChannel(to); sfx.remote(); switched(to); } };
 })(invHooks.action);
 
 function switched(to) {
@@ -62,8 +64,8 @@ function leaveChair(a) { a.sitTarget = 0; seating.taken = false; }
 // ---------------------------------------------------------------- the penalty with the soap on
 function penaltyGag() {
   tm.st = 'gag'; tm.t = 0; fx.tv.setPenalty(false);
-  const d = G.petya; say(d, 'NEEEEEE!!', 2); soundAt(d.pos.x, d.pos.z, () => tone('sawtooth', 320, 120, 0.8, 0.12));
-  setTimeout(() => { wallSay('GÓÓÓÓL!', 2); noise(1.4, 700, 0.4, 0.05); }, 1300);
+  const d = G.petya; say(d, 'NEEEEEE!!', 2); soundAt(d.pos.x, d.pos.z, () => sfx.noooo()); stinger('fail');
+  setTimeout(() => { wallSay('GÓÓÓÓL!', 2); sfx.tvGoal(0.6); }, 1300);
 }
 function finishAward(v) {
   // (every success counts: the journal keeps the best – the switch while he was away, then the penalty)
@@ -115,7 +117,7 @@ export function tvTick(dt, min, dadFree) {
       if (tm.t > 0.5) tense(d);
       if (tm.t > 4 && tm.t - dt <= 4) say(d, 'NAAAA…', 1.8);
       if (tm.t > 12) {
-        fx.tv.setPenalty(false); tvSay('GÓÓÓL!', 1.8); noise(2.0, 800, 0.3, 0.1);
+        fx.tv.setPenalty(false); tvSay('GÓÓÓL!', 1.8); sfx.tvGoal();
         d.cheer = 2; say(d, 'GÓÓÓL!! IGEEEN!!', 2); sitInChair(d); tm.st = 'watch'; tm.t = 0;
       }
       break;

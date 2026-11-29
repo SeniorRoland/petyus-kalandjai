@@ -10,6 +10,7 @@ import { say } from '../ui.js';
 import { R, clamp, damp, dampAngle, pick } from '../util.js';
 import { TOILET } from '../voxels-home.js';
 import { homeRoot, toiletSeat } from './home.js';
+import * as sfx from '../sfx.js';
 
 const DUR = 7.5, FADE = 1.6;   // seconds of peeing; the last part loses pressure
 export const pee = { on: false, done: false, t: 0, aim: 0, drift: 0, misses: 0, seatHits: 0, hits: 0, sndT: 0, said: false, stream: null, puddles: [] };
@@ -82,7 +83,7 @@ export function peeTick(dt) {
     pee.sndT -= dt;
     if (pee.sndT <= 0) {
       pee.sndT = 0.12;
-      soundAt(tx, tz, () => (where === 'water' ? noise(0.16, R(2200, 3000), 2.5, 0.07) : noise(0.16, R(600, 900), 1, 0.06)), 1);
+      soundAt(tx, tz, () => sfx.pee(where === 'water'), 1);
     }
     if (where === 'water' || where === 'bowl') pee.hits += dt;
     else if (where === 'seat') { pee.seatHits += dt; drip(tx, ty, tz); }
