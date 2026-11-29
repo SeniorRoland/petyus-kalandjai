@@ -40,11 +40,23 @@ function applyMute() {
   musicBus.gain.setTargetAtTime(mode === 'all' ? musicLevel : 0, t, 0.3);
   if (ambBed) ambBed.gain.setTargetAtTime(mode === 'none' ? 0 : 1, t, 0.1);
 }
-let musicLevel = 0.24;   // the music under everything – under the effects and the voices (music.js ducks it while someone speaks)
+// the player's volumes (settings.js – ⚙️): music and effects (with the voices) apart, 0 … 100 %, remembered (petyus.hangero).
+// 100 % music = 0.4 on its bus (the default 40 % sits well under the effects and the voices); 100 % effects = 1.25 (the default 80 % = 1)
+export const VOL_DEFAULT = { music: 40, sfx: 80 };
+const MUSIC_FULL = 0.4, SFX_FULL = 1.25;
+let vol = { ...VOL_DEFAULT };
+try { const v = JSON.parse(localStorage.getItem('petyus.hangero') || 'null'); if (v && typeof v.music === 'number' && typeof v.sfx === 'number') vol = { music: v.music, sfx: v.sfx }; } catch (e) { /* storage blocked */ }
+let musicLevel = vol.music / 100 * MUSIC_FULL;   // the music under everything (music.js ducks it while someone speaks)
+let sfxLevel = vol.sfx / 100 * SFX_FULL;
+export const getVolumes = () => ({ ...vol });
+export function setVolumes(v) {
+  vol = { music: Math.max(0, Math.min(100, v.music ?? vol.music)), sfx: Math.max(0, Math.min(100, v.sfx ?? vol.sfx)) };
+  try { localStorage.setItem('petyus.hangero', JSON.stringify(vol)); } catch (e) { /* not stored */ }
+  setMusicLevel(vol.music / 100 * MUSIC_FULL); setSfxLevel(vol.sfx / 100 * SFX_FULL);
+}
 export function setMusicLevel(v) { musicLevel = v; if (actx && mode === 'all') musicBus.gain.setTargetAtTime(v, actx.currentTime, 0.12); }
 export const getMusicLevel = () => musicLevel;
-let sfxLevel = 1;
-export function setSfxLevel(v) { sfxLevel = v; if (actx) sfxBus.gain.setTargetAtTime(v, actx.currentTime, 0.05); }
+export function setSfxLevel(v) { sfxLevel = v; if (actx) { sfxBus.gain.setTargetAtTime(v, actx.currentTime, 0.05); voiceBus.gain.setTargetAtTime(v, actx.currentTime, 0.05); } }
 
 // phones (iOS) suspend the audio when the page is in the background or a call comes in: resume it on the next touch / when visible
 if (typeof document !== 'undefined') {
@@ -61,7 +73,7 @@ export function initAudio(withAmbience = true) {
     comp.connect(actx.destination);
     master = actx.createGain(); master.gain.value = mode === 'none' ? 0 : masterVol; master.connect(comp);
     sfxBus = actx.createGain(); sfxBus.gain.value = sfxLevel; sfxBus.connect(master);
-    voiceBus = actx.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
+    voiceBus = actx.createGain(); voiceBus.gain.value = sfxLevel; voiceBus.connect(master);
     musicBus = actx.createGain(); musicBus.gain.value = mode === 'all' ? musicLevel : 0; musicBus.connect(master);
     outBus = actx.createGain(); outBus.connect(master);
     // the reverb: one convolver, its impulse made for the place (setSpace); each bus sends a little into it
