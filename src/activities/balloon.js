@@ -20,6 +20,7 @@ import { $, R, V3, clamp, damp, dampAngle, pick, rand } from '../util.js';
 import { FENCE, GX0, GX1, GZ0, GZ1, TREES, collide, groundH, treeTop } from '../world.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 const SELLER = [23.6, -12.2], N0 = 5, LIFT = 1.6, JUMP = 5.0, FALL = 2.2, TIME = 50, REACH = 0.8, POP_R = 1.3;
 const COLORS = [0xe63946, 0xffd166, 0x4dabf7, 0x6bbf4e, 0xf28cb1];
@@ -107,7 +108,7 @@ function setupTarget() {
 }
 function giveBalloons() {
   if (bl.bunch) scene.remove(bl.bunch.g);
-  bl.bunch = makeBunch(N0); sFlap(); tone('sine', 520, 780, 0.2, 0.06);
+  bl.bunch = makeBunch(N0); sfx.balloonGet();
 }
 function hud() {
   const dist = bl.got ? '✅ labda' : `🎯 ${Math.round(G.petike.pos.distanceTo(new V3(bl.ballPos.x, 0, bl.ballPos.z)))} m`;
@@ -131,7 +132,7 @@ export function updateBalloon(dt) {
   const ground = bl.y <= 0.001;
   if (bl.phase === 'lift') { bl.vy = damp(bl.vy, bl.liftV, 3, dt); }
   else {
-    if (free && ground && jump) { bl.vy = JUMP * (bl.n > 0 ? 1 : 0.6); tone('sine', 300, 600, 0.15, 0.05); }
+    if (free && ground && jump) { bl.vy = JUMP * (bl.n > 0 ? 1 : 0.6); sfx.boing(); }
     bl.vy -= (9.8 - LIFT * bl.n) * dt; bl.vy = Math.max(bl.vy, bl.n > 0 ? -FALL : -9);
   }
   bl.y += bl.vy * dt;
@@ -181,14 +182,14 @@ function popBalloon() {
   const it = bl.bunch.items.pop(); if (!it) return;
   const wp = new V3(); it.m.getWorldPosition(wp); bl.bunch.g.remove(it.m); bl.bunch.g.remove(it.line);
   for (let i = 0; i < 14; i++) spawnFx(wp.clone(), new V3(R(-2, 2), R(-1, 2), R(-2, 2)), it.m.material.color.getHex(), 0.05, 0.5, 4);
-  sPop(); soundAt(wp.x, wp.z, () => tone('square', 900, 120, 0.12, 0.12), 1);
+  sPop(); soundAt(wp.x, wp.z, () => sfx.deflate(), 1);
   bl.n--; bl.pops++;
   say({ headWorld: (v) => v.copy(wp).setY(wp.y + 0.3) }, 'PUKK!', 1.0, '');
   runSeq([[0.6, () => say(G.petike, bl.n === 0 ? 'Neee! Az utolsó is!' : pick(['Hé! Rossz cica!', 'Az a kedvencem volt!', 'Jaj, a piros!']), 1.6)]]);
 }
 function gotBall() {
   bl.got = true; bl.phase = 'land';
-  bigText('MEGVAN!', 1.2); tone('triangle', 880, 1320, 0.2, 0.1);
+  bigText('MEGVAN!', 1.2); sfx.success();
   say(G.petike, 'Megvan a labda!', 1.6);
   // dad comes running to catch him when he lands
   bl.dadRun = true; G.petyaMode = 'balloon'; G.petya.sitTarget = 0;

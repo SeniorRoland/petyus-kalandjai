@@ -20,6 +20,7 @@ import { FOUNTAIN } from '../world.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
 import { BENCH_ROUTE } from './photo.js';
+import * as sfx from '../sfx.js';
 
 const RIM = FOUNTAIN.r + 0.32, WATER_Y = 0.42, COINS = 12, TIME = 70, FISH_T = 1.0, REACH = 0.42, PATROL_R = 3.85, MAX_SEEN = 3;
 export const fi = { on: false, t: 0, th: 0, coins: [], got: 0, seen: 0, fishT: 0, target: null, stick: null, keeper: null, kState: '', kT: 0, kA: 0,
@@ -123,7 +124,7 @@ function poseStick(fishing) {
 function catchCoin(c) {
   fi.fishT = 0; fi.coins.splice(fi.coins.indexOf(c), 1); scene.remove(c.m); c.m.geometry.dispose();
   fi.got++; hud();
-  tone('triangle', 1320, 1760, 0.12, 0.1); tone('triangle', 1760, 2350, 0.1, 0.08, 0.08);
+  sfx.coin();
   const P = G.petike.pos;
   for (let i = 0; i < 8; i++) spawnFx(new V3(c.m.position.x, WATER_Y + 0.05, c.m.position.z), new V3(R(-0.8, 0.8), R(1, 2), R(-0.8, 0.8)), pick([0xc9efff, 0xffcc33]), 0.04, 0.6, 7);
   if (fi.got === 1 || fi.got % 4 === 0) say(G.petike, fi.got === 1 ? 'Megvan az első!' : pick(['Pling!', `Már ${fi.got}!`, 'Gazdag leszek!']), 1.2);
@@ -135,7 +136,7 @@ function updateKeeper(dt, fishing) {
     fi.kA += 0.95 / PATROL_R * dt;   // on the paved ring round the fountain
     const x = Math.cos(fi.kA) * PATROL_R, z = Math.sin(fi.kA) * PATROL_R;
     k.targetHeading = Math.atan2(x - k.pos.x, z - k.pos.z); k.pos.set(x, 0, z); k.heading = dampAngle(k.heading, k.targetHeading, 8, dt); k.animate(dt, true, 1.05); k.sync();
-    if (fi.kT <= 0) { fi.kState = 'warn'; fi.kT = 0.95; say(k, pick(KEEPER_HMM), 1.2); tone('sine', 520, 420, 0.25, 0.05); hud(); }
+    if (fi.kT <= 0) { fi.kState = 'warn'; fi.kT = 0.95; say(k, pick(KEEPER_HMM), 1.2); sfx.keeperHmm(); hud(); }
     return;
   }
   const toP = Math.atan2(G.petike.pos.x - k.pos.x, G.petike.pos.z - k.pos.z);
@@ -219,7 +220,7 @@ function startFinale() {
     [0.4, () => { a.walkTo(ringRoute(a.pos, BUY), 2.4); fi.end = 'walk'; }],
     [0.2, () => { a.targetHeading = Math.atan2(CART[0] - a.pos.x, CART[1] - a.pos.z); say(a, `Egy csokit kérek! Itt van ${n} érme.`, 2.2); }, () => !a.path && !fi.vendor.path],
     [2.2, () => say(fi.vendor, n >= 10 ? 'Hűha! Ez két gombóc, kisfiam.' : n >= 6 ? 'Ez épp egy nagy gombóc.' : 'Hm… pont egy kis gombócra elég.', 2.2)],
-    [2.0, () => { fi.cone = makeCone(); fi.cone.s.scale.setScalar(n >= 10 ? 1.35 : n >= 6 ? 1.15 : 0.9); tone('sine', 880, 990, 0.1, 0.06); say(a, 'Köszönöm!', 1.2); }],
+    [2.0, () => { fi.cone = makeCone(); fi.cone.s.scale.setScalar(n >= 10 ? 1.35 : n >= 6 ? 1.15 : 0.9); sfx.coneGet(); say(a, 'Köszönöm!', 1.2); }],
     [1.2, () => { if (toDad) a.walkTo(toDad, 3.4); else say(a, 'Mmm! Ez a legjobb fagyi a világon!', 2.2); }],
     [0.3, () => { if (toDad) say(a, 'Apa, nézd! Fagyit vettem!', 2.0); }, () => !a.path],
     [1.8, () => { if (toDad) { say(G.petya, 'Fagyit? Honnan volt rá pénzed?', 2.2); dad.talkT = 12; } }],
@@ -260,7 +261,7 @@ function updateFinale(dt) {
     const d = fi.drop; d.t = Math.min(1, d.t + dt / 0.45); fi.scoop.position.lerpVectors(d.from, d.to, d.t); fi.scoop.position.y = d.from.y + (d.to.y - d.from.y) * d.t * d.t;
     if (d.t >= 1) {
       fi.drop = null; fi.scoop.scale.y *= 0.55;
-      say({ headWorld: (v) => v.set(d.to.x, 0.7, d.to.z) }, 'PLACCS!', 1.4, ''); noise(0.18, 600, 0.8, 0.3);
+      say({ headWorld: (v) => v.set(d.to.x, 0.7, d.to.z) }, 'PLACCS!', 1.4, ''); sfx.plaff();
       for (let i = 0; i < 8; i++) spawnFx(new V3(d.to.x, 0.1, d.to.z), new V3(R(-1, 1), R(0.5, 1.4), R(-1, 1)), 0x6b3b22, 0.04, 0.5, 8);
     }
   }

@@ -1,10 +1,11 @@
 // Petyus kalandjai – input: Billentyűzet, egér, érintéses vezérlők.
 import { JUG, jugPress } from './activities/juggle.js';
-import { ambBed } from './audio.js';
+import { MUTE_ICON, cycleSoundMode, soundMode } from './audio.js';
 import { resetBallToPlayer } from './ball.js';
 import { skipIntro } from './intro.js';
 import { G } from './state.js';
 import { $, clamp } from './util.js';
+import { toast } from './ui.js';
 import { journalOpen, toggleJournal } from './mischief.js';
 import { guideOpen, toggleGuide } from './guide.js';
 import { CAM_FWD, CAM_RIGHT } from './player.js';
@@ -40,7 +41,11 @@ export const ZOOM_MIN = 0.3, ZOOM_MAX = 2.6;
 // G.zoomMax: a scene may forbid zooming out past its own framing (part 2: 1 = the overview is the furthest)
 export function zoomBy(f) { G.zoom = clamp(G.zoom * f, ZOOM_MIN, G.zoomMax || ZOOM_MAX); }
 window.addEventListener('wheel', (e) => { if (journalOpen() || guideOpen()) return; zoomBy(Math.pow(1.0015, clamp(e.deltaY, -240, 240))); }, { passive: true });
-function toggleMute() { G.muted = !G.muted; $('muteBtn').textContent = G.muted ? '🔇' : '🔊'; if (ambBed) ambBed.gain.value = G.muted ? 0 : 1; }
+// sound: all → effects only (no music) → none → all (M / the button; remembered – audio.js)
+const MUTE_TITLE = { all: 'Hang: minden (M)', sfx: 'Hang: csak effektek, zene nélkül (M)', none: 'Hang: némítva (M)' };
+function showMute() { const b = $('muteBtn'), m = soundMode(); b.textContent = MUTE_ICON[m]; b.title = MUTE_TITLE[m]; }
+function toggleMute() { cycleSoundMode(); showMute(); toast(MUTE_TITLE[soundMode()].replace(' (M)', ''), 1.4); }
+showMute();
 $('muteBtn').onclick = toggleMute;
 $('skipBtn').onclick = () => skipIntro();
 // touch joystick

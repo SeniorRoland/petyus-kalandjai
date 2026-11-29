@@ -18,6 +18,7 @@ import { bath } from './toothpaste.js';
 import { faceMaskJar, heelCreamTube, chiliTube, toothpasteTube, tvRemote } from './food.js';
 import { CAGE, cageDoorOpen, cageFront, karcsiState, lureKarcsi, pigObj, putKarcsiBack, releaseKarcsi, setFloorCarrot } from './karcsi.js';
 import { walkable } from './navgrid.js';
+import * as sfx from '../sfx.js';
 
 const ITEMS = [
   { id: 'controller', name: 'kontroller', icon: '🎮' },
@@ -73,7 +74,7 @@ export function moveItem(id, placeId) {
 }
 export const carrying = (id) => inv.list.includes(id);
 // into Petyus's hands without a place (Karcsi, taken out of his cage or off the floor)
-export function invTake(id) { if (!inv.list.includes(id)) { inv.list.push(id); inv.sel = inv.list.length - 1; renderHud(); tone('sine', 520, 780, 0.1, 0.05); } }
+export function invTake(id) { if (!inv.list.includes(id)) { inv.list.push(id); inv.sel = inv.list.length - 1; renderHud(); sfx.pickup(); } }
 function invDrop(id) { const i = inv.list.indexOf(id); if (i >= 0) { inv.list.splice(i, 1); inv.sel = Math.min(inv.sel, inv.list.length - 1); renderHud(); } }
 function putFloor(id, x, z) { places.floor.slots.push(slot(homeRoot, x, 0, z, id)); invDrop(id); put(id, 'floor', places.floor.slots.length - 1); }
 let holding = false;
@@ -197,7 +198,7 @@ export function pickCandidate(p) {
 export function pickUp(it) {
   const sl = places[it.place].slots[it.slot]; sl.item = null; it.place = null; it.slot = null;
   it.obj.removeFromParent(); inv.list.push(it.id); inv.sel = inv.list.length - 1; renderHud();
-  tone('sine', 520, 780, 0.1, 0.05);
+  sfx.pickup();
 }
 export const pickLabel = (it) => `E – ${it.name} felvétele`;
 
@@ -209,14 +210,14 @@ export function invAction(p, look = null) {
   // a source / spot counts when it is near (top view) – or, in the first-person view, when it is looked at
   const at = (x, y, z, r) => (look ? look(new THREE.Vector3(x, y + FY, z)) : Math.hypot(p.x - x, p.z - z) < r);
   const it = items[id];
-  const fill = (what) => () => { if (inv.mug[what]) { toast(`Már van benne ${DRINK[what]}.`, 1.6); return; } inv.mug[what] = true; if (what === 'hab') inv.foamy = true; drawMug(); renderHud(); invHooks.poured?.(what); noise(0.5, 900, 0.8, 0.06); tone('sine', 700, 500, 0.3, 0.02); if (what === 'hab') { noise(0.4, 4000, 0.6, 0.08); say(G.petike, 'Pssszt! Hab!', 1.4); } };
+  const fill = (what) => () => { if (inv.mug[what]) { toast(`Már van benne ${DRINK[what]}.`, 1.6); return; } inv.mug[what] = true; if (what === 'hab') inv.foamy = true; drawMug(); renderHud(); invHooks.poured?.(what); sfx.pour(); if (what === 'hab') { sfx.spray(); say(G.petike, 'Pssszt! Hab!', 1.4); } };
   // the mug: tea from the teapot, coffee from the machine, empty it at the sink
   if (id === 'mug') {
     if (at(11.15, 0.84, 2.25, 0.85)) return { label: 'tea töltése a bögrébe', short: 'TEA', run: fill('tea') };
-    if (look ? at(9.75, 1.05, 0.22) : Math.hypot(p.x - 9.75, p.z - 0.85) < 0.7) return { label: 'kávé a bögrébe', short: 'KÁVÉ', run: () => { fill('kave')(); tone('square', 200, 180, 0.6, 0.02); } };
-    if (at(8.6, 0.85, 0.31, 0.7) && Object.values(inv.mug).some(Boolean)) return { label: 'bögre kiöntése', short: 'KIÖNT', run: () => { inv.mug = {}; drawMug(); renderHud(); noise(0.6, 600, 0.5, 0.08); invHooks.emptied?.(); } };
+    if (look ? at(9.75, 1.05, 0.22) : Math.hypot(p.x - 9.75, p.z - 0.85) < 0.7) return { label: 'kávé a bögrébe', short: 'KÁVÉ', run: () => { fill('kave')(); sfx.coffee(); } };
+    if (at(8.6, 0.85, 0.31, 0.7) && Object.values(inv.mug).some(Boolean)) return { label: 'bögre kiöntése', short: 'KIÖNT', run: () => { inv.mug = {}; drawMug(); renderHud(); sfx.pour(); invHooks.emptied?.(); } };
     // washing it under the running kitchen tap (an empty mug)
-    if (at(8.6, 0.85, 0.31, 0.7) && fx.sinkTap && fx.sinkTap.on) return { label: inv.foamy ? 'bögre kimosása (még habos)' : 'bögre kimosása', short: 'MOSÁS', run: () => { inv.foamy = false; drawMug(); renderHud(); noise(0.9, 1500, 0.6, 0.08); noise(0.5, 3200, 0.8, 0.04, 0.4); toast('Tiszta a bögre.', 1.4); invHooks.washed?.(); } };
+    if (at(8.6, 0.85, 0.31, 0.7) && fx.sinkTap && fx.sinkTap.on) return { label: inv.foamy ? 'bögre kimosása (még habos)' : 'bögre kimosása', short: 'MOSÁS', run: () => { inv.foamy = false; drawMug(); renderHud(); sfx.rinse(); toast('Tiszta a bögre.', 1.4); invHooks.washed?.(); } };
   }
   // milk / cream / whipped cream into the mug (the mug carried, or within reach)
   const mugOk = inv.list.includes('mug') ? true : (look ? (items.mug.place && (!places[items.mug.place].open || places[items.mug.place].open()) && look(worldXZ(items.mug.obj))) : reachOf('mug', p) < 0.9);
@@ -228,7 +229,7 @@ export function invAction(p, look = null) {
   const front = (d) => ({ x: p.x + Math.sin(G.petike.heading) * d, z: p.z + Math.cos(G.petike.heading) * d });
   const cf = cageFront(), atCage = look ? look(new THREE.Vector3(CAGE.x, FY + 1.0, CAGE.z), 0.35) : Math.hypot(p.x - cf.x, p.z - cf.z) < 0.9;
   if (id === 'karcsi') {
-    if (atCage && !cageDoorOpen()) return { label: 'Karcsi: előbb nyisd ki a kalitkát', short: 'ZÁRVA', run: () => tone('sine', 300, 200, 0.1, 0.04) };
+    if (atCage && !cageDoorOpen()) return { label: 'Karcsi: előbb nyisd ki a kalitkát', short: 'ZÁRVA', run: () => sfx.denied() };
     if (atCage) return { label: 'Karcsi vissza a kalitkába', short: 'KALITKA', run: () => { invDrop('karcsi'); putKarcsiBack(); invHooks.karcsiBack?.('petyus'); } };
     return { label: 'Karcsi letétele a padlóra', short: 'LETESZ', run: () => {
       const f = front(0.35), q = walkable(f.x, f.z) ? f : p; invDrop('karcsi'); releaseKarcsi(q.x, q.z); invHooks.karcsiFree?.();
@@ -240,7 +241,7 @@ export function invAction(p, look = null) {
   if (id === 'mug' && G.petya && !places.dad.slots[0].item) {
     const d = G.petya, chest = new THREE.Vector3(d.pos.x, FY + 0.95, d.pos.z);
     if (look ? look(chest, 0.4) : Math.hypot(p.x - d.pos.x, p.z - d.pos.z) < 1.4) return { label: 'bögre odaadása apának', short: 'ODAAD', run: () => {
-      inv.list.splice(inv.sel, 1); inv.sel = Math.min(inv.sel, inv.list.length - 1); put('mug', 'dad', 0); renderHud(); tone('sine', 600, 420, 0.1, 0.05); invHooks.placed?.('mug', 'dad');
+      inv.list.splice(inv.sel, 1); inv.sel = Math.min(inv.sel, inv.list.length - 1); put('mug', 'dad', 0); renderHud(); sfx.putDown(); invHooks.placed?.('mug', 'dad');
     } };
   }
   // put it down: the nearest place within reach that takes it and has a free slot
@@ -257,15 +258,15 @@ export function invAction(p, look = null) {
     if (!best || (isOpen && !bestOpen) || (isOpen === bestOpen && d < bd)) { bd = d; best = { pid, si: anyFree }; bestOpen = isOpen; }
   }
   if (!best) {
-    if (isCarrot(id)) return { label: 'répa letétele a padlóra', short: 'LETESZ', run: () => { const f = front(0.55), q = walkable(f.x, f.z) ? f : front(0.3); putFloor(id, q.x, q.z); tone('sine', 600, 420, 0.1, 0.05); } };
+    if (isCarrot(id)) return { label: 'répa letétele a padlóra', short: 'LETESZ', run: () => { const f = front(0.55), q = walkable(f.x, f.z) ? f : front(0.3); putFloor(id, q.x, q.z); sfx.putDown(); } };
     return null;
   }
   const pl = places[best.pid];
-  if (pl.open && !pl.open()) return { label: `${it.name}: előbb nyisd ki ${best.pid === 'fridge' ? 'a hűtőt' : best.pid === 'cage' ? 'a kalitkát' : 'a mikrót'}`, short: 'ZÁRVA', run: () => tone('sine', 300, 200, 0.1, 0.04) };
+  if (pl.open && !pl.open()) return { label: `${it.name}: előbb nyisd ki ${best.pid === 'fridge' ? 'a hűtőt' : best.pid === 'cage' ? 'a kalitkát' : 'a mikrót'}`, short: 'ZÁRVA', run: () => sfx.denied() };
   // dairy into the fridge: its own place in the door if free
   let si = best.si; if (best.pid === 'fridge') { const own = pl.slots.findIndex((s) => s.only && fits(s, id) && !s.item); if (own >= 0) si = own; else si = pl.slots.findIndex((s) => !s.item && !s.only); }
   return { label: `${it.name} lerakása ${PLACE_NAME[best.pid]}`, short: 'LERAK', run: () => {
-    inv.list.splice(inv.sel, 1); inv.sel = Math.min(inv.sel, inv.list.length - 1); put(id, best.pid, si); renderHud(); tone('sine', 600, 420, 0.1, 0.05); invHooks.placed?.(id, best.pid);
+    inv.list.splice(inv.sel, 1); inv.sel = Math.min(inv.sel, inv.list.length - 1); put(id, best.pid, si); renderHud(); sfx.putDown(); invHooks.placed?.(id, best.pid);
   } };
 }
 

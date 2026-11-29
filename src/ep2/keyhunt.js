@@ -17,6 +17,7 @@ import { carrying, itemPlace, moveItem } from './inventory.js';
 import { findPath } from './navgrid.js';
 import { addLate } from './ep2.js';
 import { momBusy } from './runaway.js';
+import * as sfx from '../sfx.js';
 
 // where mum stands to look (and what the place is called „in” it)
 const PLACES = {
@@ -67,14 +68,14 @@ function found(where) {
   kh.phase = 'found'; kh.t2 = 0;
   const odd = ODD.has(where), m = G.angi, d = G.petya;
   moveItem('key', 'shoe');   // back where it belongs (she puts them in her pocket – they turn up there again)
-  soundAt(m.pos.x, m.pos.z, () => { noise(0.25, 3500, 0.8, 0.12); tone('sine', 1200, 1600, 0.12, 0.05, 0.1); });
+  soundAt(m.pos.x, m.pos.z, () => sfx.keys());
   if (where === 'petyus') { say(m, 'Petyus! Nálad van a kulcsom?!', 2.4); setTimeout(() => say(G.petike, '…Csak vigyáztam rá.', 2), 2000); }
   else if (odd) {
     say(m, `A kulcsom… ${PLACES[where].in}?! … PETYA!!`, 3);
     if (!kh.hint) {
       setTimeout(() => say(m, 'Megint te pakoltad el a bevásárlással együtt!', 2.8), 3000);
       setTimeout(() => say(d, 'Én?! Hozzá se nyúltam!', 2.2), 5600);
-      setTimeout(() => { say({ headWorld: (o) => o.set(G.petike.pos.x, FY + 1.45, G.petike.pos.z) }, '♪ fütyül ♪', 2); [784, 880, 988, 880, 784].forEach((f, i) => tone('sine', f, f, 0.16, 0.04, i * 0.18)); }, 7600);
+      setTimeout(() => { say({ headWorld: (o) => o.set(G.petike.pos.x, FY + 1.45, G.petike.pos.z) }, '♪ fütyül ♪', 2); sfx.whistleTune(); }, 7600);
     }
   } else say(m, 'Na végre! Itt van!', 2);
   if (kh.hint) setTimeout(() => say(m, '…Honnan tudtad, Petyus?', 2.4), odd ? 3200 : 2000);
@@ -104,7 +105,7 @@ export function keyTick(dt) {
     if (!m.path) {
       if (kh.at === 'petyus') { found('petyus'); return; }
       kh.rumT += dt; rummagePose(Math.min(1, kh.rumT * 3));
-      if (kh.rumT > 0.6 && Math.floor(kh.rumT * 2) !== Math.floor((kh.rumT - dt) * 2)) soundAt(m.pos.x, m.pos.z, () => noise(0.18, 1800 + Math.random() * 1500, 1, 0.05));
+      if (kh.rumT > 0.6 && Math.floor(kh.rumT * 2) !== Math.floor((kh.rumT - dt) * 2)) soundAt(m.pos.x, m.pos.z, () => sfx.rummage());
       if (kh.rumT > RUMMAGE) {
         if (itemPlace('key') === kh.at) { found(kh.at); return; }
         if (Math.random() < 0.5) say(m, pick(NOT_HERE), 1.4);

@@ -4,6 +4,8 @@
 import { sCheer, tone } from './audio.js';
 import { G } from './state.js';
 import { $, clamp, touchText } from './util.js';
+import * as sfx from './sfx.js';
+import { stinger } from './music.js';
 
 export const MISCHIEFS = [
   { id: 'apa-dekaz', title: 'Fordított edzés', hint: 'Apa mindig okosabb… vagy mégsem? (vidd oda neki a labdát)', fmt: (v) => `apa ${v} érintést bírt`, stars: (v) => 1 + (v >= 8) + (v >= 15) },
@@ -71,7 +73,7 @@ function showAward(m, stars, value, first, better, extra, saved) {
   el.querySelector('.st').innerHTML = [0, 1, 2].map((i) => `<span class="${i < stars ? 'on' : ''}" style="--d:${0.35 + i * 0.35}s">★</span>`).join('');
   el.querySelector('.t3').textContent = m.fmt ? m.fmt(value, extra) : '';
   el.classList.add('show');
-  for (let i = 0; i < stars; i++) tone('triangle', 880 + i * 220, 1320 + i * 220, 0.16, 0.12, 0.35 + i * 0.35);
+  for (let i = 0; i < stars; i++) setTimeout(() => sfx.star(i), 350 + i * 350); stinger(first || better ? 'win' : 'fail');
   if (stars === 3) setTimeout(sCheer, 1300);
   clearTimeout(awardTimer); awardTimer = setTimeout(() => el.classList.remove('show'), 4600);
 }

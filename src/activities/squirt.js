@@ -16,6 +16,7 @@ import { say } from '../ui.js';
 import { $, R, V3, clamp, dampAngle, pick } from '../util.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 const SPOUT = new V3(28.3, 1.13, -12.93), STAND = [28.3, -12.36];
 const TIME = 25, RMIN = 1.8, RMAX = 7.2, HIT_R = 0.8;
@@ -75,7 +76,7 @@ export function updateSquirt(dt) {
       if (Math.random() < 0.4) spawnFx(new V3(L.x, 0.08, L.z), new V3(R(-1, 1), R(0.8, 1.8), R(-1, 1)), 0xc9efff, 0.04, 0.4, 9.8);
     }
     sq.tick -= dt;
-    if (sq.tick <= 0) { sq.tick = 0.15; soundAt(SPOUT.x, SPOUT.z, () => noise(0.18, 2600, 0.6, 0.05), 1.2); checkHits(L); }
+    if (sq.tick <= 0) { sq.tick = 0.15; soundAt(SPOUT.x, SPOUT.z, () => sfx.squirt(), 1.2); checkHits(L); }
   }
   // passers-by: walk, or run off when hit
   for (const w of sq.walkers) {
@@ -104,7 +105,7 @@ function checkHits(L) {
       runSeq([[0.9, () => {
         const A = G.angi.pos, P = G.petike.pos;
         for (let i = 0; i < 26; i++) spawnFx(new V3(A.x, 1.2, A.z), new V3((P.x - A.x) / 0.7 + R(-0.6, 0.6), 3.5 + R(-0.5, 0.5), (P.z - A.z) / 0.7 + R(-0.6, 0.6)), 0x8fd8ff, 0.05, 0.75, 9.8);
-        noise(0.4, 1800, 0.7, 0.18);
+        sfx.splash(0.7);
       }], [0.7, () => say(G.petike, 'Áááá! Hideg! Anya!', 1.8)]]);
     } else say(G.angi, pick(['Petyus!', 'Na! Elég volt!']), 1.4);
   }

@@ -19,6 +19,7 @@ import { L, benchSpots, groundH } from '../world.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
 import { rideStep } from './scooter.js';
+import * as sfx from '../sfx.js';
 
 const SPEED = 6.0, CORNER_SPEED = 4.0, TURBO_SPEED = 7.8, DRAFT = 1.25, SLING = 1.6, TIMEOUT = 90;   // Petyus: 5.6 m/s flat out – faster than him only in his slipstream (and for SLING s after pulling out of it)
 const CORNERS = [36, 48, 84, 96];   // loop distance of the corners (LOOP in npcs.js: 36 + 12 + 36 + 12 m)
@@ -83,11 +84,11 @@ export function startRace(n) {
     [0.8, () => { rc.phase = 'count'; count('3'); }],
     [0.8, () => count('2')],
     [0.8, () => count('1')],
-    [0.8, () => { bigText('RAJT!', 0.9); tone('sine', 1320, 1320, 0.3, 0.1); rc.phase = 'run'; rc.t = 0; noise(0.5, 300, 0.5, 0.15); }],
+    [0.8, () => { bigText('RAJT!', 0.9); sfx.raceStart(); rc.phase = 'run'; rc.t = 0; }],
   ]);
   $('mini').style.display = 'block'; hud();
 }
-function count(n) { bigText(n, 0.6); tone('sine', 880, 880, 0.14, 0.08); }
+function count(n) { bigText(n, 0.6); sfx.countdown(); }
 // the old man gets onto his moped at the start line; Petyus rolls up beside him
 function mount(act) {
   const p0 = loopPoint(rc.gs), pp = loopPoint(rc.ps), ro = roller;
@@ -96,7 +97,7 @@ function mount(act) {
   ro.pos.set(pp.x - pp.dz * LANE_P, 0, pp.z + pp.dx * LANE_P); ro.heading = Math.atan2(pp.dx, pp.dz); ro.lean = 0; ro.speed = 0;
   ro.group.position.set(ro.pos.x, groundH(ro.pos.x, ro.pos.z), ro.pos.z); ro.group.rotation.set(0, ro.heading, 0, 'YXZ');
   G.petike.pos.copy(ro.pos); G.petike.heading = ro.heading; poseRider(ro);
-  tone('sawtooth', 70, 90, 0.6, 0.05);
+  sfx.engine();
 }
 function placeMoped(p, lane, h) {
   const x = p.x - p.dz * lane, z = p.z + p.dx * lane, head = h ?? Math.atan2(p.dx, p.dz);
@@ -162,8 +163,8 @@ export function updateRace(dt) {
     }
     // the turbo, right after the last corner
     if (!rc.turbo && lap >= LOOP_LEN - 16) {
-      if (rc.ps > rc.gs) { rc.turbo = 'dead'; say(act, 'TURBÓ! …Na ne! Pont most?!', 2.0, 'Bácsi'); noise(0.6, 200, 0.6, 0.25); tone('sawtooth', 120, 40, 0.8, 0.06); }
-      else { rc.turbo = 'on'; say(act, 'Most jön a TURBÓ!!', 1.6, 'Bácsi'); tone('sawtooth', 90, 220, 0.9, 0.07); }
+      if (rc.ps > rc.gs) { rc.turbo = 'dead'; say(act, 'TURBÓ! …Na ne! Pont most?!', 2.0, 'Bácsi'); sfx.turboDead(); }
+      else { rc.turbo = 'on'; say(act, 'Most jön a TURBÓ!!', 1.6, 'Bácsi'); sfx.turboUp(); }
     }
     if (rc.turbo === 'on' && Math.random() < 0.6) spawnFx(new V3(rc.gpos.x - gfx * 0.7, 0.42, rc.gpos.z - gfz * 0.7), new V3(-gfx * 1.5 + R(-0.3, 0.3), R(0.2, 0.7), -gfz * 1.5 + R(-0.3, 0.3)), pick([0xff9f1c, 0xffd166, 0x777777]), 0.07, 0.5, -1);
     if (rc.turbo === 'dead' && Math.random() < 0.3) spawnFx(new V3(rc.gpos.x - gfx * 0.7, 0.42, rc.gpos.z - gfz * 0.7), new V3(R(-0.2, 0.2), R(0.4, 0.9), R(-0.2, 0.2)), 0x444444, 0.08, 0.9, -0.5);

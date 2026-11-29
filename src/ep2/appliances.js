@@ -14,6 +14,7 @@ import { VoxelGrid } from '../voxels.js';
 import { addBoxCol, mergeStatic, vcMat } from '../world.js';
 import { FY, homeRoot } from './home.js';
 import * as F from './food.js';
+import * as sfx from '../sfx.js';
 
 export const devices = [];
 // handles for inventory.js (filled while building): fridge, micro, tv, desk, controller, mug, dairy
@@ -48,7 +49,7 @@ function stream(len, r = 0.012) {   // a falling water jet (top at y 0)
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.3, len, 8, 1, true), glow(0x9fd8f5, 0.7));
   m.geometry.translate(0, -len / 2, 0); m.visible = false; return m;
 }
-const click = () => tone('square', 1300, 900, 0.03, 0.04);
+const click = sfx.click;
 let rnd = 1; const R = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
 
 // ---------------------------------------------------------------- the fridge (wide, two doors, west wall of the kitchen)
@@ -108,18 +109,18 @@ function buildFridge(x, z, rot) {
   const st = { open: false, t: 0, openT: 0, beepT: 0, capT: 0 };
   const front = toWorld(grp, 0, 0, 0.7); front.y -= FY;
   devices.push({ aim: loc(grp, 0, 1.0, 0.3), size: 0.45, x: front.x, z: front.z, r: 0.75, label: () => (st.open ? 'E – hűtő becsukása' : 'E – hűtő kinyitása'),
-    use: () => { st.open = !st.open; tone('sine', st.open ? 220 : 160, st.open ? 180 : 120, 0.12, 0.08); if (!st.open) noise(0.08, 400, 1, 0.12); },
+    use: () => { st.open = !st.open; sfx.fridge(st.open); },
     update: (dt) => {
       st.t = damp(st.t, st.open ? 1 : 0, 6, dt); L.rotation.y = -st.t * 1.9; Rr.rotation.y = st.t * 1.9;
       // open for more than 15 seconds: it beeps (two short beeps every 1.2 s) until it is closed
       st.openT = st.open ? st.openT + dt : 0;
       if (st.openT > 15) {
-        if ((st.beepT -= dt) <= 0) { st.beepT = 1.2; tone('square', 2300, 2300, 0.08, 0.05); tone('square', 2300, 2300, 0.08, 0.05, 0.16); }
+        if ((st.beepT -= dt) <= 0) { st.beepT = 1.2; sfx.beep(2300, 2); }
         if ((st.capT -= dt) <= 0) { st.capT = 3.6; say({ headWorld: (o) => o.copy(toWorld(grp, 0, 1.95, 0.2)) }, 'BÍP-BÍP!', 1.2); }
       } else { st.beepT = 0; st.capT = 0; }
     } });
   // (mum opens and closes it too – ep2.js)
-  const setOpen = (v) => { if (st.open === v) return; st.open = v; tone('sine', v ? 220 : 160, v ? 180 : 120, 0.12, 0.08); if (!v) noise(0.08, 400, 1, 0.12); };
+  const setOpen = (v) => { if (st.open === v) return; st.open = v; sfx.fridge(v); };
   fx.fridge = { grp, door: Rr, isOpen: () => st.open && st.t > 0.6, open: () => st.open, setOpen }; fx.dairy = { milk, cream, whip };
   mergeStatic(grp, new Set([L, Rr, milk, cream, whip]));   // (performance: the fridge and what is fixed in it – one draw call; the doors and the cartons stay apart)
 }
@@ -178,7 +179,7 @@ function buildMicrowave(x, z, rot, y) {
   const front = toWorld(grp, 0, 0, 0.65); front.y -= FY;
   devices.push({ aim: loc(grp, 0, 0.15, 0.18), size: 0.2, x: front.x, z: front.z, r: 0.7,
     label: () => (st.open ? 'E – mikró becsukása' : st.run > 0 ? 'E – (fut)' : 'E – mikró kinyitása'),
-    use: () => { if (st.run > 0) { st.run = 0; tone('sine', 880, 880, 0.08, 0.05); } st.open = !st.open; click(); noise(0.06, 900, 1, 0.08); },
+    use: () => { if (st.run > 0) { st.run = 0; sfx.beep(880); } st.open = !st.open; click(); sfx.cabinet(st.open); },
     alt: {
       label: () => (st.open ? (st.items ? 'Szóköz – tányér kivétele' : 'Szóköz – tányér berakása') : st.run > 0 ? 'Szóköz – leállítás' : 'Szóköz – indítás (10 mp)'),
       short: () => (st.open ? (st.items ? 'KIVESZ' : 'BERAK') : st.run > 0 ? 'STOP' : 'START'),
@@ -186,17 +187,17 @@ function buildMicrowave(x, z, rot, y) {
         if (st.open) {
           st.items = (st.items + 1) % 2; click();
           if (st.items === 1) { tt.add(plate); plate.position.set(0, 0.012, 0); } else onCounter();
-        } else if (st.run > 0) { st.run = 0; tone('sine', 700, 700, 0.1, 0.05); drawDisp('STOP'); }
-        else { st.run = 10; st.done = 0; tone('sine', 1000, 1000, 0.08, 0.06); }
+        } else if (st.run > 0) { st.run = 0; sfx.beep(700); drawDisp('STOP'); }
+        else { st.run = 10; st.done = 0; sfx.beep(1000); }
       },
     },
     update: (dt) => {
       st.t = damp(st.t, st.open ? 1 : 0, 8, dt); pv.rotation.y = -st.t * 1.75;
       if (st.run > 0) {
         st.run = Math.max(0, st.run - dt); tt.rotation.y += dt * 1.2;
-        if ((st.hum -= dt) <= 0) { st.hum = 0.5; noise(0.55, 150, 0.9, 0.09); tone('sawtooth', 100, 100, 0.52, 0.018); tone('sine', 200, 200, 0.52, 0.02); }
+        if ((st.hum -= dt) <= 0) { st.hum = 0.5; sfx.mwHum(); }
         drawDisp('0:' + String(Math.ceil(st.run)).padStart(2, '0'));
-        if (st.run === 0) { for (let i = 0; i < 3; i++) tone('sine', 1760, 1760, 0.18, 0.08, i * 0.35); drawDisp('KÉSZ'); st.done = 3; say({ headWorld: (o) => o.copy(toWorld(grp, 0, 0.45, 0)) }, 'DING!', 1.4); }
+        if (st.run === 0) { sfx.mwDone(); drawDisp('KÉSZ'); st.done = 3; say({ headWorld: (o) => o.copy(toWorld(grp, 0, 0.45, 0)) }, 'DING!', 1.4); }
       } else if (st.done > 0) { st.done -= dt; if (st.done <= 0) drawDisp('6:00'); }
       glowBox.material.opacity = st.run > 0 ? 0.35 : st.open ? 0.18 : 0;
     } });
@@ -241,14 +242,14 @@ function buildKettle(x, z, rot, y) {
   const st = { on: false, t: 0, steamT: 0 };
   const front = toWorld(grp, 0, 0, 0.6); front.y -= FY;
   devices.push({ aim: loc(grp, 0, 0.14, 0), x: front.x, z: front.z, r: 0.6, label: () => (st.on ? 'E – vízforraló kikapcsolása' : 'E – vízforraló bekapcsolása'),
-    use: () => { st.on = !st.on; st.t = 0; click(); tone('square', 1500, 1100, 0.05, 0.1); },
+    use: () => { st.on = !st.on; st.t = 0; sfx.kettleClick(); },
     update: (dt) => {
       ring.material.opacity = st.on ? 0.95 : 0;
       if (!st.on) return;
       st.t += dt;
-      if ((st.sndT = (st.sndT || 0) - dt) <= 0) { const k = Math.min(1, st.t / 7); st.sndT = 0.22; noise(0.3, 160 + k * 500, 0.8, 0.03 + k * 0.09); if (k > 0.55) tone('sine', 280 + R() * 500, 200, 0.06, 0.03 * k); }
-      if (st.t > 2 && (st.steamT -= dt) <= 0) { st.steamT = 0.12; noise(0.2, 300 + st.t * 60, 0.7, 0.02); spawnFx(toWorld(grp, 0.1, 0.25, 0), new V3(0.05 + R() * 0.1, 0.5, (R() - 0.5) * 0.1), 0xf5f7fa, 0.03, 1.0, -0.15); }
-      if (st.t > 8) { st.on = false; tone('square', 1500, 1100, 0.05, 0.14); noise(0.05, 2500, 1, 0.15); say({ headWorld: (o) => o.copy(toWorld(grp, 0, 0.5, 0)) }, 'KATT!', 1.2); }
+      if ((st.sndT = (st.sndT || 0) - dt) <= 0) { const k = Math.min(1, st.t / 7); st.sndT = 0.22; sfx.kettle(k); }
+      if (st.t > 2 && (st.steamT -= dt) <= 0) { st.steamT = 0.12; sfx.steam(st.t / 8); spawnFx(toWorld(grp, 0.1, 0.25, 0), new V3(0.05 + R() * 0.1, 0.5, (R() - 0.5) * 0.1), 0xf5f7fa, 0.03, 1.0, -0.15); }
+      if (st.t > 8) { st.on = false; sfx.kettleClick(); say({ headWorld: (o) => o.copy(toWorld(grp, 0, 0.5, 0)) }, 'KATT!', 1.2); }
     } });
 }
 
@@ -278,7 +279,7 @@ function buildTap(x, z, rot, y, name, len, hot) {
     use: () => { st.on = !st.on; click(); },
     update: (dt) => {
       jet.visible = st.on;
-      if (st.on) { jet.scale.x = jet.scale.z = 0.9 + Math.sin(G.clockT * 40) * 0.15; if ((st.sndT -= dt) <= 0) { st.sndT = 0.35; noise(0.4, 1800, 0.6, 0.035); } }
+      if (st.on) { jet.scale.x = jet.scale.z = 0.9 + Math.sin(G.clockT * 40) * 0.15; if ((st.sndT -= dt) <= 0) { st.sndT = 0.35; sfx.tapRun(); } }
     } });
   return st;
 }
@@ -295,7 +296,7 @@ function buildShowerWater(x, z, y) {   // the head over the bath: falling drops 
         const u = d.userData; u.t = (u.t + dt * 1.6) % 1;
         d.position.set(u.ox * (1 + u.t * 2.5), -u.t * 1.45, u.oz * (1 + u.t * 2.5));
       }
-      if (st.on && (st.sndT -= dt) <= 0) { st.sndT = 0.3; noise(0.35, 3000, 0.5, 0.03); }
+      if (st.on && (st.sndT -= dt) <= 0) { st.sndT = 0.3; sfx.shower(); }
     } });
 }
 
@@ -310,12 +311,12 @@ function buildWasher(x, z, rot) {
   const st = { on: false, sndT: 0 };
   const front = toWorld(grp, 0, 0, 0.62); front.y -= FY;
   devices.push({ aim: loc(grp, 0, 0.45, 0.3), size: 0.25, x: front.x, z: front.z, r: 0.55, label: () => (st.on ? 'E – mosógép leállítása' : 'E – mosógép indítása'),
-    use: () => { st.on = !st.on; tone('sine', 660, 990, 0.12, 0.06); },
+    use: () => { st.on = !st.on; sfx.beep(990); },
     update: (dt) => {
       if (!st.on) return;
       drum.rotation.z -= dt * 7;
       grp.position.x = x + Math.sin(G.clockT * 37) * 0.004;
-      if ((st.sndT -= dt) <= 0) { st.sndT = 0.45; noise(0.45, 140, 0.9, 0.05); }
+      if ((st.sndT -= dt) <= 0) { st.sndT = 0.45; sfx.fan(); }
     } });
 }
 
@@ -388,7 +389,7 @@ function buildArmchair(x, z, rot) {
   seating.x = x; seating.z = z; seating.h = rot;
   // the hotspot is beside the armchair (in front of it is the TV's)
   devices.push({ aim: new V3(x, 0.5, z), size: 0.35, x: x + Math.cos(rot) * 0.65, z: z - Math.sin(rot) * 0.65, r: 0.75, label: () => (seating.taken ? 'Apa ül a fotelben (meccs)' : seating.on ? 'E – felállás' : 'E – leülés a fotelbe'),
-    use: () => { if (seating.taken) return; seating.on = !seating.on; tone('sine', seating.on ? 180 : 240, seating.on ? 120 : 300, 0.15, 0.05); } });
+    use: () => { if (seating.taken) return; seating.on = !seating.on; sfx.sitDown(seating.on); } });
 }
 
 // ---------------------------------------------------------------- TV (the parents' room): a cartoon on the screen
@@ -501,14 +502,14 @@ function buildTV(x, z, rot) {
       xlogo.material.opacity = xb.on ? 1 : 0.12; cbtn.material.opacity = xb.on ? 0.95 : 0.12;
       if (xb.on) xb.t += dt;
       if (!st.on) return; st.t += dt; st.sT += dt; if ((st.frame -= dt) <= 0) { st.frame = 1 / 12; draw(); }
-      if (st.ch === 'series' && !xb.on) { if ((st.sndT -= dt) <= 0) { st.sndT = 1.1; const f = [523, 587, 659, 698, 784][Math.floor(R() * 5)]; tone('sine', f, f * 0.99, 0.9, 0.025); } return; }   // violins
+      if (st.ch === 'series' && !xb.on) { if ((st.sndT -= dt) <= 0) { st.sndT = 1.1; sfx.tvViolin(); } return; }   // violins
       { const g = !xb.on && !st.penalty && goalNow(st.t); if (g && st.goal !== g[0] + Math.floor(st.t / 160) * 1000) {   // a goal: the crowd roars
-        st.goal = g[0] + Math.floor(st.t / 160) * 1000; noise(2.4, 800, 0.3, 0.12); noise(1.6, 1600, 0.5, 0.05, 0.3);
+        st.goal = g[0] + Math.floor(st.t / 160) * 1000; sfx.tvGoal();
         say({ headWorld: (o) => o.copy(toWorld(grp, 0, 1.4, 0)) }, 'GÓÓÓL!', 1.8); } }
       if ((st.sndT -= dt) <= 0) {
         st.sndT = 0.6;
-        if (!xb.on || xb.t > 4.5) noise(0.7, 700 + R() * 300, 0.4, 0.025);   // the crowd
-        if (!xb.on && R() < 0.06) tone('square', 2900, 2700, 0.25, 0.02);       // the referee's whistle now and then
+        if (!xb.on || xb.t > 4.5) sfx.tvCrowd();   // the crowd
+        if (!xb.on && R() < 0.06) sfx.tvWhistle();       // the referee's whistle now and then
       }
     } });
   // the console: its own button (E next to it); the start chime; the TV shows it when both are on
@@ -521,7 +522,7 @@ function buildTV(x, z, rot) {
   devices.push({ aim: loc(grp, 0.6, 0.65, -0.05), x: xf.x, z: xf.z, r: 0.6, label: () => (xb.on ? 'E – Xbox kikapcsolása' : 'E – Xbox bekapcsolása'),
     use: () => {
       xb.on = !xb.on; xb.t = 0; click();
-      if (xb.on) { for (const [f, d] of [[392, 0], [523, 0.12], [659, 0.24], [784, 0.36]]) tone('sine', f, f, 0.6, 0.04, d); if (!st.on) { st.on = true; st.t = 0; } }   // the TV comes on with it
+      if (xb.on) { sfx.tvOn(); if (!st.on) { st.on = true; st.t = 0; } }   // the TV comes on with it
       draw();
     } });
 }
@@ -593,12 +594,12 @@ function buildComputer(x, z, rot) {
   draw();
   const front = toWorld(grp, 0, 0, 0.6); front.y -= FY;
   devices.push({ aim: loc(grp, 0, 1.07, -0.13), size: 0.25, x: front.x, z: front.z, r: 0.8, label: () => (st.on ? 'E – számítógép kikapcsolása' : 'E – számítógép bekapcsolása'),
-    use: () => { st.on = !st.on; st.t = 0; click(); if (st.on) tone('sine', 523, 784, 0.5, 0.05, 0.2); draw();
+    use: () => { st.on = !st.on; st.t = 0; if (st.on) sfx.pcOn(); else click(); draw();
       if (st.on && G.petya) setTimeout(() => say(G.petya, 'Petyus! Reggel nincs gépezés!', 2.6), 2500); },
     update: (dt) => {
       const on = st.on ? 1 : 0; fans.forEach((m) => { m.material.opacity = on * 0.9; m.rotation.z += dt * 8 * on; }); kbGlow.material.opacity = on * 0.55;
       if (!st.on) return; st.t += dt; if ((st.frame -= dt) <= 0) { st.frame = 1 / 12; draw(); }
-      if (st.t > 3.4 && Math.floor(st.t * 4.7 / Math.PI) !== Math.floor((st.t - dt) * 4.7 / Math.PI) && Math.sin(st.t * 4.7) > 0) tone('square', 660, 990, 0.06, 0.02);   // jump blips
+      if (st.t > 3.4 && Math.floor(st.t * 4.7 / Math.PI) !== Math.floor((st.t - dt) * 4.7 / Math.PI) && Math.sin(st.t * 4.7) > 0) sfx.gameBlip();   // jump blips
     } });
 }
 

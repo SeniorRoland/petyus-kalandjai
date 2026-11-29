@@ -29,7 +29,7 @@
 | , . | nézet forgatása |
 | görgő / + − / 0 | zoom |
 | egérrel húzva | körülnézés |
-| M · H | hang · súgó |
+| M · H | hang: minden → csak effektek (zene nélkül) → néma · súgó |
 
 Telefonon: lásd [Játék telefonon](mobil.md).
 
