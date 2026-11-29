@@ -8,6 +8,7 @@ import { $, clamp } from './util.js';
 import { toast } from './ui.js';
 import { journalOpen, toggleJournal } from './mischief.js';
 import { guideOpen, toggleGuide } from './guide.js';
+import { settingsOpen, toggleSettings } from './settings.js';
 import { CAM_FWD, CAM_RIGHT } from './player.js';
 
 // ---------------------------------------------------------------- input
@@ -19,6 +20,8 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (e.code === 'KeyN') { toggleJournal(); return; }
   if (journalOpen()) { if (e.code === 'Escape') toggleJournal(false); return; }   // the journal is open: keys don't reach the game
+  if (e.code === 'KeyO') { toggleSettings(); return; }   // the settings: the volumes (settings.js)
+  if (settingsOpen()) { if (e.code === 'Escape') toggleSettings(false); return; }
   if (e.code === 'KeyL') { toggleGuide(); return; }   // the level's description (guide.js)
   if (guideOpen()) { if (e.code === 'Escape') toggleGuide(false); return; }
   keys[e.code] = true;
@@ -40,7 +43,7 @@ window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; }
 export const ZOOM_MIN = 0.3, ZOOM_MAX = 2.6;
 // G.zoomMax: a scene may forbid zooming out past its own framing (part 2: 1 = the overview is the furthest)
 export function zoomBy(f) { G.zoom = clamp(G.zoom * f, ZOOM_MIN, G.zoomMax || ZOOM_MAX); }
-window.addEventListener('wheel', (e) => { if (journalOpen() || guideOpen()) return; zoomBy(Math.pow(1.0015, clamp(e.deltaY, -240, 240))); }, { passive: true });
+window.addEventListener('wheel', (e) => { if (journalOpen() || guideOpen() || settingsOpen()) return; zoomBy(Math.pow(1.0015, clamp(e.deltaY, -240, 240))); }, { passive: true });
 // sound: all → effects only (no music) → none → all (M / the button; remembered – audio.js)
 const MUTE_TITLE = { all: 'Hang: minden (M)', sfx: 'Hang: csak effektek, zene nélkül (M)', none: 'Hang: némítva (M)' };
 function showMute() { const b = $('muteBtn'), m = soundMode(); b.textContent = MUTE_ICON[m]; b.title = MUTE_TITLE[m]; }

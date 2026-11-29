@@ -7,7 +7,7 @@ A játék hangja: pályánkénti aláfestő zene, izgalmas jelenetekben saját j
 ## Röviden
 
 - **Meghallgatás:** `npm run dev` → http://localhost:5173/hangterv.html – minden zene (lejátszás, ütemszámláló), jelenetzene, zenei jelzés, beszédhang, hangeffekt és hangszer egy gombnyomásra; keverő (fő, zene, effekt), térhatás-választó (park, szoba, iskolai folyosó, fürdő), térbeli próba (bal ↔ jobb, közel ↔ távol), a park alapzaja. A kiadott változatban nincs benne (a `vite.config.js` nem építi).
-- **A játékban:** M vagy 🔊 – **minden** → **csak effektek** (zene nélkül, 🔉) → **néma** (🔇); megjegyzi (`petyus.hang`).
+- **A játékban:** M vagy 🔊 – **minden** → **csak effektek** (zene nélkül, 🔉) → **néma** (🔇); megjegyzi (`petyus.hang`). **Beállítások** (⚙️ jobb fent, **O**, a kezdőképernyőn „⚙️ Beállítások”; `src/settings.js`): a zene és az effektek (a beszéddel együtt) hangereje külön csúszkával (0–100 %; alap: zene 40 %, effektek 80 %), a hangmód, alapértékek – megjegyzi (`petyus.hangero`), nyitva a játék áll.
 - **Fájlok:** `src/audio.js` (motor), `src/music.js` (zene), `src/sfx.js` (hangeffektek + katalógus), `hangterv.html` + `src/hangterv.js` (meghallgatás).
 
 ## A hangmotor (`audio.js`)  ✅ kész
@@ -67,3 +67,4 @@ Minden hang „foley” módra rétegezve: test (puffanás, hangmagasság) + tex
 ## Javítandók (felvéve: 2026. 11. 29.)
 
 - [ ] Fülre hangolás a meghallgatás után (hangerők, tempók, egyes effektek).
+- [x] **A zene picit halkabb legyen; beállítás felület a zene és az effektek hangerejére külön.** ✅ A zene alapszintje kb. 3,5 dB-lel halkabb (0,24 → 0,16 a zenebuszon = 40 %). Új ⚙️ Beállítások ablak (O, a kezdőképernyőn is): Zene és Effektek és beszéd csúszka, hangmód (Minden / Zene nélkül / Néma), Alapértékek; a játék megjegyzi.
