@@ -13,8 +13,9 @@ import { EPISODE, G, SERIES, npcs, roller } from './state.js';
 import { say } from './ui.js';
 import { $, R, V3, clamp, dampAngle, lerp, pick, smooth } from './util.js';
 import { groundH } from './world.js';
+import * as sfx from './sfx.js';
 
-const pro = { on: false, t: 0, peds: [], held: [], hum: null, marks: [] };
+export const pro = { on: false, t: 0, peds: [], held: [], hum: null, marks: [] };
 
 // ---------- helpers
 function polyline(pts) {
@@ -85,7 +86,7 @@ function updatePeds(dt) {
     const a = p.a;
     if (p.hit < 0 && Math.hypot(P.x - a.pos.x, P.z - a.pos.z) < 1.5) {
       p.hit = 0; p.side = Math.sign(a.pos.z - P.z) || 1; a.cheer = 0.8;
-      say(a, p.d.line, 1.9, ''); noise(0.35, 700, 0.6, 0.12);   // whoosh
+      say(a, p.d.line, 1.9, ''); sfx.whoosh(0.35, 0.14);   // whoosh
     }
     if (p.hit >= 0) {
       p.hit += dt; a.pos.z = p.d.z + p.side * 0.5 * smooth(Math.min(1, p.hit / 0.25));   // jump aside

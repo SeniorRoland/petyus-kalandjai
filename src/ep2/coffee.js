@@ -18,6 +18,7 @@ import { FY, SOLO, SPOTS, doors, flushToilet, roomAt, toggleDoor, toiletSeat } f
 import { inv, invHooks, itemObj, itemPlace, lockItem, refreshMug } from './inventory.js';
 import { setPantsDown } from './pajama.js';
 import { addLate } from './ep2.js';
+import * as sfx from '../sfx.js';
 
 export const cf = { st: 'wait', t: 0, askT: 12, nagT: 0, rejected: false, witnessed: false, dadSaw: false, growls: 0, growlT: 0, holdT: 0,
   paperAsked: false, paperT: 0, shoved: false, puffT: 0, fartT: 0, wailT: 0, wailI: 0, doorOpened: false, chairA: 0, mugHome: null };
@@ -137,7 +138,7 @@ const wcDoor = () => doors.find((d) => d.pivot && Math.abs(d.x - 4.5) < 0.3 && M
 function setWcDoor(open, slam = false) {
   const d = wcDoor(); if (!d || d.open === open) return;
   toggleDoor(d);
-  soundAt(4.5, 2.4, () => { if (slam) { noise(0.12, 300, 1, 0.45); tone('square', 90, 50, 0.12, 0.12); } else noise(0.15, 1200, 1, 0.2); });
+  soundAt(4.5, 2.4, () => { if (slam) sfx.slam(); else sfx.doorOpen(); });
   if (slam) say(at(4.5, FY + 2.2, 2.5), 'BUMM!', 1.1);
 }
 // ---------------------------------------------------------------- the stink: green puffs drifting out of the WC
@@ -173,7 +174,7 @@ export function coffeeTick(dt) {
     case 'drink': {   // three sips (≈ 4 s): the mug in his right hand
       const k = clamp(Math.min(cf.t * 2, (4.2 - cf.t) * 2), 0, 1);
       poseDrink(k); dad.sync(); mugInHand();
-      if (cf.t > 0.9 && cf.t < 3.6 && Math.floor(cf.t * 1.25) !== Math.floor((cf.t - dt) * 1.25)) { soundAt(dad.pos.x, dad.pos.z, () => { noise(0.35, 700, 1.2, 0.08); tone('sine', 300, 180, 0.2, 0.03, 0.2); }); }
+      if (cf.t > 0.9 && cf.t < 3.6 && Math.floor(cf.t * 1.25) !== Math.floor((cf.t - dt) * 1.25)) { soundAt(dad.pos.x, dad.pos.z, () => { sfx.stomachRumble(); }); }
       if (cf.t > 4.2) {
         const mug = itemObj('mug'); mug.position.copy(cf.mugHome); lockItem('mug', false);
         inv.mug = {}; refreshMug();
@@ -204,7 +205,7 @@ export function coffeeTick(dt) {
       if (cf.t < 0.6) { dad.sitTarget = 0; cf.chairA = 0; cf.walking = false; }
       else if (!cf.walking && dad.sit < 0.15) {
         cf.walking = true; dad.walkTo(TO_WC, 3.4);
-        soundAt(10, 2, () => { tone('square', 120, 60, 0.15, 0.1); noise(0.2, 500, 1, 0.25); });
+        soundAt(10, 2, () => { sfx.thud(1.5); });
       }
       if (cf.t > 0.6) { cf.chairA = Math.min(1.38, cf.chairA + dt * 4); chairTo(cf.chairA); }
       if (dad.path || !cf.walking) { poseBelly(0.8, 0.15); dad.sync(); }
@@ -212,13 +213,13 @@ export function coffeeTick(dt) {
       const wd = wcDoor();
       if (wd && !cf.inWc && Math.hypot(dad.pos.x - wd.x, dad.pos.z - wd.z) < 1.3) setWcDoor(true);
       if (wd && !cf.inWc && dad.pos.z < 1.3 && Math.abs(dad.pos.x - 4.5) < 0.7) { cf.inWc = true; setWcDoor(false, true); }
-      if (Math.hypot(dad.pos.x - 4.5, dad.pos.z - 1.2) < 0.8 && toiletSeat.state !== 1) { toiletSeat.state = 1; soundAt(4.5, 0.5, () => tone('square', 700, 300, 0.06, 0.08)); }
+      if (Math.hypot(dad.pos.x - 4.5, dad.pos.z - 1.2) < 0.8 && toiletSeat.state !== 1) { toiletSeat.state = 1; soundAt(4.5, 0.5, () => sfx.toiletSeat(true)); }
       // Petyus in the way: pushed aside
       const p = G.petike.pos, dx = p.x - dad.pos.x, dz = p.z - dad.pos.z, d = Math.hypot(dx, dz);
       if (dad.path && d < 0.75 && d > 1e-3) {
         const s = Math.sin(dad.heading), c = Math.cos(dad.heading), side = (dx * c - dz * s) >= 0 ? 1 : -1;
         p.x += c * side * 0.55; p.z -= s * side * 0.55; collide(p, 0.22, 0, null);
-        if (!cf.shoved) { cf.shoved = true; say(dad, 'Félre!', 1.4); soundAt(p.x, p.z, () => noise(0.12, 400, 1, 0.2)); }
+        if (!cf.shoved) { cf.shoved = true; say(dad, 'Félre!', 1.4); soundAt(p.x, p.z, () => sfx.shove()); }
       }
       if (cf.walking && !dad.path) {   // there: turn round, sit down, pants down
         dad.walkTo([[WC_SIT.x, WC_SIT.z]], 1.2);
@@ -249,7 +250,7 @@ export function coffeeTick(dt) {
       if (cf.t > 15 && !hasPaper && (cf.paperT -= dt) <= 0) { cf.paperT = 7; cf.paperAsked = true; say(dad, 'PAPÍRT!!', 2); }
       if (cf.paperAsked && hasPaper && !cf.paperThanks) { cf.paperThanks = true; say(dad, 'Köszönöm… végre…', 2.2); }
       if (cf.t > 46) {
-        if (flushToilet()) soundAt(4.5, 0.5, () => { noise(1.7, 700, 0.5, 0.3, 0.1); tone('sine', 260, 110, 1.3, 0.05, 0.2); });
+        if (flushToilet()) soundAt(4.5, 0.5, () => { sfx.flush(); });
         say(at(4.5, FY + 1.1, 0.6), 'HÚÚÚSSS!', 1.5);
         if (!hasPaper) setTimeout(() => say(dad, 'Megoldottam… ne kérdezzétek, hogyan.', 2.6), 1600);
         pantsRings(false); dad.sitTarget = 0; cf.st = 'back'; cf.t = 0;

@@ -26,7 +26,7 @@
 | T | a falak: átlátszó / lesüllyedő |
 | V | belső nézet (FPS) – kattintás után egérrel nézel, Esc: egér vissza |
 | görgő / + − / 0 · egérrel húzva | zoom · körülnézés |
-| N · L · M · H | napló · a pálya leírása (ez) · hang · súgó |
+| N · L · O · M · H | napló · a pálya leírása (ez) · beállítások (hangerő) · hang (minden → zene nélkül → néma) · súgó |
 
 Telefonon: lásd [Játék telefonon](mobil.md).
 

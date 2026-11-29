@@ -28,6 +28,8 @@ import { noise, soundAt, tone } from '../audio.js';
 import { buildFurniture, put, wallView } from './home.js';
 import { getGeometry } from '../voxels.js';
 import { TIMETABLE, WRITERS, boardText, hungaryMap, makeClock, portrait, timesTable, timetable } from './posters.js';
+import * as sfx from '../sfx.js';
+import { stinger } from '../music.js';
 
 const FLOOR = 3.3, TW = 0.25;
 // the main building (only its ground floor is inside the game): x 0 … 36, z −12 … 0; the corridor along its south side
@@ -459,7 +461,7 @@ const TCHAIR = { x: 1.32, z: -9.6 }, SINKS = [28.3, 29.3, 34.5, 35.4], BREAK_SPO
 // the spare chair by the back wall: at its place, or under the clock (at), Petyus standing on it (on)
 export const tchair = { mesh: null, home: new V3(), at: false, on: false, back: false };
 const CHAIR_TOP = 0.46;
-function chairTo(clock) { tchair.at = clock; tchair.mesh.position.set(clock ? CLOCK.x + 0.2 : tchair.home.x, 0, clock ? CLOCK.z : tchair.home.z); soundAt(tchair.mesh.position.x, tchair.mesh.position.z, () => noise(0.35, 500, 0.8, 0.12), 1); }
+function chairTo(clock) { tchair.at = clock; tchair.mesh.position.set(clock ? CLOCK.x + 0.2 : tchair.home.x, 0, clock ? CLOCK.z : tchair.home.z); soundAt(tchair.mesh.position.x, tchair.mesh.position.z, () => sfx.chairDrag(), 1); }
 const lessonEnd = (min) => { const t = min - 8 * 60, n = Math.floor(t / 55); return 8 * 60 + n * 55 + 45; };
 function buildPeople() {
   const T = new Actor(makePerson({ scale: 0.92, shirt: 0x6a4c93, pants: 0x3d405b, hair: 0x8a5a2b, dress: true, glasses: false, hat: false }), 'Tanító néni');
@@ -593,7 +595,7 @@ function makeDoor(cx, wallZ, width, o) {
 }
 function toggleDoor(d) {
   d.open = !d.open; d.col.h = d.open ? -1 : FLOOR;
-  soundAt(d.x, d.z, () => { tone('sine', d.open ? 320 : 220, d.open ? 200 : 140, 0.12, 0.07); if (!d.open) noise(0.08, 400, 1, 0.12, 0.2); }, 1);
+  soundAt(d.x, d.z, () => sfx.door(d.open), 1);
 }
 function updateDoors(dt) {
   for (const d of doors) { d.t = damp(d.t, d.open ? 1 : 0, 6, dt); for (const pv of d.piv) pv.rotation.y = pv.userData.s * d.t * 1.55; }   // (+: swings north for both hinges)
@@ -643,7 +645,7 @@ function updateToilets(dt) {
   school.inGirls = inGirls;
 }
 function flush(t) {
-  soundAt(t.x, t.z, () => { tone('square', 900, 700, 0.05, 0.05); noise(1.7, 700, 0.5, 0.3, 0.1); noise(1.2, 1600, 0.7, 0.12, 0.3); tone('sine', 260, 110, 1.3, 0.05, 0.2); }, 1.4);
+  soundAt(t.x, t.z, () => sfx.flush(), 1.4);
   say({ headWorld: (o) => o.set(t.x, 1.1, t.z + 0.2) }, 'HÚÚÚSSS!', 1.6, '');
   peeFlushed();
 }
@@ -686,7 +688,7 @@ function buildLights() {
   for (const x of [9, 27]) lightAt(x, -1.3, cl, 11);
   for (const l of cl) l.intensity = 6;
 }
-function toggleLight(L) { L.on = !L.on; showLight(L); tone('square', 1200, 900, 0.03, 0.05); }
+function toggleLight(L) { L.on = !L.on; showLight(L); sfx.click(); }
 function showLight(L) {
   for (const l of L.lights) l.intensity = L.on ? L.I : 0;
   for (const f of L.fix) f.material.color.set(L.on ? FIX_ON : FIX_OFF);
@@ -791,7 +793,7 @@ function footballTick(dt) {
     if (Math.abs(B.z - cz) < 1.6 && crowd.goalT <= 0) {   // a goal!
       crowd.goalT = 3; const scorers = crowd.boys.filter((k) => k.play); const sc = pick(scorers);
       if (sc) say(sc.a, pick(['GÓÓÓL!!', 'Benne van!!', 'GÓL! Ez az!']), 1.8);
-      soundAt(B.x, B.z, () => noise(0.6, 900, 0.4, 0.12), 1.2);
+      soundAt(B.x, B.z, () => sfx.kidsGoal(), 1.2);
       setTimeout(() => { B.set((FIELD.x0 + FIELD.x1) / 2, 0.11, cz); v.set(0, 0, 0); }, 1200);
     }
     v.x *= -0.6; B.x = THREE.MathUtils.clamp(B.x, FIELD.x0 + 1.6, FIELD.x1 - 1.6);
@@ -808,7 +810,7 @@ function footballTick(dt) {
         const to = Math.random() < 0.45 || !mates.length ? new V3(goalX, 0, cz + R(-1.5, 1.5)) : pick(mates).a.pos;
         const dx = to.x - B.x, dz = to.z - B.z, d = Math.hypot(dx, dz) || 1, sp = R(5, 9);
         v.set(dx / d * sp, 0, dz / d * sp);
-        soundAt(B.x, B.z, () => tone('triangle', 180, 90, 0.08, 0.12), 1);
+        soundAt(B.x, B.z, () => sfx.kidKick(), 1);
         k.a.kickT = 0;
       } else { k.a.path = [new V3(B.x, 0, B.z)]; k.a.speed = 3.2; }
     } else {   // keep their place, drifting with the play
@@ -839,7 +841,7 @@ function hopscotchTick(dt) {
     }
     const [dx, dz] = HOP_SQ[crowd.hopK];
     g.a.pos.set(HOP.x + dx, 0, HOP.z0 + dz * HOP.step); g.a.heading = g.a.targetHeading = 0; crowd.hopT = 0.42;
-    soundAt(g.a.pos.x, g.a.pos.z, () => tone('sine', 220, 160, 0.05, 0.05), 0.8);
+    soundAt(g.a.pos.x, g.a.pos.z, () => sfx.tap(), 0.8);
   }
   // one foot on a single square, both feet on a pair
   const single = crowd.hopK >= 0 && HOP_SQ[crowd.hopK] && HOP_SQ[crowd.hopK][0] === 0;
@@ -879,7 +881,7 @@ export function schoolStatus(min, wd) {
   return { brk: true, text: `🔔 Szünet · még ${Math.ceil(55 - r)} perc` + (n + 1 < LESSONS ? ` · utána: ${subj(n + 1)}` : '') };
 }
 function sBellRing(x, z) {
-  soundAt(x, z, () => { for (let k = 0; k < 44; k++) { tone('square', 1480, 1470, 0.03, 0.05, k * 0.05); tone('sine', 2960, 2950, 0.03, 0.025, k * 0.05 + 0.025); } }, 2.2);
+  soundAt(x, z, () => sfx.schoolBell(), 2.2);
 }
 function updateSounds(dt, min) {
   const P = G.petike.pos, inn = inside();
@@ -895,13 +897,13 @@ function updateSounds(dt, min) {
   if (school.chatT <= 0) {
     school.chatT = brk ? R(0.08, 0.2) : R(0.3, 0.8);
     const near = inn ? { x: P.x + R(-3, 3), z: P.z + R(-2, 2) } : { x: R(-12, 10), z: R(6, 14) };
-    if (inn || brk) soundAt(near.x, near.z, () => { noise(R(0.08, 0.22), R(700, 1900), 2.2, brk ? 0.05 : 0.018); if (Math.random() < 0.3) tone('triangle', R(380, 620), R(340, 700), 0.12, brk ? 0.03 : 0.01); }, 1);
+    if (inn || brk) soundAt(near.x, near.z, () => sfx.chatter(brk), 1);
     if (brk && !inn && Math.random() < 0.02) { const kids = [...crowd.boys, ...crowd.girls].filter((k) => k.out && k.a.rig.root.visible); if (kids.length) say(pick(kids).a, pick(['Hahó!', 'Passzold ide!', 'Nem ér!', 'Én jövök!', 'Lőj már!']), 1.4); }
   }
   // the chalk squeaks while the teacher writes (in a lesson)
   if (!brk && ck.writing && (school.chalkT -= dt) <= 0) {
     school.chalkT = R(0.8, 2.2);
-    if (Math.hypot(P.x - 1, P.z + 7.3) < 12) soundAt(0.4, -7.3, () => { for (let k = 0; k < 4; k++) tone('sine', R(2600, 3400), R(2800, 3600), 0.07, 0.025, k * 0.12); noise(0.4, 3000, 3, 0.02); }, 1);
+    if (Math.hypot(P.x - 1, P.z + 7.3) < 12) soundAt(0.4, -7.3, () => sfx.chalk(), 1);
   }
 }
 
@@ -949,7 +951,7 @@ export function schoolUse(act) {
   else if (act.clock === 'climb') chairClimb(true);
   else if (act.light) toggleLight(act.light);
   else if (act.door) toggleDoor(act.door);
-  else if (act.toilet) { act.toilet.st = act.toilet.st === 2 ? 1 : 2; tone('sine', 700, 500, 0.05, 0.05); }
+  else if (act.toilet) { act.toilet.st = act.toilet.st === 2 ? 1 : 2; sfx.toiletSeat(act.toilet.st === 2); }
 }
 export function schoolKick(act) {
   if (act && act.clock === 'climb') { chairTo(false); return; }   // the chair back to her desk
@@ -959,7 +961,7 @@ export function schoolKick(act) {
 export function toggleSeat(seating) {
   school.seated = !school.seated;
   Object.assign(seating, { on: school.seated, x: seat.x, z: seat.z, h: -Math.PI / 2, seatH: 0.45, chair: true, base: 0 });
-  tone('sine', school.seated ? 180 : 240, school.seated ? 120 : 300, 0.15, 0.05);
+  sfx.sitDown(school.seated);
   if (school.seated && !school.seatedSaid) { school.seatedSaid = true; setTimeout(() => say(school.teacher, 'Na végre, Petyus! Örülök, hogy megtisztelsz minket.', 2.8), 600); }
 }
 
@@ -972,8 +974,8 @@ function chairDrag() {
 function chairClimb(up) {
   const P = G.petike;
   tchair.on = up;
-  if (up) { P.place(CLOCK.x + 0.2, CLOCK.z, Math.PI / 2); P.pos.y = CHAIR_TOP; soundAt(CLOCK.x, CLOCK.z, () => tone('triangle', 200, 140, 0.1, 0.08), 1); }
-  else { P.place(CLOCK.x - 0.45, CLOCK.z, -Math.PI / 2); P.pos.y = 0; soundAt(CLOCK.x, CLOCK.z, () => noise(0.12, 600, 1, 0.12), 1); }
+  if (up) { P.place(CLOCK.x + 0.2, CLOCK.z, Math.PI / 2); P.pos.y = CHAIR_TOP; soundAt(CLOCK.x, CLOCK.z, () => sfx.chairUp(), 1); }
+  else { P.place(CLOCK.x - 0.45, CLOCK.z, -Math.PI / 2); P.pos.y = 0; soundAt(CLOCK.x, CLOCK.z, () => sfx.chairDown(), 1); }
 }
 // every frame from ep2.js movePetyus: while he stands on the chair he does not walk; a movement key gets him down
 export function schoolStand(dt, moveKey) {
@@ -985,7 +987,7 @@ export function schoolStand(dt, moveKey) {
 }
 function clockPush() {
   ck.climbT = 1.2; G.petike.cheer = 1.0;   // on the chair, the arms up to the clock
-  soundAt(CLOCK.x, CLOCK.z, () => { for (let k = 0; k < 6; k++) tone('square', 2400, 2400, 0.02, 0.03, 0.1 + k * 0.09); }, 1);   // the clock's clicks
+  soundAt(CLOCK.x, CLOCK.z, () => sfx.clockTick(), 1);   // the clock's clicks
   const T = school.teacher, sees = teacherSees();
   if (sees) {   // she is facing the class: caught
     ck.caught = true; ck.off = 0; clocks[0].draw(school.min);
@@ -1031,13 +1033,13 @@ function clockTick(dt, min) {
 // ---------------------------------------------------------------- „Vizes szivacs a széken”
 function spongeUse(what) {
   const m = sponge.mesh;
-  if (what === 'take') { sponge.where = 'hand'; tone('sine', 520, 780, 0.1, 0.05); }
+  if (what === 'take') { sponge.where = 'hand'; sfx.pickup(); }
   else if (what === 'soak') {
     sponge.wet = true; m.material.color.set(0x4e3a26); m.scale.set(1.15, 1.25, 1.15);   // darker, swollen
-    soundAt(G.petike.pos.x, G.petike.pos.z, () => { noise(1.2, 1800, 0.6, 0.08); noise(0.6, 900, 0.8, 0.05, 0.4); }, 1);
+    soundAt(G.petike.pos.x, G.petike.pos.z, () => sfx.rinse(), 1);
     say(G.petike, pick(['Hehe… csuromvizes.', 'Na, ez jól megszívta magát…']), 1.6);
-  } else if (what === 'chair') { sponge.where = 'chair'; m.position.set(TCHAIR.x, 0.48, TCHAIR.z); m.rotation.set(0, 0.3, 0); tone('sine', 600, 420, 0.1, 0.05); if (sponge.wet) soundAt(TCHAIR.x, TCHAIR.z, () => noise(0.25, 700, 1, 0.08), 1); }
-  else if (what === 'board') { sponge.where = 'board'; m.position.copy(sponge.home); m.rotation.set(0, 0, 0); tone('sine', 600, 420, 0.1, 0.05); }
+  } else if (what === 'chair') { sponge.where = 'chair'; m.position.set(TCHAIR.x, 0.48, TCHAIR.z); m.rotation.set(0, 0.3, 0); sfx.putDown(); if (sponge.wet) soundAt(TCHAIR.x, TCHAIR.z, () => sfx.squish(), 1); }
+  else if (what === 'board') { sponge.where = 'board'; m.position.copy(sponge.home); m.rotation.set(0, 0, 0); sfx.putDown(); }
 }
 const _hp = new V3();
 function spongeTick(dt, min) {
@@ -1092,11 +1094,11 @@ function spongeHit(T) {
     return;
   }
   T.sitTarget = 0; T.cheer = 1.2;
-  say(T, 'HŰŰŰŰ!!', 1.6); soundAt(TCHAIR.x, TCHAIR.z, () => { noise(0.4, 600, 0.7, 0.2); tone('sine', 900, 1400, 0.3, 0.1); }, 1);
+  say(T, 'HŰŰŰŰ!!', 1.6); soundAt(TCHAIR.x, TCHAIR.z, () => sfx.hooo()); stinger('reveal');
   for (let k = 0; k < 6; k++) spawnFx(new V3(TCHAIR.x + R(-0.15, 0.15), 0.5, TCHAIR.z + R(-0.15, 0.15)), new V3(R(-0.6, 0.6), R(0.6, 1.4), R(-0.6, 0.6)), 0x6fb7e0, 0.03, 0.8, -6);
   const kids = pupils.filter((k) => k.room === ROOMS3[0] && k.a.rig.root.visible);
   kids.slice(0, 4).forEach((k, i) => setTimeout(() => say(k.a, pick(['HAHAHA!', 'Hihihi!', 'Hahaha, vizes!', 'HAHA!']), 1.4), 500 + i * 300));
-  soundAt(6, -7, () => { for (let k = 0; k < 10; k++) tone('triangle', R(400, 700), R(300, 650), 0.12, 0.03, k * 0.11); }, 1);
+  soundAt(6, -7, () => sfx.giggle(), 1);
   const seen = sponge.seen;
   setTimeout(() => say(T, 'Ki volt ez?! Ki tette a vizes szivacsot a székemre?!', 2.8), 2000);
   if (seen) setTimeout(() => say(T, 'Petyus! Láttalak a folyosón azzal a szivaccsal!', 2.8), 5000);
@@ -1108,6 +1110,8 @@ function spongeHit(T) {
 // ---------------------------------------------------------------- „Béka a fiókban” (r2-beka) and „Hol a szemüvegem?” (r2-szemuveg)
 // carry: what Petyus has in his hand of these two ('frog' | 'glasses' | null – the sponge has its own)
 export const carry = { what: null };
+// the music's cue at school (music.js via ep2.js): sneaking while Petyus is up to something
+export const schoolCue = () => (carry.what || sponge.where === 'hand' || tchair.at || gl.search ? 'sneak' : null);
 export const frog = { mesh: null, where: 'yard', home: new V3(-9.0, 0, 3.3), hopT: 1, hop: null, path: null, out: false, peeked: false, caught: false, done: false };
 export const gl = { mesh: null, face: null, where: 'head', at: new V3(), search: false, t: 0, stage: 0, step: 0, returned: false };
 const GDESK = { x: 1.9, z: -9.25 };   // where she leaves her glasses (her desk)
@@ -1144,7 +1148,7 @@ function frogTick(dt) {
 function frogUse(what) {
   const P = G.petike;
   if (what === 'catch') {
-    if (Math.random() < 0.5) { frog.where = 'hand'; carry.what = 'frog'; frog.hop = null; say(P, 'Megvagy, brekike!', 1.4); tone('sine', 520, 780, 0.1, 0.05); }
+    if (Math.random() < 0.5) { frog.where = 'hand'; carry.what = 'frog'; frog.hop = null; say(P, 'Megvagy, brekike!', 1.4); sfx.pickup(); }
     else { const a = Math.atan2(frog.mesh.position.x - P.pos.x, frog.mesh.position.z - P.pos.z); frogHopTo(frog.mesh.position.x + Math.sin(a) * 1.1, frog.mesh.position.z + Math.cos(a) * 1.1); say(P, pick(['Elugrott!', 'Hé, gyere vissza!']), 1.2); }
   } else if (what === 'drawer') {
     const T2 = ROOMS3[1].teacher;
@@ -1154,7 +1158,7 @@ function frogUse(what) {
       setTimeout(() => say(P, 'Csak… egy béka volt nálam. Már nincs.', 2), 2000);
       return;
     }
-    frog.where = 'drawer'; carry.what = null; frog.mesh.visible = false; soundAt(FDESK.x, FDESK.z, () => { noise(0.15, 800, 1, 0.12); noise(0.12, 600, 1, 0.12, 0.35); }, 1);   // the drawer out and in
+    frog.where = 'drawer'; carry.what = null; frog.mesh.visible = false; soundAt(FDESK.x, FDESK.z, () => sfx.drawerInOut(), 1);   // the drawer out and in
     say(P, 'Hihi… jó lesz neki ott.', 1.4);
   } else if (what === 'free') { frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.5, P.pos.z + 0.4]]; }
 }
@@ -1162,7 +1166,7 @@ function frogUse(what) {
 function frogOut(p) {
   const T2 = p.a; frog.out = true; frog.tt = 0; frog.where = 'loose'; frog.peeked = false;
   frog.mesh.visible = true; frog.mesh.position.set(p.room.x0 + 1.9, 0.78, -9.45); frog.hopY = 0.78;
-  say({ headWorld: (o) => o.set(p.room.x0 + 1.9, 1.3, -9.45) }, 'BREKK!', 1.2); soundAt(p.room.x0 + 1.9, -9.5, () => { tone('square', 140, 90, 0.18, 0.12); tone('square', 120, 80, 0.18, 0.1, 0.25); }, 1);
+  say({ headWorld: (o) => o.set(p.room.x0 + 1.9, 1.3, -9.45) }, 'BREKK!', 1.2); soundAt(p.room.x0 + 1.9, -9.5, () => sfx.frogCroak()); stinger('scare');
   setTimeout(() => { say(T2, 'ÁÁÁ!! Egy BÉKA!!', 1.8); T2.sitTarget = 0; }, 400);
   setTimeout(() => { T2.place(p.room.x0 + 1.9, -9.6, Math.PI / 2); T2.pos.y = 0.78; T2.cheer = 6; }, 900);   // up on the desk
   const kids = pupils.filter((k) => k.room === ROOMS3[1] && k.a.rig.root.visible);
@@ -1187,8 +1191,8 @@ function frogTeacher(p, dt) {   // on the desk until the frog is gone; then down
 // ---- the glasses
 function glassesUse(what) {
   const P = G.petike;
-  if (what === 'take') { gl.where = 'hand'; carry.what = 'glasses'; tone('sine', 520, 780, 0.1, 0.05); }
-  else if (what === 'drop') { gl.where = 'floor'; carry.what = null; gl.at.set(P.pos.x + Math.sin(P.heading) * 0.3, 0, P.pos.z + Math.cos(P.heading) * 0.3); gl.mesh.position.set(gl.at.x, 0.03, gl.at.z); tone('sine', 600, 420, 0.1, 0.05); }
+  if (what === 'take') { gl.where = 'hand'; carry.what = 'glasses'; sfx.pickup(); }
+  else if (what === 'drop') { gl.where = 'floor'; carry.what = null; gl.at.set(P.pos.x + Math.sin(P.heading) * 0.3, 0, P.pos.z + Math.cos(P.heading) * 0.3); gl.mesh.position.set(gl.at.x, 0.03, gl.at.z); sfx.putDown(); }
   else if (what === 'give') {   // back to her: a red point (but no ★★★)
     gl.returned = true; carry.what = null; glassesBack(school.teacher, true);
   }
@@ -1410,7 +1414,7 @@ function playTick(dt, k) {   // a child arrived at its toy: playing
     }
     case 'sand': a.seatH = 0.1; a.sitTarget = 1; a.targetHeading = k.i ? Math.PI : 0; return false;
     case 'climb': { const C2 = PLAY.climb; a.place(C2.x - 1.5 + ((t * 0.4) % 3), C2.z, Math.PI / 2); a.pos.y = 2.06; a.sitTarget = a.sit = 0; a.update(dt); return true; }
-    case 'pong': { const T = PONG[k.T]; a.targetHeading = k.i ? Math.PI : 0; if (k.i === 0) { const pb = play.balls[k.T]; pb.ball.visible = true; pb.t += dt * 0.9; const u = Math.abs(((pb.t % 2) + 2) % 2 - 1); pb.ball.position.set(T.x + Math.sin(pb.t * 3) * 0.3, 0.8 + Math.abs(Math.sin(pb.t * Math.PI * 2)) * 0.3, T.z - 1.3 + u * 2.6); if (Math.floor(pb.t * 2) !== Math.floor((pb.t - dt * 0.9) * 2)) soundAt(T.x, T.z, () => tone('square', 1800, 1700, 0.03, 0.03), 1); } const r = a.rig; r.sh[0].rotation.x = -0.9 + Math.sin(t * 6) * 0.3; return false; }
+    case 'pong': { const T = PONG[k.T]; a.targetHeading = k.i ? Math.PI : 0; if (k.i === 0) { const pb = play.balls[k.T]; pb.ball.visible = true; pb.t += dt * 0.9; const u = Math.abs(((pb.t % 2) + 2) % 2 - 1); pb.ball.position.set(T.x + Math.sin(pb.t * 3) * 0.3, 0.8 + Math.abs(Math.sin(pb.t * Math.PI * 2)) * 0.3, T.z - 1.3 + u * 2.6); if (Math.floor(pb.t * 2) !== Math.floor((pb.t - dt * 0.9) * 2)) soundAt(T.x, T.z, () => sfx.pingpong(), 1); } const r = a.rig; r.sh[0].rotation.x = -0.9 + Math.sin(t * 6) * 0.3; return false; }
     default: {   // shooting hoops: now and then the ball flies (a pose only)
       a.targetHeading = Math.PI / 2; if (Math.sin(t * 1.3) > 0.9) a.cheer = 0.3; return false;
     }
@@ -1525,7 +1529,7 @@ function peTick(dt, lessonNow) {
   if (!pe.on) return;
   for (const k of pe.kids) { if (!k.a.path) { const t = pe.loop[k.i]; k.i = (k.i + 1) % 4; k.a.walkTo([t], 2.6); } k.a.update(dt); }
   const c = pe.coach; const near = pe.kids[0].a.pos; c.targetHeading = Math.atan2(near.x - c.pos.x, near.z - c.pos.z); c.update(dt);
-  if ((pe.whT -= dt) <= 0) { pe.whT = R(6, 12); soundAt(c.pos.x, c.pos.z, () => tone('square', 2900, 2700, 0.35, 0.05), 1); if (Math.random() < 0.5) say(c, pick(['Gyorsabban, gyerekek!', 'Még két kör!', 'Ne gyalogoljatok!', 'Szép volt!']), 1.8); }
+  if ((pe.whT -= dt) <= 0) { pe.whT = R(6, 12); soundAt(c.pos.x, c.pos.z, () => sfx.peWhistle(), 1); if (Math.random() < 0.5) say(c, pick(['Gyorsabban, gyerekek!', 'Még két kör!', 'Ne gyalogoljatok!', 'Szép volt!']), 1.8); }
 }
 
 // (testing: everybody walking in the yard)

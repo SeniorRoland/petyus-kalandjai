@@ -20,7 +20,7 @@ import { INSTANCES, collide, colliders, setGround } from '../world.js';
 import { setPrompt } from '../activities/drinking.js';
 import { Q } from '../quality.js';
 import { FY, SPOTS, roomAt, buildHome, lightPool, ceiling, cutWalls, doors, switches, toggleDoor, toggleSwitch, flushToilet, toggleToiletSeat, toiletSeat, toiletSeatLabel, updateHome, wallView } from './home.js';
-import { noise, sStep, setMasterVol, setOutdoor, soundAt, tone } from '../audio.js';
+import { noise, sStep, setMasterVol, setOutdoor, setSpace, soundAt, tone } from '../audio.js';
 import { buildOutside, placeOutsideProps, setEvening, updateOutside } from './outside.js';
 import { buildAppliances, devices, fx, seating, updateAppliances } from './appliances.js';
 import { buildInventory, cycleItem, holdingController, inv, invAction, invTake, itemObj, pickLabel, pickUp, pickables, selectItem, updateInventory } from './inventory.js';
@@ -29,7 +29,8 @@ import { TOPS, dressClothes, dressPajama } from './pajama.js';
 import { buildWardrobe, dress, dressLoad, dressSave, dressTick, hurryParents, leaveBlock, wardrobeCand, wardrobeLabel, wardrobeUse } from './dressing.js';
 import { buildSister, updateSister } from './sister.js';
 import { canPee, pee, peeFlushed, peeLabel, peeTick, startPee } from './pee.js';
-import { startWakeup, wakeTick, wakeupFocus } from './wakeup.js';
+import { startWakeup, wakeTick, wakeupFocus, wk } from './wakeup.js';
+import { setBaseMusic, setMusicCue } from '../music.js';
 // the school (school.js) is loaded only for the school part of the day: startEp2 → SC
 let SC = null;
 import { starsFor } from '../mischief.js';
@@ -41,6 +42,7 @@ import { doorCorridors, navRoute } from './navgrid.js';
 import { tm, tvBusy, tvTick } from './tvmatch.js';
 import { booReady, gh, ghostBusy, ghostTick, momGhostBusy, sheetLabel, sheetOffer, toggleSheet } from './ghost.js';
 import { karcsiState, karcsiTakeable, pigObj, takeKarcsi } from './karcsi.js';
+import * as sfx from '../sfx.js';
 
 // ---------------------------------------------------------------- unlocking
 export { EP2_STARS, ep2DevStart, ep2HasSave, ep2Unlocked, takeEp2Next } from './meta.js';   // (the start screen's few things: meta.js)
@@ -218,8 +220,8 @@ function startEp2Now(phase) {
   $('hud').innerHTML = '<span class="chip">📅 <span id="e2Date"></span></span> <span class="chip">🕕 <span id="e2Clock"></span></span> <span class="chip" id="e2RoomChip">📍 <span id="e2Room"></span></span> <span class="chip" id="e2Late" style="display:none">⏰ +<span id="e2LateN"></span> perc</span>'
     + (SCHOOL ? '<span class="chip row" id="e2Lesson"></span>' : '');   // at school: the lesson or the break (a line of its own)
   $('help').innerHTML = SCHOOL
-    ? '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>leülés a helyedre (6. b, első pad) · a kapunál: hazaindulás</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>N · L</dt><dd>csibészség-napló · a pálya leírása</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>'
-    : '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>használat: ajtó nyitása / csukása, villany, kopogás' + (EVE ? ', lefekvés (Petyus ágyánál)' : ', indulás (a bejárati ajtónál)') + '</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>E · F</dt><dd>tárgy felvétele · a kiválasztott lerakása / bögre töltése</dd><dt>1–9 · Tab</dt><dd>tárgy kiválasztása</dd><dt>N · L</dt><dd>csibészség-napló · a pálya leírása</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+    ? '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>leülés a helyedre (6. b, első pad) · a kapunál: hazaindulás</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>'
+    : '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>használat: ajtó nyitása / csukása, villany, kopogás' + (EVE ? ', lefekvés (Petyus ágyánál)' : ', indulás (a bejárati ajtónál)') + '</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>E · F</dt><dd>tárgy felvétele · a kiválasztott lerakása / bögre töltése</dd><dt>1–9 · Tab</dt><dd>tárgy kiválasztása</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   for (const id of ['kickBtn', 'runBtn']) { const el = $(id); if (el) el.style.display = id === 'kickBtn' ? 'none' : ''; }
   $('skipBtn').style.display = 'none'; $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
   if (isTouch) $('touch').style.display = 'block';
@@ -483,7 +485,7 @@ function interactHome() {
     if (G.kickPressed && canPee()) startPee();
     else if (G.kickPressed && flushToilet()) {
       peeFlushed();
-      tone('square', 900, 700, 0.05, 0.05); noise(1.7, 700, 0.5, 0.3, 0.1); noise(1.2, 1600, 0.7, 0.12, 0.3); tone('sine', 260, 110, 1.3, 0.05, 0.2); noise(1.8, 2800, 1.2, 0.04, 1.6);
+      sfx.flush();
       say({ headWorld: (o) => o.set(toiletSeat.x, FY + 1.1, toiletSeat.z + 0.2) }, 'HÚÚÚSSS!', 1.6);
     }
   } else if (best && best.cage) {
@@ -534,7 +536,7 @@ const VERBS = [[/felvétele/, 'FELVESZ'], [/kinyitása|megnyitása|felnyitása/,
   [/villany/, 'VILLANY'], [/kopogás/, 'KOPOG'], [/indulás/, 'INDULÁS'], [/Anya, nem/, 'TIPP']];
 function touchVerb(txt) { const m = /^E – (.*?)( · |$)/.exec(txt); if (!m) return 'HASZNÁL'; for (const [re, v] of VERBS) if (re.test(m[1])) return v; return 'HASZNÁL'; }
 // a short click (switch, door handle)
-function sClick() { tone('square', 1400, 900, 0.03, 0.04); }
+function sClick() { sfx.click(); }
 
 // ---------------------------------------------------------------- mum's morning: at the cooktop; now and then to the fridge – she
 // opens it, looks around in it, shuts it and goes back. When Petyus stands in front of the fridge she does not go there: she
@@ -550,7 +552,7 @@ function momRoutine(dt) {
   if (ep2.momAt === 'toFridge' && m.path && petyusAtFridge()) { momJob(); return; }
   if (ep2.momAt === 'toFridge' && !m.path) { ep2.momAt = 'fridge'; ep2.momT = 2.5 + Math.random() * 1.5; fx.fridge.setOpen(true); wheek(); }
   if (ep2.momAt === 'toJob' && !m.path) { ep2.momAt = 'job'; ep2.momT = 3 + Math.random() * 2; }
-  if (ep2.momAt === 'job' && ep2.momJob === 'sink' && Math.random() < dt * 1.5) noise(0.4, 1800, 0.6, 0.03);   // a little water
+  if (ep2.momAt === 'job' && ep2.momJob === 'sink' && Math.random() < dt * 1.5) sfx.tapRun(0.8);   // a little water
   if (ep2.momT > 0 || m.path) {
     if (!m.path && ep2.momAt !== 'fridge') m.targetHeading = ep2.momAt === 'job' ? MOM_JOBS[ep2.momJob].h : Math.PI;   // the counter (north)
     return;
@@ -595,7 +597,7 @@ function updateParents(dt) {
     const cors = parentDoorCors || (parentDoorCors = doorCorridors(doors));
     for (const a of [G.petya, G.angi]) {
       const door = a.path && cors.find((r) => crossesSoon(a, r));
-      if (door && !door.d.open) { toggleDoor(door.d); soundAt(door.d.x, door.d.z, () => noise(0.12, 1200, 1, 0.15)); }
+      if (door && !door.d.open) { toggleDoor(door.d); soundAt(door.d.x, door.d.z, () => sfx.doorOpen()); }
       a.tuck = damp(a.tuck || 0, door ? 1 : 0, 6, dt);
     }
   }
@@ -639,8 +641,19 @@ function updateParents(dt) {
 }
 
 // ---------------------------------------------------------------- the step
+// the music and the place's sound (music.js, audio.js): the part of the day's own theme, a scene's music over it
+// (the opening film, a chase, the penalty, sneaking), and the reverb of where Petyus is (a room, the bathroom, the school's corridor, outside)
+const BASE = { morning: 'home', school: 'school', evening: 'evening' };
+function ep2Sound() {
+  if (G.mode !== 'intro' && G.mode !== 'play') return;
+  setBaseMusic(BASE[ep2.phase]);
+  setMusicCue(wk.on ? 'film' : ep2.phase === 'school' ? SC.schoolCue() : dadChasing() || cf.st === 'rush' ? 'chase' : tm.st === 'penalty' ? 'tension' : gh.sheet || kh.phase === 'search' ? 'sneak' : null);
+  if (ep2.phase === 'school') { const r = ep2.room || ''; setSpace(/udvar|utca/i.test(r) ? 'park' : /WC/.test(r) ? 'bath' : 'hall'); }
+  else { const r = roomAt(G.petike.pos.x, G.petike.pos.z); setSpace(!r || r.floor === 'balcony' ? 'park' : r.id === 'furdo' || r.id === 'wc' ? 'bath' : 'room'); }
+}
 export function stepEp2(dt) {
   G.clockT += dt;
+  ep2Sound();
   if ((ep2.fitT = (ep2.fitT || 0) - dt) <= 0) { ep2.fitT = 0.5; fitHud(); }   // (buttons come and go: the HUD keeps clear of them)
   door.knockT -= dt;
   if (G.mode === 'play' && ep2.phase === 'school') {   // the school (school.js): walking about, the gate home

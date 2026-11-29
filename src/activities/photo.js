@@ -20,6 +20,7 @@ import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
 import { nap } from './nap.js';
 import { pig } from './pigeons.js';
+import * as sfx from '../sfx.js';
 
 // the family stands on the south path by the fountain, facing south (the camera sees them from the south-east, nothing
 // tall in between); Angi a few steps in front on the path
@@ -122,7 +123,7 @@ function readPose() {
   G.kickPressed = G.kickReleased = false; G.qPressed = false;
   const fresh = (jump || face) && !ph.held;
   ph.held = jump || face;
-  if (fresh && ph.poseT > POSE_LEN + 0.15) { ph.pose = jump ? 'jump' : 'face'; ph.poseT = 0; if (ph.pose === 'jump') tone('sine', 300, 520, 0.12, 0.05); }
+  if (fresh && ph.poseT > POSE_LEN + 0.15) { ph.pose = jump ? 'jump' : 'face'; ph.poseT = 0; if (ph.pose === 'jump') sfx.boing(); }
 }
 const posing = () => ph.poseT > 0.05 && ph.poseT < POSE_LEN;
 export function updatePhoto(dt) {
@@ -135,9 +136,9 @@ export function updatePhoto(dt) {
   if (ph.step === 'smile' && ph.t >= 0) { say(G.angi, pick(SMILE), 1.6); ph.step = '3'; ph.t = -1.3; }
   else if (['3', '2', '1'].includes(ph.step) && ph.t >= 0) {
     if (posing() && !ph.holding) {   // caught clowning before the click
-      ph.restarts++; say(G.angi, pick(NOTICE), 1.6); ph.step = '3'; ph.t = -1.6; tone('square', 220, 180, 0.12, 0.04);
+      ph.restarts++; say(G.angi, pick(NOTICE), 1.6); ph.step = '3'; ph.t = -1.6; sfx.scold();
     } else {
-      bigText(ph.step, 0.55); tone('sine', 660, 660, 0.08, 0.06);
+      bigText(ph.step, 0.55); sfx.camBeep();
       ph.step = ph.step === '3' ? '2' : ph.step === '2' ? '1' : 'click';
       ph.t = ph.step === 'click' ? -R(0.55, 1.15) : -R(0.7, 0.95);
     }
@@ -166,7 +167,7 @@ function click() {
   const bomb = posing() || ph.holding, withBird = ph.holding;
   // flash + shutter
   const el = $('filmDip'); el.style.background = '#fff'; el.classList.add('on'); setTimeout(() => { el.classList.remove('on'); setTimeout(() => { el.style.background = ''; }, 200); }, 90);
-  noise(0.05, 3000, 1, 0.25); noise(0.07, 1500, 1, 0.18, 0.08);
+  sfx.shutter();
   bigText('KATT!', 0.7);
   // dad, always: blinks or sneezes
   const sneeze = rand() < 0.45;

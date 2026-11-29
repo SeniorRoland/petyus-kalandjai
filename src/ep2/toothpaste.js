@@ -21,6 +21,7 @@ import { brushCup, cosmeticBottle, perfume, smallJar } from './food.js';
 import { carrying, itemPlace, lockItem, moveItem } from './inventory.js';
 import { mergeStatic } from '../world.js';
 import { PAJAMAS } from './pajama.js';
+import * as sfx from '../sfx.js';
 
 const T_MOM = 20 * 60 + 45, T_DAD = 21 * 60 + 30;   // when they brush their teeth (ep2.min)
 const SINK = { x: 2.78, z: 1.05, h: Math.PI / 2 };   // in front of the basin (it is on the bathroom's east wall; a step back: the hands clear the vanity's corner)
@@ -52,7 +53,7 @@ export function buildBath() {
   const st = { open: false, t: 0 };
   bath.cabinetOpen = () => st.open && st.t > 0.6;
   devices.push({ aim: new V3(3.5, 1.37, 0.42), size: 0.25, x: 3.2, z: 0.42, r: 0.5, label: () => (st.open ? 'E – anya szekrényének becsukása' : 'E – anya szekrényének kinyitása'),
-    use: () => { st.open = !st.open; tone('sine', st.open ? 520 : 380, st.open ? 420 : 300, 0.08, 0.05); if (!st.open) noise(0.06, 900, 1, 0.1); },
+    use: () => { st.open = !st.open; sfx.cabinet(st.open); },
     update: (dt) => { st.t = damp(st.t, st.open ? 1 : 0, 7, dt); pv.rotation.y = -st.t * 1.8; } });
   // the shelf: a board on two brackets, four cups with brushes (dad blue, mum pink, Petyus green, the sister purple) and the toothpaste
   const sh = new THREE.Group(); sh.position.set(3.6, 1.15, 1.68); sh.rotation.y = W; homeRoot.add(sh);
@@ -78,12 +79,12 @@ export function buildBath() {
       const P = G.petike;
       if (Math.hypot(P.pos.x - kid.x, P.pos.z - kid.z) > 0.15) { kid.on = false; return; }   // he walked away: stops
       kid.t += dt; brushPose(P, Math.min(1, kid.t * 3));
-      if (Math.random() < dt * 4) soundAt(P.pos.x, P.pos.z, () => noise(0.12, 3500, 1.5, 0.04));
+      if (Math.random() < dt * 4) soundAt(P.pos.x, P.pos.z, () => sfx.brush());
       if (kid.what === 'chili' && kid.t > 2.5 && kid.t - dt <= 2.5) say(P, 'ÁÁÁ! Ez CSÍP!! Vizet!!', 2);
       if (kid.what === 'heelcream' && kid.t > 2.5 && kid.t - dt <= 2.5) say(P, 'Fúúúj! Ez sarokkrém!', 2);
-      if (kid.what !== 'toothpaste' && kid.t > 3) { kid.on = false; soundAt(P.pos.x, P.pos.z, () => noise(0.25, 900, 0.8, 0.12)); return; }
+      if (kid.what !== 'toothpaste' && kid.t > 3) { kid.on = false; soundAt(P.pos.x, P.pos.z, () => sfx.spit()); return; }
       if (kid.t > 1.2 && kid.t - dt <= 1.2) say(head(P), '♪ hmm-hmm ♪', 1.4);
-      if (kid.t > 6) { kid.on = false; soundAt(P.pos.x, P.pos.z, () => noise(0.25, 900, 0.8, 0.12)); say(P, pick(['Kész! Ragyog!', 'Tiszta fogak!']), 1.6); }
+      if (kid.t > 6) { kid.on = false; soundAt(P.pos.x, P.pos.z, () => sfx.spit()); say(P, pick(['Kész! Ragyog!', 'Tiszta fogak!']), 1.6); }
     } });
   // (performance: the fixed parts – the cabinet's body and its things, the shelf with the cups – one draw call each, no shadows)
   for (const g of [cab, sh]) g.traverse((o) => { if (o.isMesh) o.castShadow = false; });
@@ -196,7 +197,7 @@ export function toothTick(dt, min, busy = () => false) {
     case 'go':
       if (!a.path) {
         a.targetHeading = SINK.h; tp.st = 'reach'; tp.t = 0;
-        const sw = bathSwitch(); if (sw && !sw.on) { toggleSwitch(sw); tp.lit = true; tone('square', 1200, 900, 0.03, 0.05); }
+        const sw = bathSwitch(); if (sw && !sw.on) { toggleSwitch(sw); tp.lit = true; sfx.click(); }
         tp.what = ['toothpaste', 'heelcream', 'facemask', 'chili'].find((id) => itemPlace(id) === 'paste') || null;
         if (tp.what) lockItem(tp.what, true);
       }
@@ -219,9 +220,9 @@ export function toothTick(dt, min, busy = () => false) {
     }
     case 'brush':   // an ordinary brushing: ≈ 6 s, humming, then spitting
       brushPose(a, Math.min(1, tp.t * 3));
-      if (Math.random() < dt * 4) soundAt(a.pos.x, a.pos.z, () => noise(0.12, 3500, 1.5, 0.04));
+      if (Math.random() < dt * 4) soundAt(a.pos.x, a.pos.z, () => sfx.brush());
       if (tp.t > 1 && tp.t - dt <= 1) say(head(a), '♪ hmm-hmm ♪', 1.6);
-      if (tp.t > 6.5) { soundAt(a.pos.x, a.pos.z, () => noise(0.25, 900, 0.8, 0.12)); lightOff(); finish(); }
+      if (tp.t > 6.5) { soundAt(a.pos.x, a.pos.z, () => sfx.spit()); lightOff(); finish(); }
       break;
     case 'wait':
       if (tp.t > tp.after) { lightOff(); finish(); }
@@ -240,24 +241,24 @@ export function toothTick(dt, min, busy = () => false) {
     // ------------------------------------------------ mum and the heel cream
     case 'brushGag':
       if (tp.t < 4) brushPose(a, Math.min(1, tp.t * 3)); else gagPose(a);
-      if (tp.t < 4 && Math.random() < dt * 4) soundAt(a.pos.x, a.pos.z, () => noise(0.12, 3500, 1.5, 0.04));
+      if (tp.t < 4 && Math.random() < dt * 4) soundAt(a.pos.x, a.pos.z, () => sfx.brush());
       if (tp.t > 1 && tp.t - dt <= 1) say(head(a), '♪ hmm-hmm-hmm ♪', 1.6);
       if (tp.t > 3 && tp.t - dt <= 3) say(a, 'Hmm… ez valahogy…', 1.6);
-      if (tp.t > 4.6) { say(a, 'ŐŐŐKH!!', 1.6); soundAt(a.pos.x, a.pos.z, () => { noise(0.4, 300, 0.7, 0.3); tone('sawtooth', 160, 90, 0.35, 0.08); }); lightOff(); tp.lineT = 1.4; runPlan(true); }
+      if (tp.t > 4.6) { say(a, 'ŐŐŐKH!!', 1.6); soundAt(a.pos.x, a.pos.z, () => sfx.gag()); lightOff(); tp.lineT = 1.4; runPlan(true); }
       break;
     // ------------------------------------------------ dad and the chili cream
     case 'brushHot':
       brushPose(a, Math.min(1, tp.t * 3) * (tp.t < 4.5 ? 1 : 0.3));
-      if (tp.t < 4 && Math.random() < dt * 5) soundAt(a.pos.x, a.pos.z, () => noise(0.12, 3000, 1.5, 0.05));
+      if (tp.t < 4 && Math.random() < dt * 5) soundAt(a.pos.x, a.pos.z, () => sfx.brush());
       if (tp.t > 1.2 && tp.t - dt <= 1.2) say(a, 'Brrr, de friss…', 1.8);
       if (tp.t > 4) tp.red = Math.min(1, (tp.t - 4) / 2.2);
       if (tp.t > 4.2 && tp.t - dt <= 4.2) say(a, 'Hmm…?', 1.2);
       if (tp.t > 5.6 && tp.t - dt <= 5.6) say(a, 'MI EZ?! ÉÉÉG!!', 1.6);
-      if (tp.t > 6.6) { soundAt(a.pos.x, a.pos.z, () => tone('sawtooth', 300, 700, 0.4, 0.1)); lightOff(); tp.lineT = 0.8; runPlan(false); }
+      if (tp.t > 6.6) { soundAt(a.pos.x, a.pos.z, () => sfx.hot()); lightOff(); tp.lineT = 0.8; runPlan(false); }
       break;
     case 'run': case 'toTap':
       if (mom) gagPose(a);
-      if ((tp.lineT -= dt) <= 0) { tp.lineT = 1.3 + Math.random() * 0.6; say(a, pick(mom ? GAG : HOT), 1.2); if (mom) soundAt(a.pos.x, a.pos.z, () => noise(0.3, 350, 0.7, 0.2)); }
+      if ((tp.lineT -= dt) <= 0) { tp.lineT = 1.3 + Math.random() * 0.6; say(a, pick(mom ? GAG : HOT), 1.2); if (mom) soundAt(a.pos.x, a.pos.z, () => sfx.gagSmall()); }
       if (!a.path) {
         if (tp.st === 'toTap') { tp.st = 'drink'; tp.t = 0; a.targetHeading = TAP.h; if (fx.sinkTap) fx.sinkTap.on = true; }
         else nextLeg();
@@ -265,11 +266,11 @@ export function toothTick(dt, min, busy = () => false) {
       break;
     case 'drink':   // ≈ 3 s at the tap, gulping
       drinkPose(a, Math.min(1, tp.t * 3));
-      if (Math.floor(tp.t * 2.2) !== Math.floor((tp.t - dt) * 2.2)) soundAt(a.pos.x, a.pos.z, () => tone('sine', 320, 160, 0.14, 0.06));
+      if (Math.floor(tp.t * 2.2) !== Math.floor((tp.t - dt) * 2.2)) soundAt(a.pos.x, a.pos.z, () => sfx.pant());
       if (tp.t > 3.2) {
         tp.drinks++; if (fx.sinkTap) fx.sinkTap.on = false;
         say(a, mom ? pick(['PFUJ!! Még mindig érzem!', 'Bleh… pfuj…']) : pick(['Még mindig ÉG!! #@&%!', 'Ez nem elég!! VIZET!!']), 1.8);
-        soundAt(a.pos.x, a.pos.z, () => noise(0.25, 900, 0.8, 0.12));
+        soundAt(a.pos.x, a.pos.z, () => sfx.spit());
         nextLeg();
       }
       break;
@@ -278,7 +279,7 @@ export function toothTick(dt, min, busy = () => false) {
       if (tp.t > 3 && tp.t - dt <= 3) say(a, 'PETYA!! Te tetted a fogkrém helyére?!', 2.6);
       if (tp.t > 5.6 && tp.t - dt <= 5.6) say(G.petya, 'Én?! Hozzá se nyúltam!', 2.2);
       if (tp.t > 7.8) {
-        say({ headWorld: (o) => o.set(G.petike.pos.x, FY + 1.45, G.petike.pos.z) }, '♪ fütyül ♪', 2); [784, 880, 988, 880, 784].forEach((f, i) => tone('sine', f, f, 0.16, 0.04, i * 0.18));
+        say({ headWorld: (o) => o.set(G.petike.pos.x, FY + 1.45, G.petike.pos.z) }, '♪ fütyül ♪', 2); sfx.whistleTune();
         lockItem('heelcream', false); moveItem('heelcream', 'cabinet'); tp.what = null; victim('angi'); finish();
       }
       break;

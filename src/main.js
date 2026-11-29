@@ -12,7 +12,10 @@ import { ftn } from './activities/fountain.js';
 import { jug, jugPress } from './activities/juggle.js';
 import { Actor, updateFx } from './actors.js';
 import { updateAmbience } from './ambience.js';
-import { audioWaiting, initAudio } from './audio.js';
+import { audioWaiting, initAudio, setListener, setSpace } from './audio.js';
+import { setBaseMusic, setMusicCue } from './music.js';
+import { pro } from './prologue.js';
+import { pig } from './activities/pigeons.js';
 import { makeBall, updateBall } from './ball.js';
 import { updateCamera } from './camera.js';
 import { cine, tickCine } from './cine.js';
@@ -56,6 +59,7 @@ import './camera.js';
 import './ambience.js';
 import { initMischief } from './mischief.js';
 import { initGuide } from './guide.js';
+import { initSettings } from './settings.js';
 import { MOBILE, watchFrame } from './quality.js';
 import { updateTouchUI } from './touchui.js';
 import { IS_TOUCH } from './util.js';
@@ -104,14 +108,25 @@ function step(dt) {
   if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
   if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
   updateAmbience(dt);
+  parkMusic();
+}
+// the park's music (music.js): its own theme, and the scenes' music over it – the opening film, a chase, a race, sneaking, the mini games
+const CUE = { catScared: 'chase', catChased: 'chase', caught: 'chase', chased: 'chase', race: 'race', sled: 'race', hide: 'sneak', tower: 'sneak',
+  squirt: 'game', fish: 'game', photo: 'game', balloon: 'game', juggle: 'game', coach: 'game' };
+function parkMusic() {
+  if (G.mode !== 'intro' && G.mode !== 'play') return;
+  setBaseMusic('park'); setSpace('park');
+  setMusicCue(pro.on ? 'film' : CUE[G.pstate] || (pig.active && !pig.done ? 'game' : null));
 }
 
 // ---------------------------------------------------------------- boot
 async function boot() {
+  setListener(camTarget);   // the sounds are placed (panned, faded) round the point the camera looks at
   if (MOBILE) document.body.classList.add('mobile');   // quality.js: phone / tablet
   buildEpisodeMenu(); showVersion(); setupInstall(); setupBackToMenu(); setupTurnButtons();   // the 12 monthly episodes on the start screen (August playable once loaded) + the version
   initMischief();       // stars, ⭐ totals, the mischief journal
   initGuide();          // the levels' descriptions (📖, L)
+  initSettings();       // the settings: the music's and the effects' volume (⚙️, O)
   buildWorld();
   buildClouds({ x0: GX0, z0: GZ0, x1: GX1, z1: GZ1 });   // clouds over the park (part 2 swaps them: startEp2, buildSchool)
   makeBall();

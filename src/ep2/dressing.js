@@ -9,6 +9,7 @@ import { say } from '../ui.js';
 import { R, damp, dampAngle, pick } from '../util.js';
 import { homeRoot } from './home.js';
 import { TOPS, dressClothes, setPantsDown } from './pajama.js';
+import * as sfx from '../sfx.js';
 
 // Petyus's wardrobe: put('wardrobe', 14.3, 3.88, P) – its doors face north, the front at z 3.58
 const WR = { x: 14.3, z: 3.58, stand: { x: 14.3, z: 3.12 } };
@@ -57,7 +58,7 @@ export function buildWardrobe() {
   }
   dress.inside = { visible: true };
 }
-function setOpen(v) { if (dress.open === v) return; dress.open = v; tone('sine', v ? 300 : 220, v ? 200 : 140, 0.12, 0.08); noise(0.15, 500, 1, 0.06); }
+function setOpen(v) { if (dress.open === v) return; dress.open = v; sfx.cabinet(v); }
 
 // the interaction (ep2.js interactHome): a candidate in front of the wardrobe
 export function wardrobeCand(p) { return { o: { wardrobe: true }, r: Math.hypot(p.x - WR.stand.x, p.z - WR.stand.z), reach: 0.75, aim: new THREE.Vector3(WR.x, 1.2, WR.z), size: 0.45 }; }
@@ -91,7 +92,7 @@ window.addEventListener('keydown', (e) => {
 function choose(k) {
   closeChooser();
   dress.pending = k; dress.changeT = 0;   // the change itself: dressTick (a quick spin behind the open doors)
-  soundAt(G.petike.pos.x, G.petike.pos.z, () => { noise(0.5, 1400, 0.5, 0.08); noise(0.4, 700, 0.7, 0.06, 0.35); }, 1);
+  soundAt(G.petike.pos.x, G.petike.pos.z, () => { sfx.cloth(); }, 1);
 }
 
 // ---------------------------------------------------------------- every frame (ep2.js): Petyus changing, the doors, the parents
@@ -139,7 +140,7 @@ export function dressTick(dt, ready, busy) {
     if (!dress.dadGo && P.sit < 0.1) { dress.dadGo = true; P.walkTo([[9.85, 3.4], [9.85, 5.0], SPOT.dadChange], 2.4); }   // (up from his chair first)
     if (!dress.dadGo || P.path || M.path || dress.pT < 1) return true;
     dress.parents = 'change'; dress.pT = 0;
-    soundAt(7.9, 6.6, () => { noise(1.6, 1200, 0.5, 0.07); noise(1.2, 600, 0.6, 0.05, 0.6); }, 1.2);
+    soundAt(7.9, 6.6, () => { sfx.cloth(true); }, 1.2);
   } else if (dress.parents === 'change') {   // rummaging in the cupboard, pulling things on
     for (const a2 of [P, M]) {
       a2.heading = dampAngle(a2.heading, -Math.PI / 2, 8, dt); a2.animate(dt, false, 0);

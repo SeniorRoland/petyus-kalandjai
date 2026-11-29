@@ -12,6 +12,7 @@ import { bigText, say } from '../ui.js';
 import { $, R, V3, dampAngle, pick } from '../util.js';
 import { FY, doors, homeRoot, toggleDoor } from './home.js';
 import { getUp, layDown, makeBed, makeBlanket, removeBed, updateBed } from './sleep.js';
+import * as sfx from '../sfx.js';
 
 const SKIP = { skip: true };
 export const wk = { occ: new V3(), on: false, skip: false, waits: [], beds: [], focus: new V3(12.6, 0, 5.4), snoreT: 0, snoring: false, alarm: 0, clock: null, balloon: null, saved: null, done: null, tasks: [] };
@@ -70,7 +71,7 @@ function ringTick(dt) {
   wk.alarm += dt;
   const on = Math.floor(wk.alarm * 4) % 2 === 0;
   wk.clock.face.visible = on; wk.clock.glow.intensity = on ? 1.2 : 0.2; wk.clock.g.rotation.z = Math.sin(wk.alarm * 60) * 0.06;   // it rattles
-  if (Math.floor(wk.alarm * 8) !== Math.floor((wk.alarm - dt) * 8)) soundAt(13.86, 4.64, () => { tone('square', 2350, 2350, 0.08, 0.16); tone('square', 1760, 1760, 0.08, 0.1); }, 2.2);
+  if (Math.floor(wk.alarm * 8) !== Math.floor((wk.alarm - dt) * 8)) soundAt(13.86, 4.64, () => sfx.alarm(), 2.2);
 }
 
 // ---------- the balloon in dad's hand
@@ -124,7 +125,7 @@ async function run() {
   wk.mom.rollTo = 0; wk.mom.sitSpd = 4; wk.mom.sitTo = 1;
   await W(0.7);
   wk.alarm = 0; wk.mom.arms = (r) => { r.sh[0].rotation.set(-1.4, 0, 0); };
-  tone('square', 300, 200, 0.06, 0.1); await W(0.4); wk.mom.arms = null;
+  sfx.click(); sfx.thud(0.5); await W(0.4); wk.mom.arms = null;
   say(A, 'Petya! Mit kiabálsz itt hajnalban?!', 2.4);
   await W(1.2); wk.dad.arms = null;
   await W(1.3);
@@ -164,7 +165,7 @@ async function run() {
   await W(1.4);
   makeBalloon();
   wk.armUp = 0.7;
-  for (let i = 0; i < 3; i++) { soundAt(P.pos.x, P.pos.z, () => noise(0.45, 500, 0.6, 0.12), 1.2); say({ headWorld: (v) => P.headWorld(v) }, 'pfff…', 0.6, ''); await W(0.6); wk.balloon.size = 0.07 + (i + 1) * 0.055; }
+  for (let i = 0; i < 3; i++) { soundAt(P.pos.x, P.pos.z, () => sfx.deflate(), 1.2); say({ headWorld: (v) => P.headWorld(v) }, 'pfff…', 0.6, ''); await W(0.6); wk.balloon.size = 0.07 + (i + 1) * 0.055; }
   await W(0.6);
   say(P, 'Hehe…', 1.2);
   wk.lean = 0.6; wk.armUp = 1.15; wk.balloon.hand = 1;   // leaning over the bed: the balloon right by Petyus's head
@@ -198,7 +199,7 @@ function pop() {
   const p = b.mesh.position.clone();
   scene.remove(b.mesh, b.knot); wk.balloon = null;
   for (let i = 0; i < 18; i++) spawnFx(p.clone(), new V3(R(-2, 2), R(0.5, 2.5), R(-2, 2)), pick([0xe63946, 0xb02030]), 0.035, 0.7, 9.8);
-  noise(0.3, 1800, 0.4, 0.9); noise(0.15, 300, 0.8, 0.6); tone('square', 160, 60, 0.15, 0.2);
+  sfx.bigPop();
   bigText('PUKK!!', 1.2); shake(0.3);
 }
 

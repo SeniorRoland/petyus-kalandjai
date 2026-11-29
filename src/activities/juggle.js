@@ -9,6 +9,7 @@ import { $, R, V3, clamp, lerp, pick, rand } from '../util.js';
 import { setPrompt } from './drinking.js';
 import { coachFail, coachKid, coachTouch } from './coach.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 // ---------- juggling (dekázás): Q next to the ball, then a quick-time event per touch
 // The ball flies between "contacts" (left foot / right foot / head). On each flight the key to press is shown with a ring
@@ -69,7 +70,7 @@ function jugTouch() {
   // the ball meets foot / head: count it, then the next flight
   jug.n++; $('jCount').textContent = jug.n;
   jug.kickT = 0; jug.kickPart = jug.next;
-  if (jug.next === 'U') tone('sine', 260, 180, 0.08, 0.25); else sKick(0.08);
+  if (jug.next === 'U') sfx.header(); else sKick(0.08);
   const n = jug.n;
   if (jug.dad) coachTouch(n);
   else if (G.petyaMode === 'bench') {

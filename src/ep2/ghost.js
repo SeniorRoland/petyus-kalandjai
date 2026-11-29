@@ -15,6 +15,8 @@ import { setPrompt } from '../activities/drinking.js';
 import { lerp, pick } from '../util.js';
 import { FY, SPOTS, doors, homeRoot, switches, toggleDoor, toggleSwitch } from './home.js';
 import { rubbishBag } from './food.js';
+import * as sfx from '../sfx.js';
+import { stinger } from '../music.js';
 
 const T_OUT = 21 * 60, OUT_S = 18;                    // when he goes out; how long he is outside (real seconds)
 const DOOR_IN = { x: 0.4, z: 3.32 };                  // just inside the front door (the hallway's west wall)
@@ -48,7 +50,7 @@ export function toggleSheet() {
   G.petike.rig.root.traverse((o) => { if (o.isMesh && !sheet.children.includes(o)) o.visible = !gh.sheet; });
   if (gh.sheet) { G.petike.rig.root.add(sheet); say(G.petike, 'Húúúú… én vagyok a lakás szelleme…', 2.2); }
   else sheet.removeFromParent();
-  noise(0.3, 2500, 0.6, 0.06);
+  sfx.cloth();
 }
 
 // ---------------------------------------------------------------- poses
@@ -74,13 +76,13 @@ export function ghostTick(dt, min, dadFree) {
       carryBag(d);
       if (gh.walking && !d.path) {   // out through the front door
         gh.walking = false; d.rig.root.visible = false; bag.visible = false; gh.st = 'out'; gh.t = 0;
-        soundAt(0, 3.3, () => { noise(0.15, 900, 1, 0.25); tone('square', 120, 80, 0.12, 0.1, 0.1); });
+        soundAt(0, 3.3, () => sfx.doorClose(1.3));
       }
       break;
     case 'out':
       if (gh.t > OUT_S) {   // back in
         d.rig.root.visible = true; d.place(DOOR_IN.x, DOOR_IN.z, Math.PI / 2); d.pos.y = FY;
-        soundAt(0, 3.3, () => { noise(0.15, 900, 1, 0.25); tone('square', 120, 80, 0.12, 0.1, 0.1); });
+        soundAt(0, 3.3, () => sfx.doorClose(1.3));
         say(d, 'Brrr, hűvös van kint…', 1.8);
         gh.st = 'in'; gh.t = 0; const s = SPOTS.dadChair; go(d, s.x - 0.4, s.z, 1.0);
       }
@@ -91,7 +93,7 @@ export function ghostTick(dt, min, dadFree) {
         if (G.kickPressed) {
           const sw = hallSwitch(); gh.dark = !(sw && sw.on); gh.scared = true; gh.st = 'scared'; gh.t = 0; d.path = null;
           d.targetHeading = Math.atan2(P.pos.x - d.pos.x, P.pos.z - d.pos.z);
-          say(P, 'BÚÚÚÚ!!', 1.6); soundAt(P.pos.x, P.pos.z, () => { noise(0.5, 300, 0.6, 0.25); tone('sawtooth', 110, 70, 0.5, 0.1); });
+          say(P, 'BÚÚÚÚ!!', 1.6); soundAt(P.pos.x, P.pos.z, () => sfx.boo()); stinger(gh.dark ? 'scare' : 'reveal');
           if (gh.dark) setTimeout(() => say(d, 'ÁÁÁÁ!! MEGADOM MAGAM! MEGADOM MAGAM!!', 2.8), 500);
           else { setTimeout(() => say(d, 'ÁÁÁ! …', 1.2), 400); setTimeout(() => say(d, 'Petyus?! Mit csinálsz te lepedőben?!', 2.6), 1800); }
           gh.momGo = true; setTimeout(() => { go(G.angi, 3.6, 3.3, 1.7); say(G.angi, 'Mi történt?!', 1.6); }, 1200);
@@ -106,7 +108,7 @@ export function ghostTick(dt, min, dadFree) {
       const m = G.angi;
       if (!gh.momThere && gh.t > 1.3 && !m.path) {   // mum is there: the light on, and what does she see?
         gh.momThere = true; gh.t2 = 0;
-        const sw = hallSwitch(); if (sw && !sw.on) { toggleSwitch(sw); tone('square', 1200, 900, 0.03, 0.05); }
+        const sw = hallSwitch(); if (sw && !sw.on) { toggleSwitch(sw); sfx.click(); }
         gh.alibi = gh.dark && !gh.sheet && Math.hypot(P.pos.x - BED.x, P.pos.z - BED.z) < 1.3;
         if (gh.alibi) {
           say(m, 'Petya! Mit kiabálsz? Felébreszted a gyereket! Már lefeküdt!', 3);

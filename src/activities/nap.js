@@ -15,6 +15,7 @@ import { $, R, V3, clamp, dampAngle, pick, rand } from '../util.js';
 import { partMesh } from '../world.js';
 import { setPrompt } from './drinking.js';
 import { runSeq } from './fountain.js';
+import * as sfx from '../sfx.js';
 
 export const DOZE_AFTER = 30;   // s of quiet on the bench before dad nods off
 const WAKE_AFTER = 80;          // …and he wakes up on his own after this long
@@ -114,7 +115,7 @@ function addItem() {
   }
   mesh.position.y = nap.items.reduce((s, x) => s + x.h, 0); mesh.rotation.y = R(-0.6, 0.6);
   nap.tower.add(mesh); nap.items.push({ mesh, h: it.h });
-  tone('triangle', 520 + nap.n * 60, 760 + nap.n * 60, 0.09, 0.12);
+  sfx.stack(nap.n);
   nap.n++; nextItem();
   if (nap.n === 3) say(G.petike, 'Pszt… még egy…', 1.4);
   if (nap.n === 5) say(G.angi, 'Hihi… Petya, ne mozdulj…', 1.8);
@@ -137,7 +138,7 @@ function flash() { const el = $('filmDip'); el.style.background = '#fff'; el.cla
 function topple(msg) {
   const n = nap.n; nap.game = false; nap.fallT = 0;
   if (msg) { $('twNext').textContent = msg; }
-  noise(0.5, 900, 0.7, 0.2); tone('square', 300, 90, 0.4, 0.05);
+  sfx.tumble();
   for (const it of nap.items) it.v = new V3(R(-1.6, 1.6), R(1.5, 3), R(-1.6, 1.6));
   runSeq([
     [0.7, () => { say(G.petya, pick(['Mi?! KI VOLT AZ?!', 'Hé! Mi esett a fejemre?!', 'Ki volt az?! …Angi?!']), 2.2); }],

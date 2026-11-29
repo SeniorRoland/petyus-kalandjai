@@ -261,6 +261,26 @@
     #guide { padding:6px; } #guide .book { max-height:97vh; padding:6px 12px 6px; } #guide h2 { font-size:20px; } #gdClose { width:32px; height:32px; font-size:16px; top:5px; }
     #gdTabs { margin:3px 40px 4px 0; gap:4px; } #gdTabs button { font-size:13px; padding:1px 7px; border-width:2px; } #gdBody { font-size:15px; }
   }
+  /* the settings (settings.js): the volumes of the music and of the effects apart, the sound mode */
+  #settings { position:fixed; inset:0; z-index:61; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55); padding:16px; }
+  #settings.open { display:flex; }
+  #settings .book { position:relative; width:min(460px, 100%); max-height:92vh; overflow:auto; background:#fffdf3; color:#151515; border:4px solid #151515;
+    border-radius:16px / 12px; box-shadow:8px 8px 0 #151515; padding:14px 18px 12px; font-family:'Patrick Hand', cursive; font-size:18px; }
+  #settings h2 { margin:0 44px 8px 0; font-family:'Bangers', Impact, sans-serif; font-weight:400; font-size:32px; letter-spacing:1px; }
+  #stClose { position:absolute; top:8px; right:10px; border:3px solid #151515; background:#fff; border-radius:10px; font:inherit; font-size:20px; width:38px; height:38px; cursor:pointer; box-shadow:2px 2px 0 #151515; }
+  .strow { display:grid; grid-template-columns:190px 1fr 56px; align-items:center; gap:10px; margin:8px 0; }
+  .strow input { width:100%; accent-color:#e0642f; height:28px; }
+  .strow span { font-family:'Bangers', Impact, sans-serif; font-size:20px; text-align:right; }
+  .stlab { font-family:'Bangers', Impact, sans-serif; font-size:20px; letter-spacing:.6px; margin:12px 0 4px; }
+  #stModes { display:flex; gap:6px; flex-wrap:wrap; }
+  #stModes button, #stReset { font-family:'Bangers', Impact, sans-serif; font-size:17px; letter-spacing:.6px; border:3px solid #151515; border-radius:10px; padding:4px 12px; background:#f1ead3; color:#151515; cursor:pointer; }
+  #stModes button.on { background:#ffd166; }
+  #stHint { min-height:22px; color:#c2410c; font-size:16px; margin-top:4px; }
+  .stfoot { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:10px; font-size:15px; color:#555; }
+  #settingsLink { font-family:'Bangers', Impact, sans-serif; font-size:20px; letter-spacing:1px; background:#fffdf3; color:#151515; border:3px solid #151515;
+    border-radius:10px; padding:3px 14px 1px; box-shadow:3px 3px 0 #151515; cursor:pointer; }
+  @media (max-height: 520px) { #settings .book { padding:8px 14px; font-size:16px; } #settings h2 { font-size:22px; } .strow { margin:4px 0; } }
+  @media (max-width: 480px) { .strow { grid-template-columns:1fr 56px; } .strow label { grid-column:1 / -1; } }
   #links { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
   #guideLink { font-family:'Bangers', Impact, sans-serif; font-size:20px; letter-spacing:1px; background:#fffdf3; color:#151515; border:3px solid #151515;
     border-radius:10px; padding:3px 14px 1px; box-shadow:3px 3px 0 #151515; cursor:pointer; }
@@ -356,7 +376,7 @@
   <p class="tag">12 rész, 12 hónap – Angi, Petyus és Petya kalandjai egész évben</p>
   <div id="loadbar"><div></div></div>
   <div id="episodes" role="list" aria-label="Részek"></div>
-  <div id="links"><button id="journalLink" type="button">📒 Csibészség-napló</button><button id="guideLink" type="button">📖 Pályaleírások</button></div>
+  <div id="links"><button id="journalLink" type="button">📒 Csibészség-napló</button><button id="guideLink" type="button">📖 Pályaleírások</button><button id="settingsLink" type="button">⚙️ Beállítások</button></div>
   <div id="err"></div>
   <div id="version"></div>
   <div id="install" role="dialog" aria-label="Telepítés"><span class="txt"></span><button class="go" type="button">Telepítés</button><button class="no" type="button">Most nem</button></div>
@@ -372,6 +392,16 @@
   <button id="jrClose" type="button" aria-label="Bezárás">✕</button>
   <h2>📒 Csibészség-napló</h2><div id="jrTabs"></div><div id="jrSub">1. rész: Augusztus – Egy nap a parkban</div>
   <div id="jrSum"></div><div id="jrList"></div>
+</div></div>
+<div id="settings" role="dialog" aria-label="Beállítások"><div class="book">
+  <button id="stClose" type="button" aria-label="Bezárás">✕</button>
+  <h2>⚙️ Beállítások</h2>
+  <div class="strow"><label for="st_music">🎵 Zene</label><input type="range" id="st_music" min="0" max="100" step="1"><span id="st_musicV"></span></div>
+  <div class="strow"><label for="st_sfx">💥 Effektek és beszéd</label><input type="range" id="st_sfx" min="0" max="100" step="1"><span id="st_sfxV"></span></div>
+  <div class="stlab">Hang</div>
+  <div id="stModes"></div>
+  <div id="stHint"></div>
+  <div class="stfoot"><button id="stReset" type="button">Alapértékek</button><span>A játék megjegyzi a beállítást. A hangot az <b>M</b> / 🔊 gomb is váltja.</span></div>
 </div></div>
 <div id="guide" role="dialog" aria-label="A pálya leírása"><div class="book">
   <button id="gdClose" type="button" aria-label="Bezárás">✕</button>
@@ -400,6 +430,7 @@
   <button class="btn" id="guideBtn" title="A pálya leírása (L)">📖</button>
   <button class="btn" id="journalBtn" title="Csibészség-napló (N)">📒</button>
   <button class="btn" id="muteBtn">🔊</button>
+  <button class="btn" id="settingsBtn" title="Beállítások – hangerő (O)">⚙️</button>
 </div>
 <div id="help"><dl>
   <dt>WASD / nyilak</dt><dd>mozgás</dd>
@@ -411,10 +442,11 @@
   <dt>R</dt><dd>labda ide</dd>
   <dt>N</dt><dd>csibészség-napló</dd>
   <dt>L</dt><dd>a pálya leírása</dd>
+  <dt>O</dt><dd>beállítások (hangerő)</dd>
   <dt>, .</dt><dd>nézet forgatása (⟲ ⟳)</dd>
   <dt>Görgő / + −</dt><dd>zoom (0: alap)</dd>
   <dt>Egérrel húzva</dt><dd>körülnézés</dd>
-  <dt>M</dt><dd>hang</dd>
+  <dt>M</dt><dd>hang: minden · zene nélkül · néma</dd>
   <dt>H</dt><dd>súgó elrejtése</dd>
 </dl></div>
 <div id="charge"><div></div></div>

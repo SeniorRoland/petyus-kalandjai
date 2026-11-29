@@ -22,6 +22,7 @@ import { fishTick, updateFish } from './activities/fish.js';
 import { raceTick, updateRace } from './activities/race.js';
 import { updateHide } from './activities/hide.js';
 import { balloonTick, updateBalloon } from './activities/balloon.js';
+import * as sfx from './sfx.js';
 
 // ---------------------------------------------------------------- player control
 export const CAM_FWD = new V3(-1, 0, -1).normalize(), CAM_RIGHT = new V3(1, 0, -1).normalize();
@@ -111,7 +112,7 @@ export function updatePlayer(dt) {
 }
 function tryKick(fx_, fz_) {
   const a = G.petike; const p = G.kickPower;
-  if (!ball.active || G.goalLock > 0) { tone('sine', 300, 200, 0.06, 0.05); return; }
+  if (!ball.active || G.goalLock > 0) { sfx.kickMiss(); return; }
   const dx = ball.pos.x - a.pos.x, dz = ball.pos.z - a.pos.z; const d = Math.hypot(dx, dz);
   const facing = d > 1e-3 ? (dx * fx_ + dz * fz_) / d : 1;
   if (d < 1.05 && ball.pos.y < 1.0 && (facing > 0.15 || d < 0.45)) {
@@ -125,7 +126,7 @@ function tryKick(fx_, fz_) {
     for (let i = 0; i < 6; i++) spawnFx(new V3(ball.pos.x, 0.1, ball.pos.z), new V3(R(-1, 1), R(0.5, 1.5), R(-1, 1)), 0x6bb94e, 0.06, 0.4, 5);
   } else {
     G.lastKick = { t: G.clockT, power: -1 };
-    if (kickedSolid(fx_, fz_)) ouch(); else tone('sine', 300, 200, 0.06, 0.05);
+    if (kickedSolid(fx_, fz_)) ouch(); else sfx.kickMiss();
   }
 }
 // ---------- kicked something hard instead of the ball (a bench, a tree, the fence, a lamp post, the scooter …):
@@ -139,7 +140,7 @@ function kickedSolid(fx_, fz_) {
 }
 function ouch() {
   const a = G.petike; ouchT = 2.2;
-  noise(0.12, 260, 0.9, 0.5); tone('square', 140, 70, 0.12, 0.08);   // the thud
+  sfx.ouch();   // the thud
   say(a, pick(['AÚÚÚ!! A LÁBAM!!', 'JAJJ-JAJJ-JAJJ!!', 'AÚ! Ez nem a labda volt!!', 'JAAAJ! A lábujjam!!']), 2.0);
   if (G.petyaMode === 'bench' && rand() < 0.7) setTimeout(() => { say(G.petya, pick(['Nézz a lábad elé, Petyus!', 'A labdát rúgd, ne a padot!', 'Na tessék. Fáj?']), 2.2); G.petya.point = 1.2; }, 1100);
 }
@@ -151,6 +152,6 @@ function hopOuch(dt) {
   r.hip[1].rotation.x = -0.1 * k * hop; r.knee[1].rotation.x = 0.25 * k * (1 - hop);
   r.sh[0].rotation.x = 0.5 * k; r.sh[1].rotation.x = 0.2 * k; r.sh[0].rotation.z = -0.25 * k;
   r.inner.position.y += hop * 0.13 * k; r.inner.rotation.z = Math.sin((2.2 - ouchT) * 4.5) * 0.12 * k;
-  if (Math.floor((2.2 - ouchT) * 9 / Math.PI) !== Math.floor((2.2 - ouchT - dt) * 9 / Math.PI)) tone('sine', 180, 120, 0.04, 0.04);   // the landings
+  if (Math.floor((2.2 - ouchT) * 9 / Math.PI) !== Math.floor((2.2 - ouchT - dt) * 9 / Math.PI)) sfx.tap();   // the landings
 }
 

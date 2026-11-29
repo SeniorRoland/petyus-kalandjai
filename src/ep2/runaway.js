@@ -18,6 +18,8 @@ import { invHooks } from './inventory.js';
 import { findPath } from './navgrid.js';
 import { addLate } from './ep2.js';
 import { dadBusy } from './coffee.js';
+import * as sfx from '../sfx.js';
+import { stinger } from '../music.js';
 
 export const rw = { phase: 'off', freeT: 0, scream: false, mom: 'cook', momT: 0, burnT: 0, burnSaid: false, dad: 'seat', dadT: 0, repathT: 0, bumped: false, nearHideT: 0, chaseT: 0 };
 const MOM_CHAIR = { x: 10.4, z: 2.6 };
@@ -72,7 +74,7 @@ export function runawayTick(dt) {
   const kp = karcsiPos(), inKitchen = karcsiFree() && karcsiRoom() === 'konyha';
   if (rw.phase === 'free' && rw.mom === 'cook' && !G.angiSearching && inKitchen && Math.hypot(kp.x - m.pos.x, kp.z - m.pos.z) < 2.2) {
     rw.mom = 'shriek'; rw.momT = 0; rw.scream = true;
-    say(m, 'ÁÁÁÁÁ! EGY PATKÁNY!!', 2.2); soundAt(m.pos.x, m.pos.z, () => { tone('sine', 1200, 1700, 0.5, 0.06); tone('sine', 1500, 2000, 0.6, 0.05, 0.4); });
+    say(m, 'ÁÁÁÁÁ! EGY PATKÁNY!!', 2.2); soundAt(m.pos.x, m.pos.z, () => sfx.scream()); stinger('scare');
     setTimeout(() => say(G.petike, 'Anya, ez Karcsi!', 1.8), 1300);
   }
   if (rw.mom === 'shriek') { rw.momT += dt; m.cheer = 0.5; if (rw.momT > 0.9) { rw.mom = 'toChair'; m.walkTo([[MOM_CHAIR.x - 0.6, MOM_CHAIR.z + 0.3], [MOM_CHAIR.x, MOM_CHAIR.z]], 3.2); } }
@@ -84,7 +86,7 @@ export function runawayTick(dt) {
     if (Math.random() < dt * 0.3) say(m, pick(['Vigyétek innen!', 'Petya, csinálj valamit!', 'Nem jövök le!', 'Ííí! Erre jön!']), 1.8);
     // the breakfast burns meanwhile: smoke from the pan, dad notices
     if (rw.burnT > 3 && Math.random() < dt * 8) spawnFx(new V3(COOKTOP.x + 0.15, FY + 1.05, COOKTOP.z + 0.12), new V3((Math.random() - 0.5) * 0.15, 0.45, (Math.random() - 0.5) * 0.15), pick([0x555555, 0x6b6b6b, 0x444444]), 0.06 + Math.random() * 0.05, 2.2, -0.1);
-    if (rw.burnT > 6 && !rw.burnSaid) { rw.burnSaid = true; say(d, 'Ég a rántotta!', 2); soundAt(COOKTOP.x, COOKTOP.z, () => noise(1.2, 3000, 0.6, 0.05)); }
+    if (rw.burnT > 6 && !rw.burnSaid) { rw.burnSaid = true; say(d, 'Ég a rántotta!', 2); soundAt(COOKTOP.x, COOKTOP.z, () => sfx.fryer()); }
     // down again when he has been out of the kitchen (and not near her) for 3 seconds
     const away = !karcsiFree() || (karcsiRoom() !== 'konyha' && Math.hypot(kp.x - m.pos.x, kp.z - m.pos.z) > 3);
     if (away && (rw.awayT = (rw.awayT || 0) + dt) > 3 && rw.momT > 8) {
@@ -107,7 +109,7 @@ export function runawayTick(dt) {
       if ((rw.repathT -= dt) <= 0) { rw.repathT = 0.5; dadWalk(kp.x, kp.z, 0.75); }
       // under the table: bump!
       const p = d.pos; if (!rw.bumped && p.x > TABLE.x0 && p.x < TABLE.x1 && p.z > TABLE.z0 && p.z < TABLE.z1) {
-        rw.bumped = true; say(d, 'Au! A fejem!', 1.8); say({ headWorld: (o) => o.set(p.x, FY + 0.9, p.z) }, 'KONG!', 1.0); soundAt(p.x, p.z, () => { tone('sine', 220, 180, 0.3, 0.12); noise(0.1, 800, 1, 0.2); });
+        rw.bumped = true; say(d, 'Au! A fejem!', 1.8); say({ headWorld: (o) => o.set(p.x, FY + 0.9, p.z) }, 'KONG!', 1.0); soundAt(p.x, p.z, () => sfx.bonk());
       }
       const dk = Math.hypot(kp.x - p.x, kp.z - p.z);
       if (karcsiHidden()) {   // he waits by the hiding place, reaches in – Karcsi bolts
