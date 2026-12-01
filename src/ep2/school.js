@@ -11,7 +11,7 @@
 // Bent csak a főépület földszintje járható: a folyosó és három terem. Amíg Petyus bent van, az emeletek eltűnnek, a kamera felőli
 // falak lesüllyednek. A kapunál: E – hazaindulás (→ otthon délután).
 import * as THREE from 'three';
-import { Actor, spawnFx } from '../actors.js';
+import { Actor, makePigeon, spawnFx } from '../actors.js';
 import { makePerson } from '../rigs.js';
 import { CAM_OFF, scene, sun } from '../scene.js';
 import { G } from '../state.js';
@@ -24,7 +24,7 @@ import { R, V3, damp, pick } from '../util.js';
 import { addBoxCol, colliders, partMesh, vcMat } from '../world.js';
 import { TOILET, toiletSeatGeometry } from '../voxels-home.js';
 import { canPee, pee, peeFlushed, startPee } from './pee.js';
-import { noise, soundAt, tone } from '../audio.js';
+import { noise, sBird, sFlap, soundAt, soundOut, tone } from '../audio.js';
 import { buildFurniture, put, wallView } from './home.js';
 import { getGeometry } from '../voxels.js';
 import { TIMETABLE, WRITERS, boardText, hungaryMap, makeClock, portrait, timesTable, timetable } from './posters.js';
@@ -351,6 +351,140 @@ function buildSquare() {
   for (const [x, z] of [[-16, 40], [62, 40], [62, -56], [-16, -56]]) put('pine', x, z, x, 1, { ground: true, col: true, s: 1.2 });
   for (const [x, z] of [[-10, 2.2], [11, 17], [34, 17], [-16, 17]]) put('bush', x, z, x, Math.abs(x) % 4, { ground: true, s: 1.0 });
   for (const [x, z] of [[-16, 2], [-3, 17.5], [13, 17.5], [30, 19.6], [38, -12], [-16, -16]]) put('lamp', x, z, 0, 0, g);
+}
+
+// ---------------------------------------------------------------- the lawns: a school garden like the park's
+// East of the paved walk (the big lawn by the hall): flower beds in a cross round a square one, benches facing them with bins,
+// bushes round the edge. On the west lawn (by the gate) beds, benches and bushes too; on every lawn tufts of grass and wild
+// flowers, like the park's (the same voxel props: world.js / voxels.js). Benches and bushes are solid (Petyus walks round them).
+const LAWNS = [{ x0: 41, x1: 63, z0: -23, z1: 17 }, { x0: -17, x1: 1, z0: 19, z1: 40 }, { x0: -17, x1: -10, z0: -13, z1: -1 }];
+const GARDEN = { x: 51.5, z: -8 };
+function buildGarden() {
+  const P = Math.PI, E = P / 2, W = -P / 2, g = { ground: true }, gc = { ground: true, col: true };
+  const { x, z } = GARDEN;
+  // the beds: a square one in the middle, four long ones round it
+  put('bed_square', x, z, 0, 0, g);
+  put('bed_long', x, z - 2.4, 0, 1, g); put('bed_long', x, z + 2.4, 0, 2, g); put('bed_long', x - 2.6, z, E, 0, g); put('bed_long', x + 2.6, z, E, 1, g);
+  // benches round them, facing the beds (a bin beside two of them)
+  put('bench', x, z - 5.2, 0, 0, gc); put('bench', x, z + 5.2, P, 1, gc); put('bench', x - 5.4, z, E, 2, gc); put('bench', x + 5.4, z, W, 0, gc);
+  put('bin', x + 1.7, z - 5.3, 0, 0, gc); put('bin', x - 1.7, z + 5.3, 0, 0, gc);
+  // a second, smaller corner by the playground: two benches facing it, a long bed between them
+  put('bed_long', 52, 13.5, 0, 2, g); put('bench', 49, 12, P / 4, 1, gc); put('bench', 55, 12, -P / 4, 2, gc); put('bed_small', 58.5, 7.5, 0, 0, g); put('bed_small', 45, 7.5, 0, 1, g);
+  for (const [bx, bz, v] of [[42.5, -20.5, 0], [47, -21.5, 1], [57, -21.5, 3], [62, -15, 1], [62, -3, 2], [62.2, 8, 3], [47.5, 3.5, 1], [42.5, 15.5, 0], [61, 14, 2], [42, 1, 3]]) put('bush', bx, bz, (bx * 7) % 4 * E, v, { ground: true, col: true, s: 1.0 });
+  // the west lawn: beds, two benches facing them, bushes along the fence
+  put('bed_long', -7, 25, E, 0, g); put('bed_square', -7, 30, 0, 1, g); put('bed_long', -7, 35, E, 2, g);
+  put('bench', -10.6, 27.5, E, 0, gc); put('bench', -10.6, 32.5, E, 1, gc); put('bench', -3.4, 30, W, 2, gc); put('bin', -10.6, 30, 0, 0, gc);
+  for (const [bx, bz, v] of [[-16, 25, 1], [-16, 31, 3], [-16, 36.5, 0], [-2, 21, 2], [-1.5, 38.5, 1], [-14, -10, 3], [-12, -3, 1]]) put('bush', bx, bz, 0, v, { ground: true, col: true, s: 1.0 });
+  // grass tufts and wild flowers on the lawns (not on the beds, the paths)
+  let n = 0;
+  for (const L of LAWNS) {
+    const area = (L.x1 - L.x0) * (L.z1 - L.z0);
+    for (let k = 0; k < area * 0.5; k++) {
+      const gx = R(L.x0, L.x1), gz = R(L.z0, L.z1);
+      if (Math.hypot(gx - x, gz - z) < 4.2 || Math.hypot(gx + 7, gz - 30) < 3.2) continue;   // (the beds)
+      put(Math.random() < 0.22 ? 'wildflower' : 'grass', gx, gz, Math.random() * 6.28, Math.floor(Math.random() * 6), { ground: true, s: R(0.85, 1.25) }); n++;
+    }
+  }
+  return n;
+}
+// ---------------------------------------------------------------- birds: pigeons and sparrows on the lawns and the square
+// They peck about, hop, and flutter up when someone comes close (Petyus or any of the children, the teachers), then land again
+// a little further on. Now and then a small flock of sparrows flies over the yard; songbirds chirp in the trees.
+const birds = [];
+const BIRD_SPOTS = [[GARDEN.x, GARDEN.z, 9], [-7, 30, 7], [-4, 9, 7], [26, 19.3, 6], [55, 5, 6], [-13, -7, 4]];
+function makeSparrow() {   // a small brown bird (the pigeon's shape, smaller, its own colours)
+  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+  body.add(partMesh((b) => { b.bx(0, 0.03, 0, 0.07, 0.06, 0.11, 0x8b6a4a, 0, 0); b.bx(0, 0.035, -0.075, 0.04, 0.02, 0.06, 0x5a4330, 0, 0); b.bx(0, 0.02, 0.01, 0.065, 0.03, 0.06, 0xd9c4a3, 0, 0); }));
+  const head = new THREE.Group(); head.position.set(0, 0.08, 0.05); body.add(head);
+  head.add(partMesh((b) => { b.bx(0, 0, 0, 0.05, 0.05, 0.05, 0x6b4f37, 0, 0); b.bx(0, -0.005, 0.03, 0.02, 0.015, 0.025, 0x3a3a3a, 0, 0); b.bx(0, 0.02, -0.005, 0.052, 0.012, 0.04, 0x8a8f96, 0, 0); }));
+  const wings = [];
+  for (const sd of [-1, 1]) { const w = new THREE.Group(); w.position.set(sd * 0.035, 0.06, 0); body.add(w); w.add(partMesh((b) => b.box(sd * 0.045, 0, 0, 0.09, 0.012, 0.08, 0x7a5c40, 0, 0))); wings.push(w); }
+  return { root, body, head, wings };
+}
+const flyover = { t: 18, list: [] };
+function buildBirds() {
+  birds.length = 0; flyover.list.length = 0;
+  BIRD_SPOTS.forEach(([cx, cz, r], si) => {
+    const n = si < 2 ? 5 : 3;
+    for (let k = 0; k < n; k++) {
+      const sparrow = k % 2 === 1, m = sparrow ? makeSparrow() : makePigeon();
+      if (!sparrow) m.root.scale.setScalar(1.15);
+      scene.add(m.root);
+      const a = Math.random() * 6.28, d = Math.random() * r * 0.5;
+      birds.push({ m, sparrow, spot: si, pos: new V3(cx + Math.cos(a) * d, 0, cz + Math.sin(a) * d), heading: Math.random() * 6.28, st: 'idle', t: R(0.5, 3), y: 0, from: new V3(), to: new V3(), u: 0, dur: 1, peck: 0, checkT: Math.random() * 0.2 });
+    }
+  });
+  for (let k = 0; k < 6; k++) { const m = makeSparrow(); m.root.visible = false; scene.add(m.root); flyover.list.push({ m, off: new V3(R(-1.5, 1.5), R(-0.6, 0.6), R(-1.5, 1.5)), ph: Math.random() * 6 }); }
+}
+const birdWatchers = () => [G.petike, ...people.map((p) => p.a), ...pupils.map((p) => p.a), ...extras.map((e) => e.a), ...crowd.boys.map((b) => b.a), ...crowd.girls.map((g) => g.a), ...pe.kids.map((k) => k.a), pe.coach].filter((a) => a && a.rig && a.rig.root.visible !== false);
+let birdChirpT = 1.5;
+function birdsTick(dt) {
+  if (!birds.length) return;
+  const watchers = birdWatchers();
+  for (const b of birds) {
+    const m = b.m;
+    if (b.st === 'fly') {   // an arc to the new spot, wings beating
+      b.u = Math.min(1, b.u + dt / b.dur); const u = b.u;
+      b.pos.lerpVectors(b.from, b.to, u); b.y = Math.sin(u * Math.PI) * (b.sparrow ? 2.6 : 3.4);
+      const fl = Math.sin(G.clockT * (b.sparrow ? 48 : 34)); m.wings[0].rotation.z = -0.3 + fl * 0.9; m.wings[1].rotation.z = 0.3 - fl * 0.9;
+      if (u >= 1) { b.st = 'idle'; b.t = R(0.6, 2.5); b.y = 0; m.wings[0].rotation.z = m.wings[1].rotation.z = 0; }
+    } else {
+      // someone close: up and away (the whole little group follows soon after)
+      if ((b.checkT -= dt) <= 0) {
+        b.checkT = 0.2;
+        const near = watchers.some((a) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < (b.sparrow ? 2.0 : 1.6) && (a.pos.y || 0) < 1);
+        if (near) { flyTo(b); continue; }
+      }
+      b.t -= dt;
+      if (b.st === 'walk') {   // a few quick steps (sparrows hop)
+        const sp = b.sparrow ? 0.9 : 0.45; b.pos.x += Math.sin(b.heading) * sp * dt; b.pos.z += Math.cos(b.heading) * sp * dt;
+        m.body.position.y = b.sparrow ? Math.abs(Math.sin(G.clockT * 14)) * 0.04 : 0; m.head.position.z = (b.sparrow ? 0.05 : 0.08) + Math.sin(G.clockT * 12) * 0.015;
+        if (b.t <= 0) { b.st = 'idle'; b.t = R(0.8, 2.5); m.body.position.y = 0; }
+      } else {   // pecking now and then
+        b.peck = Math.max(0, b.peck - dt); m.head.rotation.x = b.peck > 0 ? 0.9 : 0;
+        if (Math.random() < dt * 0.8) b.peck = 0.18;
+        if (b.t <= 0) {
+          const [cx, cz, r] = BIRD_SPOTS[b.spot];
+          const far = Math.hypot(b.pos.x - cx, b.pos.z - cz) > r;   // (strayed: back towards the middle of its spot)
+          b.heading = far ? Math.atan2(cx - b.pos.x, cz - b.pos.z) : b.heading + R(-1.6, 1.6);
+          b.st = 'walk'; b.t = R(0.4, 1.4);
+        }
+      }
+    }
+    m.root.position.set(b.pos.x, b.y, b.pos.z); m.root.rotation.y = b.heading;
+  }
+  // a little flock flies over now and then
+  if ((flyover.t -= dt) <= 0 && !flyover.on) {
+    flyover.on = true; flyover.u = 0; const a = Math.random() * 6.28, c = new V3(R(-5, 50), 0, R(-15, 35));
+    flyover.from = new V3(c.x - Math.cos(a) * 45, R(7, 11), c.z - Math.sin(a) * 45); flyover.to = new V3(c.x + Math.cos(a) * 45, R(7, 11), c.z + Math.sin(a) * 45);
+    flyover.h = Math.atan2(flyover.to.x - flyover.from.x, flyover.to.z - flyover.from.z);
+    for (const f of flyover.list) f.m.root.visible = true;
+    soundOut(c.x, c.z, () => { sFlap(); sBird(0.3); }, 0.8);
+  }
+  if (flyover.on) {
+    flyover.u += dt / 9; const p = new V3().lerpVectors(flyover.from, flyover.to, flyover.u);
+    for (const f of flyover.list) {
+      f.m.root.position.set(p.x + f.off.x + Math.sin(G.clockT * 1.3 + f.ph) * 0.6, p.y + f.off.y + Math.sin(G.clockT * 2 + f.ph) * 0.3, p.z + f.off.z); f.m.root.rotation.y = flyover.h;
+      const fl = Math.sin(G.clockT * 40 + f.ph); f.m.wings[0].rotation.z = -0.3 + fl; f.m.wings[1].rotation.z = 0.3 - fl;
+    }
+    if (flyover.u >= 1) { flyover.on = false; flyover.t = R(22, 40); for (const f of flyover.list) f.m.root.visible = false; }
+  }
+  // songbirds in the trees round the yard (heard outdoors – indoors faintly, through the outdoor bus)
+  if ((birdChirpT -= dt) <= 0) {
+    birdChirpT = R(1.2, 3.0);
+    const P = G.petike.pos, near = birds.filter((b) => Math.hypot(b.pos.x - P.x, b.pos.z - P.z) < 30);
+    const b = near.length ? near[Math.floor(Math.random() * near.length)] : null;
+    if (b) soundOut(b.pos.x + R(-4, 4), b.pos.z + R(-4, 4), () => sBird(), 1.1);
+  }
+}
+function flyTo(b) {
+  // to another spot (sometimes the same one, further on), with a flap
+  const si = Math.random() < 0.5 ? b.spot : Math.floor(Math.random() * BIRD_SPOTS.length); b.spot = si;
+  const [cx, cz, r] = BIRD_SPOTS[si], a = Math.random() * 6.28, d = Math.random() * r * 0.6;
+  b.from.copy(b.pos); b.to.set(cx + Math.cos(a) * d, 0, cz + Math.sin(a) * d);
+  const dist = b.from.distanceTo(b.to); if (dist < 2) { b.to.x += 3; }
+  b.heading = Math.atan2(b.to.x - b.from.x, b.to.z - b.from.z); b.u = 0; b.dur = Math.max(0.9, b.from.distanceTo(b.to) / (b.sparrow ? 7 : 5.5)); b.st = 'fly';
+  soundOut(b.pos.x, b.pos.z, () => sFlap(), b.sparrow ? 0.6 : 1);
 }
 
 // ---------------------------------------------------------------- inside: the classrooms and the corridor
@@ -1538,7 +1672,7 @@ export const yardActors = () => [...new Set([...people, ...pupils, ...crowd.boys
 // ---------------------------------------------------------------- build / tick
 export function buildSchool() {
   walls.length = 0; desks.length = 0; people.length = 0; clocks.length = 0; doors.length = 0; toilets.length = 0;
-  buildGround(); buildMain(); buildLow(); buildHall(); buildSquare();
+  buildGround(); buildMain(); buildLow(); buildHall(); buildSquare(); buildGarden(); buildBirds();
   for (const r of ROOMS3) buildClassroom(r);
   buildCorridor(); buildCeiling(); buildToilets(); buildLights();
   makeDoor(2.6, SCHOOL.z1 + TW / 2, 2.8, { double: true, glass: true, name: 'bejárat' });
@@ -1574,6 +1708,7 @@ function teachersOut(min) {
 }
 export function updateSchool(dt, min, solid) {
   school.min = min;
+  birdsTick(dt);
   teachersOut(min);
   updateWalls(dt, solid); updatePeople(dt); updateSounds(dt, min); updateDoors(dt); updateToilets(dt); indoorLight(dt); clockTick(dt, min); spongeTick(dt, min); crowdTick(dt, !lesson(min), ck.early); extrasTick(dt, crowd.on); peTick(dt, lesson(min)); trafficTick(dt);
   if (Math.floor(min) !== school.lastMin) { school.lastMin = Math.floor(min); clocks.forEach((c, i) => c.draw(min + (i === 0 ? ck.off : 0))); }   // (the 6. b's: maybe put forward)
