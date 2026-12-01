@@ -37,7 +37,8 @@ Minden csibészség a három gombbal és a joystickkal megy: dekázásnál és a
 
 ### 2. rész – az iskola
 - **HASZNÁL** = E (leülés, ajtók, villany, a szivacs, a béka, a szemüveg, a pótszék húzása, felállás a székre, a mutató tekerése, hazaindulás a kapunál).
-- **RÚGÁS** = SZÉK VISSZA a falióra alatti pótszéknél; a székről a joystick mozdítására szállsz le.
+- **RÚGÁS** = SZÉK VISSZA a falióra alatti pótszéknél, a labda mellett rúgás; a székről a joystick mozdítására szállsz le.
+- A labda mellett a **HASZNÁL** dekázást indít (a ← ↑ → gombokkal), a kinti padoknál leültet.
 
 ## Ami telefonon másképp van
 - Kisebb a felbontás, kevesebb az árnyék és a részecske (lassú telefonon a játék magától tovább egyszerűsít).
