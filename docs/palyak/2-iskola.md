@@ -1,6 +1,6 @@
 # 2. rész – Szeptember: Az iskola (8:00–15:30)
 
-**Helyszín:** a tököli Weöres Sándor Általános Iskola (fotók alapján): háromszintes főépület – bent a földszint járható: folyosó, a **6. b** és a **6. a** terme, fiú és lány WC –, a narancssárga szárny, a déli kisebb épület, a sportcsarnok, a kék pálya, a műfüves focipálya, játszótér (hinta, csúszda, mérleghinta, homokozó, mászóka), pingpongasztalok, kosárpalánk; körben a Kossuth Lajos, az Iskola és az Aradi utca autókkal.
+**Helyszín:** a tököli Weöres Sándor Általános Iskola (fotók alapján): háromszintes főépület – bent a földszint járható: folyosó, a **6. b** és a **6. a** terme, fiú és lány WC –, a narancssárga szárny, a déli kisebb épület, a sportcsarnok, a kék pálya, a műfüves focipálya, játszótér (hinta, csúszda, mérleghinta, homokozó, mászóka), pingpongasztalok, kosárpalánk; a füvön iskolakert virágágyásokkal, padokkal és bokrokkal, a fűben vadvirágok, galambok és verebek (felrebbennek, ha a közelükbe mész); körben a Kossuth Lajos, az Iskola és az Aradi utca autókkal.
 **Szereplők:** Petyus (a 6. b-be jár, az első padban ül), a tanító néni (6. b), a tanár bácsi (6. a), az osztálytársak, a többi osztály gyerekei, a tornatanár.
 **Csillagok:** a 2. rész 30 ★-jából **4 csibészség** van az iskolában.
 
