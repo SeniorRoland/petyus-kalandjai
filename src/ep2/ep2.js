@@ -658,11 +658,12 @@ export function stepEp2(dt) {
   if ((ep2.fitT = (ep2.fitT || 0) - dt) <= 0) { ep2.fitT = 0.5; fitHud(); }   // (buttons come and go: the HUD keeps clear of them)
   door.knockT -= dt;
   if (G.mode === 'play' && ep2.phase === 'school') {   // the school (school.js): walking about, the gate home
-    movePetyus(dt); SC.updateSchool(dt, ep2.min, fp.on || G.zoom > 1.55);   // (walls solid, the roof on: first person or zoomed out)
+    if (G.pstate === 'juggle') SC.schoolJuggleTick(dt); else movePetyus(dt);   // (juggling the school's ball: the park's game – school.js)
+    SC.updateSchool(dt, ep2.min, fp.on || G.zoom > 1.55);   // (walls solid, the roof on: first person or zoomed out)
     const P = G.petike.pos, room = SC.schoolRoom(P.x, P.z);
     setOutdoor(room === 'Iskola – udvar' || room === 'Az utca' ? 1 : fp.on ? 0.15 : 0.4);
     if (room !== ep2.room) { ep2.room = room; $('e2Room').textContent = room; }
-    const act = SC.schoolAction();   // doors, the toilets, Petyus's own place (sit down / stand up), the gate (home)
+    const act = G.pstate === 'juggle' ? null : SC.schoolAction();   // doors, the toilets, Petyus's own place (sit down / stand up), the gate (home)
     const kb = $('kickBtn'); if (kb && isTouch) { const l = pee.on ? 'KÉSZ' : act && act.kick ? act.kick : ''; kb.style.display = l ? 'block' : 'none'; if (l && kb.textContent !== l) kb.textContent = l; }
     if (pee.on) setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész');
     else if (act) {

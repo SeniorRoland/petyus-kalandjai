@@ -14,7 +14,9 @@ import * as THREE from 'three';
 import { Actor, makePigeon, spawnFx } from '../actors.js';
 import { makePerson } from '../rigs.js';
 import { CAM_OFF, scene, sun } from '../scene.js';
-import { G } from '../state.js';
+import { G, ball as PB } from '../state.js';
+import { seating } from './appliances.js';
+import { startJuggle, updateJuggle } from '../activities/juggle.js';
 import { initYard, wrapYard } from './yardnav.js';
 import { buildClouds } from '../clouds.js';
 import { isTouch } from '../input.js';
@@ -24,7 +26,7 @@ import { R, V3, damp, pick } from '../util.js';
 import { addBoxCol, colliders, partMesh, vcMat } from '../world.js';
 import { TOILET, toiletSeatGeometry } from '../voxels-home.js';
 import { canPee, pee, peeFlushed, startPee } from './pee.js';
-import { noise, sBird, sFlap, soundAt, soundOut, tone } from '../audio.js';
+import { noise, sBird, sBounce, sFlap, sKick, soundAt, soundOut, tone } from '../audio.js';
 import { buildFurniture, put, wallView } from './home.js';
 import { getGeometry } from '../voxels.js';
 import { TIMETABLE, WRITERS, boardText, hungaryMap, makeClock, portrait, timesTable, timetable } from './posters.js';
@@ -335,6 +337,7 @@ function buildGround() {
 // ---------------------------------------------------------------- the square: bike racks, concrete benches with wooden tops,
 // wooden bins, plane trees; trees round the field and the buildings
 function buildSquare() {
+  BENCHES.length = 0;
   scene.add(partMesh((b) => {
     for (let k = 0; k < 8; k++) { const x = -8.5 + k * 1.0; b.bx(x - 0.3, 0, 5.2, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x + 0.3, 0, 5.2, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x, 0.78, 5.2, 0.65, 0.05, 0.05, 0xc8ccd0, 0, 0); }   // bike racks (U)
     for (let k = 0; k < 4; k++) { const x = 6.5 + k * 1.0; b.bx(x - 0.3, 0, 1.0, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x + 0.3, 0, 1.0, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x, 0.78, 1.0, 0.65, 0.05, 0.05, 0xc8ccd0, 0, 0); }
@@ -342,7 +345,10 @@ function buildSquare() {
     HOP_SQ.forEach(([dx, dz], n) => b.bx(HOP.x + dx, 0.032, HOP.z0 + dz * HOP.step, dx ? 0.3 : 0.55, 0.01, 0.55, n % 2 ? 0xffca3a : 0xff70a6, 0, 0));   // the hopscotch (chalk on the pavers)
     for (const x of [0.3, 4.9]) { b.bx(x, 0, 4.0, 0.5, 0.85, 0.5, 0x6b4a32, 0, 0.03); for (let k = 0; k < 4; k++) b.bx(x, 0.12 + k * 0.2, 4.0, 0.52, 0.03, 0.52, 0x4e3524, 0, 0); }   // wooden bins
   }));
-  for (const [x, z, w, d] of [[-12, 14, 4.5, 1.0], [-2, 15, 6, 1.0], [8, 14, 4.5, 1.0], [-14.5, 4, 1.0, 4]]) addBoxCol(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0.5);
+  for (const [x, z, w, d] of [[-12, 14, 4.5, 1.0], [-2, 15, 6, 1.0], [8, 14, 4.5, 1.0], [-14.5, 4, 1.0, 4]]) {
+    addBoxCol(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0.5);
+    BENCHES.push({ x, z, h: w > d ? 0 : Math.PI / 2, seatH: 0.52, half: Math.max(w, d) / 2 - 0.35, back: false });   // (the concrete benches: no back, either side)
+  }
   for (const x of [0.3, 4.9]) addBoxCol(x - 0.25, 3.75, x + 0.25, 4.25, 0.9);
   const g = { ground: true, col: true };
   // plane trees on the square and along the buildings (big oaks stand in for them), birches and pines round the field
@@ -359,21 +365,25 @@ function buildSquare() {
 // flowers, like the park's (the same voxel props: world.js / voxels.js). Benches and bushes are solid (Petyus walks round them).
 const LAWNS = [{ x0: 41, x1: 63, z0: -23, z1: 17 }, { x0: -17, x1: 1, z0: 19, z1: 40 }, { x0: -17, x1: -10, z0: -13, z1: -1 }];
 const GARDEN = { x: 51.5, z: -8 };
+// the benches Petyus can sit on: { x, z, h (facing), seatH, half (half its length), back (only the front side) }
+export const BENCHES = [];
+function putBench(x, z, rot, v, o) { put('bench', x, z, rot, v, o); BENCHES.push({ x, z, h: rot, seatH: 0.45, half: 0.75, back: true }); }
 function buildGarden() {
   const P = Math.PI, E = P / 2, W = -P / 2, g = { ground: true }, gc = { ground: true, col: true };
+
   const { x, z } = GARDEN;
   // the beds: a square one in the middle, four long ones round it
   put('bed_square', x, z, 0, 0, g);
   put('bed_long', x, z - 2.4, 0, 1, g); put('bed_long', x, z + 2.4, 0, 2, g); put('bed_long', x - 2.6, z, E, 0, g); put('bed_long', x + 2.6, z, E, 1, g);
   // benches round them, facing the beds (a bin beside two of them)
-  put('bench', x, z - 5.2, 0, 0, gc); put('bench', x, z + 5.2, P, 1, gc); put('bench', x - 5.4, z, E, 2, gc); put('bench', x + 5.4, z, W, 0, gc);
+  putBench(x, z - 5.2, 0, 0, gc); putBench(x, z + 5.2, P, 1, gc); putBench(x - 5.4, z, E, 2, gc); putBench(x + 5.4, z, W, 0, gc);
   put('bin', x + 1.7, z - 5.3, 0, 0, gc); put('bin', x - 1.7, z + 5.3, 0, 0, gc);
   // a second, smaller corner by the playground: two benches facing it, a long bed between them
-  put('bed_long', 52, 13.5, 0, 2, g); put('bench', 49, 12, P / 4, 1, gc); put('bench', 55, 12, -P / 4, 2, gc); put('bed_small', 58.5, 7.5, 0, 0, g); put('bed_small', 45, 7.5, 0, 1, g);
+  put('bed_long', 52, 13.5, 0, 2, g); putBench(49, 12, P / 4, 1, gc); putBench(55, 12, -P / 4, 2, gc); put('bed_small', 58.5, 7.5, 0, 0, g); put('bed_small', 45, 7.5, 0, 1, g);
   for (const [bx, bz, v] of [[42.5, -20.5, 0], [47, -21.5, 1], [57, -21.5, 3], [62, -15, 1], [62, -3, 2], [62.2, 8, 3], [47.5, 3.5, 1], [42.5, 15.5, 0], [61, 14, 2], [42, 1, 3]]) put('bush', bx, bz, (bx * 7) % 4 * E, v, { ground: true, col: true, s: 1.0 });
   // the west lawn: beds, two benches facing them, bushes along the fence
   put('bed_long', -7, 25, E, 0, g); put('bed_square', -7, 30, 0, 1, g); put('bed_long', -7, 35, E, 2, g);
-  put('bench', -10.6, 27.5, E, 0, gc); put('bench', -10.6, 32.5, E, 1, gc); put('bench', -3.4, 30, W, 2, gc); put('bin', -10.6, 30, 0, 0, gc);
+  putBench(-10.6, 27.5, E, 0, gc); putBench(-10.6, 32.5, E, 1, gc); putBench(-3.4, 30, W, 2, gc); put('bin', -10.6, 30, 0, 0, gc);
   for (const [bx, bz, v] of [[-16, 25, 1], [-16, 31, 3], [-16, 36.5, 0], [-2, 21, 2], [-1.5, 38.5, 1], [-14, -10, 3], [-12, -3, 1]]) put('bush', bx, bz, 0, v, { ground: true, col: true, s: 1.0 });
   // grass tufts and wild flowers on the lawns (not on the beds, the paths)
   let n = 0;
@@ -851,7 +861,7 @@ function buildCrowd() {
     else { p.team = crowd.boys.length % 2; p.home = new V3(p.team ? R(24, 34) : R(10, 20), 0, R(FIELD.z0 + 3, FIELD.z1 - 3)); crowd.boys.push(p); }
   });
   const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 1), new THREE.MeshLambertMaterial({ color: 0xf4f4f4, flatShading: true }));
-  ball.castShadow = true; ball.visible = false; ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); scene.add(ball); crowd.ball = ball;
+  ball.castShadow = true; ball.visible = true; ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); scene.add(ball); crowd.ball = ball;
 }
 // the bell decides: out at the start of a break, back in at the start of a lesson
 // the way from a seat in the 6. b out to the yard (and back): along the aisle, through the classroom door, the corridor, the entrance
@@ -913,13 +923,54 @@ function crowdTick(dt, brk, early = false) {
     const dx = P.x - k.a.pos.x, dz = P.z - k.a.pos.z, d = Math.hypot(dx, dz);   // nobody walks through Petyus
     if (d < 0.5 && d > 1e-4) { P.x = k.a.pos.x + dx / d * 0.5; P.z = k.a.pos.z + dz / d * 0.5; }
   }
-  if (!crowd.on) { if (!crowd.boys.some((k) => k.out)) crowd.ball.visible = false; return; }
-  footballTick(dt); hopscotchTick(dt);
+  if (!crowd.on) { footballTick(dt, false); return; }   // (the ball stays on the field: Petyus can play with it any time)
+  footballTick(dt, true); hopscotchTick(dt);
 }
 // football: the nearest boy runs for the ball and kicks it on – to a team mate, or at the other team's goal
-function footballTick(dt) {
-  const B = crowd.ball.position, v = crowd.bv;
-  B.x += v.x * dt; B.z += v.z * dt; v.multiplyScalar(Math.pow(0.45, dt));
+const PK = { last: new V3(), vel: new V3(), kickPose: 0, juggling: false, by: 0.11, vy: 0 };
+function ballNear() { const P = G.petike.pos, B = crowd.ball.position; return !seating.on && PK.by < 0.6 && Math.hypot(P.x - B.x, P.z - B.z) < 1.0 && P.z > FIELD.z0 - 3; }
+// Space: a kick where he faces (it takes the ball off a boy dribbling it too)
+function petyusKick() {
+  const P = G.petike, B = crowd.ball.position, v = crowd.bv; if (!ballNear()) return;
+  const hx = Math.sin(P.heading), hz = Math.cos(P.heading), sp = PK.vel.length() > 1.5 ? 11 : 9;
+  if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; }
+  v.set(hx * sp, 0, hz * sp); PK.vy = 1.2; PK.by = Math.max(PK.by, 0.12); crowd.kickCD = 0.5;
+  soundAt(B.x, B.z, () => sKick(0.7), 1); PK.kickPose = 0.3;
+}
+// E by the ball: juggling – the park's game (activities/juggle.js) on the park's ball data, mirrored onto this ball
+function startSchoolJuggle() {
+  const B = crowd.ball.position; if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; }
+  PB.active = true; PB.juggle = false; PB.r = 0.11; PB.pos.set(B.x, 0.11, B.z); PB.vel.set(0, 0, 0); crowd.bv.set(0, 0, 0);
+  PK.juggling = true; startJuggle(G.petike);
+}
+// ep2.js, while juggling (instead of walking): the game itself, and the ball where it is
+export function schoolJuggleTick(dt) { updateJuggle(dt); crowd.ball.position.copy(PB.pos); }
+function footballTick(dt, kids = true) {
+  const B = crowd.ball.position, v = crowd.bv, P = G.petike.pos;
+  PK.vel.set((P.x - PK.last.x) / Math.max(dt, 1e-3), 0, (P.z - PK.last.z) / Math.max(dt, 1e-3)); PK.last.copy(P);
+  if (PK.juggling) {
+    if (G.pstate === 'juggle') { if (crowd.holder) crowd.holder = null; B.copy(PB.pos); kids = false; }
+    else { PK.juggling = false; G.pstate = 'home'; v.set(PB.vel.x, 0, PB.vel.z); PK.vy = PB.vel.y; PK.by = PB.pos.y; }   // dropped: it falls off his foot
+  }
+  if (!PK.juggling) {
+    // up and down: a kicked / dropped ball bounces a little
+    if (PK.by > 0.111 || PK.vy > 0) { PK.vy -= 9.8 * dt; PK.by += PK.vy * dt; if (PK.by < 0.11) { PK.by = 0.11; if (PK.vy < -1.6) { soundAt(B.x, B.z, () => sBounce(-PK.vy), 0.8); PK.vy *= -0.45; } else PK.vy = 0; } }
+    B.y = PK.by;
+    B.x += v.x * dt; B.z += v.z * dt; v.multiplyScalar(Math.pow(0.45, dt));
+    // walking into it: Petyus pushes it along (dribbling) – off a boy's feet too
+    const d = Math.hypot(B.x - P.x, B.z - P.z);
+    if (!seating.on && d < 0.42 && d > 1e-3 && PK.by < 0.4) {
+      const ux = (B.x - P.x) / d, uz = (B.z - P.z) / d, sp = Math.max(PK.vel.length() * 1.3, 1.2);
+      B.x = P.x + ux * 0.42; B.z = P.z + uz * 0.42; v.set(ux * sp, 0, uz * sp);
+      if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; crowd.kickCD = 0.6; }
+    }
+    // the kick's swing (Petyus)
+    if (PK.kickPose > 0) {
+      PK.kickPose -= dt; const u = 1 - PK.kickPose / 0.3, sw = u < 0.35 ? u / 0.35 * 0.7 : 0.7 - (u - 0.35) / 0.65 * 1.9, r = G.petike.rig;
+      r.hip[0].rotation.x = sw; r.knee[0].rotation.x = u < 0.35 ? 0.9 : 0.2; r.sh[1].rotation.x = -sw * 0.6; if (r.apply) r.apply();
+    }
+  }
+  if (!kids) { crowd.ball.rotation.x += v.z * dt * 4; crowd.ball.rotation.z -= v.x * dt * 4; if (B.z < FIELD.z0 + 0.5 || B.z > FIELD.z1 - 0.5) { v.z *= -0.6; B.z = THREE.MathUtils.clamp(B.z, FIELD.z0 + 0.5, FIELD.z1 - 0.5); } if (B.x < FIELD.x0 + 1.6 || B.x > FIELD.x1 - 1.6) { v.x *= -0.6; B.x = THREE.MathUtils.clamp(B.x, FIELD.x0 + 1.6, FIELD.x1 - 1.6); } return; }
   crowd.ball.rotation.x += v.z * dt * 4; crowd.ball.rotation.z -= v.x * dt * 4;
   const cz = (FIELD.z0 + FIELD.z1) / 2;
   if (B.z < FIELD.z0 + 0.5 || B.z > FIELD.z1 - 0.5) { v.z *= -0.6; B.z = THREE.MathUtils.clamp(B.z, FIELD.z0 + 0.5, FIELD.z1 - 0.5); }
@@ -1066,9 +1117,22 @@ function updateSounds(dt, min) {
 }
 
 // ---------------------------------------------------------------- Petyus's place: E – sitting down / standing up (ep2.js: seating)
+// the bench Petyus is at: the nearest point of its seat (in front of it, for the ones with a back)
+function nearBench(P) {
+  let best = null, bd = 0.85;
+  for (const b of BENCHES) {
+    const ux = Math.cos(b.h), uz = -Math.sin(b.h), fx = Math.sin(b.h), fz = Math.cos(b.h), dx = P.x - b.x, dz = P.z - b.z;
+    const t = Math.max(-b.half, Math.min(b.half, dx * ux + dz * uz)), f = dx * fx + dz * fz;
+    if (b.back && f < -0.15) continue;
+    const side = !b.back && f < 0 ? -1 : 1, sx = b.x + ux * t + fx * 0.05 * side, sz = b.z + uz * t + fz * 0.05 * side, d = Math.hypot(P.x - sx, P.z - sz);
+    if (d < bd) { bd = d; best = { x: sx, z: sz, h: side > 0 ? b.h : b.h + Math.PI, seatH: b.seatH }; }
+  }
+  return best;
+}
 export function schoolAction() {
   const P = G.petike.pos;
   if (pee.on) return null;
+  if (seating.on && seating.bench) return { bench: 'up', txt: 'E – felállás a padról · mozgás – felállás' };
   for (const t of toilets) if (Math.hypot(P.x - t.x, P.z - (t.z + 0.62)) < 0.55) return { toilet: t, txt: (t.st === 2 ? 'E – ülőke lehajtása' : 'E – ülőke felhajtása') + (isTouch ? '' : canPee(t.wc) ? ' · Szóköz – pisilés' : ' · Szóköz – lehúzás'), kick: canPee(t.wc) ? 'PISILÉS' : 'LEHÚZÁS' };
   for (const L of lamps) if (Math.hypot(P.x - L.sw, P.z - (CORR - 0.45)) < 0.6) return { light: L, txt: (L.on ? 'E – villany le' : 'E – villany fel') + ` (${L.name})` };
   let bd = null, bdist = 1.1;
@@ -1097,11 +1161,17 @@ export function schoolAction() {
     if (lesson(school.min) && !ck.early) return { clock: 'drag', txt: 'E – a pótszék odahúzása a falióra alá' };
   }
   if (Math.hypot(P.x - (seat.x + 0.45), P.z - seat.z) < 0.8 || (school.seated && Math.hypot(P.x - seat.x, P.z - seat.z) < 0.6)) return { txt: school.seated ? 'E – felállás' : 'E – leülés (a helyed)', seat: true };
+  // outside: the ball (kick it, juggle it – like in the park), the benches (sit down)
+  if (!carry.what && ballNear()) return { ball: true, txt: 'Szóköz – rúgás · E – dekázás', kick: 'RÚGÁS' };
+  const bn = !carry.what && nearBench(P); if (bn) return { bench: bn, txt: 'E – leülés a padra' };
   return null;
 }
 // E and Space on what schoolAction found (the gate and the seat: ep2.js)
 export function schoolUse(act) {
-  if (act.frog) frogUse(act.frog);
+  if (act.bench === 'up') { seating.on = false; sfx.sitDown(false); }
+  else if (act.bench) { Object.assign(seating, { on: true, x: act.bench.x, z: act.bench.z, h: act.bench.h, seatH: act.bench.seatH, chair: true, base: 0, bench: true }); sfx.sitDown(true); }
+  else if (act.ball) startSchoolJuggle();
+  else if (act.frog) frogUse(act.frog);
   else if (act.glasses) glassesUse(act.glasses);
   else if (act.sponge) spongeUse(act.sponge);
   else if (act.clock === 'push') { if (!ck.early && ck.climbT <= 0) clockPush(); }
@@ -1112,13 +1182,14 @@ export function schoolUse(act) {
   else if (act.toilet) { act.toilet.st = act.toilet.st === 2 ? 1 : 2; sfx.toiletSeat(act.toilet.st === 2); }
 }
 export function schoolKick(act) {
+  if (act && act.ball) { petyusKick(); return; }
   if (act && act.clock === 'climb') { chairTo(false); return; }   // the chair back to her desk
   if (!act || !act.toilet) return;
   if (canPee(act.toilet.wc)) startPee(act.toilet.wc); else flush(act.toilet);
 }
 export function toggleSeat(seating) {
   school.seated = !school.seated;
-  Object.assign(seating, { on: school.seated, x: seat.x, z: seat.z, h: -Math.PI / 2, seatH: 0.45, chair: true, base: 0 });
+  Object.assign(seating, { bench: false, on: school.seated, x: seat.x, z: seat.z, h: -Math.PI / 2, seatH: 0.45, chair: true, base: 0 });
   sfx.sitDown(school.seated);
   if (school.seated && !school.seatedSaid) { school.seatedSaid = true; setTimeout(() => say(school.teacher, 'Na végre, Petyus! Örülök, hogy megtisztelsz minket.', 2.8), 600); }
 }

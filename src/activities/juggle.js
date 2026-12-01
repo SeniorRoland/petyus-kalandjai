@@ -18,7 +18,7 @@ export const JUG = { L: { codes: ['ArrowLeft', 'KeyA'], sym: '←', part: 'bal l
 // who = the juggler (Petyus, or dad in the „Fordított edzés” mischief: dad = true → narrower window, Petyus coaches)
 export const jug = { n: 0, best: 0, t: 0, T: 0.9, H: 0.9, next: 'R', prev: 'R', from: new V3(), to: new V3(), hit: false, kickT: -1, kickPart: 'R', msgT: 0, who: null, dad: false };
 try { jug.best = +(localStorage.getItem('petike.dekazasRekord') || 0) || 0; } catch (e) { /* storage blocked – the record lives for this session only */ }
-$('jBest').textContent = jug.best;
+{ const jb = $('jBest'); if (jb) jb.textContent = jug.best; }
 
 const jugWindow = () => jug.dad ? clamp(0.13 - jug.n * 0.003, 0.075, 0.13) : clamp(0.2 - jug.n * 0.004, 0.09, 0.2);   // dad „isn't as quick any more”
 export function canJuggle() {
@@ -92,7 +92,7 @@ function jugFail(msg) {
   if (jug.dad) return coachFail(n);   // dad's attempt: scored as a mischief, not Petyus' record
   say(G.petike, pick(['Jaj!', 'Hoppá…', 'Majdnem!', 'A fene…']), 1.4);
   if (n > old) {
-    jug.best = n; $('jBest').textContent = n;
+    jug.best = n; const jb = $('jBest'); if (jb) jb.textContent = n;   // (the park's HUD shows it; part 2's has none)
     try { localStorage.setItem('petike.dekazasRekord', String(n)); } catch (e) { /* not stored */ }
     if (old > 0 || n >= 3) { bigText('ÚJ REKORD: ' + n + '!', 2.2); sCheer(); G.angi.cheer = 1.6; }
   }

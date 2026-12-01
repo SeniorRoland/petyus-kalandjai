@@ -11,6 +11,7 @@
   - **Tanóra alatt:** a tanító néni tanít, időnként **háttal a táblára ír** (13–19 mp-ig). A pályán tornaóra van.
   - **Szünetben:** mindenki kimegy az udvarra – a fiúk fociznak, a lányok ugróiskoláznak, mások fogócskáznak, körben ülnek, hintáznak, csúszdáznak, pingpongoznak, kosaraznak. A tanárok kint állnak a folyosón a saját ajtajuk mellett. A tanító néni szünetben leveszi a szemüvegét, és az asztalán hagyja.
 - **Ajtók, villanyok:** a bejárat, a termek és a WC-k ajtaja nyitható; a teremlámpák kapcsolhatók. A WC-ben lehet pisilni, és le is lehet húzni.
+- **Kint:** a padokra le lehet ülni (**E**, a pad előtt; bármelyik mozgásgomb – felállás). A focipályán mindig ott a labda: ha nekimész, viszed magad előtt, **Szóköz** – rúgás (arra, amerre nézel; a labdát vezető gyerektől is elveheted), **E** a labda mellett – **dekázás**, ugyanúgy, mint a parkban (← bal láb, → jobb láb, ↑ fej, amikor a kör ráér a gombra; a rekord közös a parkéval).
 - **Hazaindulás:** a nyugati kapunál **E**, de csak **14:00-tól** („Hazamenni csak 14:00-tól lehet – még tanítás van!”).
 
 ## Irányítás (billentyűzet)
@@ -18,8 +19,9 @@
 | Gomb | Mit csinál |
 |---|---|
 | WASD / nyilak · Shift | mozgás · futás |
-| E | leülés a helyedre · ajtó, villany · a csibészségek tárgyai (szivacs, béka, szemüveg, szék, óra) · a kapunál hazaindulás |
-| Szóköz | a pótszék visszatolása a helyére · a WC-nél pisilés (felnyitott fedélnél) |
+| E | leülés a helyedre · leülés a kinti padokra · ajtó, villany · a csibészségek tárgyai (szivacs, béka, szemüveg, szék, óra) · dekázás a labda mellett · a kapunál hazaindulás |
+| Szóköz | rúgás a labda mellett · a pótszék visszatolása a helyére · a WC-nél pisilés (felnyitott fedélnél) |
+| ← → ↑ | dekázáskor: bal láb · jobb láb · fej |
 | Q / R · , . | nézet forgatása 90°-onként |
 | T | a falak: átlátszó / lesüllyedő |
 | V | belső nézet (FPS) |
