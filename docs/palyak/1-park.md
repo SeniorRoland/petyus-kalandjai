@@ -20,14 +20,13 @@
 | WASD / nyilak | mozgás (a kamerához képest) |
 | Shift | futás (rolleren gyorsítás) |
 | Szóköz | rúgás (nyomva tartva erősebb); a csibészségekben külön szerepe van |
-| E | használat: ivókút, roller fel-le, beszélgetés, csibészség indítása |
-| Q | dekázás a labda mellett |
+| E | használat: ivókút, roller fel-le, beszélgetés, csibészség indítása · dekázás a labda mellett |
 | ← → ↑ | dekázáskor a láb / fej, amikor a kör ráér a gombra |
-| R | a labda ide |
+| B | a labda ide |
 | N | csibészség-napló |
 | L | a pálya leírása (ez) |
 | O | beállítások: a zene és az effektek hangereje |
-| , . | nézet forgatása |
+| Q / R · , . | nézet forgatása 90°-onként |
 | görgő / + − / 0 | zoom |
 | egérrel húzva | körülnézés |
 | M · H | hang: minden → csak effektek (zene nélkül) → néma · súgó |
@@ -40,7 +39,7 @@ A csillagoknál mindig a **legjobb eredményed** számít; bármelyiket újra le
 
 ### 1. Fordított edzés
 - **Hol, mikor:** a padnál, amikor apa ül, és Petyusnál van a labda.
-- **Hogyan:** vidd a labdát apához → **E – „Mutasd te, apa!”**. Apa feláll, és dekázni kezd – most **őt irányítod** ugyanazzal a gyorsasági játékkal, mint a dekázást (← bal láb, → jobb láb, ↑ fej, amikor a záruló kör ráér a gombra), csak sokkal szűkebb időablakkal. Petyus közben „edzi”. Ha leejti: „ÁÚ!! A DEREKAM!” – apa bicegve ül vissza.
+- **Hogyan:** vidd a labdát apához → **E – „Mutasd te, apa!”** (a labda mellett máshol az E a dekázás). Apa feláll, és dekázni kezd – most **őt irányítod** ugyanazzal a gyorsasági játékkal, mint a dekázást (← bal láb, → jobb láb, ↑ fej, amikor a záruló kör ráér a gombra), csak sokkal szűkebb időablakkal. Petyus közben „edzi”. Ha leejti: „ÁÚ!! A DEREKAM!” – apa bicegve ül vissza.
 - **Csillagok:** ★ bármennyi érintés · ★★ legalább 8 érintés · ★★★ legalább 15 érintés.
 
 ### 2. A szundikáló apa

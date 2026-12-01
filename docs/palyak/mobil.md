@@ -4,15 +4,17 @@ A játék érintőképernyőn is végigjátszható: minden pálya minden funkci�
 
 ## A gombok
 
+Minden pályán ugyanaz a gomb ugyanazt csinálja: **E** (HASZNÁL) – használat, felvétel, leülés, dekázás · **Szóköz** (RÚGÁS) – rúgás, illetve a hely második művelete · **Q / R** és **, .** – a nézet forgatása · **B** – labda ide · **N** napló · **L** leírás · **O** beállítások · **M** hang · **H** súgó. Csak az otthoni részekben: **F** (lerakás, töltés, odaadás), **1–9 / Tab** (tárgyválasztás); bent **T** (falak) és **V** (belső nézet).
+
 | Gomb | Hol | Billentyűzeten | Mit csinál |
 |---|---|---|---|
 | **joystick** (bal alul) | mindig | WASD / nyilak | mozgás; a csibészségekben célzás, kormányzás, A / D |
-| **HASZNÁL** | ha van mit használni | E (és Q a dekázáshoz) | a felirata mondja meg, mit csinál: IVÁS, ROLLER, NYIT, ZÁR, FELVESZ, VILLANY, LEÜL, FELÁLL … |
+| **HASZNÁL** | ha van mit használni | E (a dekázás is) | a felirata mondja meg, mit csinál: IVÁS, ROLLER, NYIT, ZÁR, FELVESZ, VILLANY, LEÜL, FELÁLL … |
 | **RÚGÁS** | ha van mit csinálni | Szóköz (a 2. részben F is) | a felirata a helyzethez igazodik: RÚGÁS, MORZSA, FRÖCSKÖL, HALÁSZ, LEVEGŐ, UGRÁS, RAKD!, FÉK, LEPEDŐ, BÚÚÚ!, PISILÉS, LEHÚZÁS, SZÉK VISSZA, és a kézben tartott tárgy művelete (LERAK, LETESZ, TÖLT, KÁVÉ, KIÖNT, MOSÁS, ODAAD, RÉPA, KAPCSOL …) |
 | **FUTÁS** | mozgás közben | Shift | futás; rolleren GYORS; a fotónál GRIMASZ |
 | **← ↑ →** | dekázáskor | nyilak | bal láb · fej · jobb láb, amikor a kör ráér a gombra |
-| **⚽ IDE** | a parkban, ha a labda messze van | R | a labda ide |
-| **⟲ ⟳** | jobb fent | , . (Q / R) | a nézet forgatása 90°-onként |
+| **⚽ IDE** | a parkban és az iskolában, ha a labda messze van | B | a labda ide |
+| **⟲ ⟳** | jobb fent | Q / R · , . | a nézet forgatása 90°-onként |
 | **🧱** | 2. rész | T | a falak: átlátszó / lesüllyedő |
 | **👁** | 2. rész | V | belső nézet; húzással körülnézel |
 | **⚙️** | jobb fent | O | beállítások: a zene és az effektek hangereje külön, hangmód (a kezdőképernyőn: „⚙️ Beállítások”) |

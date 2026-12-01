@@ -22,6 +22,7 @@
 | E | leülés a helyedre · leülés a kinti padokra · ajtó, villany · a csibészségek tárgyai (szivacs, béka, szemüveg, szék, óra) · dekázás a labda mellett · a kapunál hazaindulás |
 | Szóköz | rúgás a labda mellett · a pótszék visszatolása a helyére · a WC-nél pisilés (felnyitott fedélnél) |
 | ← → ↑ | dekázáskor: bal láb · jobb láb · fej |
+| B | a labda ide (ha messze gurult) |
 | Q / R · , . | nézet forgatása 90°-onként |
 | T | a falak: átlátszó / lesüllyedő |
 | V | belső nézet (FPS) |

@@ -12,6 +12,8 @@ import { settingsOpen, toggleSettings } from './settings.js';
 import { CAM_FWD, CAM_RIGHT } from './player.js';
 
 // ---------------------------------------------------------------- input
+// the ball back to Petyus (B, the ⚽ IDE button): the park's ball, or at school the field's (G.ballHereHook – school.js)
+function ballHere() { if (G.pstate === 'juggle') return; if (G.episode !== 2) resetBallToPlayer(); else if (G.ballHereHook) G.ballHereHook(); }
 export const keys = {};
 export const touch = { active: false, x: 0, y: 0, run: false };
 export let kickHeld = false;
@@ -26,14 +28,13 @@ window.addEventListener('keydown', (e) => {
   if (guideOpen()) { if (e.code === 'Escape') toggleGuide(false); return; }
   keys[e.code] = true;
   if (G.pstate === 'juggle') { for (const k in JUG) if (JUG[k].codes.includes(e.code)) jugPress(k); }
-  if (e.code === 'KeyQ') G.qPressed = true;
   if (e.code === 'Space') { kickHeld = true; G.kickPressed = true; }
   if (e.code === 'Enter' || e.code === 'Escape') skipIntro();
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'Equal' || e.code === 'NumpadAdd' || e.key === '+') zoomBy(0.85);
   if (e.code === 'Minus' || e.code === 'NumpadSubtract' || e.key === '-') zoomBy(1 / 0.85);
   if (e.code === 'Digit0' || e.code === 'Numpad0') G.zoom = 1;
-  if (e.code === 'KeyR' && G.pstate !== 'juggle' && G.episode !== 2) resetBallToPlayer();
+  if (e.code === 'KeyB') ballHere();   // the ball here (the park; at school: the field's ball)
   if (e.code === 'KeyE') G.usePressed = true;
   if (e.code === 'KeyH') { const h = $('help'); h.style.display = h.style.display === 'none' ? 'block' : 'none'; }
 });
@@ -94,7 +95,7 @@ if (isTouch) {
   $('kickBtn').addEventListener('touchstart', (e) => { kickHeld = true; G.kickPressed = true; e.preventDefault(); }, { passive: false });
   $('kickBtn').addEventListener('touchend', (e) => { kickHeld = false; G.kickReleased = true; e.preventDefault(); }, { passive: false });
   $('useBtn').addEventListener('touchstart', (e) => { G.usePressed = true; e.preventDefault(); }, { passive: false });
-  $('ballBtn').addEventListener('touchstart', (e) => { if (G.pstate !== 'juggle' && G.episode !== 2) resetBallToPlayer(); e.preventDefault(); }, { passive: false });   // the R key on a keyboard
+  $('ballBtn').addEventListener('touchstart', (e) => { ballHere(); e.preventDefault(); }, { passive: false });   // the R key on a keyboard
   for (const b of document.querySelectorAll('#jTouch button')) b.addEventListener('touchstart', (e) => { jugPress(b.dataset.k); e.preventDefault(); }, { passive: false });
   $('runBtn').addEventListener('touchstart', (e) => { G.runPressed = true; if (G.pstate === 'photo') { e.preventDefault(); return; }   // „Fotóbomba”: GRIMASZ
     touch.run = !touch.run; $('runBtn').style.background = touch.run ? 'rgba(255,122,61,.85)' : ''; e.preventDefault(); }, { passive: false });

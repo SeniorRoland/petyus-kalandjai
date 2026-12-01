@@ -45,8 +45,8 @@ export function interactions() {
     : canCoach ? 'MUTASD!' : canCrumb ? 'MORZSA?' : canJug ? 'DEKÁZÁS' : null;
   const K = isTouch ? G.touchKick : 'Szóköz', U = isTouch ? G.touchUse : 'E';
   setPrompt(canDrink ? (pig.active ? `${U} – inni az ivókútból` : `${U} – inni · ${K} – vízipisztoly!`) : canDmp ? `${U} – Morzsa apára!` : canTwr ? `${U} – Torony apa fejére (csitt!)` : canHd ? `${U} – Apa, bújócskázzunk!` : canBl ? `${U} – Kérek egy lufit!` : canRide ? `${U} – felszállni a rollerre` : canFtn ? (fishOk ? `${U} – inni a szökőkútból · ${K} – pénzhalászat` : `${U} – inni a szökőkútból`)
-    : canCoach ? `${U} – Mutasd te, apa!` : canCrumb ? `${U} – Anya, van egy kis morzsád?` : pig.active && !pig.done ? `${K} – morzsát szórni` : canJug ? (isTouch ? `${U} – dekázás` : 'Q – dekázás') : '');
-  if (G.qPressed) { G.qPressed = false; if (canJug) { startJuggle(); return true; } }
+    : canCoach ? `${U} – Mutasd te, apa!` : canCrumb ? `${U} – Anya, van egy kis morzsád?` : pig.active && !pig.done ? `${K} – morzsát szórni` : canJug ? `${U} – dekázás` : '');
+  G.qPressed = false;
   if (canDrink && G.kickPressed && !pig.active) { G.kickPressed = false; startSquirt(); return true; }   // 4. csibészség: „Vízipisztoly az ivókútból”
   if (atRim && G.kickPressed && !pig.active && canFish()) { G.kickPressed = false; startFish(); return true; }   // 7. csibészség: „Pénzhalászat a szökőkútból”
   if (!G.usePressed) return false;
@@ -60,7 +60,7 @@ export function interactions() {
   if (canFtn) { startFountain(); return true; }
   if (canCoach) { startDadChallenge(); return true; }   // 1. csibészség: „Fordított edzés”
   if (canCrumb) { askCrumbs(); return true; }
-  if (canJug && isTouch) { startJuggle(); return true; }   // touch: the use button starts juggling
+  if (canJug) { startJuggle(); return true; }   // juggling: E (touch: the use button) – the same key everywhere
   return false;
 }
 

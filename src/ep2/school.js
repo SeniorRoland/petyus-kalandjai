@@ -928,6 +928,13 @@ function crowdTick(dt, brk, early = false) {
 }
 // football: the nearest boy runs for the ball and kicks it on – to a team mate, or at the other team's goal
 const PK = { last: new V3(), vel: new V3(), kickPose: 0, juggling: false, by: 0.11, vy: 0 };
+// B / ⚽ IDE: the ball rolls to Petyus's feet (outside, when it is far)
+function schoolBallHere() {
+  const P = G.petike, B = crowd.ball.position; if (seating.on || G.pstate === 'juggle' || P.pos.z < 0.5) return;   // (not from inside the building)
+  if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; }
+  B.set(P.pos.x + Math.sin(P.heading) * 0.8, 0.11, P.pos.z + Math.cos(P.heading) * 0.8); crowd.bv.set(0, 0, 0); PK.by = 0.11; PK.vy = 0;
+}
+export const ballFar = () => { const P = G.petike.pos, B = crowd.ball.position; return P.z > 0.5 && !seating.on && G.pstate !== 'juggle' && Math.hypot(P.x - B.x, P.z - B.z) > 7; };
 function ballNear() { const P = G.petike.pos, B = crowd.ball.position; return !seating.on && PK.by < 0.6 && Math.hypot(P.x - B.x, P.z - B.z) < 1.0 && P.z > FIELD.z0 - 3; }
 // Space: a kick where he faces (it takes the ball off a boy dribbling it too)
 function petyusKick() {
@@ -1770,6 +1777,7 @@ export const yardActors = () => [...new Set([...people, ...pupils, ...crowd.boys
 export function buildSchool() {
   walls.length = 0; desks.length = 0; people.length = 0; clocks.length = 0; doors.length = 0; toilets.length = 0;
   buildGround(); buildMain(); buildLow(); buildHall(); buildSquare(); buildGarden(); buildBirds();
+  G.ballHereHook = schoolBallHere;   // (B / ⚽ IDE – input.js)
   for (const r of ROOMS3) buildClassroom(r);
   buildCorridor(); buildCeiling(); buildToilets(); buildLights();
   makeDoor(2.6, SCHOOL.z1 + TW / 2, 2.8, { double: true, glass: true, name: 'bejárat' });
