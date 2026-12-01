@@ -666,10 +666,10 @@ function updatePeople(dt) {
       if (ck.writing) {
         a.targetHeading = -Math.PI / 2; a.update(dt);
         const r = a.rig, w = Math.sin(G.clockT * 7) * 0.15; r.sh[0].rotation.x = -2.1 + w; r.sh[0].rotation.z = 0.2; if (r.elbow) r.elbow[0] = 0.5; a.sync();   // the chalk hand up
-        if ((ck.wDur -= dt) <= 0) { ck.writing = false; ck.wT = R(8, 13); }
+        if ((ck.wDur -= dt) <= 0) { ck.writing = false; ck.wT = R(6, 10); }
       } else {
         ck.wT -= dt;
-        if (ck.wT <= 0 && !a.path) { ck.writing = true; ck.wDur = R(13, 19); school.chalkT = 0.2; a.walkTo([[0.6, -7.3 + R(-1.2, 1.2)]], 0.9); }
+        if (ck.wT <= 0 && !a.path) { ck.writing = true; ck.wDur = R(24, 32); school.chalkT = 0.2; a.walkTo([[0.6, -7.3 + R(-1.2, 1.2)]], 0.9); }
         p.t -= dt; if (p.t <= 0 && !a.path && !ck.writing) { p.t = R(3, 7); a.walkTo([[p.home.x + R(0, 0.5), p.home.z + R(-1.8, 1.8)]], 0.8); }
         if (!a.path) a.targetHeading = Math.PI / 2;
         a.update(dt);
@@ -1348,7 +1348,7 @@ function spongeHit(T) {
 export const carry = { what: null };
 // the music's cue at school (music.js via ep2.js): sneaking while Petyus is up to something
 export const schoolCue = () => (carry.what || sponge.where === 'hand' || tchair.at || gl.search ? 'sneak' : null);
-export const frog = { mesh: null, where: 'yard', home: new V3(-9.0, 0, 3.3), hopT: 1, hop: null, path: null, out: false, peeked: false, caught: false, done: false };
+export const frog = { mesh: null, where: 'yard', home: new V3(-11.2, 0, 3.4), hopT: 1, hop: null, path: null, out: false, peeked: false, caught: false, done: false };
 export const gl = { mesh: null, face: null, where: 'head', at: new V3(), search: false, t: 0, stage: 0, step: 0, returned: false };
 const GDESK = { x: 1.9, z: -9.25 };   // where she leaves her glasses (her desk)
 const FDESK = { x: 14.55, z: -9.6 };  // in front of the 6. a's teacher's desk (its drawer)
@@ -1361,6 +1361,27 @@ function buildFrog() {
 }
 const handPos = (out) => { const P = G.petike; P.rig.handBones?.[0] ? P.rig.handBones[0].getWorldPosition(out) : out.set(P.pos.x, 0.8, P.pos.z); return out; };
 const sees = (a, p, far, cone) => { const dx = p.x - a.pos.x, dz = p.z - a.pos.z, d = Math.hypot(dx, dz); if (d > far) return false; let da = Math.atan2(dx, dz) - a.heading; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < cone; };
+// may the frog be at (x, z), and hop there from where it is? Not through a wall, a tree, the fence (the tall colliders) – it
+// sits under bushes, benches all right
+function frogBlocked(x, z) {
+  if (x < CAMPUS.x0 + 0.3 || x > CAMPUS.x1 - 0.3 || z < CAMPUS.z0 + 0.3 || z > CAMPUS.z1 - 0.3) return true;
+  for (const c of colliders) {
+    if (c.h < 0.9) continue;
+    if (c.box ? x > c.x0 - 0.08 && x < c.x1 + 0.08 && z > c.z0 - 0.08 && z < c.z1 + 0.08 : Math.hypot(x - c.x, z - c.z) < c.r + 0.08) return true;
+  }
+  return false;
+}
+function frogCanHop(x0, z0, x1, z1) { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.1)); for (let k = 1; k <= n; k++) { const t = k / n; if (frogBlocked(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) return false; } return true; }
+// a free hop about 0.5–1.1 m (back towards its bush when it has strayed); none if every way is blocked
+function frogWander(away = null) {
+  const m = frog.mesh.position, toHome = Math.atan2(frog.home.x - m.x, frog.home.z - m.z), far = Math.hypot(frog.home.x - m.x, frog.home.z - m.z) > 1.6;
+  for (let k = 0; k < 10; k++) {
+    const a = away !== null ? away + R(-0.6, 0.6) : far && k < 6 ? toHome + R(-0.8, 0.8) : Math.random() * Math.PI * 2, r = R(0.5, 1.1);
+    const x = m.x + Math.sin(a) * r, z = m.z + Math.cos(a) * r;
+    if (frogCanHop(m.x, m.z, x, z)) { frogHopTo(x, z); return true; }
+  }
+  return false;
+}
 function frogHopTo(x, z) { frog.hop = { x0: frog.mesh.position.x, z0: frog.mesh.position.z, x1: x, z1: z, t: 0 }; frog.mesh.rotation.y = Math.atan2(x - frog.mesh.position.x, z - frog.mesh.position.z); }
 function frogTick(dt) {
   const m = frog.mesh, P = G.petike; if (!m) return;
@@ -1371,13 +1392,17 @@ function frogTick(dt) {
     if (h.t >= 1) { frog.hop = null; m.position.y = frog.hopY || 0; if (Math.random() < 0.3) say({ headWorld: (o) => o.set(m.position.x, 0.45, m.position.z) }, 'BREKK!', 0.9); }
     return;
   }
-  if (frog.path && frog.path.length) { const [x, z] = frog.path.shift(); frog.hopY = 0; frogHopTo(x, z); if (!frog.path.length) frog.path = null; return; }
+  if (frog.path && frog.path.length) {
+    const [x, z] = frog.path[0], dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx, dz); frog.hopY = 0;
+    if (d > 1.0) frogHopTo(m.position.x + dx / d * 0.9, m.position.z + dz / d * 0.9);   // (a long way: hop by hop)
+    else { frog.path.shift(); frogHopTo(x, z); if (!frog.path.length) frog.path = null; }
+    return;
+  }
   if (frog.where === 'yard') {   // now and then a hop near its bush; it hops off if Petyus comes close
     const d = Math.hypot(P.pos.x - m.position.x, P.pos.z - m.position.z);
     if ((frog.hopT -= dt) <= 0 || (d < 1.0 && Math.random() < dt * 0.8)) {
       frog.hopT = R(2, 4);
-      const a = Math.random() * Math.PI * 2, r = Math.random() * 1.4;
-      frogHopTo(frog.home.x + Math.cos(a) * r, frog.home.z + Math.sin(a) * r);
+      if (d < 1.0) frogWander(Math.atan2(m.position.x - P.pos.x, m.position.z - P.pos.z)); else frogWander();
     }
   }
 }
@@ -1385,18 +1410,24 @@ function frogUse(what) {
   const P = G.petike;
   if (what === 'catch') {
     if (Math.random() < 0.5) { frog.where = 'hand'; carry.what = 'frog'; frog.hop = null; say(P, 'Megvagy, brekike!', 1.4); sfx.pickup(); }
-    else { const a = Math.atan2(frog.mesh.position.x - P.pos.x, frog.mesh.position.z - P.pos.z); frogHopTo(frog.mesh.position.x + Math.sin(a) * 1.1, frog.mesh.position.z + Math.cos(a) * 1.1); say(P, pick(['Elugrott!', 'Hé, gyere vissza!']), 1.2); }
+    else { frogWander(Math.atan2(frog.mesh.position.x - P.pos.x, frog.mesh.position.z - P.pos.z)); say(P, pick(['Elugrott!', 'Hé, gyere vissza!']), 1.2); }
   } else if (what === 'drawer') {
     const T2 = ROOMS3[1].teacher;
     if (T2.pos.z < CORR && T2.pos.x > 12 && T2.pos.x < 24 && sees(T2, P.pos, 6, 1.3)) {   // he is in the room and sees it
       frog.caught = true; say(T2, 'Hát te mit keresel az asztalomnál, fiam?', 2.4);
-      frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.8, P.pos.z + 1], [14, -3.4], [17.1, -3.3], [17.1, -1.4], [2.6, -1.2], [2.6, 1.2], [2.6, 4.4], [frog.home.x, frog.home.z]];
+      frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.8, P.pos.z + 1], [14, -3.4], [17.1, -3.3], [17.1, -1.4], [2.6, -1.2], [2.6, 1.2], [2.6, 4.6], [-4, 5.0], [-10.2, 4.9], [frog.home.x, frog.home.z]];
       setTimeout(() => say(P, 'Csak… egy béka volt nálam. Már nincs.', 2), 2000);
       return;
     }
     frog.where = 'drawer'; carry.what = null; frog.mesh.visible = false; soundAt(FDESK.x, FDESK.z, () => sfx.drawerInOut(), 1);   // the drawer out and in
     say(P, 'Hihi… jó lesz neki ott.', 1.4);
-  } else if (what === 'free') { frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.5, P.pos.z + 0.4]]; }
+  } else if (what === 'free') {
+    frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z);
+    const inRoom = P.pos.z < CORR && P.pos.x > 0 && P.pos.x < 24, inCorr = P.pos.z >= CORR && P.pos.z < 0 && P.pos.x > 0 && P.pos.x < 36;
+    const out = [[2.6, -1.2], [2.6, 1.2], [2.6, 4.6], [-4, 5.0], [-10.2, 4.9], [frog.home.x, frog.home.z]];
+    frog.path = inRoom ? [[P.pos.x < 12 ? 5.1 : 17.1, -3.4], [P.pos.x < 12 ? 5.1 : 17.1, -1.6], ...out] : inCorr ? [[P.pos.x, -1.4], ...out] : null;
+    if (!frog.path) frogWander();
+  }
 }
 // the 6. a's teacher opens his drawer: the frog jumps out, he is up on his desk, the frog hops off to the corridor, past the 6. b
 function frogOut(p) {
@@ -1417,7 +1448,7 @@ function frogTeacher(p, dt) {   // on the desk until the frog is gone; then down
     frog.peeked = true; const d = doors.find((q) => q.name === '6. b'), open = d && d.open;
     if (open) { say(school.teacher, 'Egy BÉKA?! Gyerekek, maradjatok a helyeteken!', 2.6); pupils.filter((k) => k.room === ROOMS3[0]).slice(0, 3).forEach((k, i) => setTimeout(() => say(k.a, pick(['Egy béka!', 'Hahaha!', 'Brekk!']), 1.2), 600 + i * 300)); }
     frog.sixB = open;
-    setTimeout(() => { frog.path = [[5.1, -1.4], [2.6, -1.1], [2.6, 1.2], [2.6, 4.4], [frog.home.x, frog.home.z]]; }, 1600);
+    setTimeout(() => { frog.path = [[5.1, -1.4], [2.6, -1.1], [2.6, 1.2], [2.6, 4.6], [-4, 5.0], [-10.2, 4.9], [frog.home.x, frog.home.z]]; }, 1600);
   }
   if (frog.tt > 9 && T2.pos.y > 0.1) { T2.pos.y = 0; T2.cheer = 0; T2.place(p.room.x0 + 2.6, -9.0, Math.PI / 2); say(T2, 'Ki volt ez?! Na megállj, ha megtudom!', 2.4); }
   if (frog.tt > 9 && frog.peeked && !frog.done) { frog.done = true; const v = frog.caught ? 2 : 2 + (frog.sixB ? 1 : 0); setTimeout(() => award('r2-beka', v, { sixB: frog.sixB, caught: frog.caught }), 1500); }

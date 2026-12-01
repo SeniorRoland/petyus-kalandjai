@@ -8,7 +8,7 @@
 
 - **Érkezés** a nyugati kapun (Kossuth Lajos utca). Petyus helye a 6. b első padjában: **E – leülés**.
 - **Órarend:** 6 tanóra, közöttük szünetek – az óra és a szünet a HUD-on látszik; csengetéskor felirat. Az iskolában **lassabban telik az idő** (egy óra kb. 2 perc, egy szünet kb. 70 mp).
-  - **Tanóra alatt:** a tanító néni tanít, időnként **háttal a táblára ír** (13–19 mp-ig). A pályán tornaóra van.
+  - **Tanóra alatt:** a tanító néni tanít, időnként **háttal a táblára ír** (24–32 mp-ig). A pályán tornaóra van.
   - **Szünetben:** mindenki kimegy az udvarra – a fiúk fociznak, a lányok ugróiskoláznak, mások fogócskáznak, körben ülnek, hintáznak, csúszdáznak, pingpongoznak, kosaraznak. A tanárok kint állnak a folyosón a saját ajtajuk mellett. A tanító néni szünetben leveszi a szemüvegét, és az asztalán hagyja.
 - **Ajtók, villanyok:** a bejárat, a termek és a WC-k ajtaja nyitható; a teremlámpák kapcsolhatók. A WC-ben lehet pisilni, és le is lehet húzni.
 - **Kint:** a padokra le lehet ülni (**E**, a pad előtt; bármelyik mozgásgomb – felállás). A focipályán mindig ott a labda: ha nekimész, viszed magad előtt, **Szóköz** – rúgás (arra, amerre nézel; a labdát vezető gyerektől is elveheted), **E** a labda mellett – **dekázás**, ugyanúgy, mint a parkban (← bal láb, → jobb láb, ↑ fej, amikor a kör ráér a gombra; a rekord közös a parkéval).
