@@ -842,7 +842,7 @@ function indoorLight(dt) {
 // lesson they go back in (through the entrance) and the yard is empty again.
 const HOP = { x: -4.2, z0: 6.6, step: 0.62 };   // the hopscotch grid on the square (8 squares northwards → southwards)
 const HOP_SQ = [[0, 0], [0, 1], [-0.32, 2], [0.32, 2], [0, 3], [-0.32, 4], [0.32, 4], [0, 5]];
-const crowd = { on: false, boys: [], girls: [], ball: null, bv: new V3(), hopper: -1, hopK: 0, hopT: 0, cheerT: 2, goalT: 0 };
+const crowd = { stats: { kicks: 0, shots: 0, passes: 0, minGap: 1e9, last: -1 }, on: false, boys: [], girls: [], ball: null, bv: new V3(), hopper: -1, hopK: 0, hopT: 0, cheerT: 2, goalT: 0 };
 const DOOR_OUT = { x: 2.6, z: 3.6 };
 function buildCrowd() {
   // the classes' children: the boys to the field (into the two teams), the girls round the hopscotch
@@ -868,7 +868,7 @@ function crowdTick(dt, brk, early = false) {
   if (want && !crowd.on) {   // the break: the class stands up and goes out (the door is opened), the others come out of the entrance
     crowd.on = true; crowd.part = !brk;
     goOut(brk ? all : all.filter((k) => !k.pupil || k.room === ROOMS3[0]), brk ? ['6. b', '6. a'] : ['6. b']);
-    crowd.ball.visible = true; crowd.ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); crowd.bv.set(0, 0, 0);
+    crowd.ball.visible = true; crowd.ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); crowd.bv.set(0, 0, 0); crowd.holder = null;
   } else if (brk && crowd.on && crowd.part) {   // the real bell after an early release: now the 6. a comes out too
     crowd.part = false;
     goOut(all.filter((k) => k.pupil && k.room === ROOMS3[1] && !k.out), ['6. a']);
@@ -928,31 +928,55 @@ function footballTick(dt) {
       crowd.goalT = 3; const scorers = crowd.boys.filter((k) => k.play); const sc = pick(scorers);
       if (sc) say(sc.a, pick(['GÓÓÓL!!', 'Benne van!!', 'GÓL! Ez az!']), 1.8);
       soundAt(B.x, B.z, () => sfx.kidsGoal(), 1.2);
-      setTimeout(() => { B.set((FIELD.x0 + FIELD.x1) / 2, 0.11, cz); v.set(0, 0, 0); }, 1200);
+      crowd.holder = null; setTimeout(() => { B.set((FIELD.x0 + FIELD.x1) / 2, 0.11, cz); v.set(0, 0, 0); crowd.holder = null; }, 1200);
     }
     v.x *= -0.6; B.x = THREE.MathUtils.clamp(B.x, FIELD.x0 + 1.6, FIELD.x1 - 1.6);
   }
-  crowd.goalT -= dt;
+  crowd.goalT -= dt; crowd.kickCD = Math.max(0, (crowd.kickCD || 0) - dt);
+  // like real children: the one who gets to the ball first traps it, dribbles a few steps towards the other goal, then passes to
+  // a team mate or shoots – ONE kick, with a swing of the leg. The kicker rests a moment (another boy goes for the next ball),
+  // and nobody touches the ball again right after a kick (it has to get away first)
+  for (const k of crowd.boys) if (k.cd > 0) k.cd -= dt;
+  const H = crowd.holder;
+  if (H && (!H.play || crowd.goalT > 2)) crowd.holder = null;
+  if (crowd.holder) {
+    const k = crowd.holder, a = k.a, goalX = k.team ? FIELD.x0 + 1 : FIELD.x1 - 1;
+    // dribbling: the ball just in front of his feet, towards the other goal
+    a.path = [new V3(goalX, 0, THREE.MathUtils.clamp(a.pos.z + (cz - a.pos.z) * 0.3, FIELD.z0 + 1.5, FIELD.z1 - 1.5))]; a.speed = 2.3;
+    const hx = Math.sin(a.heading), hz = Math.cos(a.heading);
+    B.set(a.pos.x + hx * 0.38, 0.11, a.pos.z + hz * 0.38); v.set(hx * a.speed, 0, hz * a.speed);
+    if ((k.holdT -= dt) <= 0) {   // the kick: at the goal when near enough (or now and then from afar), otherwise a pass
+      const mates = crowd.boys.filter((m) => m.play && m.team === k.team && m !== k && !(m.cd > 0));
+      const shoot = Math.abs(goalX - a.pos.x) < 14 || !mates.length || Math.random() < 0.15;
+      const to = shoot ? new V3(goalX, 0, cz + R(-1.4, 1.4)) : pick(mates).a.pos;
+      const dx = to.x - B.x, dz = to.z - B.z, d = Math.hypot(dx, dz) || 1, sp = shoot ? R(8, 11) : THREE.MathUtils.clamp(d * 0.9, 4.5, 8.5);
+      v.set(dx / d * sp, 0, dz / d * sp); a.targetHeading = Math.atan2(dx, dz);
+      soundAt(B.x, B.z, () => sfx.kidKick(), 1);
+      const st = crowd.stats; st.kicks++; st[shoot ? 'shots' : 'passes']++; if (st.last >= 0) st.minGap = Math.min(st.minGap, G.clockT - st.last); st.last = G.clockT;
+      k.kickPose = 0.32; k.cd = R(1.6, 2.6); crowd.kickCD = 0.45; crowd.holder = null; a.path = null;
+    }
+  }
   let near = null, nd = 1e9;
-  for (const k of crowd.boys) { if (!k.play) continue; const d = Math.hypot(k.a.pos.x - B.x, k.a.pos.z - B.z); if (d < nd) { nd = d; near = k; } }
+  for (const k of crowd.boys) { if (!k.play || k.cd > 0) continue; const d = Math.hypot(k.a.pos.x - B.x, k.a.pos.z - B.z); if (d < nd) { nd = d; near = k; } }
   for (const k of crowd.boys) {
-    if (!k.play) continue;
-    if (k === near) {   // chase the ball, kick it when there
+    if (!k.play || k === crowd.holder) continue;
+    if (k === near && !crowd.holder) {   // run for the ball; when he gets there (and the last kick has gone off): trap it
       k.chase = true;
-      if (nd < 0.45) {
-        const goalX = k.team ? FIELD.x0 + 1 : FIELD.x1 - 1, mates = crowd.boys.filter((m) => m.play && m.team === k.team && m !== k);
-        const to = Math.random() < 0.45 || !mates.length ? new V3(goalX, 0, cz + R(-1.5, 1.5)) : pick(mates).a.pos;
-        const dx = to.x - B.x, dz = to.z - B.z, d = Math.hypot(dx, dz) || 1, sp = R(5, 9);
-        v.set(dx / d * sp, 0, dz / d * sp);
-        soundAt(B.x, B.z, () => sfx.kidKick(), 1);
-        k.a.kickT = 0;
-      } else { k.a.path = [new V3(B.x, 0, B.z)]; k.a.speed = 3.2; }
+      if (nd < 0.5 && crowd.kickCD <= 0) {
+        crowd.holder = k; k.holdT = R(0.5, 1.3); v.multiplyScalar(0.1);
+        if (v.length() > 0.5 || Math.random() < 0.5) soundAt(B.x, B.z, () => sfx.tap(), 0.7);   // (a soft touch: the trap)
+      } else { k.a.path = [new V3(B.x + v.x * 0.25, 0, B.z + v.z * 0.25)]; k.a.speed = 3.2; }   // (where the ball is going)
     } else {   // keep their place, drifting with the play
       k.chase = false;
       const tx = k.home.x + (B.x - 22) * 0.3, tz = k.home.z + (B.z - cz) * 0.3;
       if (Math.hypot(k.a.pos.x - tx, k.a.pos.z - tz) > 1.2) { k.a.path = [new V3(tx, 0, tz)]; k.a.speed = 2.0; }
       else if (!k.a.path) k.a.targetHeading = Math.atan2(B.x - k.a.pos.x, B.z - k.a.pos.z);
     }
+  }
+  // the kick's swing: the right leg back, then through (over the walk's own pose)
+  for (const k of crowd.boys) if (k.kickPose > 0) {
+    k.kickPose -= dt; const u = 1 - k.kickPose / 0.32, sw = u < 0.35 ? u / 0.35 * 0.7 : 0.7 - (u - 0.35) / 0.65 * 1.9;
+    const r = k.a.rig; r.hip[0].rotation.x = sw; r.knee[0].rotation.x = u < 0.35 ? 0.9 : 0.2; r.sh[1].rotation.x = -sw * 0.6;
   }
 }
 // hopscotch: one girl hops the squares (one foot / two feet), the others watch and cheer; then the next one
@@ -1666,6 +1690,8 @@ function peTick(dt, lessonNow) {
   if ((pe.whT -= dt) <= 0) { pe.whT = R(6, 12); soundAt(c.pos.x, c.pos.z, () => sfx.peWhistle(), 1); if (Math.random() < 0.5) say(c, pick(['Gyorsabban, gyerekek!', 'Még két kör!', 'Ne gyalogoljatok!', 'Szép volt!']), 1.8); }
 }
 
+// (testing: the football's kicks – how many, the shortest time between two)
+export const footballStats = () => crowd.stats;
 // (testing: everybody walking in the yard)
 export const yardActors = () => [...new Set([...people, ...pupils, ...crowd.boys, ...crowd.girls, ...extras, ...pe.kids].map((p) => p.a)), pe.coach];
 
