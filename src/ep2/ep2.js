@@ -121,7 +121,8 @@ export function showPhaseCard(n, onGo) {
     <button class="btn" style="margin-top:12px;font-size:22px;padding:10px 26px">Tovább ▶</button>`;
   document.body.appendChild(el);
   const btn = el.querySelector('button'); btn.focus();
-  btn.onclick = () => { el.remove(); onGo(); };
+  // (the card stays up – „Betöltés…” – until the place is built: nothing else is seen in between)
+  btn.onclick = () => { btn.disabled = true; btn.textContent = 'Betöltés…'; Promise.resolve(onGo()).then((ok) => { if (ok === false) { btn.disabled = false; btn.textContent = 'Tovább ▶'; } else el.remove(); }); };
 }
 // the three ways on
 function leaveMorning() {

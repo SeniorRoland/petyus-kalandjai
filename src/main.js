@@ -70,7 +70,8 @@ import { ep2DevStart, ep2HasSave, ep2Unlocked, takeEp2Next } from './ep2/meta.js
 // part 2 is downloaded only when it starts (its code is a separate file: the park never needs it)
 let EP2 = null;
 const loadEp2 = () => (EP2 ? Promise.resolve(EP2) : import('./ep2/ep2.js').then((m) => (EP2 = m)));
-const startEp2 = () => loadEp2().then((m) => m.startEp2()).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 2. részt – ellenőrizd az internetkapcsolatot!', 5); });
+// → true when it is built and running (the start screen / the card can go), false if it could not load
+const startEp2 = () => loadEp2().then((m) => m.startEp2()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 2. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
 import { setupBackToMenu, updateBackButton } from './backmenu.js';
 import { setupTurnButtons, updateViewTurn } from './viewturn.js';
 
@@ -89,11 +90,12 @@ function frame(now) {
     updateClouds(dt0 * TIME_SCALE);   // the clouds drift (the park; part 2: the school)
   }
   updateBackButton();
-  renderer.render(scene, view.cam);
+  if (parkBuilt || G.episode === 2) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
   requestAnimationFrame(frame);
 }
 function step(dt) {
   G.clockT += dt;
+  if (!parkBuilt) { if (G.toastT > 0 && (G.toastT -= dt) <= 0) $('toast').classList.remove('show'); return; }   // (the start screen: no park yet)
   tickCutscene(dt);
   if (G.mode === 'intro' || G.mode === 'play') {
     G.petya.update(dt); G.angi.update(dt);
@@ -119,6 +121,19 @@ function parkMusic() {
   setMusicCue(pro.on ? 'film' : CUE[G.pstate] || (pig.active && !pig.done ? 'game' : null));
 }
 
+// ---------------------------------------------------------------- the park (part 1): built only when it starts
+let parkBuilt = false;
+function buildPark() {
+  if (parkBuilt) return; parkBuilt = true;
+  buildWorld();
+  buildClouds({ x0: GX0, z0: GZ0, x1: GX1, z1: GZ1 });   // clouds over the park
+  makeBall(); scene.add(roller.group);
+  buildPeople();
+  G.petya.place(-4, -5.6, Math.PI / 2); G.angi.place(-4, -6.4, Math.PI / 2);
+  roller.base = new V3(-8.6, 0, -6); roller.pos.copy(roller.base); roller.dir = new V3(1, 0, 0); roller.heading = Math.PI / 2; mountRider(); rollerRide(0.016);
+  camTarget.set(-6, 0, -6);
+}
+
 // ---------------------------------------------------------------- boot
 async function boot() {
   setListener(camTarget);   // the sounds are placed (panned, faded) round the point the camera looks at
@@ -127,11 +142,12 @@ async function boot() {
   initMischief();       // stars, ⭐ totals, the mischief journal
   initGuide();          // the levels' descriptions (📖, L)
   initSettings();       // the settings: the music's and the effects' volume (⚙️, O)
-  buildWorld();
-  buildClouds({ x0: GX0, z0: GZ0, x1: GX1, z1: GZ1 });   // clouds over the park (part 2 swaps them: startEp2, buildSchool)
-  makeBall();
+  // straight into part 2 (it moved on to its next part of the day: ep2.js goPhase; dev: ?resz=2) – the park is not built at all,
+  // and Petyus's scooter-riding model is not downloaded (the flat only shows the scooter itself, parked)
+  const next2 = ep2Unlocked() ? takeEp2Next() : null, direct2 = !!next2 || ep2DevStart();
+  if (direct2) loadEp2();   // (its code downloads meanwhile)
   const loader = new GLTFLoader();
-  const files = ['petya.glb', 'angi.glb', 'petike_roller.glb', 'petike_foci.glb', 'roller_kicsi.glb'];   // (Petyus's sister, part 2: ep2.js loads her)
+  const files = ['petya.glb', 'angi.glb', 'petike_foci.glb', 'roller_kicsi.glb', ...(direct2 ? [] : ['petike_roller.glb'])];   // (Petyus's sister, part 2: ep2.js loads her)
   let done = 0; const bar = $('loadbar').firstElementChild;
   let res;
   try {
@@ -140,36 +156,39 @@ async function boot() {
     $('err').innerHTML = 'Nem sikerült betölteni a modelleket (' + (e.message || e) + ').<br>Ellenőrizd, hogy a <code>public/</code> mappában valódi .glb fájlok vannak.';
     setStartLabel('Hiba'); console.error(e); return;
   }
-  const [gPetya, gAngi, gRoller, gFoci, gScooter] = res;
+  const [gPetya, gAngi, gFoci, gScooter, gRoller] = res;
   rigs.petya = rigFromGLTF(gPetya, CFG.petya);
   rigs.angi = rigFromGLTF(gAngi, CFG.angi);
-  rigs.roller = rigFromGLTF(gRoller, CFG.roller);
+  if (gRoller) rigs.roller = rigFromGLTF(gRoller, CFG.roller);
   rigs.foci = rigFromGLTF(gFoci, CFG.foci);
   // scooter
   G.rollerModel = gScooter.scene; G.rollerModel.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const sc = new THREE.Group(); sc.add(G.rollerModel); G.rollerModel.scale.setScalar(ROLLER_SCALE); G.rollerModel.rotation.y = Math.PI / 2; G.rollerModel.position.x = 0.07 * ROLLER_SCALE;
-  roller.group.add(sc); scene.add(roller.group);
+  roller.group.add(sc);
 
   G.petya = new Actor(rigs.petya, 'Petya'); G.petya.stride = 4.2;
   G.angi = new Actor(rigs.angi, 'Angi'); G.angi.stride = 4.5;
-  G.petike = new Actor(rigs.roller, 'Petyus'); G.petike.stride = 6.5;
-  buildPeople();
-  // initial (pre-start) view
-  G.petya.place(-4, -5.6, Math.PI / 2); G.angi.place(-4, -6.4, Math.PI / 2);
-  roller.base = new V3(-8.6, 0, -6); roller.pos.copy(roller.base); roller.dir = new V3(1, 0, 0); roller.heading = Math.PI / 2; mountRider(); rollerRide(0.016);
-  G.mode = 'title'; camTarget.set(-6, 0, -6);
+  G.petike = new Actor(rigs.roller || rigs.foci, 'Petyus'); G.petike.stride = 6.5;
+  G.mode = 'title';
   // tab title from the episode data; the August tile becomes clickable
   document.title = `${SERIES} – ${EPISODE.n}. rész: ${EPISODE.month}`;
   $('loadbar').classList.add('done');
   const btn = $('startBtn'); btn.disabled = false; setStartLabel('Indítás ▶'); btn.focus({ preventScroll: true });
-  btn.onclick = () => { initAudio(); if (MOBILE) goFullscreen(); $('overlay').classList.add('hide'); runIntro(); };
+  btn.onclick = () => { initAudio(); if (MOBILE) goFullscreen(); buildPark(); $('overlay').classList.add('hide'); runIntro(); };
   // 2. rész: Szeptember – its tile opens once part 1 has 15 ⭐ (always on the dev server); the park is swapped for the flat
   const b2 = $('ep2Btn');
-  if (b2 && ep2Unlocked()) { b2.disabled = false; setStartLabel(ep2HasSave() ? 'Folytatás ▶' : 'Indítás ▶', b2); b2.onclick = () => { initAudio(); if (MOBILE) goFullscreen(); $('overlay').classList.add('hide'); startEp2(); }; }
-  const next2 = takeEp2Next();   // part 2 moved on to its next place (ep2.js goPhase): its card, then that place
-  if (next2 && ep2Unlocked()) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); startEp2(); })); }
-  else if (ep2DevStart()) {   // dev only: ?resz=2 – no click before it, so the sound starts with the first click / key
-    initAudio(); $('overlay').classList.add('hide'); startEp2();
+  if (b2 && ep2Unlocked()) {
+    const label = ep2HasSave() ? 'Folytatás ▶' : 'Indítás ▶';
+    b2.disabled = false; setStartLabel(label, b2);
+    b2.addEventListener('pointerenter', () => loadEp2().catch(() => {}), { once: true });   // (pointing at it: its code starts downloading)
+    b2.onclick = () => {
+      initAudio(); if (MOBILE) goFullscreen(); b2.disabled = true; setStartLabel('Betöltés…', b2);
+      startEp2().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b2.disabled = false; setStartLabel(label, b2); } });
+    };
+  }
+  if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place
+  else if (direct2) {   // dev only: ?resz=2 – no click before it, so the sound starts with the first click / key
+    initAudio(); startEp2().then(() => $('overlay').classList.add('hide'));
     if (audioWaiting()) toast('🔊 A hanghoz kattints vagy nyomj meg egy billentyűt!', 4);
   }
   requestAnimationFrame(frame);
