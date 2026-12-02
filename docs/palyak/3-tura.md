@@ -1,6 +1,6 @@
 # 3. rész: Október – Túra a szurdokban
 
-Petyus és apa (Petya) túrázni indul egy szurdokvölgybe. Az ösvény a túratáblától indul, átkel a csobogó patakon, elvezet egy
+Petyus és apa (Petya) túrázni indul egy szurdokvölgybe – túraruhában: hosszú nadrág, bakancs, kabát, kötött sapka, a hátukon hátizsák. Az ösvény a túratáblától indul, átkel a csobogó patakon, elvezet egy
 erdei tisztásra, majd egy sziklafalon, via ferratán felkapaszkodik a sziklás fennsíkra, ahol egy kilátó vár. Te vezetsz – apa a
 nyomodban jön.
 
@@ -18,6 +18,20 @@ nyomodban jön.
 - **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
   W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
 - **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.
+
+## Az erdő lakói
+
+- **Madarak** – vörösbegyek, cinegék, szajkók és verebek csipegetnek mindenfelé, a legtöbb a tisztáson és a kilátónál. Ha
+  közel mész, felrebbennek, és arrébb szállnak le. Néha egy kis csapat húz el a fák fölött.
+- **Békák** – a patak partján ülnek és brekegnek. Ha közel mész, beugranak a vízbe, egy darabig úszkálnak, aztán visszamásznak.
+- **Mókusok** – a tisztáson és a kilátó környékén szaladgálnak, felülnek, rázzák a farkukat. Ha közel mész, felszaladnak a
+  legközelebbi fára, onnan cserregnek, és csak akkor jönnek le, ha már messzebb vagy.
+
+## Túrázók
+
+Nem vagytok egyedül: egy fiatal pár, egy család két gyerekkel, egy idős házaspár túrabottal, két barát és egy idős bácsi járja
+az ösvényt a túratábla és a sziklafal alja között. A tisztáson megpihennek a rönkpadokon, a sziklafal alján felnéznek, és ha
+elhaladnak melletted, köszönnek – apa visszaköszön. A tisztáson egy család piknikezik az egyik asztalnál.
 
 ## Irányítás
 

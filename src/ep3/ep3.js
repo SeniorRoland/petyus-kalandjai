@@ -19,6 +19,9 @@ import { heightAt } from './terrain.js';
 import { waterTime } from './terrainMesh.js';
 import { HIKE, buildHike, streamDist } from './world3.js';
 import { action3, dadSt, followDad, me, movePetyus3, resetHikers } from './move3.js';
+import { dressHike } from './outfit.js';
+import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
+import { buildHikers, updateHikers } from './hikers3.js';
 
 const ep3 = { place: '', babbleT: 0 };
 
@@ -39,9 +42,11 @@ export async function startEp3() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root);
   resetHikers();
+  buildHikers(); buildFauna();   // the other hikers (they need the benches), the birds, frogs and squirrels
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HIKE.T, S.x, S.z);
   G.petya.path = null; G.petya.sit = G.petya.sitTarget = 0; G.petya.place(S.x - 1.4, S.z + 0.9, S.h);
+  dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya');   // hiking clothes: long trousers, boots, a jacket, a beanie, a backpack
   G.mode = 'play'; G.pstate = 'hike'; G.petyaMode = 'hike'; G.saveHook = null;
   G.viewSizeTarget = G.viewSize = 9; G.zoom = 1; G.zoomMax = 2.6;
   camTarget.set(S.x, me.y, S.z);
@@ -58,7 +63,7 @@ export async function startEp3() {
   setTimeout(() => say(G.petya, 'Na, Petyus, indulhatunk! Követem a nyomodat – te vezetsz.', 3.2), 700);
   setTimeout(() => say(G.petike, pick(['Hurrá, túra!', 'Megyünk a kilátóig!']), 2.2), 4200);
   ep3.place = '';
-  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L };   // (debugging, tests)
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA };   // (debugging, tests)
   return true;
 }
 
@@ -82,6 +87,7 @@ export function stepEp3(dt) {
     movePetyus3(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it: on the plateau he is 9 m up)
     followDad(dt);
+    updateHikers(dt); updateFauna(dt);
     HIKE.vendor && (HIKE.vendor.update(dt), HIKE.vendor.targetHeading = Math.atan2(G.petike.pos.x - HIKE.vendor.pos.x, G.petike.pos.z - HIKE.vendor.pos.z));
     // the touch buttons: Space = jump, E = use (when there is something)
     if (isTouch) {
