@@ -4,7 +4,7 @@
 // Innen a tisztásig apa idegeskedik; a második átkelőn Petyus már egyenesen átgázol. A tisztáson leülnek egy rönkasztalhoz.
 // Enter / Kihagyás: azonnal a végállapot (finish) – ülnek a padon, Petyus bakancsa vizes. Utána indul a játék.
 import { spawnFx } from '../actors.js';
-import { atHeight, cine, cineEnd, cineFocus, cineStart, shake, slowMo } from '../cine.js';
+import { atHeight, cine, cineEnd, cineFocus, cineStart, shake } from '../cine.js';
 import { camTarget } from '../scene.js';
 import { G, SERIES } from '../state.js';
 import { say } from '../ui.js';
@@ -43,7 +43,7 @@ const on = (a, h = 1.0) => () => { it.occ.set(a.pos.x, me.y, a.pos.z); return at
 // ---------- moving them: walking a path (Actor.walkTo), hopping (an arc), sitting
 const later = (t, fn) => { W(t).then(() => { if (it.on) fn(); }).catch(() => {}); };   // (in game time: a skip cancels it)
 const walk = (a, pts, sp) => { a.walkTo(pts, sp); return until(() => !a.path); };
-function hop(a, x, z, y, dur = 0.42, h = 0.5) { a.path = null; it.hops.set(a, { x0: a.pos.x, z0: a.pos.z, y0: a.rig.root.position.y, x1: x, z1: z, y1: y, t: 0, dur, h }); return until(() => !it.hops.has(a)); }
+function hop(a, x, z, y, dur = 0.42, h = 0.5, flail = false) { a.path = null; it.hops.set(a, { x0: a.pos.x, z0: a.pos.z, y0: a.rig.root.position.y, x1: x, z1: z, y1: y, t: 0, dur, h, flail, h0: a.heading }); return until(() => !it.hops.has(a)); }
 function sitOn(a, b) { a.path = null; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; b.taken = true; }
 function seatIn(a, [x, z], base) { a.path = null; a.place(x, z, 0); a.seatH = 0.38; a.seatBase = base; a.sit = a.sitTarget = 1; }
 
@@ -103,9 +103,13 @@ async function run() {
   say(K, 'Nem fogok beleesni!', 2); await W(1.6);
   // 4. the first stone – fine; the second – he slips, into the water
   await hop(K, c0.s[0].x, c0.s[0].z, c0.s[0].top); soundAt(K.pos.x, K.pos.z, () => sfx.tap(), 1); await W(0.35);
-  const wx = c0.s[1].x + c0.dz * 0.55, wz = c0.s[1].z - c0.dx * 0.55, wy = heightAt(HIKE.T, wx, wz);
-  slowMo(0.35, 1.3); it.flail = 1.3;
-  await hop(K, wx, wz, wy, 0.5, 0.35);
+  // onto the second stone's edge – he teeters there, arms going round like windmills…
+  await hop(K, c0.s[1].x - c0.dx * 0.12, c0.s[1].z - c0.dz * 0.12, c0.s[1].top); soundAt(K.pos.x, K.pos.z, () => sfx.tap(), 1);
+  it.flail = 0.7; say(K, 'Hoppá… hoppá…!', 1.2); await W(0.7);
+  // …and off it, sideways: thrashing in the air (arms, legs) – then into the water
+  const wx = c0.s[1].x + c0.dz * 0.6, wz = c0.s[1].z - c0.dx * 0.6, wy = heightAt(HIKE.T, wx, wz);
+  say(K, 'HÚ-HÚ-HÚÚÚ!!', 1.2);
+  await hop(K, wx, wz, wy, 0.8, 0.55, true);
   soundAt(K.pos.x, K.pos.z, () => sfx.splash(1.2), 1.2); shake(0.12); stinger('fail');
   for (let i = 0; i < 26; i++) spawnFx(new V3(K.pos.x, wy + 0.25, K.pos.z), new V3((Math.random() - 0.5) * 3, 1.5 + Math.random() * 2.5, (Math.random() - 0.5) * 3), Math.random() < 0.5 ? 0x9cc8e8 : 0xe8f4fb, 0.05, 0.8, 9.8);
   say({ headWorld: (v) => v.set(K.pos.x, wy + 0.9, K.pos.z) }, 'CSOBB!', 1.4, '');
@@ -165,14 +169,23 @@ export function introTick(dt) {
     if (h) {
       h.t = Math.min(1, h.t + dt / h.dur); const u = h.t;
       a.pos.x = lerp(h.x0, h.x1, u); a.pos.z = lerp(h.z0, h.z1, u);
-      a.heading = dampAngle(a.heading, Math.atan2(h.x1 - h.x0, h.z1 - h.z0) || a.heading, 12, dt);
+      if (!h.flail) a.heading = dampAngle(a.heading, Math.atan2(h.x1 - h.x0, h.z1 - h.z0) || a.heading, 12, dt);   // (falling off sideways: he keeps facing ahead)
       a.animate(dt, false, 0); const r = a.rig;
-      for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.3; r.knee[i].rotation.x = 0.8; r.hip[i].rotation.x = -0.45; }
+      if (h.flail) {   // thrashing in the air: windmilling arms, kicking legs, tipping over
+        const t = G.clockT;
+        r.sh[0].rotation.set(-1.2 + Math.sin(t * 21) * 1.6, 0, -1.45 - Math.sin(t * 17) * 0.55); r.sh[1].rotation.set(-1.2 + Math.sin(t * 21 + Math.PI) * 1.6, 0, 1.45 + Math.sin(t * 15) * 0.55);   // (z: out from the body – index 0 is the right arm)
+        for (let i = 0; i < 2; i++) { r.hip[i].rotation.x = -0.7 + Math.sin(t * 19 + i * Math.PI) * 0.7; r.knee[i].rotation.x = 0.6 + Math.sin(t * 19 + i * Math.PI + 1) * 0.5; }
+        r.inner.rotation.z = -0.55 * u; r.inner.rotation.x = -0.25 * Math.sin(u * Math.PI);
+      } else for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.3; r.knee[i].rotation.x = 0.8; r.hip[i].rotation.x = -0.45; }
       a.sync(); a.rig.root.position.y = lerp(h.y0, h.y1, u) + Math.sin(u * Math.PI) * h.h;
       if (u >= 1) { it.hops.delete(a); }
     } else {
       a.update(dt);
-      if (a === G.petike && it.flail > 0) { it.flail -= dt; const r = a.rig; r.sh[0].rotation.set(-2.6, 0, 0.6 + Math.sin(G.clockT * 20) * 0.3); r.sh[1].rotation.set(-2.4, 0, -0.6 - Math.sin(G.clockT * 20) * 0.3); a.sync(); }
+      if (a === G.petike && it.flail > 0) {   // teetering on the stone: arms going round, the body rocking
+        it.flail -= dt; const r = a.rig, t = G.clockT;
+        r.sh[0].rotation.set(-0.6 + Math.sin(t * 14) * 1.3, 0, -1.3 - Math.sin(t * 9) * 0.5); r.sh[1].rotation.set(-0.6 + Math.sin(t * 14 + Math.PI) * 1.3, 0, 1.3 + Math.sin(t * 9 + 1) * 0.5);   // (out to the sides: seen from any side)
+        r.inner.rotation.z = Math.sin(t * 11) * 0.16; r.inner.rotation.x = Math.sin(t * 7) * 0.08; a.sync();
+      }
       a.rig.root.position.y = a.sit > 0 ? a.seatBase : floorAt(a.pos.x, a.pos.z);
     }
     // footsteps: Petyus's soaked boots squelch (and drip); the stream splashes

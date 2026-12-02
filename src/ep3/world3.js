@@ -17,6 +17,7 @@ import * as L from './layout.js';
 import { MAT, buildTerrain, heightAt, inPolygon, matAt, waterAt } from './terrain.js';
 import { buildTerrainMeshes, buildWater } from './terrainMesh.js';
 import { buildCar } from './car3.js';
+import { buildOuthouse } from './outhouse3.js';
 
 export const HIKE = { car: null, T: null, benches: [], stones: [], ferrata: L.FERRATA, stairs: [], kiosk: null, vendor: null, streamPts: L.STREAM.pts };
 
@@ -83,7 +84,7 @@ export function buildHike() {
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
   scene.add(buildWater(T));
-  buildForest(T); buildCrossings(T); buildClearing(T); buildParking(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
+  buildForest(T); buildCrossings(T); buildClearing(T); buildOuthouse(T); buildParking(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
   flush3();
   return HIKE;
 }
@@ -93,7 +94,7 @@ const hidesTrail = (x, z) => [1.5, 3, 4.5, 6, 7.5].some((k) => trailDist(x - k *
 function buildForest(T) {
   const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45;
   const C = L.CLEARING, B = L.BOUNDS;
-  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4 && !inParking(x, z, 2.5) && Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) > 4.5;
+  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4 && !inParking(x, z, 2.5) && Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) > 4.5 && Math.hypot(x - L.OUTHOUSE.x, z - L.OUTHOUSE.z) > 3.2;
   // trees: a jittered grid; autumn broadleaves mostly, pines among them; on the plateau sparser and lower
   for (let x = B.x0 + 2; x < B.x1 - 1; x += 3.4) for (let z = B.z0 + 2; z < B.z1 - 1; z += 3.4) {
     if (rnd() > dense) continue;

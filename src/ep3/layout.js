@@ -19,7 +19,9 @@ export const CLEARING = { x: -28, z: -2, r: 11 };
 // the rocky plateau (north-east): a polygon, its height over the clearing
 export const PLATEAU = { pts: [[18, -45], [60, -45], [60, -12], [40, -12], [28, -18], [18, -26]], h: 9 };
 export const LOOKOUT = { x: 42, z: -33 };
-export const KIOSK = { x: -35, z: -11.5, rot: 0 };   // (on the clearing's north-west edge: the counter faces the tables)
+export const KIOSK = { x: -35, z: -11.5, rot: 0 };
+// the wooden outhouse: on the clearing's west side, near the kiosk; its door faces south (the camera)
+export const OUTHOUSE = { x: -41, z: -5 };   // (on the clearing's north-west edge: the counter faces the tables)
 
 // the via ferrata on the plateau's south-west face (the edge (18, −26) → (28, −18)): a ladder up, a rising traverse along the
 // wall (rungs, the cable), a ladder to the top, over the edge. Points [x, y, z] (y: the climber's feet); built in terrain.js

@@ -4,7 +4,7 @@
 // a pálya mentén, a tetején kilép a fennsíkra), fel a kilátóba (a lépcsőn), leülés a rönkpadra, a büfé. Petya Petyus nyomában
 // jár (a lépései nyomán – amit Petyus bejárt, azon ő is átjut), a via ferrata alján megáll és vár.
 import { G } from '../state.js';
-import { keys, touch } from '../input.js';
+import { isTouch, keys, touch } from '../input.js';
 import { CAM_FWD, CAM_RIGHT } from '../player.js';
 import { collide } from '../world.js';
 import { say } from '../ui.js';
@@ -17,6 +17,8 @@ import { MAT, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.j
 import { HIKE, streamDist } from './world3.js';
 import { setWet } from './outfit.js';
 import { fp } from './fps3.js';
+import { outhouseAction } from './outhouse3.js';
+import { pee, peeTick } from '../ep2/pee.js';
 import { spawnFx } from '../actors.js';
 
 export const me = { y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
@@ -42,6 +44,7 @@ function startRail(kind, P, fromTop) { me.rail = { kind, P, len: railLen(P), s: 
 export function action3() {
   const p = G.petike.pos, F = L.FERRATA.pts;
   if (me.rail) return { txt: 'W / ↑ – fel · S / ↓ – le' };
+  const oh = outhouseAction(p, me); if (oh) return oh;   // the outhouse (outhouse3.js): its door, sitting, peeing
   if (me.sit) return { txt: 'E – felállás · mozgás – felállás', use: standUp };
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
@@ -51,8 +54,8 @@ export function action3() {
   if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
   return null;
 }
-function sitDown(b) { me.sit = b; b.taken = true; const a = G.petike; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; me.y = b.base; sfx.sitDown(true); }
-function standUp() { const a = G.petike; if (me.sit) me.sit.taken = false; me.sit = null; a.sitTarget = 0; sfx.sitDown(false); }
+export function sitDown(b) { me.sit = b; b.taken = true; const a = G.petike; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; me.y = b.base; sfx.sitDown(true); }
+export function standUp() { const a = G.petike; if (me.sit) { me.sit.taken = false; if (me.sit.onStand) me.sit.onStand(); } me.sit = null; a.sitTarget = 0; sfx.sitDown(false); }
 function kiosk() {
   const v = HIKE.vendor;
   say(G.petike, pick(['Csókolom! Van forró tea?', 'Kérek egy pogácsát!', 'Mennyibe kerül a kakaó?']), 1.8);
@@ -61,9 +64,12 @@ function kiosk() {
 
 // ---------------------------------------------------------------- Petyus
 export function movePetyus3(dt) {
-  const a = G.petike, act = action3();
+  const a = G.petike;
+  if (pee.on) { setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész'); peeTick(dt); me.y = a.rig.root.position.y; return; }   // (at the outhouse: pee.js)
+  const act = action3();
   setPrompt(act ? act.txt : '');
   if (G.usePressed && act && act.use) act.use();
+  if (G.kickPressed && act && act.kick) { act.kick(); G.kickPressed = false; return; }   // (Space has a job here: not a jump)
   if (me.rail) { railStep(dt); return; }
   if (me.sit) { if (moveKey() && a.sit > 0.95) standUp(); else { a.animate(dt, false, 0); a.sync(); return; } }
   // Space: a jump – 1 m ahead in an arc (onto the next stone, over a puddle, up a small ledge)

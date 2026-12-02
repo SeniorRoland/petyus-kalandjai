@@ -24,6 +24,7 @@ import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
 import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
 import { introTick, startIntro } from './intro3.js';
 import { updateCar } from './car3.js';
+import { updateOuthouse } from './outhouse3.js';
 import { initFps3, toggleFps3, updateFpsCam3 } from './fps3.js';
 import * as THREE from 'three';
 
@@ -79,6 +80,7 @@ function placeName(x, z) {
   const C = L.CLEARING;
   if (me.rail && me.rail.kind === 'ferrata') return 'Via ferrata';
   if (Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 6) return 'A kilátó';
+  if (Math.abs(x - L.OUTHOUSE.x) < 0.65 && Math.abs(z - L.OUTHOUSE.z) < 0.65) return 'A fa WC';
   if (heightAt(HIKE.T, x, z) > heightAt(HIKE.T, C.x, C.z) + 6) return 'A sziklás fennsík';
   if (Math.hypot(x - C.x, z - C.z) < C.r) return 'A tisztás';
   if (streamDist(x, z) < 3) return 'A patak';
@@ -90,7 +92,7 @@ export function stepEp3(dt) {
   G.clockT += dt;
   setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);
   waterTime.value += dt;
-  updateCar(HIKE.car, dt);
+  updateCar(HIKE.car, dt); updateOuthouse(dt);
   if (G.mode === 'intro') { introTick(dt); updateHikers(dt); updateFauna(dt); HIKE.vendor && HIKE.vendor.update(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus3(dt);
@@ -100,7 +102,7 @@ export function stepEp3(dt) {
     HIKE.vendor && (HIKE.vendor.update(dt), HIKE.vendor.targetHeading = Math.atan2(G.petike.pos.x - HIKE.vendor.pos.x, G.petike.pos.z - HIKE.vendor.pos.z));
     // the touch buttons: Space = jump, E = use (when there is something)
     if (isTouch) {
-      const kb = $('kickBtn'), act = action3(); if (kb) { kb.style.display = me.rail || me.sit ? 'none' : 'block'; if (kb.textContent !== 'UGRÁS') kb.textContent = 'UGRÁS'; }
+      const kb = $('kickBtn'), act = action3(); if (kb) { const lbl = act && act.kick ? act.kickLabel : 'UGRÁS'; kb.style.display = me.rail || me.sit ? 'none' : 'block'; if (kb.textContent !== lbl) kb.textContent = lbl; }
       const ub = $('useBtn'); if (ub) ub.style.display = act && act.use ? 'block' : 'none';
     }
     const P = G.petike.pos, pl = placeName(P.x, P.z);

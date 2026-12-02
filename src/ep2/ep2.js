@@ -19,7 +19,7 @@ import { $, V3, clamp, damp, dampAngle, lerp, pick } from '../util.js';
 import { INSTANCES, collide, colliders, setGround } from '../world.js';
 import { setPrompt } from '../activities/drinking.js';
 import { Q } from '../quality.js';
-import { FY, SPOTS, roomAt, buildHome, lightPool, ceiling, cutWalls, doors, switches, toggleDoor, toggleSwitch, flushToilet, toggleToiletSeat, toiletSeat, toiletSeatLabel, updateHome, wallView } from './home.js';
+import { FY, SPOTS, homeRoot, roomAt, buildHome, lightPool, ceiling, cutWalls, doors, switches, toggleDoor, toggleSwitch, flushToilet, toggleToiletSeat, toiletSeat, toiletSeatLabel, updateHome, wallView } from './home.js';
 import { noise, sStep, setMasterVol, setOutdoor, setSpace, soundAt, tone } from '../audio.js';
 import { buildOutside, placeOutsideProps, setEvening, updateOutside } from './outside.js';
 import { buildAppliances, devices, fx, seating, updateAppliances } from './appliances.js';
@@ -28,7 +28,10 @@ import { buildKarcsi, cageDoorOpen, cageFront, toggleCageDoor, updateKarcsi, whe
 import { TOPS, dressClothes, dressPajama } from './pajama.js';
 import { buildWardrobe, dress, dressLoad, dressSave, dressTick, hurryParents, leaveBlock, wardrobeCand, wardrobeLabel, wardrobeUse } from './dressing.js';
 import { buildSister, updateSister } from './sister.js';
-import { canPee, pee, peeFlushed, peeLabel, peeTick, startPee } from './pee.js';
+import { canPee, pee, peeFlushed, peeLabel, peeTick, setHomeToilet, startPee } from './pee.js';
+// the flat's WC for pee.js (the default toilet at home)
+setHomeToilet({ get x() { return toiletSeat.x; }, get z() { return toiletSeat.z; }, state: () => toiletSeat.state, get root() { return homeRoot; },
+  scold: (seat) => say(G.angi, seat ? 'PETYUS!! Hányszor mondjam, hogy hajtsd fel az ülőkét?!' : 'Petyus! Már megint mellé ment?! Töröld fel!!', 2.8), wet: () => { toiletSeat.wet = true; } });
 import { startWakeup, wakeTick, wakeupFocus, wk } from './wakeup.js';
 import { setBaseMusic, setMusicCue } from '../music.js';
 // the school (school.js) is loaded only for the school part of the day: startEp2 → SC

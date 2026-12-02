@@ -40,6 +40,7 @@ export function buildTerrain(L) {
     let h = baseH(x, z);
     const dc = Math.hypot(x - C.x, z - C.z); h += (cH - h) * smooth((C.r + 3 - dc) / 3);   // the clearing: flat
     const dk = Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z); h += (cH - h) * smooth((5 - dk) / 2);   // the kiosk's ground: flat with the clearing
+    const dw = Math.hypot(x - L.OUTHOUSE.x, z - L.OUTHOUSE.z); h += (cH - h) * smooth((3.5 - dw) / 2);   // the outhouse's too
     const PK = L.PARKING, dp = Math.max(PK.x0 - x, x - PK.x1, PK.z0 - z, z - PK.z1, 0), inPark = x >= PK.x0 && x <= PK.x1 && z >= PK.z0 && z <= PK.z1;
     h += (pH - h) * smooth((4 - dp) / 4);   // the car park: flat (eased into the forest around it)
     if (inPark) { T.h[k] = pH; T.mat[k] = MAT.GRAVEL; continue; }

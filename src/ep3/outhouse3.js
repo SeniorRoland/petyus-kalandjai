@@ -1,0 +1,133 @@
+// Petyus kalandjai – 3. rész: a fa WC (budi) a tisztás nyugati szélén, a büfé közelében.
+// Deszkaház féltetővel, az ajtaján szív alakú kivágás; az ajtó nyitható-csukható (E az ajtónál – csukva nem lehet bemenni,
+// bentről be is lehet csukni). Bent a hátsó fal mellett deszkapad lyukkal és fedéllel: E – leülés (a fedelet felnyitja,
+// felálláskor lecsukja), Szóköz – pisilés (a 2. rész pee.js-e: célzás A / D-vel; ami a lyuk mellé megy, a padra vagy a
+// padlóra jut). Ha Petyus bent van, a tető eltűnik, a kamera felőli falak és az ajtó áttetszők (belső nézetben nem).
+import * as THREE from 'three';
+import { scene } from '../scene.js';
+import { G } from '../state.js';
+import { say } from '../ui.js';
+import { pick } from '../util.js';
+import { addBoxCol, colliders, partMesh, vcMat } from '../world.js';
+import { soundAt } from '../audio.js';
+import * as sfx from '../sfx.js';
+import { canPee, peeFlushed, startPee } from '../ep2/pee.js';
+import * as L from './layout.js';
+import { heightAt } from './terrain.js';
+import { fp } from './fps3.js';
+import { sitDown, standUp } from './move3.js';
+
+const W = 0.65, FRONT_H = 2.15, BACK_H = 1.9, DOOR_W = 0.72, DOOR_H = 1.86, BENCH_Z = [-0.59, -0.1], HOLE_Z = -0.35;
+const PLANK = 0x9a7048, PLANK2 = 0x86603c, DARK = 0x5e4128, ROOF = 0x5e3b2a;
+let doorCol = null;   // (the door's collider: open – the doorway is free)
+export const OUT = { x: 0, z: 0, y: 0, door: null, doorCol: null, lid: null, roof: null, fade: [], open: 0, lidOpen: 0, lidWant: 0, inside: false, wc: null, seat: null };
+
+// the heart in the door: the classic curve ((x² + y² − 1)³ − x²y³ ≤ 0), on a 4 cm grid
+const heart = (u, v) => { const x = u * 1.25, y = v * 1.25 + 0.25; return (x * x + y * y - 1) ** 3 - x * x * y * y * y <= 0; };
+
+export function buildOuthouse(T) {
+  const x0 = L.OUTHOUSE.x, z0 = L.OUTHOUSE.z, y = heightAt(T, x0, z0);
+  Object.assign(OUT, { x: x0, z: z0, y, open: 0, lidOpen: 0, lidWant: 0, inside: false, fade: [] });
+  const root = new THREE.Group(); root.position.set(x0, y, z0); scene.add(root);
+  const roofH = (z) => BACK_H + (FRONT_H - BACK_H) * (z + W) / (2 * W);   // (the roof slopes down to the back)
+  // the back and the west wall: always solid; the east and the front (with the door): see-through while he is inside
+  const plank = (b, x, z, w, d, h, c) => b.bx(x, 0, z, w, h, d, c, 0, 0.04);
+  const back = partMesh((b) => {
+    for (let i = 0; i < 9; i++) { const x = -W + 0.072 + i * 0.144; plank(b, x, -W + 0.03, 0.14, 0.06, BACK_H, i % 2 ? PLANK : PLANK2); }
+    for (let i = 0; i < 9; i++) { const z = -W + 0.072 + i * 0.144; plank(b, -W + 0.03, z, 0.06, 0.14, roofH(z), i % 2 ? PLANK2 : PLANK); }
+    b.bx(0, 0, 0, 2 * W, 0.04, 2 * W, DARK, 0, 0.03);   // the floor boards
+    // the bench along the back wall, its top with the hole, the dark pit below the hole
+    b.bx(0, 0, (BENCH_Z[0] + BENCH_Z[1]) / 2, 2 * W - 0.12, 0.41, BENCH_Z[1] - BENCH_Z[0], PLANK2, 0, 0.03);
+    for (let i = -14; i <= 14; i++) for (let k = Math.round(BENCH_Z[0] / 0.04); k <= Math.round(BENCH_Z[1] / 0.04); k++) {
+      const u = i * 0.04, w = k * 0.04, hx = u / 0.13, hz = (w - HOLE_Z) / 0.15;
+      if (hx * hx + hz * hz < 1) continue;
+      b.bx(u, 0.41, w, 0.04, 0.04, 0.04, (i + k) % 5 ? PLANK : PLANK2, 0, 0.03);
+    }
+    b.bx(0, 0.36, HOLE_Z, 0.26, 0.02, 0.3, 0x1c140c, 0, 0);
+    b.bx(0.5, 1.1, -W + 0.07, 0.1, 0.12, 0.05, 0xf3f1ec, 0, 0);   // a roll of paper on the wall
+  });
+  root.add(back);
+  const front = partMesh((b) => {
+    for (let i = 0; i < 9; i++) { const z = -W + 0.072 + i * 0.144; plank(b, W - 0.03, z, 0.06, 0.14, roofH(z), i % 2 ? PLANK : PLANK2); }
+    const side = (2 * W - DOOR_W) / 2;
+    for (const s of [-1, 1]) plank(b, s * (W - side / 2), W - 0.03, side, 0.06, FRONT_H, PLANK2);
+    b.bx(0, DOOR_H, W - 0.03, DOOR_W, FRONT_H - DOOR_H, 0.06, PLANK, 0, 0.04);   // over the door
+  });
+  front.material = vcMat.clone(); root.add(front);
+  // the roof: boards sloping to the back, overhanging
+  const roof = partMesh((b) => { for (let i = 0; i < 6; i++) { const x = -W - 0.15 + 0.13 + i * 0.29; b.box(x, 0.025, 0, 0.28, 0.05, 2 * W + 0.36, i % 2 ? ROOF : 0x6e4632, 0, 0.03); } });
+  roof.position.y = (FRONT_H + BACK_H) / 2 + 0.03; roof.rotation.x = -Math.atan2(FRONT_H - BACK_H, 2 * W);   // (boards front to back, tilted down to the back)
+  root.add(roof);
+  // the door: hinged on its west edge, opens outwards (to the south); planks, cross bars, the heart cut in it, a wooden latch
+  const door = new THREE.Group(); door.position.set(-DOOR_W / 2, 0, W + 0.005); root.add(door);
+  const dm = partMesh((b) => {
+    const H0 = 1.36, H1 = 1.72;   // the heart's band (built of small cells, with the heart left out)
+    for (let i = 0; i < 4; i++) { const x = 0.09 + i * 0.18; b.bx(x, 0.02, 0, 0.175, H0 - 0.02, 0.05, i % 2 ? PLANK : PLANK2, 0, 0.04); b.bx(x, H1, 0, 0.175, DOOR_H - H1, 0.05, i % 2 ? PLANK : PLANK2, 0, 0.04); }
+    for (let u = 0; u < 18; u++) for (let v = 0; v < 9; v++) {
+      const cx = 0.02 + u * 0.04, cy = H0 + 0.02 + v * 0.04;
+      if (heart((cx - DOOR_W / 2) / 0.17, (cy - (H0 + H1) / 2) / 0.17)) continue;
+      b.bx(cx, cy - 0.02, 0, 0.04, 0.04, 0.05, Math.floor(cx / 0.18) % 2 ? PLANK : PLANK2, 0, 0.03);
+    }
+    for (const yy of [0.35, 1.2]) b.bx(DOOR_W / 2, yy, 0.04, DOOR_W - 0.06, 0.1, 0.03, DARK, 0, 0.03);   // the cross bars
+    b.bx(DOOR_W - 0.08, 0.95, 0.06, 0.04, 0.12, 0.04, 0x3a2a1a, 0, 0);   // the latch
+  });
+  dm.material = front.material; door.add(dm);
+  // the lid over the hole: hinged at the back, lifts up against the wall
+  const lid = new THREE.Group(); lid.position.set(0, 0.45, HOLE_Z - 0.19); root.add(lid);
+  lid.add(partMesh((b) => { b.bx(0, 0, 0.19, 0.34, 0.03, 0.38, PLANK, 0, 0.04); b.bx(0, 0.03, 0.33, 0.08, 0.03, 0.04, DARK, 0, 0); }));
+  // colliders: the walls (round the door), the bench, the door (only while shut)
+  addBoxCol(x0 - W, z0 - W, x0 + W, z0 - W + 0.08, 2.2); addBoxCol(x0 - W, z0 - W, x0 - W + 0.08, z0 + W, 2.2); addBoxCol(x0 + W - 0.08, z0 - W, x0 + W, z0 + W, 2.2);
+  const side = (2 * W - DOOR_W) / 2; addBoxCol(x0 - W, z0 + W - 0.08, x0 - W + side, z0 + W, 2.2); addBoxCol(x0 + W - side, z0 + W - 0.08, x0 + W, z0 + W, 2.2);
+  addBoxCol(x0 - W, z0 + BENCH_Z[0], x0 + W, z0 + BENCH_Z[1], 0.45);
+  addBoxCol(x0 - DOOR_W / 2, z0 + W - 0.06, x0 + DOOR_W / 2, z0 + W + 0.02, 2.0); doorCol = colliders[colliders.length - 1]; OUT.wantOpen = false;
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  Object.assign(OUT, { root, door, lid, roof, fade: [front.material] });
+  // pee.js: this toilet (it faces +z, like the flat's); the pit is the "water", the bench round the hole the "seat"
+  OUT.wc = {
+    x: x0, z: z0 + HOLE_Z, state: () => (OUT.lidOpen > 0.6 ? 1 : 0), root,
+    dims: { cz: 0, rx: 0.13, rz: 0.15, hx: 0.1, hz: 0.12, bench: { hx: W - 0.06, z0: BENCH_Z[0] - HOLE_Z, z1: BENCH_Z[1] - HOLE_Z }, ys: { floor: 0.045, seat: 0.455, water: 0.2, bowl: 0.38 } },
+    scold: (seat) => { if (Math.hypot(G.petya.pos.x - x0, G.petya.pos.z - z0) < 9) say(G.petya, seat ? 'Petyus! Lepisilted a deszkát?! Ide ülnek mások is!' : 'Mellé ment, mi? Hallom innen is…', 2.8); },
+    wet: () => {},
+  };
+  // the seat over the hole (for sitDown in move3.js: facing the door)
+  OUT.seat = { x: x0, z: z0 + HOLE_Z + 0.04, h: 0, seatH: 0.45, base: y, onStand: () => { OUT.lidWant = 0; soundAt(x0, z0, () => sfx.toiletSeat(false), 1); } };
+}
+
+const insideAt = (p) => Math.abs(p.x - OUT.x) < W - 0.05 && p.z > OUT.z + BENCH_Z[1] - 0.05 && p.z < OUT.z + W - 0.05;
+const atDoor = (p) => Math.abs(p.x - OUT.x) < 0.6 && p.z > OUT.z + W - 0.35 && p.z < OUT.z + W + 1.0;
+function toggleDoor() {
+  OUT.wantOpen = !OUT.wantOpen; soundAt(OUT.x, OUT.z + W, () => (OUT.wantOpen ? sfx.doorOpen(0.8) : sfx.doorClose(0.8)), 1);
+  if (doorCol) doorCol.h = OUT.wantOpen ? -1 : 2.0;   // (open: the doorway is free)
+}
+// what E / Space do here (move3.js action3 asks first) – null: nothing here
+export function outhouseAction(p, me) {
+  if (!OUT.root) return null;
+  if (me.sit === OUT.seat) return { txt: 'E – felállás', use: standUp };
+  const inside = insideAt(p), door = atDoor(p);
+  if (inside && p.z < OUT.z + W - 0.3) {
+    const peeOk = canPee(OUT.wc) || OUT.lidOpen < 0.6;
+    return {
+      txt: 'E – leülés' + (peeOk ? ' · Szóköz – pisilés' : ''),
+      use: () => { OUT.lidWant = 1; soundAt(OUT.x, OUT.z, () => sfx.toiletSeat(true), 1); sitDown(OUT.seat); },
+      kick: peeOk ? () => { OUT.lidWant = 1; OUT.lidOpen = 1; OUT.lid.rotation.x = -1.5; if (canPee(OUT.wc)) startPee(OUT.wc); } : null,
+      kickLabel: 'PISILÉS',
+    };
+  }
+  if (door) return { txt: OUT.wantOpen ? 'E – ajtó becsukása' : 'E – ajtó kinyitása', use: toggleDoor };
+  return null;
+}
+// every frame: the door and the lid swing; inside: the roof off, the near walls see-through; out again: lid down, ready again
+export function updateOuthouse(dt) {
+  if (!OUT.root) return;
+  OUT.open += ((OUT.wantOpen ? 1 : 0) - OUT.open) * Math.min(1, dt * 5); OUT.door.rotation.y = -1.7 * OUT.open;
+  OUT.lidOpen += (OUT.lidWant - OUT.lidOpen) * Math.min(1, dt * 6); OUT.lid.rotation.x = -1.5 * OUT.lidOpen;
+  const p = G.petike.pos, inside = insideAt(p) || (Math.abs(p.x - OUT.x) < W && Math.abs(p.z - OUT.z) < W);
+  if (inside !== OUT.inside) {
+    OUT.inside = inside;
+    if (!inside) { OUT.lidWant = 0; peeFlushed(); }   // (he went out: the lid down, he can go again next time)
+  }
+  const see = inside && !fp.on;
+  OUT.roof.visible = !see;
+  for (const m of OUT.fade) { const t = see ? 0.22 : 1; if (m.opacity !== t) { m.transparent = t < 1; m.opacity = t; m.depthWrite = t >= 1; m.needsUpdate = true; } }
+}
+export const outhouseLine = () => pick(['Ez egy igazi budi!', 'Hű, de büdös…', 'Van itt papír?']);
