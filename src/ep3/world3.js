@@ -1,0 +1,159 @@
+// Petyus kalandjai – 3. rész: a túrapálya felépítése.
+// A domborzat és a víz (terrainMesh.js), az őszi erdő (fák, fenyők, bokrok, kövek, rönkök, avar, gombák – az ösvénytől és a
+// pataktól távolabb, a minőségszint szerint ritkítva), a lépőkövek az átkelőknél, a tisztás (rönkasztalok, rönkpadok, tűzrakó,
+// faházikós büfé a büfés nénivel, virágok), a túratábla, a via ferrata (létrák, kapaszkodó vasak, sodronykötél) és a kilátó.
+// A kellékek példányosítva (put3 → flush3: fajtánként, változatonként és 32 m-es cellánként egy háló – a kamerán kívüli cella
+// nem rajzolódik), az INSTANCES-be is (occlude.js: ami Petyus elé kerül, áttetsző).
+import * as THREE from 'three';
+import { scene } from '../scene.js';
+import { INSTANCES, addBoxCol, addCircleCol, colliders, setGround, vcMat } from '../world.js';
+import { CATALOG, getGeometry } from '../voxels.js';
+import '../voxels-hike.js';
+import { makePerson } from '../rigs.js';
+import { Actor } from '../actors.js';
+import { Q } from '../quality.js';
+import * as L from './layout.js';
+import { MAT, buildTerrain, heightAt, inPolygon, matAt, waterAt } from './terrain.js';
+import { buildTerrainMeshes, buildWater } from './terrainMesh.js';
+
+export const HIKE = { T: null, benches: [], stones: [], ferrata: L.FERRATA, stairs: [], kiosk: null, vendor: null, streamPts: L.STREAM.pts };
+
+// a repeatable random (the forest looks the same every time)
+let seed = 12345;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const R = (a, b) => a + rnd() * (b - a);
+
+// ---------------------------------------------------------------- instancing
+const lists = new Map();
+const DEF = (id) => CATALOG.find((d) => d.id === id);
+function put3(id, x, z, rot = 0, v = 0, o = {}) {
+  const y = o.y ?? heightAt(HIKE.T, x, z), K = `${id}:${v}:${Math.floor(x / 32)}:${Math.floor(z / 32)}`;
+  if (!lists.has(K)) lists.set(K, []);
+  lists.get(K).push({ x, y, z, rot, s: o.s || 1 });
+  const c = !o.noCol && DEF(id).collider;
+  if (c) {
+    const s = o.s || 1;
+    if (c.r !== undefined) addCircleCol(x, z, c.r * s, c.h * s);
+    else { const cs = Math.abs(Math.cos(rot)), sn = Math.abs(Math.sin(rot)), hx = (cs * c.hx + sn * c.hz) * s, hz = (sn * c.hx + cs * c.hz) * s; addBoxCol(x - hx, z - hz, x + hx, z + hz, c.h * s); }
+  }
+}
+function flush3() {
+  const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), eu = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
+  for (const [K, list] of lists) {
+    const [id, v] = K.split(':'), geo = getGeometry(id, +v); if (!geo.boundingBox) geo.computeBoundingBox();
+    const bb = geo.boundingBox, gr = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z), gh = bb.max.y;
+    const mesh = new THREE.InstancedMesh(geo, vcMat, list.length);
+    list.forEach((it, n) => {
+      eu.set(0, it.rot, 0); qq.setFromEuler(eu); sc.setScalar(it.s); ps.set(it.x, it.y, it.z); m4.compose(ps, qq, sc); mesh.setMatrixAt(n, m4);
+      INSTANCES.push({ mesh, n, id, x: it.x, y: it.y, z: it.z, r: gr * it.s, h: gh * it.s, matrix: m4.clone() });
+    });
+    mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
+    mesh.castShadow = !DEF(id).noShadow; mesh.receiveShadow = true; scene.add(mesh);
+  }
+  lists.clear();
+}
+
+// ---------------------------------------------------------------- the build
+const distSeg = (pts, x, z) => { let b = Infinity; for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0; b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
+export const streamDist = (x, z) => distSeg(L.STREAM.pts, x, z);
+const trailDist = (x, z) => distSeg(L.TRAIL, x, z);
+
+export function buildHike() {
+  seed = 12345; lists.clear(); HIKE.benches.length = 0; HIKE.stones.length = 0; HIKE.stairs.length = 0;
+  const T = buildTerrain(L); HIKE.T = T;
+  setGround((x, z) => heightAt(T, x, z));
+  for (const m of buildTerrainMeshes(T)) scene.add(m);
+  scene.add(buildWater(T));
+  buildForest(T); buildCrossings(T); buildClearing(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
+  flush3();
+  return HIKE;
+}
+
+function buildForest(T) {
+  const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45;
+  const C = L.CLEARING, B = L.BOUNDS;
+  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4;
+  // trees: a jittered grid; autumn broadleaves mostly, pines among them; on the plateau sparser and lower
+  for (let x = B.x0 + 2; x < B.x1 - 1; x += 3.4) for (let z = B.z0 + 2; z < B.z1 - 1; z += 3.4) {
+    if (rnd() > dense) continue;
+    const tx = x + R(-1.2, 1.2), tz = z + R(-1.2, 1.2), top = inPolygon(L.PLATEAU.pts, tx, tz);
+    if (!free(tx, tz, 2.6, 3.2) || (top && (rnd() < 0.55 || distSeg([...L.PLATEAU.pts, L.PLATEAU.pts[0]], tx, tz) < 2.5))) continue;
+    const r = rnd();
+    if (r < 0.66) put3('autumn_tree', tx, tz, Math.floor(rnd() * 4) * Math.PI / 2, Math.floor(rnd() * 4), { s: top ? R(1.3, 1.6) : R(1.7, 2.3) });
+    else if (r < 0.9) put3('pine', tx, tz, 0, Math.floor(rnd() * 4), { s: top ? R(1.0, 1.2) : R(1.3, 1.7) });
+    else put3('birch', tx, tz, 0, Math.floor(rnd() * 4), { s: R(1.0, 1.25) });
+  }
+  // bushes, rocks, logs, leaf piles, mushrooms; the stream's banks rockier
+  for (let n = 0; n < 260 * dense; n++) {
+    const x = R(B.x0 + 1, B.x1 - 1), z = R(B.z0 + 1, B.z1 - 1), td = trailDist(x, z), sd = streamDist(x, z);
+    if (!free(x, z, 1.6, 1.6)) continue;
+    const r = rnd();
+    if (r < 0.4) put3('autumn_bush', x, z, rnd() * 6.28, Math.floor(rnd() * 3), { s: R(0.9, 1.3) });
+    else if (r < 0.55 || sd < 4) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.6, 1.2) });
+    else if (r < 0.65) put3('fallen_log', x, z, rnd() * 6.28, Math.floor(rnd() * 2));
+    else if (r < 0.85 && td < 6) put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true });
+    else put3('mushroom', x, z, rnd() * 6.28, Math.floor(rnd() * 2), { noCol: true });
+  }
+  // a few big rocks at the cliff's foot (the gorge)
+  for (let n = 0; n < 18; n++) { const t = rnd(), [ax, az] = L.PLATEAU.pts[5], [bx, bz] = L.PLATEAU.pts[4]; const x = ax + (bx - ax) * t - 2.2 - rnd() * 2, z = az + (bz - az) * t + 1.5 + rnd() * 2.5; if (trailDist(x, z) > 2 && !inPolygon(L.PLATEAU.pts, x, z)) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.8, 1.4) }); }
+  // grass tufts (and the clearing's flowers: buildClearing)
+  for (let n = 0; n < 900 * dense; n++) { const x = R(B.x0 + 1, B.x1 - 1), z = R(B.z0 + 1, B.z1 - 1); if (matAt(T, x, z) === MAT.GRASS && trailDist(x, z) > 1) put3('grass', x, z, rnd() * 6.28, Math.floor(rnd() * 6), { noCol: true, s: R(0.9, 1.3) }); }
+}
+// stepping stones across the stream where the trail crosses it: their tops a little over the water
+function buildCrossings(T) {
+  for (const c of L.CROSSINGS) {
+    const dx = Math.sin(c.dir), dz = Math.cos(c.dir);
+    for (const o of [-0.85, 0, 0.85]) {
+      const x = c.x + dx * o + R(-0.08, 0.08), z = c.z + dz * o + R(-0.08, 0.08), y = heightAt(T, x, z);
+      put3('step_stone', x, z, rnd() * 6.28, Math.floor(rnd() * 3), { y, noCol: true });
+      HIKE.stones.push({ x, z, top: y + 0.33 });
+    }
+  }
+}
+function buildClearing(T) {
+  const C = L.CLEARING, y = heightAt(T, C.x, C.z);
+  // three tables, each with a bench on its two long sides (facing the table); the fire pit; the kiosk
+  for (const [dx, dz] of [[-4.5, -4], [0, -5.5], [4.5, -4]]) {
+    const tx = C.x + dx, tz = C.z + dz; put3('log_table', tx, tz, 0, 0, { y });
+    for (const s of [-1, 1]) { put3('log_bench', tx, tz + s * 0.95, 0, 0, { y }); HIKE.benches.push({ x: tx, z: tz + s * 0.95 + s * 0.05, h: s > 0 ? Math.PI : 0, seatH: 0.45, base: y }); }
+  }
+  put3('fire_pit', C.x + 1, C.z + 3, 0, 0, { y });
+  for (const [dx, dz, rot] of [[-1.6, 3, Math.PI / 2], [3.6, 3, -Math.PI / 2], [1, 5.6, Math.PI]]) { put3('log_bench', C.x + dx, C.z + dz, rot, 0, { y }); HIKE.benches.push({ x: C.x + dx + Math.sin(rot) * 0.05, z: C.z + dz + Math.cos(rot) * 0.05, h: rot, seatH: 0.45, base: y }); }
+  const K = L.KIOSK; put3('kiosk', K.x, K.z, K.rot, 0, { y: heightAt(T, K.x, K.z) }); HIKE.kiosk = { x: K.x, z: K.z + 1.9 };
+  // the sign over the counter: „BÜFÉ”
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d');
+  g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#8a3a22'; g.font = 'bold 46px Bangers, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BÜFÉ', 128, 34);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }));
+  sign.position.set(K.x, heightAt(T, K.x, K.z) + 2.6, K.z + 1.47); scene.add(sign);
+  // the vendor behind the counter
+  const v = new Actor(makePerson({ scale: 0.92, shirt: 0xc0392b, hat: false, glasses: true, dress: true, longHair: true }), 'Büfés néni');
+  v.place(K.x, K.z + 0.6, 0); HIKE.vendor = v;
+  // flowers on the clearing (round its edge more)
+  for (let n = 0; n < 160; n++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * (C.r - 0.5), x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; if (Math.hypot(x - C.x - 1, z - C.z - 3) < 2 || Math.abs(z - C.z + 4.6) < 2.2 && Math.abs(x - C.x) < 6.5) continue; put3('wildflower', x, z, rnd() * 6.28, Math.floor(rnd() * 7), { noCol: true, s: R(0.9, 1.3) }); }
+}
+function buildTrailhead(T) { const H = L.TRAILHEAD; put3('trail_sign', H.x, H.z, Math.PI * 0.75, 0); }
+// the via ferrata on the wall: ladders on the vertical legs, rungs on the traverse, the cable along it on posts
+function buildFerrata(T) {
+  const P = L.FERRATA.pts, W = L.FERRATA_WALL, rot = Math.atan2(W.nx, W.nz), off = -0.32;   // (against the rock: a little in from the climber)
+  for (let i = 0; i < P.length - 1; i++) {
+    const [x, y, z] = P[i], [x2, y2, z2] = P[i + 1], vert = Math.hypot(x2 - x, z2 - z) < 0.01 && y2 > y;
+    if (vert && (i === 0 || Math.round((y - P[0][1]) * 2) % 2 === 0)) put3('ladder', x + W.nx * off, z + W.nz * off, rot, 0, { y, noCol: true });
+    else if (!vert && y2 > y && i % 1 === 0) { put3('rung', x + W.nx * off, z + W.nz * off, rot, 0, { y: y + 0.05, noCol: true }); put3('rung', x + W.nx * off, z + W.nz * off, rot, 0, { y: y + 1.0, noCol: true }); }
+  }
+  // the cable: from the first ladder's top to the second's foot, 1.1 m over the feet, on posts every ~1.2 m
+  const trav = P.filter((p, i) => i > 0 && i < P.length - 1 && Math.hypot(P[i + 1][0] - p[0], P[i + 1][2] - p[2]) > 0.01 && P[i + 1][1] > p[1]);
+  if (trav.length > 1) {
+    const pts = trav.map(([x, y, z]) => new THREE.Vector3(x + W.nx * (off + 0.05), y + 1.1, z + W.nz * (off + 0.05)));
+    const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 2, 0.012, 4), new THREE.MeshLambertMaterial({ color: 0x9aa3ac }));
+    scene.add(cable);
+    trav.forEach(([x, y, z], i) => { if (i % 3 === 0) put3('cable_post', x + W.nx * off, z + W.nz * off, rot, 0, { y: y + 0.95, noCol: true }); });
+  }
+}
+// the lookout on the plateau; its stairs (a path for move3.js: from the ground at the stairs' foot up to the platform)
+function buildLookout(T) {
+  const K = L.LOOKOUT, y = heightAt(T, K.x, K.z);
+  put3('lookout', K.x, K.z, 0, 0, { y });
+  const foot = K.z + 4.9, topZ = K.z + 1.7;
+  for (let k = 0; k <= 14; k++) HIKE.stairs.push([K.x, y + k * 3.5 / 14, foot - (foot - topZ) * k / 14]);
+  HIKE.stairs.push([K.x, y + 3.5, K.z + 0.6]);
+}
