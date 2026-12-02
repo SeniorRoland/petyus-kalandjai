@@ -5,6 +5,7 @@
 // A kellékek példányosítva (put3 → flush3: fajtánként, változatonként és 32 m-es cellánként egy háló – a kamerán kívüli cella
 // nem rajzolódik), az INSTANCES-be is (occlude.js: ami Petyus elé kerül, áttetsző).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { scene } from '../scene.js';
 import { INSTANCES, addBoxCol, addCircleCol, colliders, partMesh, setGround, vcMat } from '../world.js';
 import { CATALOG, getGeometry } from '../voxels.js';
@@ -28,7 +29,7 @@ const R = (a, b) => a + rnd() * (b - a);
 const lists = new Map();
 const DEF = (id) => CATALOG.find((d) => d.id === id);
 function put3(id, x, z, rot = 0, v = 0, o = {}) {
-  const y = o.y ?? heightAt(HIKE.T, x, z), K = `${id}:${v}:${Math.floor(x / 32)}:${Math.floor(z / 32)}`;
+  const y = o.y ?? heightAt(HIKE.T, x, z), cs0 = SMALL.has(id) ? 64 : CELL, K = `${id}:${v}:${Math.floor(x / cs0)}:${Math.floor(z / cs0)}`;
   if (!lists.has(K)) lists.set(K, []);
   lists.get(K).push({ x, y, z, rot, s: o.s || 1 });
   const c = !o.noCol && DEF(id).collider;
@@ -38,18 +39,35 @@ function put3(id, x, z, rot = 0, v = 0, o = {}) {
     else { const cs = Math.abs(Math.cos(rot)), sn = Math.abs(Math.sin(rot)), hx = (cs * c.hx + sn * c.hz) * s, hz = (sn * c.hx + cs * c.hz) * s; addBoxCol(x - hx, z - hz, x + hx, z + hz, c.h * s); }
   }
 }
+// one mesh per kind, variant and 16 m cell: a cell outside the view (or the sun's shadow box) is not drawn at all
+const CELL = 16, SMALL = new Set(['grass', 'wildflower', 'mushroom', 'leaf_pile', 'rung', 'cable_post', 'step_stone']);   // (tiny props: few, big cells – their triangles are cheap, the draw calls are not)
+// the trees' shadows: their voxel models are heavy (3–4 thousand triangles each), and the shadow pass drew them all again –
+// so a tree casts its shadow from a light stand-in (a trunk and a round crown, or a cone for a pine: ~100 triangles), drawn
+// only into the shadow map (layer 1: the sun's shadow camera sees it, the view camera does not – ep3.js turns it on)
+const SHADOW_PROXY = { autumn_tree: 'crown', birch: 'crown', pine: 'cone' };
+const proxyCache = new Map(), shadowMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+function proxyGeo(id, v, geo) {
+  const K = id + ':' + v; if (proxyCache.has(K)) return proxyCache.get(K);
+  const bb = geo.boundingBox, H = bb.max.y, W = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), parts = [];
+  const trunk = new THREE.CylinderGeometry(W * 0.07, W * 0.08, H * 0.55, 6); trunk.translate(0, H * 0.275, 0); parts.push(trunk);
+  if (SHADOW_PROXY[id] === 'cone') { const c = new THREE.ConeGeometry(W * 0.48, H * 0.85, 8); c.translate(0, H * 0.15 + H * 0.425, 0); parts.push(c); }
+  else { const c = new THREE.SphereGeometry(0.5, 8, 6); c.scale(W * 0.92, H * 0.58, W * 0.92); c.translate(0, H * 0.66, 0); parts.push(c); }
+  const g = mergeGeometries(parts.map((p) => p.toNonIndexed())); proxyCache.set(K, g); return g;
+}
 function flush3() {
   const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), eu = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
   for (const [K, list] of lists) {
     const [id, v] = K.split(':'), geo = getGeometry(id, +v); if (!geo.boundingBox) geo.computeBoundingBox();
     const bb = geo.boundingBox, gr = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z), gh = bb.max.y;
-    const mesh = new THREE.InstancedMesh(geo, vcMat, list.length);
+    const mesh = new THREE.InstancedMesh(geo, vcMat, list.length), proxy = SHADOW_PROXY[id] ? new THREE.InstancedMesh(proxyGeo(id, v, geo), shadowMat, list.length) : null;
     list.forEach((it, n) => {
       eu.set(0, it.rot, 0); qq.setFromEuler(eu); sc.setScalar(it.s); ps.set(it.x, it.y, it.z); m4.compose(ps, qq, sc); mesh.setMatrixAt(n, m4);
+      if (proxy) proxy.setMatrixAt(n, m4);
       INSTANCES.push({ mesh, n, id, x: it.x, y: it.y, z: it.z, r: gr * it.s, h: gh * it.s, matrix: m4.clone() });
     });
     mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
-    mesh.castShadow = !DEF(id).noShadow; mesh.receiveShadow = true; scene.add(mesh);
+    mesh.castShadow = !DEF(id).noShadow && !proxy; mesh.receiveShadow = true; scene.add(mesh);
+    if (proxy) { proxy.instanceMatrix.needsUpdate = true; proxy.computeBoundingSphere(); proxy.castShadow = true; proxy.layers.set(1); scene.add(proxy); }
   }
   lists.clear();
 }

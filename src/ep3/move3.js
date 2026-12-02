@@ -160,7 +160,7 @@ export function followDad(dt) {
     const dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
     if (dist > 3.0 && !d.path && dadSt.bench) {   // seated (the intro ends at the log table): up first, then out from the table
       d.sitTarget = 0;
-      if (d.sit < 0.05) { const b = dadSt.bench; b.taken = false; dadSt.bench = null; dadSt.front = [b.x + Math.sin(b.h) * 0.75, b.z + Math.cos(b.h) * 0.75]; }
+      if (d.sit < 0.05) { const b = dadSt.bench; b.taken = false; dadSt.bench = null; dadSt.front = [b.x - Math.sin(b.h) * 0.75, b.z - Math.cos(b.h) * 0.75]; }   // (out over the back of the bench, not through the table)
     } else if (dist > 3.0 && !d.path) {   // to the crumb 2.5 m behind Petyus (or the nearest one he can reach)
       let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < 2.5) k--;
       let j = 0, best = 1e9; for (let i = 0; i <= k; i++) { const dd = Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z); if (dd < best) { best = dd; j = i; } }

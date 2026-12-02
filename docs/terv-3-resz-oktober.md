@@ -103,3 +103,11 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 ## Javítandók (felvéve: 2026. 12. 02.)
 
 - [ ] A kezdőpontnál a lombok még részben eltakarhatják a szereplőket elforgatott nézetben (a fa-mentes sáv csak az alapnézetre készült).
+- [x] A túrázók elakadtak a tárgyakban (asztal, tűzrakó, kő), és szétesett a mozgásuk ✅ – nem ütköznek többé: az ösvény mentén
+  előre kiszámolt szabad sáv (`hikers3.js` `buildLanes`: 0,5 m-enként a szabad keresztirányú eltolások, rajtuk sima középvonal és
+  a két oldal szélessége), abban haladnak; a padhoz hátulról, asztal körül kerülve mennek (`detour`), és onnan is lépnek ki.
+- [x] Az idős túrázók lassan léptek, de gyorsan haladtak ✅ – 0,5–0,55 m/s, rövidebb lépés (`stride` 6,4), és senki sem mehet
+  gyorsabban a saját tempójánál: a lábak a valódi elmozdulás szerint lépnek (nincs csúszás, fordulásnál nincs ugrás).
+- [x] A környezet megjelenítése nehéz volt (3,1 millió háromszög, ~14 ms rajzolás képkockánként) ✅ – a fák árnyékát könnyű
+  helyettesítő (törzs + gömb / kúp, 1-es réteg: csak az árnyéktérkép látja) veti; 16 m-es cellák (az apró kellékek 64 m-esek);
+  az állatok nem vetnek árnyékot, a messzi állatok és túrázók nem rajzolódnak: ~1,1 millió háromszög, ~2–3 ms.

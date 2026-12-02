@@ -4,7 +4,7 @@
 // mókusok a tisztáson és a kilátónál (szaladgálnak, felülnek, farkukat rázzák; ha valaki közel jön, felszaladnak a legközelebbi
 // fa törzsén, onnan cserregnek, aztán lejönnek).
 import * as THREE from 'three';
-import { scene } from '../scene.js';
+import { camTarget, scene } from '../scene.js';
 import { G } from '../state.js';
 import { partMesh, INSTANCES } from '../world.js';
 import { soundAt, sBird } from '../audio.js';
@@ -66,11 +66,13 @@ function birdSpots() {
   return S;
 }
 const birds = [], frogs = [], squirrels = [];
-export const FAUNA = { birds, frogs, squirrels };   // (debugging)
+export const FAUNA = { birds, frogs, squirrels };
+const fauna = { shadowOff: false, cullT: 0 };   // (debugging)
 const flyover = { t: 12, on: false, list: [] };
 let chirpT = 1, trees = [];
 
 export function buildFauna() {
+  fauna.shadowOff = false; fauna.cullT = 0;
   birds.length = frogs.length = squirrels.length = 0; flyover.list.length = 0; flyover.on = false;
   const k = Q.level >= 1 ? 1 : 0.6;
   // birds
@@ -95,6 +97,7 @@ export function buildFauna() {
     frogs.push({ m, home: [x, z], water: [x0 + nx * 0.3, z0 + nz * 0.3], x, z, y: ground(x, z), heading: Math.atan2(-nx, -nz), st: 'sit', t: R(2, 8), croakT: R(2, 12), u: 0, from: [0, 0, 0], to: [0, 0, 0] });
   }
   // squirrels: the clearing and the lookout (near trees: their way up)
+  // (the little animals cast no shadow: tiny, and many draw calls in the shadow pass)
   trees = INSTANCES.filter((it) => it.id === 'autumn_tree' || it.id === 'pine' || it.id === 'birch');
   for (const [cx, cz, n] of [[L.CLEARING.x, L.CLEARING.z, 3], [L.LOOKOUT.x, L.LOOKOUT.z + 2, 2]]) {
     for (let i = 0; i < n; i++) {
@@ -108,6 +111,14 @@ export function buildFauna() {
 // ---------------------------------------------------------------- every frame
 export function updateFauna(dt) {
   const P = G.petike.pos;
+  if (!fauna.shadowOff) { fauna.shadowOff = true; for (const o of [...birds.map((b) => b.m.root), ...flyover.list.map((f) => f.m.root), ...frogs.map((f) => f.m), ...squirrels.map((q) => q.m.root)]) o.traverse((c) => { if (c.isMesh) c.castShadow = false; }); }
+  // far from the view: hidden (not drawn; they still live)
+  if ((fauna.cullT -= dt) <= 0) {
+    fauna.cullT = 0.3; const C = camTarget, far = 30 * Math.max(1, G.zoom || 1);
+    for (const b of birds) b.m.root.visible = Math.abs(b.pos.x - C.x) < far && Math.abs(b.pos.z - C.z) < far;
+    for (const f of frogs) f.m.visible = Math.abs(f.x - C.x) < far && Math.abs(f.z - C.z) < far;
+    for (const q of squirrels) q.m.root.visible = Math.abs(q.x - C.x) < far && Math.abs(q.z - C.z) < far;
+  }
   birdsTick(dt); frogsTick(dt); squirrelsTick(dt);
   // birdsong: from a bird near Petyus now and then (more of it on the clearing and at the lookout)
   if ((chirpT -= dt) <= 0) {

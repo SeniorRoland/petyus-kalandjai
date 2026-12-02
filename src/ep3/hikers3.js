@@ -5,12 +5,14 @@
 import { Actor } from '../actors.js';
 import { makePerson } from '../rigs.js';
 import { G } from '../state.js';
+import { camTarget } from '../scene.js';
 import { say } from '../ui.js';
-import { collide, partMesh } from '../world.js';
+import { colliders, partMesh } from '../world.js';
 import { damp, dampAngle, pick } from '../util.js';
 import * as L from './layout.js';
 import { HIKE } from './world3.js';
 import { floorAt } from './move3.js';
+import { heightAt, waterAt } from './terrain.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
 // the lower trail (the trailhead → the via ferrata's foot): its points and lengths
@@ -25,6 +27,64 @@ function at(s) {   // → [x, z, dx, dz] (the direction along the trail)
 const sNear = (x, z) => { let best = 0, bd = 1e9; for (let s = 0; s <= LEN; s += 0.5) { const [px, pz] = at(s), d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = s; } } return best; };
 let S_CLEAR = 0, S_CROSS = [];
 
+// ---------------------------------------------------------------- the lanes: where along the trail there is room to walk
+// Every 0.5 m along the trail, the offsets across it (−2.6 … +2.6 m) that are free: no collider within 0.3 m (trees, rocks,
+// benches, tables, the fire pit, the kiosk…), not a step up or down, not in the water (at the crossings: only the stones' line).
+// A smooth middle line through the free offsets (CEN: a small dynamic programme – it never jumps, it never cuts through a
+// thing) and the room on its two sides (LO / HI); the hikers walk inside it, so they never get stuck on a prop.
+const LANE_STEP = 0.5, OFFS = []; for (let o = -2.6; o <= 2.61; o += 0.2) OFFS.push(Math.round(o * 10) / 10);
+let CEN = [], LO = [], HI = [];
+function clearAt(x, z, r = 0.3) {
+  for (const c of colliders) {
+    if (c.box) { if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) return false; }
+    else if (Math.hypot(x - c.x, z - c.z) < c.r + r) return false;
+  }
+  return true;
+}
+function buildLanes() {
+  const T = HIKE.T, n = Math.ceil(LEN / LANE_STEP) + 1, free = [];
+  for (let k = 0; k < n; k++) {
+    const s = k * LANE_STEP, [px, pz, dx, dz] = at(s), h0 = heightAt(T, px, pz), nearCross = S_CROSS.some((c) => Math.abs(s - c) < 2.5);
+    free.push(OFFS.map((o) => {
+      const x = px - dz * o, z = pz + dx * o;
+      if (nearCross) return Math.abs(o) < 0.25;
+      return clearAt(x, z) && Math.abs(heightAt(T, x, z) - h0) <= 0.5 && waterAt(T, x, z) === -Infinity;
+    }));
+  }
+  // the middle line: the cheapest path over the samples (near the trail's middle, free, no jumps over 0.4 m per step)
+  const N = OFFS.length, cost = OFFS.map((o, j) => (free[0][j] ? Math.abs(o) : 1e6)), back = [];
+  for (let k = 1; k < n; k++) {
+    const nc = new Array(N).fill(Infinity), bk = new Array(N).fill(0);
+    for (let j = 0; j < N; j++) for (let i = Math.max(0, j - 2); i <= Math.min(N - 1, j + 2); i++) {
+      const c = cost[i] + Math.abs(OFFS[j] - OFFS[i]) * 2 + (free[k][j] ? Math.abs(OFFS[j]) * 0.3 : 1e6);
+      if (c < nc[j]) { nc[j] = c; bk[j] = i; }
+    }
+    back.push(bk); for (let j = 0; j < N; j++) cost[j] = nc[j];
+  }
+  const idx = new Array(n); idx[n - 1] = cost.indexOf(Math.min(...cost));
+  for (let k = n - 1; k > 0; k--) idx[k - 1] = back[k - 1][idx[k]];
+  CEN = idx.map((j) => OFFS[j]);
+  // the room each side of it (the free run around the middle), the narrowest within ±1.5 m (so the room never jumps)
+  const lo0 = [], hi0 = [];
+  for (let k = 0; k < n; k++) { let a = idx[k], b = idx[k]; while (a > 0 && free[k][a - 1]) a--; while (b < N - 1 && free[k][b + 1]) b++; lo0.push(OFFS[a]); hi0.push(OFFS[b]); }
+  LO = lo0.map((_, k) => Math.max(...lo0.slice(Math.max(0, k - 3), k + 4)));
+  HI = hi0.map((_, k) => Math.min(...hi0.slice(Math.max(0, k - 3), k + 4)));
+}
+// the lane at s: the middle's offset and the room [lo, hi] (interpolated)
+function laneAt(s) {
+  const f = Math.max(0, Math.min(CEN.length - 1.001, s / LANE_STEP)), k = Math.floor(f), u = f - k;
+  const L2 = (A) => A[k] + (A[k + 1] - A[k]) * u;
+  return [L2(CEN), Math.min(L2(LO), L2(CEN)), Math.max(L2(HI), L2(CEN))];
+}
+// a straight walk across the clearing that does not go through a table: direct, or round a side point
+function detour(ax, az, bx, bz, skip) {
+  const ok = (x0, z0, x1, z1) => { const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 0.25); for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if (Math.hypot(x - skip[0], z - skip[1]) > 1.2 && !clearAt(x, z, 0.25)) return false; } return true; };
+  if (ok(ax, az, bx, bz)) return [[bx, bz]];
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2, d = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / d, nz = (bx - ax) / d;
+  for (const k of [1.4, -1.4, 2.4, -2.4, 3.4, -3.4]) { const wx = mx + nx * k, wz = mz + nz * k; if (clearAt(wx, wz, 0.3) && ok(ax, az, wx, wz) && ok(wx, wz, bx, bz)) return [[wx, wz], [bx, bz]]; }
+  return [[bx, bz]];
+}
+
 // ---------------------------------------------------------------- the people
 function backpack(rig, col, small = false) {   // on the back of a voxel person (makePerson: the torso 0.86–1.38, ±0.125 deep)
   const k = small ? 0.8 : 1;
@@ -37,7 +97,8 @@ function person(o, name) {
   const rig = makePerson({ dress: false, longHair: false, ...o });
   if (o.pack !== false) backpack(rig, o.pack ?? pick([0x2f4f7a, 0x7a2f2f, 0x3f6f3f, 0x5a5a5a, 0xc07a2a]), (o.scale || 1) < 0.8);
   if (o.stick) stick(rig);
-  const a = new Actor(rig, name); a.stride = (o.scale || 1) < 0.8 ? 6 : 4.4;
+  const a = new Actor(rig, name); a.stride = (o.scale || 1) < 0.8 ? 6 : o.stick ? 6.4 : 4.4;   // (the old ones: short, careful steps)
+  if (o.stick) a.swing = 0.42;
   return a;
 }
 // the groups: who, how fast, where on the trail they start, which way
@@ -50,22 +111,24 @@ const GROUPS = () => [
     [{ shirt: 0x7a4a9a, pants: 0x3c4a5e, shoe: 0x5a3a22, hair: 0x8a5a2b, longHair: true, scale: 0.93 }, 'Anyuka'],
     [{ shirt: 0xf2c14e, pants: 0x3c4a5e, shoe: 0xe63946, hair: 0x8a5a2b, longHair: true, scale: 0.6, hat: true, hatColor: 0xe63946 }, 'Kislány'],
     [{ shirt: 0x2a9d8f, pants: 0x2b2f38, shoe: 0x222222, hair: 0x5a3825, scale: 0.66 }, 'Kisfiú'] ] },
-  { speed: 0.75, s: 0.3, dir: 1, kind: 'old', who: [
+  { speed: 0.5, s: 0.3, dir: 1, kind: 'old', who: [
     [{ shirt: 0x8a6a4a, pants: 0x5a5a4a, shoe: 0x3a2a1a, hair: 0xe8e8e8, glasses: true, hat: true, hatColor: 0x3d5a3d, stick: true }, 'Túrázó bácsi'],
     [{ shirt: 0xb5544a, pants: 0x4a4f57, shoe: 0x3a2a1a, hair: 0xb0b0b0, longHair: true, glasses: true, scale: 0.92, stick: true }, 'Túrázó néni'] ] },
   { speed: 1.6, s: 0.85, dir: -1, kind: 'young', who: [
     [{ shirt: 0x26272b, pants: 0x3a5a3a, shoe: 0x222222, hair: 0x1a1a1a, hat: true, hatColor: 0x3d405b }, 'Túrázó'],
     [{ shirt: 0xe07a2a, pants: 0x2b2f38, shoe: 0x222222, hair: 0xa0402a }, 'Túrázó'] ] },
-  { speed: 0.85, s: 0.7, dir: 1, kind: 'old', who: [
+  { speed: 0.55, s: 0.7, dir: 1, kind: 'old', who: [
     [{ shirt: 0x4a6a8a, pants: 0x4a4f57, shoe: 0x5a3a22, hair: 0xd8d8d8, glasses: true, hat: true, hatColor: 0x6b4a2b, stick: true }, 'Túrázó bácsi'] ] },
 ];
 const HELLO = { young: ['Szia!', 'Sziasztok!', 'Csá!'], family: ['Jó napot!', 'Szép napot!'], old: ['Jó napot kívánok!', 'Jó napot! Szép idő van, ugye?', 'Csak óvatosan a köveken, fiam!'] };
 const KIDS = ['Szia!', 'Te is a kilátóba mész?', 'Láttál már mókust?'];
 const groups = [], picnic = [];
+export const HIKERS = { groups, lanes: () => ({ CEN, LO, HI }) };   // (debugging)
 
 export function buildHikers() {
   groups.length = picnic.length = 0; HIKE.people = [];
   S_CLEAR = sNear(L.CLEARING.x, L.CLEARING.z); S_CROSS = L.CROSSINGS.map((c) => sNear(c.x, c.z));
+  buildLanes();
   for (const g of GROUPS()) {
     const members = g.who.map(([o, name], i) => {
       const a = person(o, name); HIKE.people.push(a);
@@ -84,14 +147,17 @@ export function buildHikers() {
   });
 }
 
+let cullT = 0;
 export function updateHikers(dt) {
   const P = G.petike.pos;
+  // far from the view: not drawn (they walk on all the same) – each one is a dozen meshes, twice with the shadow
+  if ((cullT -= dt) <= 0) { cullT = 0.3; const far = 30 * Math.max(1, G.zoom || 1); for (const a of HIKE.people) a.rig.root.visible = Math.abs(a.pos.x - camTarget.x) < far && Math.abs(a.pos.z - camTarget.z) < far; }
   for (const g of groups) {
     const lead = g.members[0];
     // resting on the clearing / looking up at the rock face: standing (or sitting) for a while
     if (g.st !== 'walk') {
       g.t -= dt;
-      if (g.t <= 0) { g.st = 'walk'; for (const m of g.members) if (m.bench) { m.bench.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; } }
+      if (g.t <= 0) { g.st = 'walk'; for (const m of g.members) if (m.bench) { const b = m.bench; b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.path = [behind(b)]; } }
     } else {
       g.s += g.dir * g.speed * dt;
       // the clearing: once per pass a rest on the benches (the old ones longer)
@@ -106,25 +172,33 @@ export function updateHikers(dt) {
     const cross = S_CROSS.some((c) => Math.abs(g.s - c) < 3.5);
     g.members.forEach((m, i) => {
       const a = m.a;
-      if (m.bench) {   // to the bench (on the flat clearing: straight), then sit
-        const b = m.bench, bx = b.x, bz = b.z, dx = bx - a.pos.x, dz = bz - a.pos.z, d = Math.hypot(dx, dz);
-        if (!m.seated && d > 0.08) { const st = Math.min(d, 1.2 * dt); a.pos.x += dx / d * st; a.pos.z += dz / d * st; if (d > 0.6) collide(a.pos, 0.22, 0, null, true); a.targetHeading = Math.atan2(dx, dz); a.heading = dampAngle(a.heading, a.targetHeading, 8, dt); a.animate(dt, true, 1.2); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z); return; }
-        if (!m.seated) { m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; }
-        a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = b.base; return;
+      if (m.bench && m.seated) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = m.bench.base; return; }
+      // a short walk of its own: to a bench (from behind it), out from it again – then the lane
+      if (m.path && m.path.length) {
+        if (a.sit > 0.02) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.seatBase; return; }   // (still getting up)
+        const [tx, tz] = m.path[0], dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz), sp = Math.min(g.speed, 1.1), st = Math.min(d, sp * dt);
+        if (d > 1e-3) { a.pos.x += dx / d * st; a.pos.z += dz / d * st; a.targetHeading = Math.atan2(dx, dz); }
+        a.heading = dampAngle(a.heading, a.targetHeading, 8, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
+        if (d <= st + 1e-3) { m.path.shift(); if (!m.path.length && m.bench) { const b = m.bench; m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; } }
+        return;
       }
-      const sm = g.s - g.dir * (cross ? i * 1.0 : m.lag * 0.55), [px, pz, dx, dz] = at(sm);
-      // step aside for Petyus (and dad) when they stand on the trail ahead
+      const sm = g.s - g.dir * (cross ? i * 1.0 : m.lag * 0.55), [px, pz, dx, dz] = at(sm), [cen, lo, hi] = laneAt(sm);
+      // side by side where there is room; stepping aside for Petyus (and dad) on the trail ahead – always inside the free lane
       let want = cross ? 0 : m.side;
-      for (const o of [G.petike, G.petya]) { const ox = o.pos.x - px, oz = o.pos.z - pz; if (Math.hypot(ox, oz) < 1.6) { const sideOf = ox * -dz + oz * dx; want = sideOf > 0 ? -1.1 : 1.1; } }
-      m.off = damp(m.off, want, 3, dt);
-      let tx = px - dz * m.off, tz = pz + dx * m.off, mx = tx - a.pos.x, mz = tz - a.pos.z, d = Math.hypot(mx, mz);
-      if (d > 0.5) { const st = Math.min(d, (g.speed + 0.8) * dt); tx = a.pos.x + mx / d * st; tz = a.pos.z + mz / d * st; }   // (back from the bench: walking, not a jump)
-      const moving = (g.st === 'walk' || d > 0.5) && d > 0.01;
-      a.pos.x = tx; a.pos.z = tz; collide(a.pos, 0.25, 0, null, true);   // (round the fire pit, the tables, a rock)
+      for (const o of [G.petike, G.petya]) { const ox = o.pos.x - px, oz = o.pos.z - pz; if (Math.hypot(ox, oz) < 1.6) { const sideOf = ox * -dz + oz * dx - cen; want = sideOf > 0 ? -1.1 : 1.1; } }
+      m.off = damp(m.off, Math.max(lo + 0.05 - cen, Math.min(hi - 0.05 - cen, want)), 3, dt);
+      const off = Math.max(lo, Math.min(hi, cen + m.off));
+      let tx = px - dz * off, tz = pz + dx * off;
+      const mx = tx - a.pos.x, mz = tz - a.pos.z, d = Math.hypot(mx, mz);
+      // never faster than his own pace (a little more to catch up): no gliding, no jumps when the group turns round
+      const maxSt = g.speed * (d > 0.4 ? 1.5 : 1.25) * dt, stepLen = Math.min(d, maxSt);
+      if (d > 1e-6) { tx = a.pos.x + mx / d * stepLen; tz = a.pos.z + mz / d * stepLen; }
+      const moving = stepLen > g.speed * 0.15 * dt;
+      a.pos.x = tx; a.pos.z = tz;
       if (moving) a.targetHeading = Math.atan2(mx, mz);
       else if (g.st === 'look' && g.s > LEN / 2) a.targetHeading = Math.atan2(L.FERRATA_WALL.nx * -1, L.FERRATA_WALL.nz * -1);
       a.heading = dampAngle(a.heading, a.targetHeading, 6, dt);
-      a.animate(dt, moving, moving ? d / dt : 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
+      a.animate(dt, moving, moving ? stepLen / dt : 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);   // (the legs: as fast as he really goes)
     });
     // passing Petyus: a greeting (and dad answers)
     const dl = Math.hypot(lead.a.pos.x - P.x, lead.a.pos.z - P.z);
@@ -142,6 +216,8 @@ export function updateHikers(dt) {
     say(picnic[k], pick(k === 2 ? ['Anya, kérek még egy szendvicset!', 'Megyünk a kilátóba?', 'Ott egy mókus!'] : ['Kérsz még teát?', 'Finom ez a pogácsa a büféből.', 'Pihenjünk még egy kicsit.']), 2.6);
   }
 }
+// behind a bench (where you step over it to sit down: the table, if any, is in front)
+const behind = (b) => [b.x - Math.sin(b.h) * 0.6, b.z - Math.cos(b.h) * 0.6];
 // on the clearing: each one on a free bench nearby, for a while
 function rest(g) {
   g.st = 'rest'; g.t = g.kind === 'old' ? R(25, 40) : R(12, 22);
@@ -149,5 +225,6 @@ function rest(g) {
     let best = null, bd = 14; for (const b of HIKE.benches) { if (b.taken) continue; const d = Math.hypot(b.x - m.a.pos.x, b.z - m.a.pos.z); if (d < bd) { best = b; bd = d; } }
     if (!best) continue;
     best.taken = true; m.bench = best; m.seated = false;
+    const bh = behind(best); m.path = [...detour(m.a.pos.x, m.a.pos.z, bh[0], bh[1], [best.x, best.z]), [best.x, best.z]];
   }
 }
