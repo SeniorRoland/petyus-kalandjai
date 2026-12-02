@@ -24,8 +24,9 @@ morog miatta. A sárban lassabban lehet menni.
 - **Az erdei ösvény** – barna földút az őszi erdőben, itt-ott sáros foltokkal: sárga, narancs és vörös lombú fák, bokrok, kövek, kidőlt rönkök, avar, gombák.
 - **A patak** – sekély, köves medrű patak. Háromszor kell átkelni rajta: a köveken ugrálva szárazon (Szóköz), vagy a vízben
   gázolva (lassabban, csobbanva). A patak közelében hallani a csobogást.
-- **A tisztás** – virágos rét rönkasztalokkal, rönkpadokkal (E – leülés) és tűzrakó hellyel. A szélén egy kis faházikós **büfé**
-  áll, a büfés néni forró teát és pogácsát kínál (E).
+- **A tisztás** – virágos rét rönkasztalokkal, rönkpadokkal (E – leülés) és tűzrakó hellyel. A szélén áll a **büfé**: gerendaház
+  füstölgő kéménnyel, piros-fehér csíkos ponyvával és nagy pulttal – rajta cukorkás üvegek, nyalókák, csokik, pogácsa, kifli,
+  üdítők; mellette egy rekesz üdítő és krétás árlap. A pultnál E: a büfés néni forró teát és pogácsát kínál.
 - **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
   W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
 - **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.
@@ -49,6 +50,7 @@ elhaladnak melletted, köszönnek – apa visszaköszön. A tisztáson egy csal�
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
 - **E** – használat: mászás, kilátó, leülés, büfé
+- **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
 
 ## Apa

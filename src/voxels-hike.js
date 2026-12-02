@@ -103,16 +103,25 @@ function firePit(seed) {   // a ring of stones, crossed logs, ash and a few embe
   for (const [ax, az, bx, bz] of [[-7, -3, 7, 3], [-6, 4, 6, -4], [-2, -7, 2, 7]]) g.line([ax, 1, az], [bx, 3, bz], P.barkDark, 1);
   return g;
 }
-function kiosk(seed) {   // a small wooden hut, a counter window at the front (+z), a gable roof, a sign board above
+function kiosk(seed) {   // a log hut with a wide counter window at the front (+z), a big counter out front, a gable roof, a chimney, a sign board
   const g = new VoxelGrid(0.1, seed);
-  const W = 15, D = 12, H = 22;
+  const W = 20, D = 15, H = 26;
   g.box(-W, 0, -D, W, H, D, (i, j, k) => (j % 3 === 0 ? P.woodDark : hash3(i, j, k, seed) < 0.15 ? P.wood : P.woodLight));
   g.box(-W + 1, 1, -D + 1, W - 1, H - 1, D - 1, null);   // hollow
-  g.box(-9, 9, D, 9, 17, D, null);   // the counter window
-  g.box(-10, 8, D, 10, 8, D + 3, P.woodDark);   // the counter
-  g.box(-10, 18, D, 10, 18, D + 4, P.red);   // the awning
-  for (let n = 0; n < 9; n++) { const dd = D + 2 - n * 2; if (dd < -D - 2) break; g.box(-W - 2, H + 1 + n * 1.5 | 0, -dd, W + 2, H + 1 + n * 1.5 | 0, dd, n % 2 ? P.roof : 0x6e4632); }
-  g.box(-8, H + 2, D + 2, 8, H + 6, D + 2, P.white);   // the sign board (the word: world3.js)
+  g.box(-15, 10, D, 15, 20, D, null);   // the counter window (wide)
+  for (const x of [-W, W]) g.box(x, 0, D, x, H, D, P.woodDark);   // corner posts
+  // the counter out front: a closed wooden front, a light top board, a shelf under the window
+  g.box(-17, 0, D + 1, 17, 8, D + 6, (i, j) => (j % 3 === 0 ? P.woodDark : P.wood));
+  g.box(-18, 9, D, 18, 9, D + 7, P.woodLight);
+  g.box(-17, 1, D + 7, 17, 1, D + 7, P.woodDark);   // a kick board
+  // the awning: red and white stripes, sloping down over the counter
+  for (let x = -18; x <= 18; x++) for (let z = D; z <= D + 9; z++) g.set(x, 22 - Math.floor((z - D) / 3), z, Math.floor((x + 18) / 3) % 2 ? P.white : P.red);
+  // the roof: overhanging boards in two colours
+  for (let n = 0; n < 11; n++) { const dd = D + 3 - n * 2; if (dd < -D - 3) break; g.box(-W - 3, H + 1 + n * 1.5 | 0, -dd, W + 3, H + 1 + n * 1.5 | 0, dd, n % 2 ? P.roof : 0x6e4632); }
+  // the chimney: bricks up through the roof, a cap on top
+  g.box(9, H - 4, -8, 13, H + 18, -4, (i, j, k) => ((j + (i + k) % 2) % 3 === 0 ? 0x7d3a2a : hash3(i, j, k, seed) < 0.3 ? 0xa24c36 : 0x9a4532));
+  g.box(8, H + 19, -9, 14, H + 19, -3, 0x5a5552);
+  g.box(-10, H + 3, D + 3, 10, H + 8, D + 3, P.white);   // the sign board (the word: world3.js)
   return g;
 }
 function trailSign(seed) {   // a post with a map board
@@ -167,7 +176,7 @@ export const HIKE_CATALOG = [
   { id: 'log_bench', name: 'Rönkpad', cat: 'Túra', variants: 1, build: logBench, collider: { hx: 0.9, hz: 0.25, h: 0.5 }, desc: 'Félbevágott rönk két tönkön; az ülés 45 cm magasan.', use: 'A tisztáson' },
   { id: 'log_table', name: 'Rönkasztal', cat: 'Túra', variants: 1, build: logTable, collider: { hx: 0.9, hz: 0.4, h: 0.8 }, desc: 'Vastag deszkalap rönklábakon.', use: 'A tisztáson' },
   { id: 'fire_pit', name: 'Tűzrakó hely', cat: 'Túra', variants: 1, build: firePit, collider: { r: 0.65, h: 0.3 }, desc: 'Kőkör, keresztbe rakott hasábok, hamu, parázs.', use: 'A tisztás közepén' },
-  { id: 'kiosk', name: 'Faházikós büfé', cat: 'Túra', variants: 1, build: kiosk, collider: { hx: 1.6, hz: 1.3, h: 2.6 }, desc: 'Kis faház pultablakkal, piros ponyvával, nyeregtetővel, táblával.', use: 'A tisztás szélén' },
+  { id: 'kiosk', name: 'Faházikós büfé', cat: 'Túra', variants: 1, build: kiosk, collider: { hx: 2.1, hz: 1.6, h: 2.8 }, desc: 'Gerendaház széles pultablakkal, elöl nagy pulttal, piros-fehér csíkos ponyvával, nyeregtetővel, füstölgő téglakéménnyel, táblával.', use: 'A tisztás szélén' },
   { id: 'trail_sign', name: 'Túratábla', cat: 'Túra', variants: 1, build: trailSign, collider: { hx: 0.6, hz: 0.1, h: 1.7 }, desc: 'Térképes tábla két oszlopon, tetővel.', use: 'A túrakezdésnél' },
   { id: 'ladder', name: 'Vaslétra (1 m)', cat: 'Túra', variants: 1, build: ladder, collider: null, desc: 'Via ferrata létradarab, konzolokkal a sziklához.', use: 'A sziklafalon' },
   { id: 'rung', name: 'Kapaszkodó vas', cat: 'Túra', variants: 1, build: rung, collider: null, noShadow: true, desc: 'U alakú vas: lépni és kapaszkodni.', use: 'A sziklafalon' },

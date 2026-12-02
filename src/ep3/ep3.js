@@ -24,6 +24,8 @@ import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
 import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
 import { introTick, startIntro } from './intro3.js';
 import { updateCar } from './car3.js';
+import { initFps3, toggleFps3, updateFpsCam3 } from './fps3.js';
+import * as THREE from 'three';
 
 const ep3 = { place: '', babbleT: 0 };
 
@@ -36,7 +38,7 @@ export async function startEp3() {
   colliders.length = 0; INSTANCES.length = 0;
   ball.active = false; roller.rider = null; roller.path = null;
   // a clear October afternoon: the sun lower in the south-west, warm; the sky light's ground colour: the leaf litter
-  scene.background.set(0xbcd9ee); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
+  scene.background.set(0xbcd9ee); initFps3(0xbcd9ee); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
   scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 0.9; o.color.set(0xdfe8f2); o.groundColor.set(0x9c7a4e); } });
   sun.shadow.camera.layers.enableAll();   // (the trees' light shadow stand-ins are on layer 1: world3.js)
   buildHike();   // the terrain (setGround), the water, the forest, the clearing, the via ferrata, the lookout
@@ -57,8 +59,10 @@ export async function startEp3() {
   const ep = EPISODES[2];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">🍂 Október · túra</span> <span class="chip">📍 <span id="e3Place"></span></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre)</dd><dt>E</dt><dd>használat: mászás a via ferratán, fel a kilátóba, leülés a rönkpadra, a büfé</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>L · O</dt><dd>a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre)</dd><dt>E</dt><dd>használat: mászás a via ferratán, fel a kilátóba, leülés a rönkpadra, a büfé</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>V</dt><dd>belső nézet (Petyus szemével); kattintás után egérrel nézel, Esc: egér vissza · ← → fordul</dd><dt>L · O</dt><dd>a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   for (const id of ['journalBtn', 'skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
+  { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // ⟲ ⟳ 👁 🏠
+  buildSmoke();
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
   if (isTouch) $('touch').style.display = 'block';
   // compile the materials now (no hitch later)
@@ -112,7 +116,8 @@ export function stepEp3(dt) {
   // the camera follows him up and down (the plateau is 9 m up)
   camTarget.y = damp(camTarget.y, me.y, 3, dt);
   updateViewTurn(dt);
-  updateFx(dt); updateCamera(dt); updateOcclusion(dt); updateBubbles(dt);
+  smokeTick(dt);
+  updateFx(dt); updateCamera(dt); updateFpsCam3(); updateOcclusion(dt); updateBubbles(dt);
   if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
   if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
 }
@@ -125,3 +130,30 @@ function nearestStream(x, z) {
   return [bx, bz];
 }
 export { dadSt };
+
+// ---------------------------------------------------------------- the kiosk's chimney: a thin trail of smoke
+// grey puffs, recycled: each one rises, drifts with the wind, grows and fades (about 4 s)
+const smoke = { puffs: [], t: 0, n: 0 };
+function buildSmoke() {
+  smoke.puffs.length = 0; const geo = new THREE.BoxGeometry(1, 1, 1);
+  for (let i = 0; i < 16; i++) {
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: 0xc9c6c2, transparent: true, opacity: 0, depthWrite: false }));
+    m.visible = false; m.castShadow = false; scene.add(m); smoke.puffs.push({ m, age: 9, life: 4, vx: 0, vz: 0, r: 0 });
+  }
+}
+function smokeTick(dt) {
+  const C = HIKE.chimney; if (!C || !smoke.puffs.length) return;
+  if ((smoke.t -= dt) <= 0) {
+    smoke.t = 0.28 + Math.random() * 0.12;
+    const p = smoke.puffs[smoke.n++ % smoke.puffs.length];
+    p.age = 0; p.life = 3.6 + Math.random() * 1.2; p.vx = 0.18 + Math.random() * 0.12; p.vz = 0.06 + Math.random() * 0.08; p.r = Math.random() * 3;
+    p.m.position.set(C[0] + (Math.random() - 0.5) * 0.12, C[1], C[2] + (Math.random() - 0.5) * 0.12); p.m.visible = true;
+  }
+  for (const p of smoke.puffs) {
+    if (p.age >= p.life) { if (p.m.visible) p.m.visible = false; continue; }
+    p.age += dt; const u = p.age / p.life;
+    p.m.position.x += p.vx * u * dt * 2.2; p.m.position.z += p.vz * u * dt * 2; p.m.position.y += (0.55 - 0.25 * u) * dt;   // up, then away with the wind
+    p.m.scale.setScalar(0.18 + u * 0.75); p.m.rotation.set(p.r + u, p.r * 0.7 + u * 0.5, 0);
+    p.m.material.opacity = 0.5 * Math.min(1, u * 6) * (1 - u);
+  }
+}
