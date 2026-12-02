@@ -50,8 +50,8 @@ function seatIn(a, [x, z], base) { a.path = null; a.place(x, z, 0); a.seatH = 0.
 // ---------- where things are
 const cross = (n) => { const c = L.CROSSINGS[n], s = HIKE.stones.slice(n * 3, n * 3 + 3), dx = Math.sin(c.dir), dz = Math.cos(c.dir); return { c, s, dx, dz, before: [s[0].x - dx * 1.1, s[0].z - dz * 1.1], after: [s[2].x + dx * 1.3, s[2].z + dz * 1.3] }; };
 const benchKid = () => HIKE.benches[2], benchDad = () => HIKE.benches[3];
-// a point in front of a bench (where the sitter's feet are): walking there first, then sitting down
-const front = (b, d = 0.7) => [b.x + Math.sin(b.h) * d, b.z + Math.cos(b.h) * d];
+// the point behind a bench (stepping over it to sit down): walking there first, then sitting down
+const front = (b, d = 0.7) => [b.x - Math.sin(b.h) * d, b.z - Math.cos(b.h) * d];   // (behind the bench: the table is in front of the sitter)
 
 // ---------- start
 export function startIntro(done) {

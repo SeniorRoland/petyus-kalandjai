@@ -21,7 +21,7 @@ import { HIKE, buildHike, streamDist } from './world3.js';
 import { action3, dadSt, followDad, me, movePetyus3, resetHikers } from './move3.js';
 import { dressHike } from './outfit.js';
 import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
-import { buildHikers, updateHikers } from './hikers3.js';
+import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
 import { introTick, startIntro } from './intro3.js';
 import { updateCar } from './car3.js';
 
@@ -38,6 +38,7 @@ export async function startEp3() {
   // a clear October afternoon: the sun lower in the south-west, warm; the sky light's ground colour: the leaf litter
   scene.background.set(0xbcd9ee); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
   scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 0.9; o.color.set(0xdfe8f2); o.groundColor.set(0x9c7a4e); } });
+  sun.shadow.camera.layers.enableAll();   // (the trees' light shadow stand-ins are on layer 1: world3.js)
   buildHike();   // the terrain (setGround), the water, the forest, the clearing, the via ferrata, the lookout
   const B = L.BOUNDS; buildClouds({ x0: B.x0, z0: B.z0, x1: B.x1, z1: B.z1 }, 8, [24, 30]);   // (higher: the plateau is 9 m up)
   // Petyus in his walking clothes (the football kit's model), dad beside him
@@ -65,7 +66,7 @@ export async function startEp3() {
   // the opening film: out of the car in the car park, along the trail, into the stream, on to the clearing (intro3.js)
   startIntro(() => setTimeout(() => say(G.petike, 'Most már mehetünk tovább? A kilátóba!', 2.6), 900));
   ep3.place = '';
-  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA };   // (debugging, tests)
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS };   // (debugging, tests)
   return true;
 }
 
