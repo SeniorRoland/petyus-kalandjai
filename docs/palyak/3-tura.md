@@ -7,10 +7,21 @@ nyomodban jön.
 > Állapot: egyelőre csak a helyszín kész (bejárható pálya); csibészségek, Angi telefonhívása és a csillagok később jönnek.
 > A rész most csillagok nélkül is indítható.
 
+## A nyitány
+
+A parkolóban kezdődik: Petya és Petyus kiszáll a fekete kombiból, és elindulnak az ösvényen. Apa végig instruál – lassan, ne
+siess, ne menj le az útról, ne lépj a sárba! A pataknál szól, hogy óvatosan a köveken… „Nem fogok beleesni!” – a második kőről
+Petyus belecsúszik a vízbe. „NEM LETTÉL VIZES?!” – „Nem, dehogy!” Innen a tisztásig apa idegeskedik, a második átkelőn Petyus
+már egyenesen átgázol. A tisztáson leülnek egy rönkasztalhoz – innen játszol tovább. (Enter vagy a Kihagyás gomb: átugrás.)
+
+A bakancs vizes marad: cuppog és csöpög, lassan szárad meg (kb. 2,5 perc); ha újra a vízbe lépsz, megint átázik. Apa addig
+morog miatta. A sárban lassabban lehet menni.
+
 ## A pálya
 
-- **A túra kezdete** – a pálya délnyugati sarkában, a túratáblánál indultok.
-- **Az erdei ösvény** – barna földút az őszi erdőben: sárga, narancs és vörös lombú fák, bokrok, kövek, kidőlt rönkök, avar, gombák.
+- **A parkoló** – a pálya délnyugati sarkában, murvás parkoló: ott áll a családi autó, egy fekete kombi (az ablakain belátni), és
+  két másik túrázó autója. Mellette a túratábla, innen indul az ösvény.
+- **Az erdei ösvény** – barna földút az őszi erdőben, itt-ott sáros foltokkal: sárga, narancs és vörös lombú fák, bokrok, kövek, kidőlt rönkök, avar, gombák.
 - **A patak** – sekély, köves medrű patak. Háromszor kell átkelni rajta: a köveken ugrálva szárazon (Szóköz), vagy a vízben
   gázolva (lassabban, csobbanva). A patak közelében hallani a csobogást.
 - **A tisztás** – virágos rét rönkasztalokkal, rönkpadokkal (E – leülés) és tűzrakó hellyel. A szélén egy kis faházikós **büfé**

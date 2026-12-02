@@ -3,7 +3,7 @@
 // belül lejtő partok, a mederben 20 cm víz), a sík tisztás, az ösvény (földút), a sziklás fennsík függőleges peremmel.
 // Járni csak legfeljebb 0,5 m-es lépcsőn lehet (canStep); ugrani 1 m-t előre, 0,6 m-t fel (jumpTarget).
 
-export const MAT = { GRASS: 0, PATH: 1, ROCK: 2, BED: 3, LEAVES: 4 };
+export const MAT = { GRASS: 0, PATH: 1, ROCK: 2, BED: 3, LEAVES: 4, MUD: 5, GRAVEL: 6 };
 const CELL = 0.5, STEP = 0.5, JUMP_UP = 0.6, JUMP_DOWN = 1.5;
 const q = (h) => Math.round(h * 4) / 4;
 const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
@@ -31,7 +31,7 @@ const baseH = (x, z) => 1.0 + 0.6 * Math.sin(x * 0.08) + 0.5 * Math.cos(z * 0.07
 export function buildTerrain(L) {
   const B = L.BOUNDS, cols = Math.round((B.x1 - B.x0) / CELL), rows = Math.round((B.z1 - B.z0) / CELL);
   const T = { x0: B.x0, z0: B.z0, cell: CELL, cols, rows, h: new Float32Array(cols * rows), mat: new Uint8Array(cols * rows), water: new Float32Array(cols * rows).fill(-Infinity) };
-  const C = L.CLEARING, cH = baseH(C.x, C.z), top = q(cH + L.PLATEAU.h), half = L.STREAM.width / 2;
+  const C = L.CLEARING, cH = baseH(C.x, C.z), pH = q(baseH((L.PARKING.x0 + L.PARKING.x1) / 2, (L.PARKING.z0 + L.PARKING.z1) / 2)), top = q(cH + L.PLATEAU.h), half = L.STREAM.width / 2;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = B.x0 + (i + 0.5) * CELL, z = B.z0 + (j + 0.5) * CELL, k = j * cols + i;
     if (inPolygon(L.PLATEAU.pts, x, z)) {   // the plateau: flat on top, a rocky rim
@@ -39,11 +39,15 @@ export function buildTerrain(L) {
     }
     let h = baseH(x, z);
     const dc = Math.hypot(x - C.x, z - C.z); h += (cH - h) * smooth((C.r + 3 - dc) / 3);   // the clearing: flat
+    const PK = L.PARKING, dp = Math.max(PK.x0 - x, x - PK.x1, PK.z0 - z, z - PK.z1, 0), inPark = x >= PK.x0 && x <= PK.x1 && z >= PK.z0 && z <= PK.z1;
+    h += (pH - h) * smooth((4 - dp) / 4);   // the car park: flat (eased into the forest around it)
+    if (inPark) { T.h[k] = pH; T.mat[k] = MAT.GRAVEL; continue; }
     const ds = distToPolyline(L.STREAM.pts, x, z), v = ds <= half ? 1 : smooth(1 - (ds - half) / 5);
     h -= 1.2 * v;   // the stream's valley
     T.h[k] = q(h);
     const dt = distToPolyline(L.TRAIL, x, z);
-    T.mat[k] = ds <= half ? MAT.BED : dt < 0.9 ? MAT.PATH : dc < C.r ? MAT.GRASS : hash(Math.floor(x / 2), Math.floor(z / 2)) > 0.55 ? MAT.LEAVES : MAT.GRASS;
+    const mud = L.MUD.some(([mx, mz, mr]) => Math.hypot(x - mx, z - mz) < mr);
+    T.mat[k] = ds <= half ? MAT.BED : mud ? MAT.MUD : dt < 0.9 ? MAT.PATH : dc < C.r ? MAT.GRASS : hash(Math.floor(x / 2), Math.floor(z / 2)) > 0.55 ? MAT.LEAVES : MAT.GRASS;
     if (ds <= half) T.water[k] = T.h[k] + L.STREAM.depth;
   }
   buildFerrata(T, L, top);

@@ -13,6 +13,8 @@ const COLORS = {
   [MAT.ROCK]: [0x8a8580, 0x7d7873, 0x96918a],
   [MAT.BED]: [0x7b746a, 0x8a8378, 0x6f685e],   // gravel
   [MAT.LEAVES]: [0xc8782c, 0xb5642a, 0xd29a3a, 0x9c4f24],   // fallen leaves
+  [MAT.MUD]: [0x4a3222, 0x553a27, 0x45301f],   // mud (wet, dark)
+  [MAT.GRAVEL]: [0x9a958c, 0xa39e94, 0x8f8a82, 0x96918a],   // the car park's gravel
 };
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const colorOf = (mat, i, j) => { const list = COLORS[mat] || COLORS[MAT.GRASS]; return list[Math.floor(hash(Math.floor(i / 4), Math.floor(j / 4)) * list.length)]; };

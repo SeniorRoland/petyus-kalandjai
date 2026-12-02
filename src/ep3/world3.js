@@ -6,7 +6,7 @@
 // nem rajzolódik), az INSTANCES-be is (occlude.js: ami Petyus elé kerül, áttetsző).
 import * as THREE from 'three';
 import { scene } from '../scene.js';
-import { INSTANCES, addBoxCol, addCircleCol, colliders, setGround, vcMat } from '../world.js';
+import { INSTANCES, addBoxCol, addCircleCol, colliders, partMesh, setGround, vcMat } from '../world.js';
 import { CATALOG, getGeometry } from '../voxels.js';
 import '../voxels-hike.js';
 import { makePerson } from '../rigs.js';
@@ -15,8 +15,9 @@ import { Q } from '../quality.js';
 import * as L from './layout.js';
 import { MAT, buildTerrain, heightAt, inPolygon, matAt, waterAt } from './terrain.js';
 import { buildTerrainMeshes, buildWater } from './terrainMesh.js';
+import { buildCar } from './car3.js';
 
-export const HIKE = { T: null, benches: [], stones: [], ferrata: L.FERRATA, stairs: [], kiosk: null, vendor: null, streamPts: L.STREAM.pts };
+export const HIKE = { car: null, T: null, benches: [], stones: [], ferrata: L.FERRATA, stairs: [], kiosk: null, vendor: null, streamPts: L.STREAM.pts };
 
 // a repeatable random (the forest looks the same every time)
 let seed = 12345;
@@ -64,7 +65,7 @@ export function buildHike() {
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
   scene.add(buildWater(T));
-  buildForest(T); buildCrossings(T); buildClearing(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
+  buildForest(T); buildCrossings(T); buildClearing(T); buildParking(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
   flush3();
   return HIKE;
 }
@@ -74,7 +75,7 @@ const hidesTrail = (x, z) => [1.5, 3, 4.5, 6, 7.5].some((k) => trailDist(x - k *
 function buildForest(T) {
   const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45;
   const C = L.CLEARING, B = L.BOUNDS;
-  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4;
+  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4 && !inParking(x, z, 2.5);
   // trees: a jittered grid; autumn broadleaves mostly, pines among them; on the plateau sparser and lower
   for (let x = B.x0 + 2; x < B.x1 - 1; x += 3.4) for (let z = B.z0 + 2; z < B.z1 - 1; z += 3.4) {
     if (rnd() > dense) continue;
@@ -132,6 +133,23 @@ function buildClearing(T) {
   v.place(K.x, K.z + 0.92, 0); HIKE.vendor = v;   // (right behind the counter: seen through the window)
   // flowers on the clearing (round its edge more)
   for (let n = 0; n < 160; n++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * (C.r - 0.5), x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; if (Math.hypot(x - C.x - 1, z - C.z - 3) < 2 || Math.abs(z - C.z + 4.6) < 2.2 && Math.abs(x - C.x) < 6.5) continue; put3('wildflower', x, z, rnd() * 6.28, Math.floor(rnd() * 7), { noCol: true, s: R(0.9, 1.3) }); }
+}
+const inParking = (x, z, m = 0) => { const P = L.PARKING; return x > P.x0 - m && x < P.x1 + m && z > P.z0 - m && z < P.z1 + m; };
+// the car park: gravel (terrain.js), white bay lines, timber kerbs round it (open towards the trail), the family's black estate,
+// two other hikers' cars
+function buildParking(T) {
+  const P = L.PARKING, y = heightAt(T, (P.x0 + P.x1) / 2, (P.z0 + P.z1) / 2);
+  const kerb = partMesh((b) => {
+    for (let x = P.x0 + 1; x <= P.x1 - 1.5; x += 2.6) { b.bx(x, y, P.z0 + 3.2, 0.08, 0.012, 5.2, 0xf2f2ee, 0, 0); b.bx(x, y, P.z1 - 3.2, 0.08, 0.012, 5.2, 0xf2f2ee, 0, 0); }   // the bays
+    b.bx((P.x0 + P.x1) / 2, y, P.z0 + 0.2, P.x1 - P.x0, 0.16, 0.22, 0x8a6440, 0, 0.04);     // the kerbs: north…
+    b.bx(P.x0 + 0.2, y, (P.z0 + P.z1) / 2, 0.22, 0.16, P.z1 - P.z0, 0x8a6440, 0, 0.04);    // …west…
+    b.bx((P.x0 + P.x1) / 2, y, P.z1 - 0.2, P.x1 - P.x0, 0.16, 0.22, 0x8a6440, 0, 0.04);    // …south (the east side: open)
+  });
+  kerb.receiveShadow = true; scene.add(kerb);
+  const C = L.CAR; HIKE.car = buildCar(C.x, C.z, C.h, y);
+  addBoxCol(C.x - 1.0, C.z - 2.45, C.x + 1.0, C.z + 2.45, 1.6);
+  // the other cars: in the north row
+  for (const [cx, v] of [[-56.7, 1], [-48.9, 4]]) { put3('car', cx, P.z0 + 3.2, 0, v, { y }); addBoxCol(cx - 1.0, P.z0 + 1.0, cx + 1.0, P.z0 + 5.4, 1.5); }
 }
 function buildTrailhead(T) { const H = L.TRAILHEAD; put3('trail_sign', H.x, H.z, Math.PI * 0.75, 0); }
 // the via ferrata on the wall: ladders on the vertical legs, rungs on the traverse, the cable along it on posts
