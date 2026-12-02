@@ -82,3 +82,12 @@ export function jumpTarget(T, x, z, heading) {
   }
   return hit.y - h0 < -JUMP_DOWN ? null : hit;
 }
+// one walking step (dx, dz) from pos: where it ends – if the whole step can't be taken, first along x, then along z
+// (so a wall met at an angle lets him slide along it); a step it can't take at all leaves him where he is
+export function moveStep(T, pos, dx, dz) {
+  const x = pos.x, z = pos.z;
+  if (canStep(T, x, z, x + dx, z + dz)) return { x: x + dx, z: z + dz };
+  if (Math.abs(dx) > 1e-9 && canStep(T, x, z, x + dx, z)) return { x: x + dx, z };
+  if (Math.abs(dz) > 1e-9 && canStep(T, x, z, x, z + dz)) return { x, z: z + dz };
+  return { x, z };
+}
