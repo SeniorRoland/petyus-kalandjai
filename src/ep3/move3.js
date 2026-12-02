@@ -19,7 +19,7 @@ import { HIKE, streamDist } from './world3.js';
 export const me = { y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
 const STONE_R = 0.36;
 // where his feet are: a stepping stone's top, else the ground (in water: the bed – he wades)
-function floorAt(x, z) { const T = HIKE.T; for (const s of HIKE.stones) if (Math.hypot(x - s.x, z - s.z) < STONE_R) return s.top; return heightAt(T, x, z); }
+export function floorAt(x, z) { const T = HIKE.T; for (const s of HIKE.stones) if (Math.hypot(x - s.x, z - s.z) < STONE_R) return s.top; return heightAt(T, x, z); }
 const moveKey = () => keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || touch.active;
 
 // ---------------------------------------------------------------- rails: the via ferrata, the lookout's stairs
@@ -43,7 +43,7 @@ export function action3() {
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
   const S = HIKE.stairs; if (S.length && Math.hypot(p.x - S[0][0], p.z - S[0][2]) < 1.0) return { txt: 'E – fel a kilátóba', use: () => startRail('stairs', S, false) };
-  for (const b of HIKE.benches) if (Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
+  for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
   const K = HIKE.kiosk; if (K && Math.hypot(p.x - K.x, p.z - K.z) < 1.5) return { txt: 'E – a büféhez', use: kiosk };
   if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
   return null;
@@ -91,7 +91,7 @@ export function movePetyus3(dt) {
   const n = moveStep(HIKE.T, a.pos, me.vx * dt, me.vz * dt); a.pos.x = n.x; a.pos.z = n.z;
   collide(a.pos, 0.22, 0, null);
   if (Math.abs(heightAt(HIKE.T, a.pos.x, a.pos.z) - heightAt(HIKE.T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a ledge: back)
-  for (const o of [G.petya, HIKE.vendor]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
+  for (const o of [G.petya, HIKE.vendor, ...(HIKE.people || [])]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
   const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
   if (moving) a.targetHeading = Math.atan2(me.vx, me.vz);
   a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);

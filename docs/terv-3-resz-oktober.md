@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene) · ⬜ a történet, a csibészségek, Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók) · ⬜ a történet, a csibészségek, Angi telefonhívásai,
 a csillagok és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -13,7 +13,7 @@ a csillagok és a megnyitási feltétel (most csillag nélkül indítható).
   fennsík (9 m) → kilátó (ÉK).
 - **Napszak:** egy októberi délután (napos, meleg színek).
 - **Csibészségek:** még nincsenek (később).
-- **Szereplők:** Petyus (irányítható), Petya (a nyomában jön), a büfés néni; Angi csak telefonon (később).
+- **Szereplők:** Petyus (irányítható), Petya (a nyomában jön) – mindketten túraruhában –, a büfés néni, túrázók (párok, család, idősek, fiatalok), piknikező család; állatok: madarak, békák, mókusok; Angi csak telefonon (később).
 - **Nézet:** a megszokott izometrikus, Q / R-rel forgatható; a kamera követi Petyus magasságát.
 
 ## Pontozás és csibészség-napló
@@ -49,6 +49,26 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 - **Hangok:** `sfx.js` „Túra” (`jump`, `wade`, `climbStep`, `babble` – a patak csobogása a legközelebbi pontjáról, 14 m-en belül),
   zene: `hike` („Őszi ösvény”).
 
+## Túraruha  ✅ kész
+
+- **Megvalósítás:** `src/ep3/outfit.js` `dressHike(rig, who)` – a modell átszínezve (bakancs, hosszú nadrág, kabát a vállrésszel és
+  az alján más színnel, hosszú ujj; finom szövetminta), a fej csontján kötött sapka bojttal, a gerinc csontján hátizsák (fedél,
+  zsebek, pántok a vállon át, tetején polifoam). Petya: zöld kabát, piros sapka, kék zsák; Petyus: narancs kabát, kék sapka, piros zsák.
+
+## Az erdő állatai  ✅ kész
+
+- **Megvalósítás:** `src/ep3/fauna3.js` – madarak (vörösbegy, széncinege, szajkó, veréb; a tisztáson és a kilátónál a legtöbb, pár
+  az ösvény mentén; csipegetnek, ugrálnak, felrebbennek; átrepülő csapat; madárdal a közelből), békák a patak partján (brekegés,
+  ha valaki közel jön: a vízbe – `sfx.plop` –, úsznak, visszamásznak), mókusok a tisztáson és a kilátónál (szaladgálnak, felülnek;
+  ha valaki közel jön: fel a legközelebbi fára – `sfx.scamper`, `sfx.squirrel` –, onnan cserregnek). Riasztja őket Petyus, apa és a túrázók.
+
+## Túrázók  ✅ kész
+
+- **Megvalósítás:** `src/ep3/hikers3.js` – öt csoport (fiatal pár, család két gyerekkel, idős pár bottal, két barát, idős bácsi)
+  jár oda-vissza a túratábla és a via ferrata alja között; a tisztáson leülnek a szabad rönkpadokra (`taken`), a sziklafal alján
+  felnéznek; a patakon libasorban kelnek át; Petyus elől kitérnek; elhaladáskor köszönnek, apa visszaköszön. Piknikező család az
+  első asztalnál. Hátizsák a `makePerson` figurákon, túrabot a kezükben.
+
 ## Fejlesztési lépések
 
 1. ✅ A pálya adatai és a domborzat (tesztekkel)
@@ -57,8 +77,9 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 4. ✅ A pálya felépítése
 5. ✅ Mozgás a domborzaton, apa követése
 6. ✅ Bekötés: októberi csempe (csillag nélkül), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
-7. ⬜ A történet: Angi telefonhívásai, csibészségek
-8. ⬜ Csillagok, napló, megnyitási feltétel
+7. ✅ Túraruha, az erdő állatai, túrázók
+8. ⬜ A történet: Angi telefonhívásai, csibészségek
+9. ⬜ Csillagok, napló, megnyitási feltétel
 
 ## Döntések
 

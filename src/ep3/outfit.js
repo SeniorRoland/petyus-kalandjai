@@ -1,0 +1,99 @@
+// Petyus kalandjai – 3. rész: túraruha. Petya és Petyus modellje átszínezve (hosszú nadrág, bakancs, kabát vállrésszel,
+// hosszú ujjal), és rájuk téve: kötött sapka bojttal (a fej csontján – vele dől), hátizsák (a gerinc csontján) pántokkal,
+// tetején feltekert polifoam. A ruha a meglévő voxeleken: a kötött minta a bind-pose helyzetből (mint a pizsama: pajama.js).
+import * as THREE from 'three';
+import { partMesh } from '../world.js';
+
+export const HIKE_WEAR = {
+  petya: { neck: 1.53, jacket: 0x2f5f4c, yoke: 0x1f3b31, pants: 0x4a4f57, boot: 0x5a3a22, sole: 0x2a2420, hat: 0xa83232, pom: 0xf1e9dc, pack: 0x2f4f7a, pack2: 0x22395a, mat: 0x6fae3c },
+  petyus: { neck: 1.29, jacket: 0xe0782a, yoke: 0x2a5a8a, pants: 0x3c4a5e, boot: 0x6b4226, sole: 0x2a2420, hat: 0x3a7bd5, pom: 0xffffff, pack: 0xc0392b, pack2: 0x8e2a20, mat: 0xf2c14e },
+};
+
+const skinnedOf = (rig) => { let sm = null; rig.root.traverse((o) => { if (o.isSkinnedMesh) sm = o; }); return sm; };
+const boneOf = (sm, n) => sm.skeleton.bones.find((b) => b.name.replace(/^mixamorig:?/, '') === n);
+
+export function dressHike(rig, who) {
+  const w = HIKE_WEAR[who], sm = skinnedOf(rig); if (!sm || rig.hikeWear) return;
+  rig.hikeWear = true;
+  const s = rig.S.scale.y || 1, v = new THREE.Vector3(); rig.root.updateMatrixWorld(true);
+  const y0 = rig.root.getWorldPosition(v).y;
+  const hipY = (rig.hip[0].getWorldPosition(v).y - y0) / s + 0.06;   // the trousers' top (model units)
+  const bootY = (rig.ankleH ?? 0.1) / s + 0.06;
+  const C = (h) => new THREE.Color(h), jacket = C(w.jacket), yoke = C(w.yoke), pants = C(w.pants), boot = C(w.boot), sole = C(w.sole);
+  rig.root.traverse((o) => {
+    if (!o.isMesh || !o.geometry.attributes.color) return;
+    const g = o.geometry, pos = g.attributes.position, col = g.attributes.color;
+    if (!g.userData.origColor) g.userData.origColor = col.array.slice();
+    let maxX = 0; for (let i = 0; i < pos.count; i++) maxX = Math.max(maxX, Math.abs(pos.getX(i)));
+    const handX = maxX - 0.12;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (y > w.neck + 0.02 || Math.abs(x) > handX) continue;   // the head, the hands: their own
+      // a faint knit / fabric grain: the same colour a shade lighter or darker by the voxel
+      const k = 0.93 + (((Math.floor(x * 25) * 7 + Math.floor(y * 25) * 13 + Math.floor(z * 25) * 3) % 5) / 5) * 0.12;
+      let c;
+      if (y < 0.04) c = sole;
+      else if (y < bootY) c = boot;
+      else if (y < hipY) c = pants;
+      else if (y > w.neck - 0.17 || (y > hipY && y < hipY + 0.07)) c = yoke;   // the shoulders and the hem: the second colour
+      else c = jacket;
+      col.setXYZ(i, c.r * k, c.g * k, c.b * k);
+    }
+    col.needsUpdate = true;
+    if (o.userData.dayMat) o.material = o.userData.dayMat;
+  });
+  addGear(rig, sm, w);
+}
+
+// a bone-relative part: built in the root's frame (metres, facing +z), hung on the bone so it moves with it
+function hang(rig, bone, mesh) {
+  rig.root.updateMatrixWorld(true);
+  const world = new THREE.Matrix4().multiplyMatrices(rig.root.matrixWorld, mesh.matrix.compose(mesh.position, mesh.quaternion, mesh.scale));
+  const local = new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(world);
+  local.decompose(mesh.position, mesh.quaternion, mesh.scale);
+  bone.add(mesh);
+  mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+}
+// the extent (root frame) of the vertices on the given bones: the head, the torso
+function extent(rig, sm, names) {
+  const ids = names.map((n) => sm.skeleton.bones.indexOf(boneOf(sm, n))).filter((i) => i >= 0);
+  const si = sm.geometry.attributes.skinIndex, P = sm.geometry.attributes.position, v = new THREE.Vector3(), b = new THREE.Box3();
+  rig.root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(rig.root.matrixWorld).invert();
+  for (let i = 0; i < P.count; i++) if (ids.includes(si.getX(i))) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld).applyMatrix4(inv); b.expandByPoint(v); }
+  return b;
+}
+function addGear(rig, sm, w) {
+  // the beanie: over the top of the head (the hair too), a folded brim, a pom-pom
+  const head = boneOf(sm, 'Head');
+  if (head) {
+    const hb = extent(rig, sm, ['Head', 'HeadTop_End']), cx = (hb.min.x + hb.max.x) / 2, cz = (hb.min.z + hb.max.z) / 2;
+    const W = hb.max.x - hb.min.x + 0.03, D = hb.max.z - hb.min.z + 0.03, H = (hb.max.y - hb.min.y) * 0.42, y = hb.max.y - H + 0.02;
+    const m = partMesh((b) => {
+      b.bx(0, 0, 0, W, H, D, w.hat, 0, 0.04);
+      b.bx(0, 0, 0, W + 0.012, H * 0.3, D + 0.012, w.hat, 0, 0);   // the brim
+      b.bx(0, H, 0, W * 0.7, 0.03, D * 0.7, w.hat, 0, 0.04);
+      b.bx(0, H + 0.03, 0, W * 0.32, W * 0.3, W * 0.32, w.pom, 0, 0.03);   // the pom-pom
+    });
+    m.position.set(cx, y, cz); hang(rig, head, m);
+  }
+  // the backpack: on the back of the chest, straps over the shoulders, a sleeping mat rolled on top
+  const spine = boneOf(sm, 'Spine2') || boneOf(sm, 'Spine1') || boneOf(sm, 'Spine');
+  if (spine) {
+    const tb = extent(rig, sm, ['Spine', 'Spine1', 'Spine2']), cx = (tb.min.x + tb.max.x) / 2;
+    const tw = tb.max.x - tb.min.x, th = tb.max.y - tb.min.y, PW = tw * 0.78, PH = th * 0.78, PD = Math.max(0.12, tw * 0.36), back = tb.min.z;
+    const y = tb.min.y + th * 0.08;
+    const m = partMesh((b) => {
+      b.bx(0, 0, -PD / 2, PW, PH, PD, w.pack, 0, 0.03);
+      b.bx(0, PH * 0.62, -PD / 2 - 0.01, PW + 0.01, PH * 0.4, PD + 0.02, w.pack2, 0, 0.02);   // the lid
+      b.bx(0, PH * 0.12, -PD - 0.025, PW * 0.6, PH * 0.34, 0.05, w.pack2, 0, 0.02);          // the front pocket
+      for (const sx of [-1, 1]) {
+        b.bx(sx * (PW / 2 + 0.025), PH * 0.1, -PD / 2, 0.05, PH * 0.4, PD * 0.7, w.pack2, 0, 0.02);   // the side pockets
+        b.bx(sx * PW * 0.3, PH * 0.15, 0.005, 0.045, PH * 0.85, 0.025, 0x2b2b2b, 0, 0);               // the straps (on the back)…
+        b.bx(sx * PW * 0.3, PH * 0.95, 0.0, 0.045, 0.03, tb.max.z - back + 0.03, 0x2b2b2b, 0, 0);    // …over the shoulder…
+        b.bx(sx * PW * 0.3, PH * 0.35, tb.max.z - back + 0.01, 0.045, PH * 0.62, 0.025, 0x2b2b2b, 0, 0);   // …down the front
+      }
+      for (let k = 0; k < 5; k++) b.bx(0, PH + 0.005 + Math.sin(k / 4 * Math.PI) * 0.05, -PD / 2 - 0.06 + k * 0.03, PW * 1.05, 0.05, 0.03, w.mat, 0, 0.02);   // the rolled mat
+    });
+    m.position.set(cx, y, back); hang(rig, spine, m);
+  }
+}
