@@ -72,6 +72,11 @@ let EP2 = null;
 const loadEp2 = () => (EP2 ? Promise.resolve(EP2) : import('./ep2/ep2.js').then((m) => (EP2 = m)));
 // → true when it is built and running (the start screen / the card can go), false if it could not load
 const startEp2 = () => loadEp2().then((m) => m.startEp2()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 2. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
+// part 3 (October, the hike): the same – its own file, downloaded when its tile is clicked (or pointed at)
+let EP3 = null;
+const loadEp3 = () => (EP3 ? Promise.resolve(EP3) : import('./ep3/ep3.js').then((m) => (EP3 = m)));
+const startEp3 = () => loadEp3().then((m) => m.startEp3()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 3. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
+const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : step);
 import { setupBackToMenu, updateBackButton } from './backmenu.js';
 import { setupTurnButtons, updateViewTurn } from './viewturn.js';
 
@@ -86,11 +91,11 @@ function frame(now) {
   watchFrame(Math.min(raw, 0.25), !upright && !document.hidden && (G.mode === 'intro' || G.mode === 'play'), () => toast('Egyszerűbb grafika – hogy gördülékenyebb legyen a játék.', 3));
   if (!G.paused && !upright) {   // paused while the mischief journal is open (still rendered)
     tickCine(dt0);
-    for (let i = 0; i < TIME_SCALE; i++) (G.episode === 2 ? EP2.stepEp2 : step)(dt0 * cine.slow);
+    for (let i = 0; i < TIME_SCALE; i++) stepFn()(dt0 * cine.slow);
     updateClouds(dt0 * TIME_SCALE);   // the clouds drift (the park; part 2: the school)
   }
   updateBackButton();
-  if (parkBuilt || G.episode === 2) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
+  if (parkBuilt || G.episode === 2 || G.episode === 3) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
   requestAnimationFrame(frame);
 }
 function step(dt) {
@@ -186,6 +191,17 @@ async function boot() {
       startEp2().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b2.disabled = false; setStartLabel(label, b2); } });
     };
   }
+  // 3. rész: Október – a túra (open without stars for now)
+  const b3 = $('ep3Btn');
+  if (b3) {
+    b3.disabled = false; setStartLabel('Indítás ▶', b3);
+    b3.addEventListener('pointerenter', () => loadEp3().catch(() => {}), { once: true });
+    b3.onclick = () => {
+      initAudio(); if (MOBILE) goFullscreen(); b3.disabled = true; setStartLabel('Betöltés…', b3);
+      startEp3().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b3.disabled = false; setStartLabel('Indítás ▶', b3); } });
+    };
+  }
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place
   else if (direct2) {   // dev only: ?resz=2 – no click before it, so the sound starts with the first click / key
     initAudio(); startEp2().then(() => $('overlay').classList.add('hide'));
@@ -194,7 +210,7 @@ async function boot() {
   requestAnimationFrame(frame);
   window.__game = { THREE, scene, camera, renderer, petike: () => G.petike, petya: () => G.petya, angi: () => G.angi, ball, roller, keys, skipIntro, get mode() { return G.mode; }, get pstate() { return G.pstate; }, get petyaMode() { return G.petyaMode; }, use: () => { G.usePressed = true; }, roller, setZoom: (z) => { G.zoomOverride = z; G.viewSizeTarget = z; G.viewSize = z; updateProjection(); }, camTarget, setKick: (p) => { G.kickPressed = true; setTimeout(() => { G.kickReleased = true; }, p); },
     // manual stepping (works even when the tab is hidden and rAF is paused): __game.tick(seconds)
-    tick: (sec, dt = 1 / 60) => { for (let i = 0; i < Math.round(sec / dt); i++) { tickCine(dt); (G.episode === 2 ? EP2.stepEp2 : step)(dt * cine.slow); } updateBackButton(); renderer.render(scene, view.cam); }, cine, ftn, cev, TREES, jug, jugPress, juggle: () => { G.qPressed = true; }, say };
+    tick: (sec, dt = 1 / 60) => { for (let i = 0; i < Math.round(sec / dt); i++) { tickCine(dt); stepFn()(dt * cine.slow); } updateBackButton(); renderer.render(scene, view.cam); }, cine, ftn, cev, TREES, jug, jugPress, juggle: () => { G.qPressed = true; }, say };
 }
 boot();
 

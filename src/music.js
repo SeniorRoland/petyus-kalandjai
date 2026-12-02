@@ -139,6 +139,17 @@ export const SONGS = {
     drums: null,
     mel: { inst: 'flute', vol: 0.06, notes: 'a5/8 f5/4 d5/4  d5/4 f5/4 bb5/8  a5/4 g5/4 f5/4 c5/4  e5/12 r/4  f5/4 a5/4 d6/8  d6/4 c6/4 bb5/4 g5/4  a5/4 c#6/4 e6/4 c#6/4  d6/16  f5/4 bb5/4 d6/8  e6/4 d6/4 c6/8  c6/4 a5/4 e5/8  f5/8 a5/8  bb5/4 a5/4 g5/4 d5/4  e5/4 g5/4 c6/8  a5/8 c6/4 f5/4  e5/8 c#5/8' },
   },
+  hike: {
+    gain: 0.9, name: 'Őszi ösvény', desc: 'A 3. rész túrája: ráérős lépés, ukulele és nagybőgő, fuvola-dallam, halk shaker és rim – őszies D-dúr, egy kis mollal.', bpm: 98, swing: 0.1, key: 'D-dúr',
+    chords: 'D A Bm G D A G A | Em G D Bm G A D D',
+    parts: [
+      { inst: 'upright', vol: 0.3, oct: 2, pat: '1.......5....... 1.......5...3...' },
+      { inst: 'uke', vol: 0.08, oct: 4, pat: 'x...x.x...x.x...' },
+      { inst: 'marimba', vol: 0.04, oct: 5, pat: '................ ................ ................ 1.3.5.8.5.3..... ................ ................ ................ 8.5.3.1.........' },
+    ],
+    drums: { kick: 'x.........x.....', rim: '....x.......x...', shaker: '..x...x...x...x.' }, drumVol: 0.15,
+    mel: { inst: 'flute', vol: 0.055, notes: 'f#5/4 a5/4 d6/8  c#6/4 a5/4 e5/8  d5/4 f#5/4 b5/4 a5/4  g5/8 b5/8  a5/4 f#5/4 d5/8  e5/4 a5/4 c#6/8  b5/4 a5/4 g5/4 b5/4  a5/16  r/4 e5/4 g5/4 b5/4  d6/8 b5/4 g5/4  f#5/4 a5/4 d6/4 a5/4  b5/8 f#5/8  g5/4 b5/4 d6/4 b5/4  c#6/4 a5/4 e5/4 c#5/4  d5/16  r/16' },
+  },
   // ---- the scenes
   chase: {
     gain: 0.78, name: 'Kergetőzés', desc: 'Üldözés (a macska, apa a szökőkútnál, Karcsi kergetése, apa rohan a WC-re): gyors, rajzfilmes, moll.', bpm: 160, swing: 0, key: 'a-moll', cue: true,

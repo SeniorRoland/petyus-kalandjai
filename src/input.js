@@ -13,7 +13,7 @@ import { CAM_FWD, CAM_RIGHT } from './player.js';
 
 // ---------------------------------------------------------------- input
 // the ball back to Petyus (B, the ⚽ IDE button): the park's ball, or at school the field's (G.ballHereHook – school.js)
-function ballHere() { if (G.pstate === 'juggle') return; if (G.episode !== 2) resetBallToPlayer(); else if (G.ballHereHook) G.ballHereHook(); }
+function ballHere() { if (G.pstate === 'juggle') return; if (!G.episode || G.episode === 1) resetBallToPlayer(); else if (G.ballHereHook) G.ballHereHook(); }
 export const keys = {};
 export const touch = { active: false, x: 0, y: 0, run: false };
 export let kickHeld = false;

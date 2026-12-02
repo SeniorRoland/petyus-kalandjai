@@ -1,0 +1,165 @@
+// Petyus kalandjai – 3. rész: mozgás a túrapályán.
+// Petyus jár a domborzaton (legfeljebb 0,5 m-es lépcső – terrain.js moveStep), fut (Shift), a vízben gázol (lassabban, csobbanva),
+// a lépőkövek tetején szárazon áll; Szóköz – ugrás (1 m előre, ívben); E – mászás a via ferratán (fel: W / ↑, le: S / ↓ –
+// a pálya mentén, a tetején kilép a fennsíkra), fel a kilátóba (a lépcsőn), leülés a rönkpadra, a büfé. Petya Petyus nyomában
+// jár (a lépései nyomán – amit Petyus bejárt, azon ő is átjut), a via ferrata alján megáll és vár.
+import { G } from '../state.js';
+import { keys, touch } from '../input.js';
+import { CAM_FWD, CAM_RIGHT } from '../player.js';
+import { collide } from '../world.js';
+import { say } from '../ui.js';
+import { setPrompt } from '../activities/drinking.js';
+import { sStep, soundAt } from '../audio.js';
+import * as sfx from '../sfx.js';
+import { clamp, damp, dampAngle, lerp, pick } from '../util.js';
+import * as L from './layout.js';
+import { MAT, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.js';
+import { HIKE, streamDist } from './world3.js';
+
+export const me = { y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
+const STONE_R = 0.36;
+// where his feet are: a stepping stone's top, else the ground (in water: the bed – he wades)
+function floorAt(x, z) { const T = HIKE.T; for (const s of HIKE.stones) if (Math.hypot(x - s.x, z - s.z) < STONE_R) return s.top; return heightAt(T, x, z); }
+const moveKey = () => keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || touch.active;
+
+// ---------------------------------------------------------------- rails: the via ferrata, the lookout's stairs
+// a path of [x, y, z] points; s: the distance along it; dir +1 up / −1 down by the keys
+function railLen(P) { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]); return l; }
+function railAt(P, s) {
+  for (let i = 1; i < P.length; i++) {
+    const a = P[i - 1], b = P[i], d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    if (s <= d || i === P.length - 1) { const t = d ? clamp(s / d, 0, 1) : 1; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, b[1] - a[1] > 0.3 * d && Math.hypot(b[0] - a[0], b[2] - a[2]) < 0.6 * d]; }
+    s -= d;
+  }
+  const p = P.at(-1); return [p[0], p[1], p[2], false];
+}
+function startRail(kind, P, fromTop) { me.rail = { kind, P, len: railLen(P), s: fromTop ? railLen(P) : 0, ph: 0 }; me.jump = null; }
+
+// ---------------------------------------------------------------- what E / Space do here (the prompt)
+export function action3() {
+  const p = G.petike.pos, F = L.FERRATA.pts;
+  if (me.rail) return { txt: 'W / ↑ – fel · S / ↓ – le' };
+  if (me.sit) return { txt: 'E – felállás · mozgás – felállás', use: standUp };
+  if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
+  const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
+  const S = HIKE.stairs; if (S.length && Math.hypot(p.x - S[0][0], p.z - S[0][2]) < 1.0) return { txt: 'E – fel a kilátóba', use: () => startRail('stairs', S, false) };
+  for (const b of HIKE.benches) if (Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
+  const K = HIKE.kiosk; if (K && Math.hypot(p.x - K.x, p.z - K.z) < 1.5) return { txt: 'E – a büféhez', use: kiosk };
+  if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
+  return null;
+}
+function sitDown(b) { me.sit = b; const a = G.petike; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; me.y = b.base; sfx.sitDown(true); }
+function standUp() { const a = G.petike; me.sit = null; a.sitTarget = 0; sfx.sitDown(false); }
+function kiosk() {
+  const v = HIKE.vendor;
+  say(G.petike, pick(['Csókolom! Van forró tea?', 'Kérek egy pogácsát!', 'Mennyibe kerül a kakaó?']), 1.8);
+  setTimeout(() => say(v, pick(['Szia! Forró tea, pogácsa, zsíros kenyér – mit kérsz?', 'Van forró csoki is, kincsem!', 'A pogácsa ma reggel sült!']), 2.6), 1300);
+}
+
+// ---------------------------------------------------------------- Petyus
+export function movePetyus3(dt) {
+  const a = G.petike, act = action3();
+  setPrompt(act ? act.txt : '');
+  if (G.usePressed && act && act.use) act.use();
+  if (me.rail) { railStep(dt); return; }
+  if (me.sit) { if (moveKey() && a.sit > 0.95) standUp(); else { a.animate(dt, false, 0); a.sync(); return; } }
+  // Space: a jump – 1 m ahead in an arc (onto the next stone, over a puddle, up a small ledge)
+  if (G.kickPressed && !me.jump) {
+    const t = jumpTarget(HIKE.T, a.pos.x, a.pos.z, a.heading);
+    if (t) for (const st of HIKE.stones) if (Math.hypot(st.x - t.x, st.z - t.z) < 0.6 && Math.hypot(st.x - a.pos.x, st.z - a.pos.z) > 0.3) { t.x = st.x; t.z = st.z; break; }   // (aimed near a stone: onto it)
+    if (t) { me.jump = { x0: a.pos.x, z0: a.pos.z, y0: me.y, x1: t.x, z1: t.z, y1: floorAt(t.x, t.z), t: 0 }; sfx.jump(); }
+    else { me.jump = { x0: a.pos.x, z0: a.pos.z, y0: me.y, x1: a.pos.x, z1: a.pos.z, y1: me.y, t: 0, small: true }; sfx.jump(); }   // (blocked: a hop on the spot)
+  }
+  if (me.jump) {
+    const j = me.jump; j.t = Math.min(1, j.t + dt / (j.small ? 0.3 : 0.45)); const u = j.t;
+    a.pos.x = lerp(j.x0, j.x1, u); a.pos.z = lerp(j.z0, j.z1, u); me.y = lerp(j.y0, j.y1, u) + Math.sin(u * Math.PI) * (j.small ? 0.25 : 0.6);
+    a.animate(dt, false, 0); const r = a.rig; for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.6; r.knee[i].rotation.x = 0.9; r.hip[i].rotation.x = -0.5; }
+    a.sync(); a.rig.root.position.y = me.y;
+    if (u >= 1) { me.jump = null; landSound(a.pos.x, a.pos.z); }
+    return;
+  }
+  // walking
+  let ix = 0, iy = 0;
+  if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
+  if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
+  if (touch.active) { ix = touch.x; iy = touch.y; }
+  let wx = CAM_RIGHT.x * ix + CAM_FWD.x * iy, wz = CAM_RIGHT.z * ix + CAM_FWD.z * iy;
+  const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
+  const wading = waterAt(HIKE.T, a.pos.x, a.pos.z) > floorAt(a.pos.x, a.pos.z);
+  const maxSp = (keys.ShiftLeft || keys.ShiftRight || touch.run ? 4.2 : 2.5) * (wading ? 0.55 : 1);
+  me.vx = damp(me.vx, wx * maxSp, 10, dt); me.vz = damp(me.vz, wz * maxSp, 10, dt);
+  const n = moveStep(HIKE.T, a.pos, me.vx * dt, me.vz * dt); a.pos.x = n.x; a.pos.z = n.z;
+  collide(a.pos, 0.22, 0, null);
+  if (Math.abs(heightAt(HIKE.T, a.pos.x, a.pos.z) - heightAt(HIKE.T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a ledge: back)
+  for (const o of [G.petya, HIKE.vendor]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
+  const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
+  if (moving) a.targetHeading = Math.atan2(me.vx, me.vz);
+  a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
+  me.y = damp(me.y, floorAt(a.pos.x, a.pos.z), 14, dt);   // (the 0.25 m steps: eased)
+  a.animate(dt, moving, spd); a.sync(); a.rig.root.position.y = me.y;
+  // footsteps by the ground (in the water: a splash)
+  const sn = Math.floor(a.phase / Math.PI);
+  if (moving && sn !== me.stepN) { me.stepN = sn; if (wading) soundAt(a.pos.x, a.pos.z, () => sfx.wade(), 1); else { const m = matAt(HIKE.T, a.pos.x, a.pos.z); sStep(m === MAT.ROCK ? 'stone' : m === MAT.PATH ? 'wood' : 'grass', spd > 3 ? 1 : 0); } }
+}
+function landSound(x, z) { if (waterAt(HIKE.T, x, z) > floorAt(x, z)) soundAt(x, z, () => sfx.splash(0.5), 1); else soundAt(x, z, () => sfx.tap(), 1); }
+// climbing / the stairs: along the rail, keys up and down; at the ends he steps off
+function railStep(dt) {
+  const a = G.petike, R = me.rail;
+  let dir = 0;
+  if (keys.KeyW || keys.ArrowUp || (touch.active && touch.y > 0.3)) dir = 1; else if (keys.KeyS || keys.ArrowDown || (touch.active && touch.y < -0.3)) dir = -1;
+  const sp = R.kind === 'ferrata' ? 0.8 : 1.4;
+  R.s = clamp(R.s + dir * sp * dt, 0, R.len);
+  const [x, y, z, vert] = railAt(R.P, R.s);
+  a.pos.x = x; a.pos.z = z; me.y = y;
+  if (R.kind === 'ferrata') a.heading = a.targetHeading = L.FERRATA.wallHeading;
+  else if (dir) a.heading = a.targetHeading = dir > 0 ? Math.PI : 0;
+  if (dir) R.ph += dt * (R.kind === 'ferrata' ? 5 : 8);
+  a.animate(dt, R.kind === 'stairs' && dir !== 0, R.kind === 'stairs' ? 1.4 : 0);
+  if (R.kind === 'ferrata') {   // climbing: hands over hands, a foot up, a foot up
+    const r = a.rig;
+    for (let i = 0; i < 2; i++) { const ph = Math.sin(R.ph + i * Math.PI); r.sh[i].rotation.x = vert ? -2.6 + ph * 0.35 : -1.6 + ph * 0.3; r.sh[i].rotation.z = (i ? -1 : 1) * 0.25; r.hip[i].rotation.x = -0.5 - ph * 0.35; r.knee[i].rotation.x = 0.7 + ph * 0.3; }
+    if (dir && Math.floor(R.ph / Math.PI) !== Math.floor((R.ph - dt * 5) / Math.PI)) soundAt(x, z, () => sfx.climbStep(), 0.9);
+  }
+  a.sync(); a.rig.root.position.y = y;
+  // the ends: off the rail
+  if ((R.s <= 0 && dir < 0) || (R.s >= R.len && dir > 0 && R.kind === 'ferrata')) {
+    me.rail = null;
+    if (R.kind === 'ferrata' && R.s >= R.len) say(G.petike, pick(['Fent vagyok!', 'Hűha, de magasan!', 'Apa, nézd, felértem!']), 1.8);
+  }
+  if (R.kind === 'stairs' && R.s >= R.len && dir > 0 && !R.said) { R.said = true; say(G.petike, pick(['Innen mindent látni!', 'Ott a patak!', 'Apa, látom a büfét!']), 2); }
+}
+
+// ---------------------------------------------------------------- Petya: in Petyus's footsteps
+const crumbs = [];
+export const dadSt = { waiting: false, said: false, lineT: 8 };
+export function resetHikers() { crumbs.length = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
+export function followDad(dt) {
+  const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
+  // Petyus's trail (only where he walked: not the jumps' arcs, not the climb)
+  if (!me.rail && !me.jump) { const last = crumbs.at(-1); if (!last || Math.hypot(p.x - last[0], p.z - last[1]) > 0.5) { crumbs.push([p.x, p.z]); if (crumbs.length > 400) crumbs.shift(); } }
+  const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
+  if (onTop) {   // up the via ferrata / on the plateau: he waits at the foot (and says so, once)
+    const bx = F[0][0] + L.FERRATA_WALL.nx * 1.6, bz = F[0][2] + L.FERRATA_WALL.nz * 1.6;
+    if (Math.hypot(d.pos.x - bx, d.pos.z - bz) > 0.3 && !dadSt.waiting) d.walkTo([[bx, bz]], 2.6);
+    else { dadSt.waiting = true; d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z); }
+    if (!dadSt.said && Math.hypot(d.pos.x - bx, d.pos.z - bz) < 3) { dadSt.said = true; say(d, pick(['Óvatosan, fogd a kapaszkodót! Én itt lent várlak.', 'Két kézzel fogódzkodj! Én innen figyellek.']), 3); }
+  } else {
+    dadSt.waiting = false; dadSt.said = me.y > F[0][1] + 1 ? dadSt.said : false;
+    const dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
+    if (dist > 3.0 && !d.path) {   // to the crumb 2.5 m behind Petyus (or the nearest one he can reach)
+      let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < 2.5) k--;
+      let j = 0, best = 1e9; for (let i = 0; i <= k; i++) { const dd = Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z); if (dd < best) { best = dd; j = i; } }
+      const path = crumbs.slice(j, k + 1).filter((c, i, arr) => i % 2 === 0 || i === arr.length - 1);
+      if (path.length) d.walkTo(path, dist > 8 ? 3.6 : 2.3);
+    } else if (dist < 2.0) d.path = null;
+    if (!d.path) d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);
+  }
+  d.update(dt);
+  // his feet on the ground (stones too); in the water he wades
+  const fy = floorAt(d.pos.x, d.pos.z); d.rig.root.position.y = fy;
+  // now and then a word (not while Petyus is climbing)
+  if ((dadSt.lineT -= dt) <= 0) {
+    dadSt.lineT = 14 + Math.random() * 10;
+    if (!onTop) say(d, pick(['Nézd, milyen szépek a színes levelek!', 'Vigyázz, csúszik a kő!', 'Hallod a patakot?', 'Mindjárt a tisztásnál vagyunk.', 'A büfében van forró tea…', 'Ne a vízbe, Petyus! …Na, mindegy.']), 2.6);
+  }
+}

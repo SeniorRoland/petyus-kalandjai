@@ -45,6 +45,6 @@ export function updateTouchUI() {
   const bb = $('ballBtn');
   if (bb) {
     const p = G.petike.pos, far = !ball.active || Math.hypot(ball.pos.x - p.x, ball.pos.z - p.z) > 7;
-    bb.style.display = G.episode !== 2 && G.mode === 'play' && G.pstate === 'free' && far ? 'block' : 'none';
+    bb.style.display = (!G.episode || G.episode === 1) && G.mode === 'play' && G.pstate === 'free' && far ? 'block' : 'none';
   }
 }

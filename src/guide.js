@@ -10,7 +10,7 @@ import { bestStarsByTitle } from './mischief.js';
 const FILES = import.meta.glob('../docs/palyak/*.md', { query: '?raw', import: 'default' });
 const load = (name) => { const f = FILES[`../docs/palyak/${name}.md`]; return f ? f() : Promise.resolve('# Nincs ilyen leírás'); };
 // the tabs: every level, the phone page and the list
-const TABS = [['1-park', 'Park'], ['2-otthon-reggel', 'Reggel'], ['2-iskola', 'Iskola'], ['2-otthon-este', 'Este'], ['mobil', 'Telefon'], ['README', 'Mind']];
+const TABS = [['1-park', 'Park'], ['2-otthon-reggel', 'Reggel'], ['2-iskola', 'Iskola'], ['2-otthon-este', 'Este'], ['3-tura', 'Túra'], ['mobil', 'Telefon'], ['README', 'Mind']];
 let cur = '1-park';
 
 // the level being played (part 2: ep2.js sets G.guidePage by the part of the day); the start screen: the list

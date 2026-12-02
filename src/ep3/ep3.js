@@ -1,0 +1,116 @@
+// Petyus kalandjai – 3. rész: Október – túra a szurdokban. Indítás (a park / a lakás helyett a túrapálya), fő lépés (stepEp3).
+// Egyelőre csak a helyszín: Petyus és Petya végigjárhatja az ösvényt (patak, lépőkövek, tisztás a büfével, via ferrata, kilátó).
+import { updateFx } from '../actors.js';
+import { updateCamera } from '../camera.js';
+import { isTouch } from '../input.js';
+import { buildClouds, clearClouds } from '../clouds.js';
+import { updateOcclusion } from '../occlude.js';
+import { updateViewTurn } from '../viewturn.js';
+import { EPISODES, G, SERIES, ball, rigs, roller } from '../state.js';
+import { SUN_OFF, camTarget, camera, renderer, scene, sun } from '../scene.js';
+import { say, updateBubbles } from '../ui.js';
+import { $, damp, pick } from '../util.js';
+import { INSTANCES, colliders } from '../world.js';
+import { setMasterVol, setOutdoor, setSpace, soundAt } from '../audio.js';
+import { setBaseMusic, setMusicCue } from '../music.js';
+import * as sfx from '../sfx.js';
+import * as L from './layout.js';
+import { heightAt } from './terrain.js';
+import { waterTime } from './terrainMesh.js';
+import { HIKE, buildHike, streamDist } from './world3.js';
+import { action3, dadSt, followDad, me, movePetyus3, resetHikers } from './move3.js';
+
+const ep3 = { place: '', babbleT: 0 };
+
+export async function startEp3() {
+  G.episode = 3;
+  G.guidePage = '3-tura';   // the 📖 description (guide.js)
+  setMasterVol(1);
+  clearClouds();
+  for (const o of [...scene.children]) if (!o.isLight && o !== sun.target) scene.remove(o);   // whatever was built before
+  colliders.length = 0; INSTANCES.length = 0;
+  ball.active = false; roller.rider = null; roller.path = null;
+  // a clear October afternoon: the sun lower in the south-west, warm; the sky light's ground colour: the leaf litter
+  scene.background.set(0xbcd9ee); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
+  scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 0.9; o.color.set(0xdfe8f2); o.groundColor.set(0x9c7a4e); } });
+  buildHike();   // the terrain (setGround), the water, the forest, the clearing, the via ferrata, the lookout
+  const B = L.BOUNDS; buildClouds({ x0: B.x0, z0: B.z0, x1: B.x1, z1: B.z1 }, 8, [24, 30]);   // (higher: the plateau is 9 m up)
+  // Petyus in his walking clothes (the football kit's model), dad beside him
+  G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
+  scene.add(G.petya.rig.root);
+  resetHikers();
+  const S = L.START;
+  G.petike.place(S.x, S.z, S.h); me.y = heightAt(HIKE.T, S.x, S.z);
+  G.petya.path = null; G.petya.sit = G.petya.sitTarget = 0; G.petya.place(S.x - 1.4, S.z + 0.9, S.h);
+  G.mode = 'play'; G.pstate = 'hike'; G.petyaMode = 'hike'; G.saveHook = null;
+  G.viewSizeTarget = G.viewSize = 9; G.zoom = 1; G.zoomMax = 2.6;
+  camTarget.set(S.x, me.y, S.z);
+  // HUD, help, tab title
+  const ep = EPISODES[2];
+  document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
+  $('hud').innerHTML = '<span class="chip">🍂 Október · túra</span> <span class="chip">📍 <span id="e3Place"></span></span>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre)</dd><dt>E</dt><dd>használat: mászás a via ferratán, fel a kilátóba, leülés a rönkpadra, a büfé</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>L · O</dt><dd>a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  for (const id of ['journalBtn', 'skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
+  $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
+  if (isTouch) $('touch').style.display = 'block';
+  // compile the materials now (no hitch later)
+  try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
+  setTimeout(() => say(G.petya, 'Na, Petyus, indulhatunk! Követem a nyomodat – te vezetsz.', 3.2), 700);
+  setTimeout(() => say(G.petike, pick(['Hurrá, túra!', 'Megyünk a kilátóig!']), 2.2), 4200);
+  ep3.place = '';
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L };   // (debugging, tests)
+  return true;
+}
+
+// where he is (the HUD's 📍)
+function placeName(x, z) {
+  const C = L.CLEARING;
+  if (me.rail && me.rail.kind === 'ferrata') return 'Via ferrata';
+  if (Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 6) return 'A kilátó';
+  if (heightAt(HIKE.T, x, z) > heightAt(HIKE.T, C.x, C.z) + 6) return 'A sziklás fennsík';
+  if (Math.hypot(x - C.x, z - C.z) < C.r) return 'A tisztás';
+  if (streamDist(x, z) < 3) return 'A patak';
+  if (Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) < 8) return 'A túra kezdete';
+  return 'Az erdei ösvény';
+}
+
+export function stepEp3(dt) {
+  G.clockT += dt;
+  setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);
+  waterTime.value += dt;
+  if (G.mode === 'play') {
+    movePetyus3(dt);
+    G.petike.pos.y = me.y;   // (occlude.js reads it: on the plateau he is 9 m up)
+    followDad(dt);
+    HIKE.vendor && (HIKE.vendor.update(dt), HIKE.vendor.targetHeading = Math.atan2(G.petike.pos.x - HIKE.vendor.pos.x, G.petike.pos.z - HIKE.vendor.pos.z));
+    // the touch buttons: Space = jump, E = use (when there is something)
+    if (isTouch) {
+      const kb = $('kickBtn'), act = action3(); if (kb) { kb.style.display = me.rail || me.sit ? 'none' : 'block'; if (kb.textContent !== 'UGRÁS') kb.textContent = 'UGRÁS'; }
+      const ub = $('useBtn'); if (ub) ub.style.display = act && act.use ? 'block' : 'none';
+    }
+    const P = G.petike.pos, pl = placeName(P.x, P.z);
+    if (pl !== ep3.place) { ep3.place = pl; const el = $('e3Place'); if (el) el.textContent = pl; }
+    G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;
+  }
+  // the stream gurgles: from the nearest point of it, louder the closer he is (heard within ~14 m)
+  if ((ep3.babbleT -= dt) <= 0) {
+    ep3.babbleT = 0.45 + Math.random() * 0.3;
+    const P = G.petike.pos, n = nearestStream(P.x, P.z), d = Math.hypot(n[0] - P.x, n[1] - P.z);
+    if (d < 14) soundAt(n[0], n[1], () => sfx.babble(1 - d / 16), 1);
+  }
+  // the camera follows him up and down (the plateau is 9 m up)
+  camTarget.y = damp(camTarget.y, me.y, 3, dt);
+  updateViewTurn(dt);
+  updateFx(dt); updateCamera(dt); updateOcclusion(dt); updateBubbles(dt);
+  if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
+  if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
+}
+function nearestStream(x, z) {
+  const P = L.STREAM.pts; let best = Infinity, bx = 0, bz = 0;
+  for (let i = 1; i < P.length; i++) {
+    const [ax, az] = P[i - 1], [cx, cz] = P[i], dx = cx - ax, dz = cz - az, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
+    const px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz); if (d < best) { best = d; bx = px; bz = pz; }
+  }
+  return [bx, bz];
+}
+export { dadSt };

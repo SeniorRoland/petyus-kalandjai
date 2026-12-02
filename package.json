@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "models": "python tools/model-pipeline/rebuild.py --install && python tools/model-pipeline/roller_tpose.py && python tools/model-pipeline/rig_roller.py --install"
+    "models": "python tools/model-pipeline/rebuild.py --install && python tools/model-pipeline/roller_tpose.py && python tools/model-pipeline/rig_roller.py --install",
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
     "@fontsource/bangers": "5.3.0",

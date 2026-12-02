@@ -94,6 +94,7 @@ export function bestStarsByTitle(title) {
 export function journalOpen() { return $('journal').classList.contains('open'); }
 export function toggleJournal(open = !journalOpen()) {
   const el = $('journal');
+  if (open && G.episode === 3) return;   // (the hike has no mischief yet: no journal there)
   if (open && !journalOpen() && G.mode === 'play') jrBook = G.episode === 2 ? 2 : 1;   // in a game: its own episode first
   if (open) renderJournal();
   el.classList.toggle('open', open);
