@@ -11,7 +11,7 @@ nyomodban jön.
 
 A parkolóban kezdődik: Petya és Petyus kiszáll a fekete kombiból, és elindulnak az ösvényen. Apa végig instruál – lassan, ne
 siess, ne menj le az útról, ne lépj a sárba! A pataknál szól, hogy óvatosan a köveken… „Nem fogok beleesni!” – a második kőről
-Petyus belecsúszik a vízbe. „NEM LETTÉL VIZES?!” – „Nem, dehogy!” Innen a tisztásig apa idegeskedik, a második átkelőn Petyus
+Petyus megbillen, kapálózva a levegőbe repül, és csobban a vízben. „NEM LETTÉL VIZES?!” – „Nem, dehogy!” Innen a tisztásig apa idegeskedik, a második átkelőn Petyus
 már egyenesen átgázol. A tisztáson leülnek egy rönkasztalhoz – innen játszol tovább. (Enter vagy a Kihagyás gomb: átugrás.)
 
 A bakancs vizes marad: cuppog és csöpög, lassan szárad meg (kb. 2,5 perc); ha újra a vízbe lépsz, megint átázik. Apa addig
@@ -27,6 +27,10 @@ morog miatta. A sárban lassabban lehet menni.
 - **A tisztás** – virágos rét rönkasztalokkal, rönkpadokkal (E – leülés) és tűzrakó hellyel. A szélén áll a **büfé**: gerendaház
   füstölgő kéménnyel, piros-fehér csíkos ponyvával és nagy pulttal – rajta cukorkás üvegek, nyalókák, csokik, pogácsa, kifli,
   üdítők; mellette egy rekesz üdítő és krétás árlap. A pultnál E: a büfés néni forró teát és pogácsát kínál.
+- **A fa WC** – a tisztás nyugati szélén, a büfé közelében: deszkabudi szív alakú kivágással az ajtaján. Az ajtónál E – ajtó
+  kinyitása / becsukása (csukott ajtón nem lehet bemenni – bentről be is csukhatod). Bent E – leülés (a fedelet felnyitja,
+  felálláskor lecsukja), Szóköz – pisilés: A / D-vel célzol, a sugár magától is kalandozik; ami a lyuk mellé megy, a deszkára
+  vagy a padlóra jut – és ha apa a közelben van, meghallja.
 - **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
   W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
 - **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.

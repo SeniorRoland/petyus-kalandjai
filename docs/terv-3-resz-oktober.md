@@ -75,7 +75,7 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
   felfestés, faszegély, két másik autó); a családi fekete kombi (`car3.js` `buildCar`: áttetsző üvegek, ülések, kormány,
   műszerfal, a bal oldali két ajtó nyitható – `updateCar`); sáros foltok az ösvényen (`MUD`, `MAT.MUD`: lassít, `sfx.mud`).
   A nyitány (`intro3.js`, saját idővonal, Enter / Kihagyás → `finish`): kiszállás, ajtócsapás, zárás; séta – apa instruál, a
-  sárnál rászól; az első átkelőnél figyelmeztet, Petyus a második kőről a vízbe csúszik (lassítás, csobbanás, „wah-wah”);
+  sárnál rászól; az első átkelőnél figyelmeztet, Petyus a második kőről a vízbe esik (megbillen, kapálózik a levegőben, csobbanás, „wah-wah”);
   „NEM LETTÉL VIZES?!” – „Nem, dehogy!”; a tisztásig apa idegeskedik (vágás után a második átkelőn Petyus átgázol); leülnek
   egy rönkasztalhoz. A nyitány alatt a túrázók a tisztás és a sziklafal közt maradnak.
 - **Vizes bakancs:** `outfit.js` `setWet` (sötétebb bakancs), `me.wet` (`move3.js`: vízben 1, ~150 mp alatt szárad;
@@ -90,6 +90,16 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 - **Belső nézet:** `fps3.js` (mint a 2. részben: **V** / 👁, egérrel / húzással körülnézés, ← → fordul; a szem a domborzatot,
   az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik).
 
+## A fa WC  ✅ kész
+
+- **Megvalósítás:** `outhouse3.js` – deszkabudi a tisztás nyugati szélén (`OUTHOUSE`, a talaja sík, fák nem nőnek rá),
+  féltető, szív alakú kivágás az ajtón; az ajtó nyílik-csukódik (E; csukva az ütközője zár), bent pad lyukkal és fedéllel:
+  E – leülés (fedél fel, felálláskor le), Szóköz – pisilés a 2. rész `pee.js`-ével (a WC-objektum adja a méreteket: `dims` –
+  lyuk, a pad mint „ülőke”, magasságok; a `pee.js` már nem függ a lakástól: az otthoni WC-t az `ep2.js` állítja be –
+  `setHomeToilet`); bent a tető eltűnik, a kamera felőli falak és az ajtó áttetszők; a HUD-on „A fa WC”.
+- **A nyitány csúszása:** lassítás helyett a második kő szélén megbillen (szélmalomként forgó karok), aztán oldalra lerepül –
+  a levegőben kapálózik, rugdalózik, hátradől –, és csobban.
+
 ## Fejlesztési lépések
 
 1. ✅ A pálya adatai és a domborzat (tesztekkel)
@@ -103,6 +113,7 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 9. ⬜ A történet: Angi telefonhívásai, csibészségek
 10. ⬜ Csillagok, napló, megnyitási feltétel
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
+12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
 
 ## Döntések
 

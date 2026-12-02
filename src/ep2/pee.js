@@ -8,19 +8,22 @@ import { CAM_RIGHT } from '../player.js';
 import { G } from '../state.js';
 import { say } from '../ui.js';
 import { R, clamp, damp, dampAngle, pick } from '../util.js';
-import { TOILET } from '../voxels-home.js';
-import { homeRoot, toiletSeat } from './home.js';
 import * as sfx from '../sfx.js';
+
+// the bowl's shape (the flat's WC – voxels-home.js TOILET has the same numbers): its middle (cz), the rim's half sizes (rx, rz),
+// the water's (hx, hz), and how high the stream lands on the floor, the seat, the water, the bowl – a toilet may give its own (dims)
+const TOILET = { cz: 0.1, rx: 0.18, rz: 0.22, hx: 0.11, hz: 0.15, ys: { floor: 0.005, seat: 0.43, water: 0.27, bowl: 0.33 } };
 
 const DUR = 7.5, FADE = 1.6;   // seconds of peeing; the last part loses pressure
 export const pee = { on: false, done: false, t: 0, aim: 0, drift: 0, misses: 0, seatHits: 0, hits: 0, sndT: 0, said: false, stream: null, puddles: [] };
-// the toilet in use: { x, z (where its catalogue model stands – it faces +z), state() (0 lid down, 1 seat down, 2 seat up), root
-// (the group the stream and the puddles go into), scold(text) (who tells him off), wet() } – at home the flat's one (default)
-const HOME_WC = { get x() { return toiletSeat.x; }, get z() { return toiletSeat.z; }, state: () => toiletSeat.state, get root() { return homeRoot; },
-  scold: (seat) => say(G.angi, seat ? 'PETYUS!! Hányszor mondjam, hogy hajtsd fel az ülőkét?!' : 'Petyus! Már megint mellé ment?! Töröld fel!!', 2.8), wet: () => { toiletSeat.wet = true; } };
-let wc = HOME_WC;
-export function useToilet(t) { wc = t || HOME_WC; }
-const bowl = () => ({ x: wc.x, z: wc.z + TOILET.cz });
+// the toilet in use: { x, z (where its model stands – it faces +z), state() (0 lid down, 1 seat down, 2 seat up), root
+// (the group the stream and the puddles go into; its floor is y = 0 in it), scold(text) (who tells him off), wet(), dims? (its
+// shape, else TOILET) } – the default one: setHomeToilet (part 2: the flat's WC, ep2.js)
+let homeWc = null, wc = null;
+export function setHomeToilet(t) { homeWc = t; if (!wc) wc = t; }
+export function useToilet(t) { wc = t || homeWc; }
+const D = () => (wc && wc.dims) || TOILET;
+const bowl = () => ({ x: wc.x, z: wc.z + D().cz });
 const STAND_DZ = 0.55;   // he stands this far in front of the bowl's middle
 
 export const canPee = (t) => { useToilet(t); return wc.state() >= 1 && !pee.done && !pee.on; };
@@ -64,11 +67,12 @@ export function peeTick(dt) {
   const ox = a.pos.x, oz = a.pos.z - 0.12, oy = r.hipH * 0.92 + 0.02;
   const tx = b.x + pee.aim, tz = oz - (0.12 + 0.42 * p);
   // where it lands
-  const dx = (tx - b.x) / TOILET.rx, dz = (tz - b.z) / TOILET.rz, inRim = dx * dx + dz * dz < 0.8;
-  const inWater = Math.abs(tx - b.x) < TOILET.hx && Math.abs(tz - b.z) < TOILET.hz;
+  const T = D(), dx = (tx - b.x) / T.rx, dz = (tz - b.z) / T.rz, inRim = dx * dx + dz * dz < 0.8;
+  const inWater = Math.abs(tx - b.x) < T.hx && Math.abs(tz - b.z) < T.hz;
   const seatDown = wc.state() === 1;
-  const where = !inRim ? 'floor' : inWater ? 'water' : seatDown ? 'seat' : 'bowl';
-  const ty = where === 'floor' ? 0.005 : where === 'seat' ? 0.43 : where === 'water' ? 0.27 : 0.33;
+  const onBench = T.bench && Math.abs(tx - b.x) < T.bench.hx && tz - b.z > T.bench.z0 && tz - b.z < T.bench.z1;   // (a wooden bench round the hole: the outhouse)
+  const where = !inRim ? (onBench ? 'seat' : 'floor') : inWater ? 'water' : seatDown ? 'seat' : 'bowl';
+  const ty = T.ys[where];
   // the stream: an arc from him to there
   const st = pee.stream; st.visible = go && p > 0.02;
   if (st.visible) {
