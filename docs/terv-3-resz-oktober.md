@@ -3,12 +3,12 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók) · ⬜ a történet, a csibészségek, Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány) · ⬜ a történet, a csibészségek, Angi telefonhívásai,
 a csillagok és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
 
-- **Helyszín:** egyetlen szabadtéri pálya (120 × 90 m, `src/ep3/layout.js`): a túra kezdete (DNy) → erdei ösvény → háromszor át a
+- **Helyszín:** egyetlen szabadtéri pálya (120 × 90 m, `src/ep3/layout.js`): a parkoló (DNy, a családi fekete kombi) → erdei ösvény → háromszor át a
   patakon → tisztás (rönkasztalok, rönkpadok, tűzrakó, faházikós büfé, virágok) → a sziklafal alja → via ferrata → sziklás
   fennsík (9 m) → kilátó (ÉK).
 - **Napszak:** egy októberi délután (napos, meleg színek).
@@ -69,6 +69,18 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
   felnéznek; a patakon libasorban kelnek át; Petyus elől kitérnek; elhaladáskor köszönnek, apa visszaköszön. Piknikező család az
   első asztalnál. Hátizsák a `makePerson` figurákon, túrabot a kezükben.
 
+## A parkoló és a nyitány  ✅ kész
+
+- **Megvalósítás:** a parkoló (`layout.js` `PARKING`, `CAR`; `terrain.js` sík murva – `MAT.GRAVEL`; `world3.js` `buildParking`:
+  felfestés, faszegély, két másik autó); a családi fekete kombi (`car3.js` `buildCar`: áttetsző üvegek, ülések, kormány,
+  műszerfal, a bal oldali két ajtó nyitható – `updateCar`); sáros foltok az ösvényen (`MUD`, `MAT.MUD`: lassít, `sfx.mud`).
+  A nyitány (`intro3.js`, saját idővonal, Enter / Kihagyás → `finish`): kiszállás, ajtócsapás, zárás; séta – apa instruál, a
+  sárnál rászól; az első átkelőnél figyelmeztet, Petyus a második kőről a vízbe csúszik (lassítás, csobbanás, „wah-wah”);
+  „NEM LETTÉL VIZES?!” – „Nem, dehogy!”; a tisztásig apa idegeskedik (vágás után a második átkelőn Petyus átgázol); leülnek
+  egy rönkasztalhoz. A nyitány alatt a túrázók a tisztás és a sziklafal közt maradnak.
+- **Vizes bakancs:** `outfit.js` `setWet` (sötétebb bakancs), `me.wet` (`move3.js`: vízben 1, ~150 mp alatt szárad;
+  cuppogás – `sfx.squelch` –, csöpögés; apa morog). A játék a padról indul (apa is ül: `dadSt.bench`, felálláskor kilép az asztal mellől).
+
 ## Fejlesztési lépések
 
 1. ✅ A pálya adatai és a domborzat (tesztekkel)
@@ -78,8 +90,9 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 5. ✅ Mozgás a domborzaton, apa követése
 6. ✅ Bekötés: októberi csempe (csillag nélkül), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
 7. ✅ Túraruha, az erdő állatai, túrázók
-8. ⬜ A történet: Angi telefonhívásai, csibészségek
-9. ⬜ Csillagok, napló, megnyitási feltétel
+8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
+9. ⬜ A történet: Angi telefonhívásai, csibészségek
+10. ⬜ Csillagok, napló, megnyitási feltétel
 
 ## Döntések
 

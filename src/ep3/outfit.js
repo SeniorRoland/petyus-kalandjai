@@ -20,10 +20,12 @@ export function dressHike(rig, who) {
   const hipY = (rig.hip[0].getWorldPosition(v).y - y0) / s + 0.06;   // the trousers' top (model units)
   const bootY = (rig.ankleH ?? 0.1) / s + 0.06;
   const C = (h) => new THREE.Color(h), jacket = C(w.jacket), yoke = C(w.yoke), pants = C(w.pants), boot = C(w.boot), sole = C(w.sole);
+  rig.boots = [];   // the boots' vertices (setWet darkens them)
   rig.root.traverse((o) => {
     if (!o.isMesh || !o.geometry.attributes.color) return;
     const g = o.geometry, pos = g.attributes.position, col = g.attributes.color;
     if (!g.userData.origColor) g.userData.origColor = col.array.slice();
+    const bv = { col, idx: [], base: [] }; rig.boots.push(bv);
     let maxX = 0; for (let i = 0; i < pos.count; i++) maxX = Math.max(maxX, Math.abs(pos.getX(i)));
     const handX = maxX - 0.12;
     for (let i = 0; i < pos.count; i++) {
@@ -38,6 +40,7 @@ export function dressHike(rig, who) {
       else if (y > w.neck - 0.17 || (y > hipY && y < hipY + 0.07)) c = yoke;   // the shoulders and the hem: the second colour
       else c = jacket;
       col.setXYZ(i, c.r * k, c.g * k, c.b * k);
+      if (y < bootY) { bv.idx.push(i); bv.base.push(c.r * k, c.g * k, c.b * k); }
     }
     col.needsUpdate = true;
     if (o.userData.dayMat) o.material = o.userData.dayMat;
@@ -95,5 +98,15 @@ function addGear(rig, sm, w) {
       for (let k = 0; k < 5; k++) b.bx(0, PH + 0.005 + Math.sin(k / 4 * Math.PI) * 0.05, -PD / 2 - 0.06 + k * 0.03, PW * 1.05, 0.05, 0.03, w.mat, 0, 0.02);   // the rolled mat
     });
     m.position.set(cx, y, back); hang(rig, spine, m);
+  }
+}
+
+// wet boots (k 0…1): darker, a little blue – soaked through
+export function setWet(rig, k) {
+  if (!rig.boots || Math.abs((rig.wetK ?? 0) - k) < 0.03 && k !== 0) return;
+  rig.wetK = k;
+  for (const b of rig.boots) {
+    for (let n = 0; n < b.idx.length; n++) { const r = b.base[n * 3], g = b.base[n * 3 + 1], bl = b.base[n * 3 + 2]; b.col.setXYZ(b.idx[n], r * (1 - 0.5 * k), g * (1 - 0.45 * k), bl * (1 - 0.3 * k) + 0.05 * k); }
+    if (b.idx.length) b.col.needsUpdate = true;
   }
 }

@@ -22,6 +22,8 @@ import { action3, dadSt, followDad, me, movePetyus3, resetHikers } from './move3
 import { dressHike } from './outfit.js';
 import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
 import { buildHikers, updateHikers } from './hikers3.js';
+import { introTick, startIntro } from './intro3.js';
+import { updateCar } from './car3.js';
 
 const ep3 = { place: '', babbleT: 0 };
 
@@ -47,7 +49,7 @@ export async function startEp3() {
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HIKE.T, S.x, S.z);
   G.petya.path = null; G.petya.sit = G.petya.sitTarget = 0; G.petya.place(S.x - 1.4, S.z + 0.9, S.h);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya');   // hiking clothes: long trousers, boots, a jacket, a beanie, a backpack
-  G.mode = 'play'; G.pstate = 'hike'; G.petyaMode = 'hike'; G.saveHook = null;
+  G.pstate = 'hike'; G.petyaMode = 'hike'; G.saveHook = null;
   G.viewSizeTarget = G.viewSize = 9; G.zoom = 1; G.zoomMax = 2.6;
   camTarget.set(S.x, me.y, S.z);
   // HUD, help, tab title
@@ -60,8 +62,8 @@ export async function startEp3() {
   if (isTouch) $('touch').style.display = 'block';
   // compile the materials now (no hitch later)
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
-  setTimeout(() => say(G.petya, 'Na, Petyus, indulhatunk! Követem a nyomodat – te vezetsz.', 3.2), 700);
-  setTimeout(() => say(G.petike, pick(['Hurrá, túra!', 'Megyünk a kilátóig!']), 2.2), 4200);
+  // the opening film: out of the car in the car park, along the trail, into the stream, on to the clearing (intro3.js)
+  startIntro(() => setTimeout(() => say(G.petike, 'Most már mehetünk tovább? A kilátóba!', 2.6), 900));
   ep3.place = '';
   if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA };   // (debugging, tests)
   return true;
@@ -83,6 +85,8 @@ export function stepEp3(dt) {
   G.clockT += dt;
   setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);
   waterTime.value += dt;
+  updateCar(HIKE.car, dt);
+  if (G.mode === 'intro') { introTick(dt); updateHikers(dt); updateFauna(dt); HIKE.vendor && HIKE.vendor.update(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus3(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it: on the plateau he is 9 m up)

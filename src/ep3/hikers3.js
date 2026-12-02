@@ -71,7 +71,8 @@ export function buildHikers() {
       const a = person(o, name); HIKE.people.push(a);
       return { a, kid: (o.scale || 1) < 0.8, lag: i * 1.3, side: g.who.length === 1 ? 0 : (i % 2 ? 0.45 : -0.45), off: 0, bench: null };
     });
-    groups.push({ ...g, s: g.s * LEN, members, st: 'walk', t: 0, rested: false, greeted: false, nextLook: R(30, 80) });
+    groups.push({ ...g, s: S_CLEAR + 2 + g.s * (LEN - S_CLEAR - 2), members,   // (they start beyond the clearing: the opening film's trail is theirs later)
+      st: 'walk', t: 0, rested: false, greeted: false, nextLook: R(30, 80) });
   }
   // the picnic: a family at the clearing's first table (the benches on its two sides)
   const tb = HIKE.benches.slice(0, 2);
@@ -99,6 +100,7 @@ export function updateHikers(dt) {
       // the ends: the trailhead → turn back; the rock face's foot → look up, then back
       if (g.s >= LEN) { g.s = LEN; g.dir = -1; g.st = 'look'; g.t = R(6, 10); say(lead.a, pick(['Hű, de magas!', 'Ezt majd legközelebb…', 'Nézd, ott másznak fel!']), 2.6); }
       if (g.s <= 0) { g.s = 0; g.dir = 1; g.st = 'look'; g.t = R(4, 8); }
+      if (G.mode === 'intro' && g.dir < 0 && g.s < S_CLEAR - 3) { g.dir = 1; }   // (during the opening film: not down the trail towards the car park)
     }
     // the members: one behind the other (lag), side by side where the trail is wide; single file at the crossings
     const cross = S_CROSS.some((c) => Math.abs(g.s - c) < 3.5);
@@ -126,7 +128,7 @@ export function updateHikers(dt) {
     });
     // passing Petyus: a greeting (and dad answers)
     const dl = Math.hypot(lead.a.pos.x - P.x, lead.a.pos.z - P.z);
-    if (!g.greeted && dl < 3.5 && g.st === 'walk') {
+    if (!g.greeted && G.mode === 'play' && dl < 3.5 && g.st === 'walk') {
       g.greeted = true; say(lead.a, pick(HELLO[g.kind]), 2.4);
       const kid = g.members.find((m) => m.kid); if (kid) setTimeout(() => say(kid.a, pick(KIDS), 2.2), 1400);
       if (Math.hypot(G.petya.pos.x - P.x, G.petya.pos.z - P.z) < 9) setTimeout(() => say(G.petya, pick(['Jó napot!', 'Jó napot kívánok!', 'Szép napot!']), 2), 900);
@@ -135,7 +137,7 @@ export function updateHikers(dt) {
   }
   // the picnic: a word now and then
   for (const a of picnic) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.seatBase; }
-  if (picnic.length && Math.random() < dt / 14 && Math.hypot(picnic[0].pos.x - P.x, picnic[0].pos.z - P.z) < 12) {
+  if (picnic.length && G.mode === 'play' && Math.random() < dt / 14 && Math.hypot(picnic[0].pos.x - P.x, picnic[0].pos.z - P.z) < 12) {
     const k = Math.floor(Math.random() * picnic.length);
     say(picnic[k], pick(k === 2 ? ['Anya, kérek még egy szendvicset!', 'Megyünk a kilátóba?', 'Ott egy mókus!'] : ['Kérsz még teát?', 'Finom ez a pogácsa a büféből.', 'Pihenjünk még egy kicsit.']), 2.6);
   }

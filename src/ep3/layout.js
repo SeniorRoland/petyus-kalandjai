@@ -4,8 +4,14 @@
 // (A délkeleti kamera így a sziklafalakat szemből látja.) Koordináták: x kelet, z dél, méterben.
 
 export const BOUNDS = { x0: -60, x1: 60, z0: -45, z1: 45 };
-export const START = { x: -48, z: 36, h: Math.PI * 0.6 };
-export const TRAILHEAD = { x: -50, z: 38.5 };
+// the car park (south-west): the level starts here – the family's black estate car (CAR: in a bay of the south row, nose to
+// the south; its left side – the doors they get out of – to the east, to the trail and the camera); START: beside its driver's door
+export const PARKING = { x0: -59, x1: -45, z0: 31, z1: 44 };
+export const CAR = { x: -54.1, z: 40.6, h: 0 };
+export const START = { x: -52.55, z: 40.9, h: Math.PI * 0.6 };
+export const TRAILHEAD = { x: -44, z: 35 };
+// muddy patches on the trail [x, z, r]
+export const MUD = [[-26, 30, 0.9], [-13.5, 27.5, 0.8], [-13, 3, 0.8], [-14, -13, 0.8]];
 
 // the stream, from the north (the gorge) to the south; width: the bed, depth: the water over it
 export const STREAM = { pts: [[-5, -45], [-2, -34], [-8, -24], [-3, -14], [6, -6], [4, 4], [-4, 14], [-6, 24], [2, 34], [0, 45]], width: 2.2, depth: 0.2 };
@@ -29,7 +35,7 @@ export const FERRATA = { pts: [], wallHeading: Math.atan2(-NX, -NZ) };   // (pts
 // plateau to the lookout
 const base = edgePt(FERRATA_WALL.t0, 0.5);
 export const TRAIL = [
-  [-48, 36], [-34, 32], [-18, 28], [-9, 27], [5, 25], [10, 15], [8, 8], [-8, 6], [-18, 0], [-28, -2], [-18, -10], [-10, -16], [4, -18], [12, -22], [16.5, -22.5],
+  [-46, 37], [-34, 32], [-18, 28], [-9, 27], [5, 25], [10, 15], [8, 8], [-8, 6], [-18, 0], [-28, -2], [-18, -10], [-10, -16], [4, -18], [12, -22], [16.5, -22.5],
   [base[0], base[1]],
   [edgePt(FERRATA_WALL.t1, -1.2)[0], edgePt(FERRATA_WALL.t1, -1.2)[1]], [30, -26], [36, -30], [LOOKOUT.x - 1.5, LOOKOUT.z + 2.5],
 ];
