@@ -16,6 +16,7 @@ import * as L from './layout.js';
 import { MAT, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.js';
 import { HIKE, streamDist } from './world3.js';
 import { setWet } from './outfit.js';
+import { fp } from './fps3.js';
 import { spawnFx } from '../actors.js';
 
 export const me = { y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
@@ -46,7 +47,7 @@ export function action3() {
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
   const S = HIKE.stairs; if (S.length && Math.hypot(p.x - S[0][0], p.z - S[0][2]) < 1.0) return { txt: 'E – fel a kilátóba', use: () => startRail('stairs', S, false) };
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
-  const K = HIKE.kiosk; if (K && Math.hypot(p.x - K.x, p.z - K.z) < 1.5) return { txt: 'E – a büféhez', use: kiosk };
+  const K = HIKE.kiosk; if (K && Math.abs(p.x - K.x) < 2.1 && Math.abs(p.z - K.z) < 1.0) return { txt: 'E – a büféhez', use: kiosk };
   if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
   return null;
 }
@@ -81,11 +82,19 @@ export function movePetyus3(dt) {
     return;
   }
   // walking
-  let ix = 0, iy = 0;
-  if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
-  if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
-  if (touch.active) { ix = touch.x; iy = touch.y; }
-  let wx = CAM_RIGHT.x * ix + CAM_FWD.x * iy, wz = CAM_RIGHT.z * ix + CAM_FWD.z * iy;
+  let ix = 0, iy = 0, wx, wz;
+  if (fp.on) {   // first person (fps3.js): forward / sideways where he looks, ← → turn
+    if (keys.KeyA) ix -= 1; if (keys.KeyD) ix += 1;
+    if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
+    if (keys.ArrowLeft) fp.yaw += 2.2 * dt; if (keys.ArrowRight) fp.yaw -= 2.2 * dt;
+    if (touch.active) { ix = touch.x; iy = touch.y; }
+    const fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw); wx = fx * iy - fz * ix; wz = fz * iy + fx * ix;
+  } else {
+    if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
+    if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
+    if (touch.active) { ix = touch.x; iy = touch.y; }
+    wx = CAM_RIGHT.x * ix + CAM_FWD.x * iy; wz = CAM_RIGHT.z * ix + CAM_FWD.z * iy;
+  }
   const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
   const wading = waterAt(HIKE.T, a.pos.x, a.pos.z) > floorAt(a.pos.x, a.pos.z);
   const muddy = matAt(HIKE.T, a.pos.x, a.pos.z) === MAT.MUD;
@@ -99,8 +108,8 @@ export function movePetyus3(dt) {
   if (Math.abs(heightAt(HIKE.T, a.pos.x, a.pos.z) - heightAt(HIKE.T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a ledge: back)
   for (const o of [G.petya, HIKE.vendor, ...(HIKE.people || [])]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
   const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
-  if (moving) a.targetHeading = Math.atan2(me.vx, me.vz);
-  a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
+  if (fp.on) a.heading = a.targetHeading = fp.yaw;   // (first person: he faces where he looks – the jump goes that way too)
+  else { if (moving) a.targetHeading = Math.atan2(me.vx, me.vz); a.heading = dampAngle(a.heading, a.targetHeading, 10, dt); }
   me.y = damp(me.y, floorAt(a.pos.x, a.pos.z), 14, dt);   // (the 0.25 m steps: eased)
   a.animate(dt, moving, spd); a.sync(); a.rig.root.position.y = me.y;
   // footsteps by the ground (in the water: a splash)

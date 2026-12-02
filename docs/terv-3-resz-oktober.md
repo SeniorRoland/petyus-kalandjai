@@ -81,6 +81,15 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 - **Vizes bakancs:** `outfit.js` `setWet` (sötétebb bakancs), `me.wet` (`move3.js`: vízben 1, ~150 mp alatt szárad;
   cuppogás – `sfx.squelch` –, csöpögés; apa morog). A játék a padról indul (apa is ül: `dadSt.bench`, felálláskor kilép az asztal mellől).
 
+## A büfé és a belső nézet  ✅ kész
+
+- **Megvalósítás:** a büfé nagyobb (`voxels-hike.js` `kiosk`: 4 × 3 m-es gerendaház, széles pultablak, elöl nagy pult, csíkos
+  ponyva, téglakémény) – hátrébb, a tisztás északnyugati szélén (`KIOSK`, a talaja sík, fák nem nőnek rá); a pulton az áruk
+  (`world3.js` `buildCounterGoods`: cukorkás üvegek, nyalókák, csokik, pogácsa, kifli, üdítős üvegek, dobozok; rekesz a földön;
+  krétás árlap állványon); a kémény füstje (`ep3.js` `smokeTick`: újrahasznosított füstpamacsok – szállnak, sodródnak, nőnek, halványulnak).
+- **Belső nézet:** `fps3.js` (mint a 2. részben: **V** / 👁, egérrel / húzással körülnézés, ← → fordul; a szem a domborzatot,
+  az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik).
+
 ## Fejlesztési lépések
 
 1. ✅ A pálya adatai és a domborzat (tesztekkel)
@@ -93,6 +102,7 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
 9. ⬜ A történet: Angi telefonhívásai, csibészségek
 10. ⬜ Csillagok, napló, megnyitási feltétel
+11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 
 ## Döntések
 

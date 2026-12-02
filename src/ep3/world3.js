@@ -93,7 +93,7 @@ const hidesTrail = (x, z) => [1.5, 3, 4.5, 6, 7.5].some((k) => trailDist(x - k *
 function buildForest(T) {
   const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45;
   const C = L.CLEARING, B = L.BOUNDS;
-  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4 && !inParking(x, z, 2.5);
+  const free = (x, z, trail, stream) => trailDist(x, z) > trail && streamDist(x, z) > stream && Math.hypot(x - C.x, z - C.z) > C.r + 2 && Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) > 7 && Math.hypot(x - L.TRAILHEAD.x, z - L.TRAILHEAD.z) > 4 && !inParking(x, z, 2.5) && Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) > 4.5;
   // trees: a jittered grid; autumn broadleaves mostly, pines among them; on the plateau sparser and lower
   for (let x = B.x0 + 2; x < B.x1 - 1; x += 3.4) for (let z = B.z0 + 2; z < B.z1 - 1; z += 3.4) {
     if (rnd() > dense) continue;
@@ -140,17 +140,63 @@ function buildClearing(T) {
   }
   put3('fire_pit', C.x + 1, C.z + 3, 0, 0, { y });
   for (const [dx, dz, rot] of [[-1.6, 3, Math.PI / 2], [3.6, 3, -Math.PI / 2], [1, 5.6, Math.PI]]) { put3('log_bench', C.x + dx, C.z + dz, rot, 0, { y }); HIKE.benches.push({ x: C.x + dx + Math.sin(rot) * 0.05, z: C.z + dz + Math.cos(rot) * 0.05, h: rot, seatH: 0.45, base: y }); }
-  const K = L.KIOSK; put3('kiosk', K.x, K.z, K.rot, 0, { y: heightAt(T, K.x, K.z) }); HIKE.kiosk = { x: K.x, z: K.z + 1.9 };
+  const K = L.KIOSK, ky = heightAt(T, K.x, K.z);
+  put3('kiosk', K.x, K.z, K.rot, 0, { y: ky }); HIKE.kiosk = { x: K.x, z: K.z + 2.75 };
+  addBoxCol(K.x - 1.8, K.z + 1.5, K.x + 1.8, K.z + 2.25, 1.0);   // the counter out front
+  HIKE.chimney = [K.x + 1.1, ky + 4.6, K.z - 0.6];               // (the smoke: ep3.js)
+  buildCounterGoods(K.x, ky, K.z);
   // the sign over the counter: „BÜFÉ”
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d');
   g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#8a3a22'; g.font = 'bold 46px Bangers, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BÜFÉ', 128, 34);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.38), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }));
-  sign.position.set(K.x, heightAt(T, K.x, K.z) + 2.6, K.z + 1.47); scene.add(sign);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }));
+  sign.position.set(K.x, ky + 3.15, K.z + 1.84); scene.add(sign);
   // the vendor behind the counter
   const v = new Actor(makePerson({ scale: 0.92, shirt: 0xc0392b, hat: false, glasses: true, dress: true, longHair: true }), 'Büfés néni');
-  v.place(K.x, K.z + 0.92, 0); HIKE.vendor = v;   // (right behind the counter: seen through the window)
+  v.place(K.x, K.z + 1.15, 0); HIKE.vendor = v;   // (right behind the counter window)
   // flowers on the clearing (round its edge more)
   for (let n = 0; n < 160; n++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * (C.r - 0.5), x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; if (Math.hypot(x - C.x - 1, z - C.z - 3) < 2 || Math.abs(z - C.z + 4.6) < 2.2 && Math.abs(x - C.x) < 6.5) continue; put3('wildflower', x, z, rnd() * 6.28, Math.floor(rnd() * 7), { noCol: true, s: R(0.9, 1.3) }); }
+}
+// what is out on the counter: sweets on the left (jars of sweets, lollipops, chocolate bars), pastries in the middle (pogácsa,
+// croissants), drinks on the right (bottles of cola, orange, lemonade, water; cans); a crate of bottles on the ground, a
+// chalk board with the prices beside the counter. Small boxes (one mesh), on the counter's top board (1 m)
+function buildCounterGoods(kx, ky, kz) {
+  const top = ky + 1.0, z0 = kz + 1.86;
+  const m = partMesh((b) => {
+  // sweets: jars (glass-pale, filled with colours, red lids)
+  [[-1.62, 0xe63946], [-1.44, 0xf4a261], [-1.26, 0x2a9d8f], [-1.08, 0x9b5de5]].forEach(([x, c], n) => {
+    b.box(kx + x, top + 0.1, z0 - 0.05, 0.14, 0.2, 0.14, 0xd8e6ee, 0, 0); b.box(kx + x, top + 0.08, z0 - 0.05, 0.12, 0.13, 0.12, c, 0, 0.12); b.box(kx + x, top + 0.215, z0 - 0.05, 0.15, 0.03, 0.15, 0xc0392b, 0, 0);
+  });
+  b.box(kx - 0.86, top + 0.06, z0, 0.12, 0.12, 0.12, 0x8a6440, 0, 0);   // the lollipops' cup…
+  for (const [dx, dz, c] of [[-0.03, -0.02, 0xe63946], [0.03, 0.02, 0xf2c14e], [0, 0.04, 0x3a86ff], [0.02, -0.04, 0x8ac24a]]) { b.box(kx - 0.86 + dx, top + 0.2, z0 + dz, 0.012, 0.16, 0.012, 0xf3f1ec, 0, 0); b.box(kx - 0.86 + dx, top + 0.3, z0 + dz, 0.07, 0.07, 0.02, c, 0, 0.1); }
+  for (let n = 0; n < 6; n++) b.box(kx - 0.62, top + 0.015 + n * 0.022, z0 + 0.12, 0.18, 0.02, 0.08, [0x6b3e26, 0xc0392b, 0x3a5fa0, 0x7a3b8f][n % 4], 0, 0.05);   // chocolate bars
+  // pastries: a wooden tray with pogácsa, a basket of croissants
+  b.box(kx - 0.12, top + 0.01, z0, 0.5, 0.02, 0.34, 0x8a6440, 0, 0);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) b.box(kx - 0.3 + i * 0.12, top + 0.05, z0 - 0.11 + k * 0.11, 0.08, 0.06, 0.08, 0xd8a04a, 0, 0.1);
+  b.box(kx + 0.35, top + 0.06, z0, 0.32, 0.12, 0.26, 0xa07a4a, 0, 0.05);
+  for (let i = 0; i < 3; i++) b.box(kx + 0.27 + i * 0.08, top + 0.14, z0 + (i % 2 ? 0.05 : -0.04), 0.1, 0.05, 0.05, 0xc98a3a, 0.6, 0.1);
+  // drinks: bottles in rows (a cap, a label), cans in front
+  const DRINK = [[0x3a1c10, 0xc0392b], [0xf08c1a, 0x2a9d8f], [0xe8d24a, 0x3a86ff], [0x9cc8e8, 0x3a86ff], [0x4a8a2a, 0xf3f1ec]];
+  for (let i = 0; i < 9; i++) for (let r = 0; r < 2; r++) {
+    const [c, lab] = DRINK[(i + r * 2) % DRINK.length], x = kx + 0.68 + i * 0.11, z = z0 - 0.08 + r * 0.12;
+    b.box(x, top + 0.11, z, 0.07, 0.22, 0.07, c, 0, 0.03); b.box(x, top + 0.1, z, 0.075, 0.07, 0.075, lab, 0, 0); b.box(x, top + 0.25, z, 0.035, 0.06, 0.035, c, 0, 0); b.box(x, top + 0.285, z, 0.04, 0.02, 0.04, 0xf3f1ec, 0, 0);
+  }
+  for (let i = 0; i < 5; i++) b.box(kx + 0.72 + i * 0.18, top + 0.06, z0 + 0.22, 0.06, 0.12, 0.06, [0xc0392b, 0x3a86ff, 0x8ac24a, 0xf2c14e, 0x9b5de5][i], 0, 0.05);
+  // a crate of bottles on the ground beside the counter
+  b.box(kx + 2.25, ky + 0.15, kz + 1.9, 0.5, 0.3, 0.36, 0x8a6440, 0, 0.05);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) { b.box(kx + 2.07 + i * 0.12, ky + 0.38, kz + 1.78 + k * 0.12, 0.07, 0.18, 0.07, DRINK[(i + k) % 3][0], 0, 0.03); b.box(kx + 2.07 + i * 0.12, ky + 0.49, kz + 1.78 + k * 0.12, 0.04, 0.04, 0.04, 0xf3f1ec, 0, 0); }
+  });
+  scene.add(m);
+  addBoxCol(kx + 1.98, kz + 1.7, kx + 2.52, kz + 2.1, 0.5);
+  // the chalk board: an easel by the counter, with the prices
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320; const g = cv.getContext('2d');
+  g.fillStyle = '#26332b'; g.fillRect(0, 0, 256, 320); g.strokeStyle = '#8a6440'; g.lineWidth = 14; g.strokeRect(7, 7, 242, 306);
+  g.fillStyle = '#f3f1ec'; g.textAlign = 'center'; g.font = 'bold 40px Bangers, Impact, sans-serif'; g.fillText('MA KAPHATÓ', 128, 58);
+  g.font = '30px "Patrick Hand", sans-serif'; g.textAlign = 'left';
+  [['Forró tea', '300'], ['Kakaó', '400'], ['Pogácsa', '250'], ['Kifli', '200'], ['Üdítő', '500'], ['Csoki', '350']].forEach(([t, p], n) => { g.fillStyle = '#f3f1ec'; g.fillText(t, 26, 108 + n * 36); g.fillStyle = '#f2c14e'; g.textAlign = 'right'; g.fillText(p + ' Ft', 232, 108 + n * 36); g.textAlign = 'left'; });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.78), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }));
+  board.position.set(kx - 2.35, ky + 0.62, kz + 2.05); board.rotation.set(-0.18, 0.35, 0, 'YXZ'); scene.add(board);
+  const legs = partMesh((q) => { q.box(kx - 2.35 - 0.26, ky + 0.5, kz + 2.0, 0.04, 1.0, 0.04, 0x6b4a2b, 0, 0); q.box(kx - 2.35 + 0.26, ky + 0.5, kz + 2.1, 0.04, 1.0, 0.04, 0x6b4a2b, 0, 0); q.box(kx - 2.35, ky + 0.5, kz + 1.82, 0.5, 0.95, 0.04, 0x5a3e24, 0.35, 0); });
+  scene.add(legs); addBoxCol(kx - 2.7, kz + 1.75, kx - 2.0, kz + 2.3, 1.0);
 }
 const inParking = (x, z, m = 0) => { const P = L.PARKING; return x > P.x0 - m && x < P.x1 + m && z > P.z0 - m && z < P.z1 + m; };
 // the car park: gravel (terrain.js), white bay lines, timber kerbs round it (open towards the trail), the family's black estate,
