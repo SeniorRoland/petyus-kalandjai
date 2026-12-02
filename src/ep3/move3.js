@@ -38,7 +38,7 @@ function startRail(kind, P, fromTop) { me.rail = { kind, P, len: railLen(P), s: 
 // ---------------------------------------------------------------- what E / Space do here (the prompt)
 export function action3() {
   const p = G.petike.pos, F = L.FERRATA.pts;
-  if (me.rail) return me.rail.kind === 'ferrata' ? { txt: 'W / ↑ – fel · S / ↓ – le' } : { txt: me.rail.s >= me.rail.len - 0.01 ? 'E – le a kilátóról' : 'W / ↑ – fel · S / ↓ – le', use: me.rail.s >= me.rail.len - 0.01 ? () => { me.rail.dir = -1; } : null };
+  if (me.rail) return { txt: 'W / ↑ – fel · S / ↓ – le' };
   if (me.sit) return { txt: 'E – felállás · mozgás – felállás', use: standUp };
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
@@ -66,6 +66,7 @@ export function movePetyus3(dt) {
   // Space: a jump – 1 m ahead in an arc (onto the next stone, over a puddle, up a small ledge)
   if (G.kickPressed && !me.jump) {
     const t = jumpTarget(HIKE.T, a.pos.x, a.pos.z, a.heading);
+    if (t) for (const st of HIKE.stones) if (Math.hypot(st.x - t.x, st.z - t.z) < 0.6 && Math.hypot(st.x - a.pos.x, st.z - a.pos.z) > 0.3) { t.x = st.x; t.z = st.z; break; }   // (aimed near a stone: onto it)
     if (t) { me.jump = { x0: a.pos.x, z0: a.pos.z, y0: me.y, x1: t.x, z1: t.z, y1: floorAt(t.x, t.z), t: 0 }; sfx.jump(); }
     else { me.jump = { x0: a.pos.x, z0: a.pos.z, y0: me.y, x1: a.pos.x, z1: a.pos.z, y1: me.y, t: 0, small: true }; sfx.jump(); }   // (blocked: a hop on the spot)
   }
@@ -104,8 +105,8 @@ function landSound(x, z) { if (waterAt(HIKE.T, x, z) > floorAt(x, z)) soundAt(x,
 // climbing / the stairs: along the rail, keys up and down; at the ends he steps off
 function railStep(dt) {
   const a = G.petike, R = me.rail;
-  let dir = R.dir || 0;
-  if (!R.dir) { if (keys.KeyW || keys.ArrowUp || (touch.active && touch.y > 0.3)) dir = 1; else if (keys.KeyS || keys.ArrowDown || (touch.active && touch.y < -0.3)) dir = -1; }
+  let dir = 0;
+  if (keys.KeyW || keys.ArrowUp || (touch.active && touch.y > 0.3)) dir = 1; else if (keys.KeyS || keys.ArrowDown || (touch.active && touch.y < -0.3)) dir = -1;
   const sp = R.kind === 'ferrata' ? 0.8 : 1.4;
   R.s = clamp(R.s + dir * sp * dt, 0, R.len);
   const [x, y, z, vert] = railAt(R.P, R.s);
@@ -124,7 +125,7 @@ function railStep(dt) {
   if ((R.s <= 0 && dir < 0) || (R.s >= R.len && dir > 0 && R.kind === 'ferrata')) {
     me.rail = null;
     if (R.kind === 'ferrata' && R.s >= R.len) say(G.petike, pick(['Fent vagyok!', 'Hűha, de magasan!', 'Apa, nézd, felértem!']), 1.8);
-  } else if (R.s <= 0 && R.dir === -1) me.rail = null;
+  }
   if (R.kind === 'stairs' && R.s >= R.len && dir > 0 && !R.said) { R.said = true; say(G.petike, pick(['Innen mindent látni!', 'Ott a patak!', 'Apa, látom a büfét!']), 2); }
 }
 

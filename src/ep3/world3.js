@@ -69,6 +69,8 @@ export function buildHike() {
   return HIKE;
 }
 
+// a tall tree between the (default, south-east) camera and the trail would hide Petyus: none in that strip, 1–8 m on the camera's side
+const hidesTrail = (x, z) => [1.5, 3, 4.5, 6, 7.5].some((k) => trailDist(x - k * 0.707, z - k * 0.707) < 2.4 || Math.hypot(x - k * 0.707 - L.START.x, z - k * 0.707 - L.START.z) < 3);
 function buildForest(T) {
   const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45;
   const C = L.CLEARING, B = L.BOUNDS;
@@ -77,7 +79,7 @@ function buildForest(T) {
   for (let x = B.x0 + 2; x < B.x1 - 1; x += 3.4) for (let z = B.z0 + 2; z < B.z1 - 1; z += 3.4) {
     if (rnd() > dense) continue;
     const tx = x + R(-1.2, 1.2), tz = z + R(-1.2, 1.2), top = inPolygon(L.PLATEAU.pts, tx, tz);
-    if (!free(tx, tz, 2.6, 3.2) || (top && (rnd() < 0.55 || distSeg([...L.PLATEAU.pts, L.PLATEAU.pts[0]], tx, tz) < 2.5))) continue;
+    if (!free(tx, tz, 2.6, 3.2) || hidesTrail(tx, tz) || (top && (rnd() < 0.55 || distSeg([...L.PLATEAU.pts, L.PLATEAU.pts[0]], tx, tz) < 2.5))) continue;
     const r = rnd();
     if (r < 0.66) put3('autumn_tree', tx, tz, Math.floor(rnd() * 4) * Math.PI / 2, Math.floor(rnd() * 4), { s: top ? R(1.3, 1.6) : R(1.7, 2.3) });
     else if (r < 0.9) put3('pine', tx, tz, 0, Math.floor(rnd() * 4), { s: top ? R(1.0, 1.2) : R(1.3, 1.7) });
@@ -127,7 +129,7 @@ function buildClearing(T) {
   sign.position.set(K.x, heightAt(T, K.x, K.z) + 2.6, K.z + 1.47); scene.add(sign);
   // the vendor behind the counter
   const v = new Actor(makePerson({ scale: 0.92, shirt: 0xc0392b, hat: false, glasses: true, dress: true, longHair: true }), 'Büfés néni');
-  v.place(K.x, K.z + 0.6, 0); HIKE.vendor = v;
+  v.place(K.x, K.z + 0.92, 0); HIKE.vendor = v;   // (right behind the counter: seen through the window)
   // flowers on the clearing (round its edge more)
   for (let n = 0; n < 160; n++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * (C.r - 0.5), x = C.x + Math.cos(a) * d, z = C.z + Math.sin(a) * d; if (Math.hypot(x - C.x - 1, z - C.z - 3) < 2 || Math.abs(z - C.z + 4.6) < 2.2 && Math.abs(x - C.x) < 6.5) continue; put3('wildflower', x, z, rnd() * 6.28, Math.floor(rnd() * 7), { noCol: true, s: R(0.9, 1.3) }); }
 }
