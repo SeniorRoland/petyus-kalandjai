@@ -64,6 +64,7 @@ import { MOBILE, watchFrame } from './quality.js';
 import { updateTouchUI } from './touchui.js';
 import { IS_TOUCH } from './util.js';
 import { setupInstall } from './install.js';
+import { setupWakeLock } from './wakelock.js';
 import { updateOcclusion } from './occlude.js';
 import { buildClouds, updateClouds } from './clouds.js';
 import { ep2DevStart, ep2HasSave, ep2Unlocked, takeEp2Next } from './ep2/meta.js';
@@ -143,7 +144,7 @@ function buildPark() {
 async function boot() {
   setListener(camTarget);   // the sounds are placed (panned, faded) round the point the camera looks at
   if (MOBILE) document.body.classList.add('mobile');   // quality.js: phone / tablet
-  buildEpisodeMenu(); showVersion(); setupInstall(); setupBackToMenu(); setupTurnButtons();   // the 12 monthly episodes on the start screen (August playable once loaded) + the version
+  buildEpisodeMenu(); showVersion(); setupInstall(); setupWakeLock(); setupBackToMenu(); setupTurnButtons();   // the 12 monthly episodes on the start screen (August playable once loaded) + the version
   initMischief();       // stars, ⭐ totals, the mischief journal
   initGuide();          // the levels' descriptions (📖, L)
   initSettings();       // the settings: the music's and the effects' volume (⚙️, O)
