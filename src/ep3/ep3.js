@@ -61,7 +61,7 @@ export async function startEp3() {
   // HUD, help, tab title
   const ep = EPISODES[2];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
-  $('hud').innerHTML = '<span class="chip">🍂 Október · túra</span> <span class="chip">⭐ <span id="e3Stars">0</span>/30</span> <span class="chip">📍 <span id="e3Place"></span></span>';
+  $('hud').innerHTML = '<span class="chip">🍂 Október · túra</span> <span class="chip">⭐ <span id="e3Stars">0</span>/30</span> <span class="chip">📍 <span id="e3Place"></span></span> <span class="chip" id="e3Carry" style="display:none"></span>';
   $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre)</dd><dt>E</dt><dd>használat: mászás a via ferratán, fel a kilátóba, leülés a rönkpadra, a büfé</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>V</dt><dd>belső nézet (Petyus szemével); kattintás után egérrel nézel, Esc: egér vissza · ← → fordul</dd><dt>F</dt><dd>a kézben lévő dolog (béka) elengedése</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // ⟲ ⟳ 👁 🏠
@@ -109,6 +109,8 @@ export function stepEp3(dt) {
       const kb = $('kickBtn'), act = action3(); if (kb) { const lbl = act && act.kick ? act.kickLabel : 'UGRÁS'; kb.style.display = me.rail || me.sit ? 'none' : 'block'; if (kb.textContent !== lbl) kb.textContent = lbl; }
       const ub = $('useBtn'); if (ub) ub.style.display = act && act.use ? 'block' : 'none';
     }
+    // what he carries: on the HUD (🥐 pogácsa / 🐸 béka – and what F does with it)
+    { const k = me.carry ? me.carry.kind : ''; if (k !== ep3.carry) { ep3.carry = k; const el = $('e3Carry'); if (el) { el.style.display = k ? '' : 'none'; el.innerHTML = k === 'pogacsa' ? '🥐 Pogácsa a kézben <small>· F: megeszi · apa háta mögött: morzsa a zsákba</small>' : k === 'frog' ? '🐸 Béka a kézben <small>· F: elengedés</small>' : ''; } } }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== ep3.place) { ep3.place = pl; const el = $('e3Place'); if (el) el.textContent = pl; }
     G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;

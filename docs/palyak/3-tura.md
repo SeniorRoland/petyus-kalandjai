@@ -69,7 +69,7 @@ túrázó, aki felugrik és elrohan. A büfés néni pedig kijön a büfé oldal
 
 ### Mókus a hátizsákban
 
-A büfében E-vel kérhetsz egy pogácsát (F-fel meg is eheted). Lopakodj apa háta mögé – amikor áll vagy ül, közelről nem fordul
+A büfében E-vel kérhetsz egy pogácsát (F-fel meg is eheted) – amíg nálad van, a képernyő tetején is látszik (🥐). Lopakodj apa háta mögé – amikor áll vagy ül, közelről nem fordul
 utánad –, és F: morzsa a hátizsákjába. Egy közeli mókus megérzi, odaszalad, felmászik apára, és bebújik a zsákba. Apa pörögni
 kezd („Mi mozog a hátamon?!”); a közelében Szóközzel bekiabálhatsz („Ott van a hátadon, apa!”) – minden kiáltás még egy pörgés.
 
