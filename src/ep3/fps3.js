@@ -18,7 +18,7 @@ export function initFps3(bg) {
   fp.on = false; G.fps = false;
   scene.fog = new THREE.Fog(bg, FOG_FAR[0], FOG_FAR[1]);   // (always there: turning it on later would recompile every material)
 }
-export function toggleFps3(on = !fp.on) {
+export function toggleFps3(on = !fp.on, quiet = false) {
   if (G.mode !== 'play') return;
   fp.on = on; G.fps = on;
   let xh = $('xhair'); if (!xh) { xh = document.createElement('div'); xh.id = 'xhair'; xh.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65);z-index:14;pointer-events:none;'; document.body.appendChild(xh); }
@@ -28,7 +28,7 @@ export function toggleFps3(on = !fp.on) {
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.08;
     fpsCam.aspect = window.innerWidth / window.innerHeight; fpsCam.updateProjectionMatrix(); view.cam = fpsCam;
-    toast(isTouch ? 'Belső nézet – húzással körülnézel' : 'Belső nézet – <b>kattints a képre</b>, és az egérrel nézel körül · Esc: egér vissza · <b>V</b>: felülnézet', 4);
+    if (!quiet) toast(isTouch ? 'Belső nézet – húzással körülnézel' : 'Belső nézet – <b>kattints a képre</b>, és az egérrel nézel körül · Esc: egér vissza · <b>V</b>: felülnézet', 4);
   } else { view.cam = camera; if (document.pointerLockElement) document.exitPointerLock(); }
 }
 // mouse look (as in part 2): gentle, one event's jump capped

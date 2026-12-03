@@ -241,7 +241,7 @@ function rest(g) {
 // (the group waits). If it is shut from outside (Petyus's turn-button) when they want out: banging, then they force it.
 // The frog prank (frogwc.js) breaks into this with wcEvent('panic' | 'flee').
 let wcT = 40, wcMember = null;
-const DOOR_FRONT = () => [OUT.x, OUT.z + 1.55], INSIDE = () => [OUT.x + 0.2, OUT.z + 0.1];
+const DOOR_FRONT = () => [OUT.x, OUT.z + OUT.W + 0.9], INSIDE = () => [OUT.x, OUT.z + 0.15];
 export const wcOccupant = () => (wcMember && wcMember.wc && ['sit', 'trapped', 'panic'].includes(wcMember.wc.st) ? wcMember.a : null);
 export const wcBusy = () => !!wcMember;
 function wcSchedule(dt) {
@@ -269,7 +269,7 @@ function walkWc(m, pts, sp, dt) {
   return !pts.length;
 }
 function standStill(a, dt, face) { if (face !== undefined) a.targetHeading = face; a.heading = dampAngle(a.heading, a.targetHeading, 6, dt); a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.sit > 0 ? a.seatBase : floorAt(a.pos.x, a.pos.z); }
-function wcDone(m) { if (OUT.occupant === m.a) OUT.occupant = null; m.wc = null; m.path = null; if (wcMember === m) wcMember = null; }
+function wcDone(m) { if (OUT.occupant === m.a) OUT.occupant = null; OUT.npcIn = false; m.wc = null; m.path = null; if (wcMember === m) wcMember = null; }
 function wcStep(g, m, dt) {
   const w = m.wc, a = m.a; w.t += dt;
   switch (w.st) {
@@ -277,7 +277,7 @@ function wcStep(g, m, dt) {
       if (walkWc(m, w.path, Math.min(g.speed, 1.1), dt)) {
         if (!outhouseFree()) { say(a, pick(['Foglalt…', 'Na, majd később.']), 1.6); w.st = 'back'; break; }
         if (!OUT.wantOpen) setDoor(true);
-        w.st = 'enter'; w.t = 0; w.path = [INSIDE()];
+        w.st = 'enter'; w.t = 0; w.path = [INSIDE()]; OUT.npcIn = true;
       }
       break;
     case 'enter':   // in, shut the door, sit down
@@ -303,21 +303,21 @@ function wcStep(g, m, dt) {
       break;
     case 'leave':   // up, the door open, out, the door shut behind
       if (w.t < 0.6) { standStill(a, dt); break; }
-      if (!w.path || !w.path.length) { if (!OUT.wantOpen) setDoor(true); w.path = [[OUT.x + 0.1, OUT.z + 0.4], DOOR_FRONT()]; }
+      if (!w.path || !w.path.length) { if (!OUT.wantOpen) setDoor(true); w.path = [[OUT.x, OUT.z + 0.5], DOOR_FRONT()]; }
       if (walkWc(m, w.path, 1.0, dt)) { setDoor(false); w.st = 'back'; }
       break;
     case 'panic':   // the frog (not shut in): screaming, bursts out of the door – and away
       if (w.t < 0.35) { standStill(a, dt); break; }
       if (!w.path || !w.path.length) {
         a.sitTarget = 0; a.sit = 0; if (!OUT.wantOpen) setDoor(true, true);
-        const [fx, fz] = DOOR_FRONT(); w.path = [[OUT.x + 0.1, OUT.z + 0.4], [fx, fz], [fx + 6, fz + 7]];
+        const [fx, fz] = DOOR_FRONT(); w.path = [[OUT.x, OUT.z + 0.5], [fx, fz], [fx + 6, fz + 7]];
       }
       armsUp(a);
       if (walkWc(m, w.path, 3.6, dt)) { w.st = 'back'; }
       break;
     case 'flee':   // the walls have fallen: off the seat, and run
       if (w.t < 0.2) { standStill(a, dt); break; }
-      if (!w.path || !w.path.length) { a.sitTarget = 0; a.sit = 0; w.path = [[OUT.x + 1.4, OUT.z + 0.4], [OUT.x + 8, OUT.z + 6]]; }
+      if (!w.path || !w.path.length) { a.sitTarget = 0; a.sit = 0; w.path = [[OUT.x + 0.4, OUT.z + 1.2], [OUT.x + 8, OUT.z + 6]]; }
       armsUp(a);
       if (walkWc(m, w.path, 3.8, dt)) { w.st = 'back'; }
       break;

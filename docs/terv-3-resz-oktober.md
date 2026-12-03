@@ -287,3 +287,14 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   háttal, a teste takarta a sugarat); a `pee.js` elforgatott WC-t is kezel (`rot`), a sugár a budiban vastagabb és enyhén világít.
 - [x] A WC ajtaja belülről nem volt elérhető ✅ – bent a nézés iránya dönt: az ajtó felé E – nyitás / csukás, Szóköz – retesz
   (be- és kireteszelés); a pad felé E – leülés, Szóköz – pisilés; bezárkózva egy idő után apa bekopog (`sfx.knock`).
+- [x] A WC falain át lehetett menni ✅ – az ugrás (Szóköz) csak a domborzatot nézte: most a tárgyak ütközőit is (fal, fa, büfé,
+  autó – ami 0,7 m-nél magasabb, azon nem lehet átugrani: `jumpBlocked` a `move3.js`-ben); apa nem követi be Petyust a WC-be,
+  kint vár az ajtó előtt.
+- [x] A WC ajtaját belülről nem lehetett kinyitni ✅ – bent a hely dönt (nem a nézés iránya): az ajtó előtt E – ajtó / Szóköz –
+  retesz, beljebb a pad előtt E – leülés / Szóköz – pisilés.
+- [x] Ha valaki bent van, más is be tudott menni ✅ – amíg túrázó van bent (`OUT.npcIn`), az ajtónyílás zárva marad (kívülről:
+  kopogás); ha Petyus van bent, túrázó nem indul be.
+- [x] A WC nem az ajtóval szemben volt ✅ – nagyobb budi (1,6 × 1,6 m), a pad a hátsó falnál, szemben az ajtóval; a pisilés ilyenkor
+  belső nézetben látszik (Petyus háttal áll a kamerának), utána vissza a felülnézet.
+- [x] A kezdőképernyőn az „Indítás ▶” / „Folytatás ▶” túl sok helyet foglalt ✅ – kis kerek gomb a kép jobb felső sarkában
+  (▶ indítás · ↻ folytatás · … betöltés; a szöveg a buboréksúgóban), a „DEV: nyitva” jel a bal alsó sarokba került.

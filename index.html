@@ -59,8 +59,11 @@
   .ep .sub { display:block; font-size:16px; color:#444; }
   .ep .stars { position:absolute; left:6px; top:6px; background:rgba(255,253,243,.95); border:2px solid #151515; border-radius:8px; padding:1px 7px 0;
     font-family:'Bangers', Impact, sans-serif; font-size:14px; letter-spacing:1px; color:#7a5b00; }
-  .ep .go { position:absolute; right:6px; bottom:6px; padding:3px 12px 1px; border-radius:9px; background:var(--accent); color:#fff; border:2px solid #151515;
-    font-family:'Bangers', Impact, sans-serif; font-size:18px; letter-spacing:1px; box-shadow:0 3px 0 #151515; }
+  /* the play button: a small round one in the photo's top-right corner (▶ start · ↻ continue · … loading) */
+  .ep .go { position:absolute; right:6px; top:6px; width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:var(--accent); color:#fff; border:2px solid #151515; font-size:14px; line-height:1; box-shadow:0 2px 0 #151515; padding-left:2px; }
+  .ep .go.cont { padding-left:0; font-size:16px; }
+  .ep .dev { position:absolute; left:6px; bottom:6px; z-index:1; background:#151515; color:#ffd166; padding:1px 6px 0; border-radius:5px; font-family:'Bangers', Impact, sans-serif; font-size:11px; letter-spacing:1px; }
   .ep .lock { position:absolute; top:6px; right:6px; z-index:1; background:#151515; color:#fff; padding:2px 7px 1px; border-radius:6px;
     font-family:'Bangers', Impact, sans-serif; font-size:11px; letter-spacing:1px; transform:rotate(3deg); white-space:nowrap; }
   /* the playable one glows */
@@ -80,7 +83,7 @@
   .ep.locked:hover .art { filter:grayscale(.25) brightness(.95); }
   .ep.locked:hover .photo::after { opacity:.35; }
   @media (max-width: 900px), (max-height: 560px) { #episodes { width:min(900px, 100%); gap:16px 18px; } #overlay { justify-content:flex-start; } }
-  @media (max-width: 560px) { #episodes { gap:12px; padding:8px; } .ep .sub { font-size:14px; } .ep .lock .t { display:none; } .ep .go { font-size:15px; } .ep .num { font-size:12px; } }
+  @media (max-width: 560px) { #episodes { gap:12px; padding:8px; } .ep .sub { font-size:14px; } .ep .lock .t { display:none; } .ep .go { width:26px; height:26px; font-size:12px; } .ep .num { font-size:12px; } }
   #loadbar { width:260px; max-width:70vw; height:8px; background:rgba(255,255,255,.35); border-radius:6px; overflow:hidden; }
   #loadbar div { height:100%; width:0; background:#ffd166; transition:width .2s; }
   #loadbar.done { visibility:hidden; }

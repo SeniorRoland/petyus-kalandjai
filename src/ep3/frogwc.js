@@ -45,18 +45,18 @@ export function dropFrogHere() {
 function releaseInWc() {
   const c = me.carry; if (!c) return; me.carry = null;
   FW.wcFrog = c.f; OUT.frogIn = true; FW.croaked = false;
-  FW.wcMesh.position.set(OUT.x + 0.02, OUT.y + 0.045, OUT.z - 0.42); FW.wcMesh.rotation.y = -Math.PI / 2; FW.wcMesh.visible = true;
+  FW.wcMesh.position.set(OUT.x + 0.5, OUT.y + 0.045, OUT.z - 0.12); FW.wcMesh.rotation.y = -Math.PI / 2;   // (on the floor, in the corner by the bench) FW.wcMesh.visible = true;
   soundAt(OUT.x, OUT.z, () => sfx.frogCroak(), 0.5);
   say(G.petike, pick(['Itt jó helyed lesz, béka…', 'Várj itt csendben… egy darabig.', 'Hihi. Ezt senki se fogja észrevenni.']), 2.2);
 }
 // the frog leaves the outhouse: hopping back to its bank (fauna3.js again)
 function frogOut() {
   if (!FW.wcFrog) return; FW.wcMesh.visible = false; OUT.frogIn = false;
-  freeFrog(FW.wcFrog, OUT.x + 0.3, OUT.z + 1.2); FW.wcFrog = null;
+  freeFrog(FW.wcFrog, OUT.x + 0.3, OUT.z + OUT.W + 0.5); FW.wcFrog = null;
 }
 
 // ---------- every frame
-const croakBubble = () => say({ headWorld: (v) => v.set(OUT.x, OUT.y + 0.7, OUT.z - 0.4) }, 'BREKK!', 1.2, '');
+const croakBubble = () => say({ headWorld: (v) => v.set(OUT.x + 0.5, OUT.y + 0.7, OUT.z - 0.12) }, 'BREKK!', 1.2, '');
 export function updateFrogWc(dt) {
   if (!OUT.root) return;
   for (let i = FW.timers.length - 1; i >= 0; i--) if ((FW.timers[i].t -= dt) <= 0) { const t = FW.timers.splice(i, 1)[0]; t.fn(); }
@@ -149,7 +149,7 @@ function startVendor() {
   S.vendor = true; S.st = 'vendorOut';
   say(v, pick(['Már megint ezek a békák…', 'Na tessék. Megint.', 'Hol a kalapácsom…']), 2.4);
   kd.want = 1; soundAt(kd.x, kd.z, () => sfx.doorOpen(0.9), 1);
-  v.walkTo([[k.x - 1.0, k.z + 0.4], [k.x - 1.55, k.z - 0.5], [k.x - 2.8, k.z - 0.5], [OUT.x + 1.45, OUT.z + 0.25]], 1.3);
+  v.walkTo([[k.x - 1.0, k.z + 0.4], [k.x - 1.55, k.z - 0.5], [k.x - 2.8, k.z - 0.5], [OUT.x + OUT.W + 0.75, OUT.z + 0.25]], 1.3);
   FW.hammer.visible = true;
 }
 function vendorTick(dt) {
