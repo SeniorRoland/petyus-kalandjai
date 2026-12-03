@@ -91,7 +91,10 @@ export function movePetyus3(dt) {
   const a = G.petike;
   if (pee.on) { setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész'); peeTick(dt); me.y = a.rig.root.position.y; return; }   // (at the outhouse: pee.js)
   const act = action3();
-  setPrompt(act ? act.txt : '');
+  // telefon: there is no F – the HASZNÁL button lets go of what he carries (the frog, the pogácsa) where F would
+  const touchDrop = isTouch && act && act.drop && me.carry;
+  setPrompt(touchDrop ? ((act.txt.match(/F – [^·]+/) || ['F – elengedés'])[0]).replace('F –', 'HASZNÁL –').trim() : act ? act.txt : '');
+  if (touchDrop && G.usePressed) { act.drop(); G.usePressed = false; }
   if (G.usePressed && act && act.use) act.use();
   if (G.invPressed && act && act.drop) { act.drop(); G.invPressed = false; }   // F: let go of what he carries (the frog)
   if (G.kickPressed && act && act.kick) { act.kick(); G.kickPressed = false; return; }   // (Space has a job here: not a jump)

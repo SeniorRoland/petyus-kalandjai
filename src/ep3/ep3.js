@@ -108,11 +108,11 @@ export function stepEp3(dt) {
     // the touch buttons: Space = jump, E = use (when there is something)
     if (isTouch) {
       const kb = $('kickBtn'), act = action3(); if (kb) { const lbl = act && act.kick ? act.kickLabel : 'UGRÁS'; kb.style.display = me.rail || me.sit ? 'none' : 'block'; if (kb.textContent !== lbl) kb.textContent = lbl; }
-      const ub = $('useBtn'); if (ub) ub.style.display = act && act.use ? 'block' : 'none';
+      const ub = $('useBtn'); if (ub) ub.style.display = act && (act.use || (act.drop && me.carry)) ? 'block' : 'none';
       const bb = $('ballBtn'); if (bb) { const far = Math.hypot(G.petya.pos.x - G.petike.pos.x, G.petya.pos.z - G.petike.pos.z) > 8; bb.style.display = far ? 'block' : 'none'; if (bb.textContent !== '👋 APA') bb.textContent = '👋 APA'; }   // (touch: call dad)
     }
     // what he carries: on the HUD (🥐 pogácsa / 🐸 béka – and what F does with it)
-    { const k = me.carry ? me.carry.kind : ''; if (k !== ep3.carry) { ep3.carry = k; const el = $('e3Carry'); if (el) { el.style.display = k ? '' : 'none'; el.innerHTML = k === 'pogacsa' ? '🥐 Pogácsa a kézben <small>· F: megeszi · apa háta mögött: morzsa a zsákba</small>' : k === 'frog' ? '🐸 Béka a kézben <small>· F: elengedés</small>' : ''; } } }
+    { const k = me.carry ? me.carry.kind : ''; if (k !== ep3.carry) { ep3.carry = k; const el = $('e3Carry'); if (el) { el.style.display = k ? '' : 'none'; const F = isTouch ? 'HASZNÁL' : 'F'; el.innerHTML = k === 'pogacsa' ? `🥐 Pogácsa a kézben <small>· ${F}: megeszi · apa háta mögött: morzsa a zsákba</small>` : k === 'frog' ? `🐸 Béka a kézben <small>· ${F}: elengedés</small>` : ''; } } }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== ep3.place) { ep3.place = pl; const el = $('e3Place'); if (el) el.textContent = pl; }
     G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;
