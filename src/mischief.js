@@ -32,21 +32,37 @@ export const MISCHIEFS2 = [
   { id: 'r2-meccs', title: 'Meccs vagy sorozat?', hint: 'Este apa meccset néz, anya a sorozatát várja. (20:00-tól; a távirányító a tévé mellett – F-fel kapcsolsz; egyszer tizenegyes is lesz)', fmt: (v, x) => (x && x.penalty ? 'átkapcsolás a tizenegyesnél' : 'átkapcsolás a meccs alatt') + (x && x.angi ? ', apa anyát hibáztatta' : ', apa rájött'), stars: (v) => v },
   { id: 'r2-kiserteet', title: 'A lepedős kísértet', hint: 'Este, sötétben minden lepedő gyanús. (21:00-kor apa kiviszi a szemetet; Petyus ágyánál Szóköz – lepedő)', fmt: (v, x) => (x && x.dark ? 'apa megadta magát a sötétben' : 'apa megijedt') + (x && x.alibi ? ', Petyus már „aludt”' : ''), stars: (v) => v },
 ];
+// part 3 (Október – túra): its own list and save (docs/terv-3-resz-oktober.md); the ones not built yet are listed already (??? + tip)
+export const MISCHIEFS3 = [
+  { id: 'r3-budi', title: 'Béka a budiban', hint: 'A patakparton brekeg valaki… a budiban is jól mutatna. (E: béka elkapása, a budiban F: elengedés; kívül az ajtón Szóköz: retesz)', fmt: (v, x) => (v >= 2 ? 'összedőlt a budi' : 'sikítozás a budiban') + (x && x.seen ? ', apa látta' : v >= 2 ? ', apa nem látta' : ''), stars: (v, x) => (v >= 2 ? (x && x.seen ? 2 : 3) : 1) },
+  { id: 'r3-mokus', title: 'Mókus a hátizsákban', hint: 'A mókusok imádják a pogácsát. Vajon apa hátizsákját is?', stars: (v) => v },
+  { id: 'r3-sar', title: 'Apa a sárban', hint: 'Apa mindig pont ott lép, ahol te.', stars: (v) => v },
+  { id: 'r3-gat', title: 'Patakgát', hint: 'Pár nagyobb kő a mederben… és a víz szintje megemelkedik.', stars: (v) => v },
+  { id: 'r3-avar', title: 'Avarszörny', hint: 'Egy avarkupacban kényelmesen el lehet bújni.', stars: (v) => v },
+  { id: 'r3-pogacsa', title: 'Pogácsatolvaj', hint: 'A büfés néni néha háttal áll – a teafőzőnél.', stars: (v) => v },
+  { id: 'r3-visszhang', title: 'Visszhang', hint: 'A kilátóból messzire hallatszik minden.', stars: (v) => v },
+  { id: 'r3-telefon', title: 'Amíg apa telefonál', hint: 'Ha anya hívja apát, az hosszú beszélgetés…', stars: (v) => v },
+  { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyilai elfordíthatók…', stars: (v) => v },
+  { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?”', stars: (v) => v },
+];
 const BOOKS = {
   1: { list: MISCHIEFS, key: 'petyus.r1.csibeszsegek', sub: '1. rész: Augusztus – Egy nap a parkban', tab: '1. Augusztus' },
   2: { list: MISCHIEFS2, key: 'petyus.r2.csibeszsegek', sub: '2. rész: Szeptember – Otthon és iskola', tab: '2. Szeptember' },
+  3: { list: MISCHIEFS3, key: 'petyus.r3.csibeszsegek', sub: '3. rész: Október – Túra a szurdokban', tab: '3. Október' },
 };
 let jrBook = 1;   // the episode shown in the journal (its tab)
 for (const b of Object.values(BOOKS)) {
   try { b.saved = JSON.parse(localStorage.getItem(b.key) || '{}') || {}; } catch (e) { b.saved = {}; }   // storage blocked → this session only
 }
 const bookOf = (id) => Object.values(BOOKS).find((b) => b.list.some((m) => m.id === id));
-const curBook = () => BOOKS[G.episode === 2 ? 2 : 1];
+const curBook = () => BOOKS[G.episode] || BOOKS[1];
 const saveBook = (b) => { try { localStorage.setItem(b.key, JSON.stringify(b.saved)); } catch (e) { /* not stored */ } };
 const starsOf = (b) => b.list.reduce((s, m) => s + ((b.saved[m.id] && b.saved[m.id].stars) || 0), 0);
 export const MAX_STARS = MISCHIEFS.length * 3;
 // part 1's stars (the September episode opens with 15 of them)
 export const totalStars = () => starsOf(BOOKS[1]);
+// one episode's stars (the HUD of parts 2, 3)
+export const episodeStars = (n) => (BOOKS[n] ? starsOf(BOOKS[n]) : 0);
 // the best stars of one mischief so far (0: not done yet)
 export const starsFor = (id) => { const b = bookOf(id); return (b && b.saved[id] && b.saved[id].stars) || 0; };
 export const doneCount = () => MISCHIEFS.filter((m) => BOOKS[1].saved[m.id]).length;
@@ -94,8 +110,7 @@ export function bestStarsByTitle(title) {
 export function journalOpen() { return $('journal').classList.contains('open'); }
 export function toggleJournal(open = !journalOpen()) {
   const el = $('journal');
-  if (open && G.episode === 3) return;   // (the hike has no mischief yet: no journal there)
-  if (open && !journalOpen() && G.mode === 'play') jrBook = G.episode === 2 ? 2 : 1;   // in a game: its own episode first
+  if (open && !journalOpen() && G.mode === 'play') jrBook = BOOKS[G.episode] ? G.episode : 1;   // in a game: its own episode first
   if (open) renderJournal();
   el.classList.toggle('open', open);
   G.paused = open && G.mode === 'play';    // the game waits while you read

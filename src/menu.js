@@ -42,7 +42,7 @@ export function buildEpisodeMenu() {
       start = tile;
     } else if (open) {   // main.js wires it up once the models are loaded
       if (ep.sub) { const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = ep.sub; cap.appendChild(sub); }
-      if (!ep.free) { const st = document.createElement('span'); st.className = 'stars'; st.dataset.ep = ep.n; photo.appendChild(st); }   // its own ⭐ x/y (refreshTotals)
+      { const st = document.createElement('span'); st.className = 'stars'; st.dataset.ep = ep.n; photo.appendChild(st); }   // its own ⭐ x/y (refreshTotals)
       if (import.meta.env.DEV && ep.need && totalStars() < ep.need) { const dv = document.createElement('span'); dv.className = 'lock'; dv.textContent = 'DEV: nyitva'; photo.appendChild(dv); }
       const go = document.createElement('span'); go.className = 'go'; go.textContent = 'Betöltés…'; photo.appendChild(go);
       tile.id = `ep${ep.n}Btn`; tile.disabled = true; tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.sub || ''}`);

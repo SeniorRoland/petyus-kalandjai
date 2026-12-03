@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { camTarget, scene } from '../scene.js';
 import { G } from '../state.js';
+import { keys, touch } from '../input.js';
 import { partMesh, INSTANCES } from '../world.js';
 import { soundAt, sBird } from '../audio.js';
 import * as sfx from '../sfx.js';
@@ -19,6 +20,7 @@ const ground = (x, z) => heightAt(HIKE.T, x, z);
 // who scares them: Petyus, dad, the hikers
 const watchers = () => [G.petike, G.petya, ...(HIKE.people || [])].filter(Boolean);
 const nearest = (x, z) => { let d = 1e9; for (const a of watchers()) d = Math.min(d, Math.hypot(a.pos.x - x, a.pos.z - z)); return d; };
+const nearestOther = (x, z) => { let d = 1e9; for (const a of watchers()) if (a !== G.petike) d = Math.min(d, Math.hypot(a.pos.x - x, a.pos.z - z)); return d; };
 
 // ---------------------------------------------------------------- the models
 function smallBird(body, belly, head, wing, beak = 0x333333, s = 1) {
@@ -182,17 +184,26 @@ function flyAway(b) {
 function frogsTick(dt) {
   const P = G.petike.pos;
   for (const f of frogs) {
+    if (f.held) continue;   // (in Petyus's hand, or in the outhouse: frogwc.js)
     f.t -= dt;
     if (f.st === 'hop') {
       f.u = Math.min(1, f.u + dt / 0.35); const u = f.u;
       f.x = f.from[0] + (f.to[0] - f.from[0]) * u; f.z = f.from[2] + (f.to[2] - f.from[2]) * u; f.y = f.from[1] + (f.to[1] - f.from[1]) * u + Math.sin(u * Math.PI) * 0.25;
       f.m.scale.set(1.3, 1.3 * (1 + Math.sin(u * Math.PI) * 0.25), 1.3);
-      if (u >= 1) { f.st = f.next; f.t = f.st === 'swim' ? R(4, 8) : R(2, 6); f.m.scale.setScalar(1.3); if (f.st === 'swim') soundAt(f.x, f.z, () => sfx.plop(), 0.9); }
+      if (u >= 1) {
+        f.st = f.next; f.t = f.st === 'swim' ? R(4, 8) : R(2, 6); f.m.scale.setScalar(1.3); if (f.st === 'swim') soundAt(f.x, f.z, () => sfx.plop(), 0.9);
+        if (f.travel) {   // (on its way home: hop after hop)
+          const dx = f.home[0] - f.x, dz = f.home[1] - f.z, d = Math.hypot(dx, dz);
+          if (d > 0.75) { const k = Math.min(1, 0.7 / d); hop(f, f.x + dx * k, f.z + dz * k, 'sit'); } else f.travel = false;
+        }
+      }
     } else if (f.st === 'swim') {   // only the eyes over the water, drifting a little
       f.y = waterAt(HIKE.T, f.x, f.z) - 0.06 + Math.sin(G.clockT * 3 + f.home[0]) * 0.01;
       if (f.t <= 0 && nearest(f.home[0], f.home[1]) > 3) hop(f, f.home[0], f.home[1], 'sit');
     } else {
-      if (nearest(f.x, f.z) < 1.8) { hop(f, f.water[0], f.water[1], 'swim'); continue; }
+      // someone close: into the water – Petyus can creep up slowly (running, he scares it from further)
+      const dP = Math.hypot(f.x - P.x, f.z - P.z), others = nearestOther(f.x, f.z), run = keys.ShiftLeft || keys.ShiftRight || touch.run;
+      if (others < 1.8 || dP < (run ? 2.6 : 0.95)) { hop(f, f.water[0], f.water[1], 'swim'); continue; }
       if ((f.croakT -= dt) <= 0) { f.croakT = R(4, 14); if (Math.hypot(f.x - P.x, f.z - P.z) < 16) soundAt(f.x, f.z, () => sfx.frogCroak(), 0.7); f.m.scale.set(1.4, 1.2, 1.4); setTimeout(() => f.m.scale.setScalar(1.3), 300); }
       if (f.t <= 0) { f.t = R(3, 9); const a = f.heading + R(-1.2, 1.2), x = f.home[0] + Math.sin(a) * 0.3, z = f.home[1] + Math.cos(a) * 0.3; if (streamDist(x, z) > 1.15) hop(f, x, z, 'sit'); }
     }
@@ -243,3 +254,11 @@ function squirrelsTick(dt) {
     m.root.position.set(s.x, s.y, s.z); m.root.rotation.y = s.heading;
   }
 }
+
+// ---------------------------------------------------------------- catching a frog (the outhouse prank: frogwc.js)
+// a frog sitting on the bank within reach of (x, z) – null if none
+export function frogNear(x, z, r = 1.4) { let best = null, bd = r; for (const f of frogs) { if (f.held || f.st !== 'sit') continue; const d = Math.hypot(f.x - x, f.z - z); if (d < bd) { bd = d; best = f; } } return best; }
+export function takeFrog(f) { f.held = true; f.m.visible = false; soundAt(f.x, f.z, () => sfx.frogCroak(), 0.5); }
+// let it go at (x, z): it hops back to its bank (and lives on as before)
+export function freeFrog(f, x, z) { f.held = false; f.m.visible = true; f.x = x; f.z = z; f.y = ground(x, z); f.travel = true; const dx = f.home[0] - x, dz = f.home[1] - z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, 0.7 / d); hop(f, x + dx * k, z + dz * k, 'sit'); }
+export { makeFrog };

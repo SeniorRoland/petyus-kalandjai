@@ -12,6 +12,9 @@ import { damp, dampAngle, pick } from '../util.js';
 import * as L from './layout.js';
 import { HIKE } from './world3.js';
 import { floorAt } from './move3.js';
+import { OUT, outhouseFree, setDoor, setOutLock, shakeOuthouse } from './outhouse3.js';
+import { soundAt } from '../audio.js';
+import * as sfx from '../sfx.js';
 import { heightAt, waterAt } from './terrain.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
@@ -123,7 +126,7 @@ const GROUPS = () => [
 const HELLO = { young: ['Szia!', 'Sziasztok!', 'Csá!'], family: ['Jó napot!', 'Szép napot!'], old: ['Jó napot kívánok!', 'Jó napot! Szép idő van, ugye?', 'Csak óvatosan a köveken, fiam!'] };
 const KIDS = ['Szia!', 'Te is a kilátóba mész?', 'Láttál már mókust?'];
 const groups = [], picnic = [];
-export const HIKERS = { groups, lanes: () => ({ CEN, LO, HI }) };   // (debugging)
+export const HIKERS = { groups, lanes: () => ({ CEN, LO, HI }), forceWc: () => { wcT = 0; } };   // (debugging)
 
 export function buildHikers() {
   groups.length = picnic.length = 0; HIKE.people = [];
@@ -150,12 +153,15 @@ export function buildHikers() {
 let cullT = 0;
 export function updateHikers(dt) {
   const P = G.petike.pos;
+  if (G.mode === 'play') wcSchedule(dt);
   // far from the view: not drawn (they walk on all the same) – each one is a dozen meshes, twice with the shadow
   if ((cullT -= dt) <= 0) { cullT = 0.3; const far = 30 * Math.max(1, G.zoom || 1); for (const a of HIKE.people) a.rig.root.visible = Math.abs(a.pos.x - camTarget.x) < far && Math.abs(a.pos.z - camTarget.z) < far; }
   for (const g of groups) {
     const lead = g.members[0];
     // resting on the clearing / looking up at the rock face: standing (or sitting) for a while
-    if (g.st !== 'walk') {
+    if (g.st === 'waitwc') {   // one of them is at the outhouse: the others wait
+      if (!g.members.some((m) => m.wc)) { g.st = 'walk'; g.t = 0; }
+    } else if (g.st !== 'walk') {
       g.t -= dt;
       if (g.t <= 0) { g.st = 'walk'; for (const m of g.members) if (m.bench) { const b = m.bench; b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.path = [behind(b)]; } }
     } else {
@@ -172,6 +178,7 @@ export function updateHikers(dt) {
     const cross = S_CROSS.some((c) => Math.abs(g.s - c) < 3.5);
     g.members.forEach((m, i) => {
       const a = m.a;
+      if (m.wc) { wcStep(g, m, dt); return; }   // (at the outhouse)
       if (m.bench && m.seated) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = m.bench.base; return; }
       // a short walk of its own: to a bench (from behind it), out from it again – then the lane
       if (m.path && m.path.length) {
@@ -227,4 +234,103 @@ function rest(g) {
     best.taken = true; m.bench = best; m.seated = false;
     const bh = behind(best); m.path = [...detour(m.a.pos.x, m.a.pos.z, bh[0], bh[1], [best.x, best.z]), [best.x, best.z]];
   }
+}
+
+// ---------------------------------------------------------------- the outhouse: the hikers use it too
+// Now and then one of a group near the clearing goes: to the door, opens it, in, shuts it, sits; a while later out again
+// (the group waits). If it is shut from outside (Petyus's turn-button) when they want out: banging, then they force it.
+// The frog prank (frogwc.js) breaks into this with wcEvent('panic' | 'flee').
+let wcT = 40, wcMember = null;
+const DOOR_FRONT = () => [OUT.x, OUT.z + 1.55], INSIDE = () => [OUT.x + 0.2, OUT.z + 0.1];
+export const wcOccupant = () => (wcMember && wcMember.wc && ['sit', 'trapped', 'panic'].includes(wcMember.wc.st) ? wcMember.a : null);
+export const wcBusy = () => !!wcMember;
+function wcSchedule(dt) {
+  if (wcMember || (wcT -= dt) > 0) return;
+  wcT = 5;   // (nobody now: look again soon)
+  if (!outhouseFree()) return;
+  const cands = [];
+  for (const g of groups) {
+    if (g.st !== 'walk' && g.st !== 'rest') continue;
+    for (const m of g.members) if (!m.kid && !m.bench && !m.path?.length && Math.hypot(m.a.pos.x - OUT.x, m.a.pos.z - OUT.z) < 28) cands.push([g, m]);
+  }
+  if (!cands.length) return;
+  const [g, m] = pick(cands);
+  wcMember = m; g.st = 'waitwc'; wcT = R(45, 80);
+  const df = DOOR_FRONT(); m.wc = { st: 'go', t: 0, path: detour(m.a.pos.x, m.a.pos.z, df[0], df[1], [OUT.x, OUT.z]) };
+  if (Math.random() < 0.5) say(m.a, pick(['Mindjárt jövök!', 'Bocsánat, egy perc…', 'Ott egy budi! Megvárjatok?']), 2);
+}
+// walking a little path (the member's own): true when there
+function walkWc(m, pts, sp, dt) {
+  const a = m.a; if (!pts.length) return true;
+  const [tx, tz] = pts[0], dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz), st = Math.min(d, sp * dt);
+  if (d > 1e-3) { a.pos.x += dx / d * st; a.pos.z += dz / d * st; a.targetHeading = Math.atan2(dx, dz); }
+  a.heading = dampAngle(a.heading, a.targetHeading, 9, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
+  if (d <= st + 1e-3) pts.shift();
+  return !pts.length;
+}
+function standStill(a, dt, face) { if (face !== undefined) a.targetHeading = face; a.heading = dampAngle(a.heading, a.targetHeading, 6, dt); a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.sit > 0 ? a.seatBase : floorAt(a.pos.x, a.pos.z); }
+function wcDone(m) { if (OUT.occupant === m.a) OUT.occupant = null; m.wc = null; m.path = null; if (wcMember === m) wcMember = null; }
+function wcStep(g, m, dt) {
+  const w = m.wc, a = m.a; w.t += dt;
+  switch (w.st) {
+    case 'go':   // to the door
+      if (walkWc(m, w.path, Math.min(g.speed, 1.1), dt)) {
+        if (!outhouseFree()) { say(a, pick(['Foglalt…', 'Na, majd később.']), 1.6); w.st = 'back'; break; }
+        if (!OUT.wantOpen) setDoor(true);
+        w.st = 'enter'; w.t = 0; w.path = [INSIDE()];
+      }
+      break;
+    case 'enter':   // in, shut the door, sit down
+      if (w.t < 0.6) { standStill(a, dt, Math.PI); break; }
+      if (walkWc(m, w.path, 1.0, dt)) {
+        setDoor(false); OUT.occupant = a; OUT.occupantT = 0;
+        const s = OUT.seat; a.place(s.x, s.z, s.h); a.seatH = s.seatH; a.seatBase = s.base; a.sitTarget = 1; OUT.lidWant = 1;
+        w.st = 'sit'; w.t = 0; w.stay = R(16, 24);
+      }
+      break;
+    case 'sit':
+      OUT.occupantT = w.t; standStill(a, dt);
+      if (w.t > w.stay) {
+        if (OUT.outLock) { w.st = 'trapped'; w.t = 0; w.bangT = 0; a.sitTarget = 0; break; }
+        a.sitTarget = 0; OUT.lidWant = 0; w.st = 'leave'; w.t = 0;
+      }
+      break;
+    case 'trapped':   // shut in from outside: banging, shouting – after a while forcing the door
+      standStill(a, dt, a.sit > 0.5 ? undefined : 0);
+      if ((w.bangT -= dt) <= 0) { w.bangT = R(1.8, 2.6); soundAtDoor(() => sfx.knock()); say(a, pick(['Hé! Ki zárt be?!', 'Kiengedne valaki?!', 'HAHÓ! Bent vagyok!']), 1.8); shakeOuthouse(0.04); }
+      if (!OUT.outLock) { w.st = 'leave'; w.t = 0.6; break; }
+      if (w.t > 14) { setOutLock(false, true); say(a, 'Na végre!', 1.6); w.st = 'leave'; w.t = 0.6; }
+      break;
+    case 'leave':   // up, the door open, out, the door shut behind
+      if (w.t < 0.6) { standStill(a, dt); break; }
+      if (!w.path || !w.path.length) { if (!OUT.wantOpen) setDoor(true); w.path = [[OUT.x + 0.1, OUT.z + 0.4], DOOR_FRONT()]; }
+      if (walkWc(m, w.path, 1.0, dt)) { setDoor(false); w.st = 'back'; }
+      break;
+    case 'panic':   // the frog (not shut in): screaming, bursts out of the door – and away
+      if (w.t < 0.35) { standStill(a, dt); break; }
+      if (!w.path || !w.path.length) {
+        a.sitTarget = 0; a.sit = 0; if (!OUT.wantOpen) setDoor(true, true);
+        const [fx, fz] = DOOR_FRONT(); w.path = [[OUT.x + 0.1, OUT.z + 0.4], [fx, fz], [fx + 6, fz + 7]];
+      }
+      armsUp(a);
+      if (walkWc(m, w.path, 3.6, dt)) { w.st = 'back'; }
+      break;
+    case 'flee':   // the walls have fallen: off the seat, and run
+      if (w.t < 0.2) { standStill(a, dt); break; }
+      if (!w.path || !w.path.length) { a.sitTarget = 0; a.sit = 0; w.path = [[OUT.x + 1.4, OUT.z + 0.4], [OUT.x + 8, OUT.z + 6]]; }
+      armsUp(a);
+      if (walkWc(m, w.path, 3.8, dt)) { w.st = 'back'; }
+      break;
+    case 'back':   // done: back into the lane (the lane walk catches up)
+      wcDone(m);
+      break;
+  }
+}
+function armsUp(a) { const r = a.rig, t = G.clockT; r.sh[0].rotation.x = -2.6 + Math.sin(t * 18) * 0.4; r.sh[1].rotation.x = -2.6 + Math.sin(t * 18 + 2) * 0.4; if (r.apply) r.apply(); }
+const soundAtDoor = (fn) => soundAt(OUT.x, OUT.z + 0.6, fn, 1);
+// the frog prank (frogwc.js): 'panic' – it croaked, they run out (not shut in) / sit there screaming (shut in); 'flee' – the walls fell
+export function wcEvent(kind) {
+  const m = wcMember; if (!m || !m.wc) return;
+  if (kind === 'panic') { if (OUT.outLock) { m.wc.st = 'trapped'; m.wc.t = -100; m.wc.bangT = 0; } else { m.wc.st = 'panic'; m.wc.t = 0; m.wc.path = null; OUT.occupant = null; } }
+  if (kind === 'flee') { m.wc.st = 'flee'; m.wc.t = 0; m.wc.path = null; OUT.occupant = null; }
 }

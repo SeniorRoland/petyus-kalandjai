@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, egyik sincs még kész · ⬜ Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
 a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -25,7 +25,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
-| 1 | Béka a budiban | patakpart → fa WC | a béka megijeszti a WC-ben ülőt | rázártad az ajtót: összedől a budi | apa nem látta, ki zárta be | „A patakparton brekeg valaki… a budiban is jól mutatna.” | ⬜ |
+| 1 | Béka a budiban | patakpart → fa WC | a béka megijeszti a WC-ben ülőt | rázártad az ajtót: összedől a budi | apa nem látta, ki zárta be | „A patakparton brekeg valaki… a budiban is jól mutatna.” | ✅ |
 | 2 | Mókus a hátizsákban | büfé → tisztás | egy mókus bemászik apa hátizsákjába | apa pörögve kergeti a hátán | a mókus elviszi apa szendvicsét a fára | „A mókusok imádják a pogácsát. Vajon apa hátizsákját is?” | ⬜ |
 | 3 | Apa a sárban | ösvény, sáros foltok | apa sárba lép | beragad a bakancsa, fél lábon ugrál | beleül a sárba | „Apa mindig pont ott lép, ahol te.” | ⬜ |
 | 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ⬜ |
@@ -38,8 +38,17 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 ---
 
-## 1. Béka a budiban  ⬜
+## 1. Béka a budiban  ✅ kész
 
+- **Megvalósítás:** `frogwc.js` – a béka a kézben (`me.carry`, a bal kezében vergődik), elengedés a budiban (`OUT.onFrogDrop`,
+  `OUT.frogIn`) vagy bárhol (F – visszaugrál a partjára: `freeFrog`); a brekegés a túrázó leülése után 10 mp-cel (`OUT.occupantT`);
+  rázárás nélkül `wcEvent('panic')` (kirohan) és `award('r3-budi', 1)`; rázárva jelenet: `cineStart`, rázkódás (`shakeOuthouse`),
+  recsegés, sikítás, a négy fal és a tető ledől (`OUT.walls` – csuklópánt a talpukon, `setWalls`, `setRoof`), porfelhő, a falak
+  ütközői kikapcsolnak, `wcEvent('flee')`, `award('r3-budi', 2, { seen })` (★★★: apa nem látta – `setOutLock` méri: 14 m-en belül
+  és felé néz); a büfés néni az oldalajtón (`HIKE.kioskDoor`) kalapáccsal kijön, falanként visszaszögeli (`vendorTick`), és visszamegy.
+  A túrázók WC-használata: `hikers3.js` (`wcSchedule`, `wcStep`: go → enter → sit → leave; rázárva `trapped`: dörömböl, 14 mp
+  után kitöri), a fa WC: `outhouse3.js` (külső forgóretesz `setOutLock`, `OUT.occupant`, a falak külön darabok). Békafogás:
+  `fauna3.js` (`frogNear`, `takeFrog`; lassan közelítve nem ugrik el, futásra igen).
 - **Menet:** a patak partján E – béka elkapása (Petyus a kezében viszi: 🐸); a fa WC-ben F / E – a béka elengedése (a pad alá
   bújik). A túrázók időnként maguktól is használják a WC-t: bemennek, becsukják az ajtót, leülnek, egy idő múlva kijönnek.
   Ha valaki bent van és a béka is, Petyus kívülről **rá tudja zárni az ajtót** (az ajtónál Szóköz – retesz, kívül egy fa
@@ -242,12 +251,12 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 7. ✅ Túraruha, az erdő állatai, túrázók
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
 9. ⬜ A történet: Angi telefonhívásai (az első: 8. csibészség), csibészségek
-10. ⬜ Csillagok, napló, megnyitási feltétel (`MISCHIEFS3`, `petyus.r3.csibeszsegek`)
+10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
-13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ⬜
-14. ⬜ Közös hozzávalók: egy tárgy a kézben, a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok
-15. ⬜ 1. Béka a budiban (a felhasználó ötlete – elsőként)
+13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (1/10)
+14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka kész; pogácsa, kő ⬜)
+15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
 16. ⬜ 2–10. a többi csibészség
 
 ## Döntések

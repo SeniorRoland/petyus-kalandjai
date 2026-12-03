@@ -109,6 +109,7 @@ function kiosk(seed) {   // a log hut with a wide counter window at the front (+
   g.box(-W, 0, -D, W, H, D, (i, j, k) => (j % 3 === 0 ? P.woodDark : hash3(i, j, k, seed) < 0.15 ? P.wood : P.woodLight));
   g.box(-W + 1, 1, -D + 1, W - 1, H - 1, D - 1, null);   // hollow
   g.box(-15, 10, D, 15, 20, D, null);   // the counter window (wide)
+  g.box(-W, 1, -9, -W, 19, -1, null);   // the side door's opening (west wall: the door leaf itself is in world3.js)
   for (const x of [-W, W]) g.box(x, 0, D, x, H, D, P.woodDark);   // corner posts
   // the counter out front: a closed wooden front, a light top board, a shelf under the window
   g.box(-17, 0, D + 1, 17, 8, D + 6, (i, j) => (j % 3 === 0 ? P.woodDark : P.wood));
