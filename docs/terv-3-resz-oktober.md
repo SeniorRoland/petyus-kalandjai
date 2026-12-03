@@ -132,3 +132,11 @@ Még nincs: a rész csillagok nélkül indítható, a napló (📒 / N) itt nem 
 - [x] A környezet megjelenítése nehéz volt (3,1 millió háromszög, ~14 ms rajzolás képkockánként) ✅ – a fák árnyékát könnyű
   helyettesítő (törzs + gömb / kúp, 1-es réteg: csak az árnyéktérkép látja) veti; 16 m-es cellák (az apró kellékek 64 m-esek);
   az állatok nem vetnek árnyékot, a messzi állatok és túrázók nem rajzolódnak: ~1,1 millió háromszög, ~2–3 ms.
+- [x] A kezdőképernyőn kis ablaknál a csempék összezsugorodtak, a kép és a szöveg egymásra csúszott ✅ – a csempe legalább
+  ~160 px széles marad (`auto-fill` rács), inkább kevesebb oszlop lesz és az oldal görgethető; a túl magas tartalom teteje sem
+  vágódik le (`justify-content: safe center`).
+- [x] A fa WC-ben a pisilés nem látszott ✅ – a sugár és a tócsa a ház (már eltolt) csoportjába került, így duplán eltolódott:
+  külön, csak a talaj magasságára emelt csoportot kap; a pad a nyugati falhoz került, Petyus oldalt áll a kamerához (eddig
+  háttal, a teste takarta a sugarat); a `pee.js` elforgatott WC-t is kezel (`rot`), a sugár a budiban vastagabb és enyhén világít.
+- [x] A WC ajtaja belülről nem volt elérhető ✅ – bent a nézés iránya dönt: az ajtó felé E – nyitás / csukás, Szóköz – retesz
+  (be- és kireteszelés); a pad felé E – leülés, Szóköz – pisilés; bezárkózva egy idő után apa bekopog (`sfx.knock`).
