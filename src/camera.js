@@ -1,5 +1,5 @@
 // Petyus kalandjai – camera: Kamerakövetés.
-import { cine } from './cine.js';
+import { cine, shakeNow } from './cine.js';
 import { CAM_OFF, SUN_OFF, camTarget, camera, sun, updateProjection } from './scene.js';
 import { G, ball, roller } from './state.js';
 import { damp } from './util.js';
@@ -26,7 +26,7 @@ export function updateCamera(dt) {
   const ck = cine.on ? 3.5 / Math.max(0.3, cine.slow) : panning ? 30 : 3;   // the cutscene camera keeps up even in slow motion; dragging moves it at once
   camTarget.x = damp(camTarget.x, tx, ck, dt); camTarget.z = damp(camTarget.z, tz, ck, dt);
   camera.position.copy(camTarget).add(CAM_OFF); camera.lookAt(camTarget);
-  if (cine.shake > 0) { const s = cine.shake; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s * 0.6; camera.position.z += (Math.random() - 0.5) * s; }   // not the seeded rand: keeps the world deterministic
+  const s = shakeNow(); if (s > 0) { camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s * 0.6; camera.position.z += (Math.random() - 0.5) * s; }   // not the seeded rand: keeps the world deterministic
   // the scene sets the base framing (viewSizeTarget); the player's zoom (G.zoom: wheel, +/−, pinch) multiplies it – except in cutscenes
   const want = cine.on ? G.viewSizeTarget : G.viewSizeTarget * G.zoom;
   if (Math.abs(G.viewSize - want) > 0.001) { G.viewSize = damp(G.viewSize, want, 6, dt); updateProjection(); }

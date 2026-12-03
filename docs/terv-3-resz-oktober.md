@@ -298,3 +298,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   belső nézetben látszik (Petyus háttal áll a kamerának), utána vissza a felülnézet.
 - [x] A kezdőképernyőn az „Indítás ▶” / „Folytatás ▶” túl sok helyet foglalt ✅ – kis kerek gomb a kép jobb felső sarkában
   (▶ indítás · ↻ folytatás · … betöltés; a szöveg a buboréksúgóban), a „DEV: nyitva” jel a bal alsó sarokba került.
+- [x] A nyitányban a csobbanás utáni kamerarázás néha megmaradt, és onnan folyamatosan rezgett a felülnézet ✅ – a rázás
+  lecsengetését eddig egy másik lépés (`tickCine`) végezte, mint ami alkalmazta: ha az kimaradt vagy (fejlesztés közbeni
+  újratöltés után) a modul másik példányán futott, a rázás megmaradt. Most a rázás az indulása óta eltelt valós idő függvénye
+  (`shakeNow` a `cine.js`-ben – a kamera maga kérdezi le), és legfeljebb 2 mp-ig tart; ez minden részre érvényes.
