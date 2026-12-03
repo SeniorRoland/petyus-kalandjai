@@ -13,11 +13,11 @@ function applyYaw(y) {
   CAM_OFF.set(sy * CAM_R, CAM_Y, cy * CAM_R); CAM_FWD.set(-sy, 0, -cy); CAM_RIGHT.set(cy, 0, -sy);
 }
 // dir +1: the view turns left (⟲), −1: right (⟳); not in part 2's first-person view
-export function turnView(dir) { if (G.mode !== 'play' || G.fps) return; viewTurn.want += dir * Math.PI / 2; }
+export function turnView(dir) { if (G.mode !== 'play' || G.fps || G.paused) return; viewTurn.want += dir * Math.PI / 2; }
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
-  if (e.code === 'Comma') turnView(1);
-  if (e.code === 'Period') turnView(-1);
+  if (e.code === 'Comma' || e.code === 'KeyQ') turnView(1);   // (Q / R and , . – the same on every level)
+  if (e.code === 'Period' || e.code === 'KeyR') turnView(-1);
 });
 // the two buttons (top right, before 🏠); shown while playing
 export function setupTurnButtons() {

@@ -1,0 +1,106 @@
+# 3. rész: Október – Túra a szurdokban
+
+Petyus és apa (Petya) túrázni indul egy szurdokvölgybe – túraruhában: hosszú nadrág, bakancs, kabát, kötött sapka, a hátukon hátizsák. Az ösvény a túratáblától indul, átkel a csobogó patakon, elvezet egy
+erdei tisztásra, majd egy sziklafalon, via ferratán felkapaszkodik a sziklás fennsíkra, ahol egy kilátó vár. Te vezetsz – apa a
+nyomodban jön.
+
+> Állapot: a helyszín kész; a 10 csibészségből 3 játszható (Béka a budiban, Mókus a hátizsákban, Apa a sárban), a többi a naplóban „???” + tipp. Angi telefonhívása később jön.
+> A rész most csillagok nélkül is indítható.
+
+## A nyitány
+
+A parkolóban kezdődik: Petya és Petyus kiszáll a fekete kombiból, és elindulnak az ösvényen. Apa végig instruál – lassan, ne
+siess, ne menj le az útról, ne lépj a sárba! A pataknál szól, hogy óvatosan a köveken… „Nem fogok beleesni!” – a második kőről
+Petyus megbillen, kapálózva a levegőbe repül, és csobban a vízben. „NEM LETTÉL VIZES?!” – „Nem, dehogy!” Innen a tisztásig apa idegeskedik, a második átkelőn Petyus
+már egyenesen átgázol. A tisztáson leülnek egy rönkasztalhoz – innen játszol tovább. (Enter vagy a Kihagyás gomb: átugrás.)
+
+A bakancs vizes marad: cuppog és csöpög, lassan szárad meg (kb. 2,5 perc); ha újra a vízbe lépsz, megint átázik. Apa addig
+morog miatta. A sárban lassabban lehet menni.
+
+## A pálya
+
+- **A parkoló** – a pálya délnyugati sarkában, murvás parkoló: ott áll a családi autó, egy fekete kombi (az ablakain belátni), és
+  két másik túrázó autója. Mellette a túratábla, innen indul az ösvény.
+- **Az erdei ösvény** – barna földút az őszi erdőben, itt-ott sáros foltokkal: sárga, narancs és vörös lombú fák, bokrok, kövek, kidőlt rönkök, avar, gombák.
+- **A patak** – sekély, köves medrű patak. Háromszor kell átkelni rajta: a köveken ugrálva szárazon (Szóköz), vagy a vízben
+  gázolva (lassabban, csobbanva). A patak közelében hallani a csobogást.
+- **A tisztás** – virágos rét rönkasztalokkal, rönkpadokkal (E – leülés) és tűzrakó hellyel. A szélén áll a **büfé**: gerendaház
+  füstölgő kéménnyel, piros-fehér csíkos ponyvával és nagy pulttal – rajta cukorkás üvegek, nyalókák, csokik, pogácsa, kifli,
+  üdítők; mellette egy rekesz üdítő és krétás árlap. A pultnál E: a büfés néni forró teát és pogácsát kínál.
+- **A fa WC** – a tisztás nyugati szélén, a büfé közelében: deszkabudi szív alakú kivágással az ajtaján, bent az ajtóval szemben
+  a deszkapad a lyukkal. Kívülről E – ajtó kinyitása / becsukása (ha valaki bent van: E – kopogás, be nem mehetsz). Bent **az
+  ajtó előtt** E – kinyitás / becsukás, csukott ajtónál Szóköz – bezárás a retesszel (E – kireteszelés); **beljebb, a pad előtt**
+  E – leülés (a fedelet felnyitja, felálláskor lecsukja), Szóköz – pisilés: ilyenkor Petyus szemével látod (belső nézet), A / D-vel
+  célzol; ami a lyuk mellé megy, a deszkára vagy a padlóra jut – és ha apa a közelben van, meghallja. Amíg bent vagy, apa kint
+  vár az ajtó előtt; ha sokáig bezárkózol, bekopog. A túrázók is használják a WC-t.
+- **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
+  W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
+- **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.
+
+## Az erdő lakói
+
+- **Madarak** – vörösbegyek, cinegék, szajkók és verebek csipegetnek mindenfelé, a legtöbb a tisztáson és a kilátónál. Ha
+  közel mész, felrebbennek, és arrébb szállnak le. Néha egy kis csapat húz el a fák fölött.
+- **Békák** – a patak partján ülnek és brekegnek. Ha közel mész, beugranak a vízbe, egy darabig úszkálnak, aztán visszamásznak.
+- **Mókusok** – a tisztáson és a kilátó környékén szaladgálnak, felülnek, rázzák a farkukat. Ha közel mész, felszaladnak a
+  legközelebbi fára, onnan cserregnek, és csak akkor jönnek le, ha már messzebb vagy.
+
+## Túrázók
+
+Nem vagytok egyedül: egy fiatal pár, egy család két gyerekkel, egy idős házaspár túrabottal, két barát és egy idős bácsi járja
+az ösvényt a túratábla és a sziklafal alja között. A tisztáson megpihennek a rönkpadokon, a sziklafal alján felnéznek, és ha
+elhaladnak melletted, köszönnek – apa visszaköszön. A tisztáson egy család piknikezik az egyik asztalnál.
+
+## A csibészségek
+
+A naplóban (📒 / N) mind a 10 látszik – amit még nem csináltál meg, az „???” és egy tipp. Csibészségenként legfeljebb 3 ⭐.
+
+### Béka a budiban
+
+A túrázók is használják a fa WC-t: bemennek, becsukják az ajtót, leülnek, aztán kijönnek. A patak partján lassan lopakodva
+elkaphatsz egy békát (E – ha futsz, beugrik a vízbe), és a WC-ben a pad előtt elengedheted (F). Ha ezután valaki bemegy, az
+ajtónál kívülről **rázárhatod** a forgóreteszt (Szóköz). Kb. 10 másodperc múlva a béka brekegni kezd… sikítás! Ha nem volt
+rázárva, a túrázó kirohan. Ha rá volt zárva: a budi rázkódni kezd, és nagy porfelhőben kidőlnek a falai – ott marad a deszkán ülő
+túrázó, aki felugrik és elrohan. A büfés néni pedig kijön a büfé oldalajtaján, és kalapáccsal összeszögeli a budit.
+
+- ★ – a béka megijeszti a WC-ben ülőt
+- ★★ – rá is zártad az ajtót: összedől a budi
+- ★★★ – közben apa nem látta, hogy te zártad be (legyen messze, vagy álljon háttal)
+
+### Mókus a hátizsákban
+
+A büfében E-vel kérhetsz egy pogácsát (F-fel meg is eheted) – amíg nálad van, a képernyő tetején is látszik (🥐). Lopakodj apa háta mögé – amikor áll vagy ül, közelről nem fordul
+utánad –, és F: morzsa a hátizsákjába. Egy közeli mókus megérzi, odaszalad, felmászik apára, és bebújik a zsákba. Apa pörögni
+kezd („Mi mozog a hátamon?!”); a közelében Szóközzel bekiabálhatsz („Ott van a hátadon, apa!”) – minden kiáltás még egy pörgés.
+
+- ★ – a mókus bemászik a hátizsákba
+- ★★ – apa legalább 3-szor körbepörög, aztán kirázza
+- ★★★ – 5 pörgéstől elszédül, leül, leveszi a zsákot – és a mókus apa szendvicsével szalad fel a fára
+
+### Apa a sárban
+
+Apa a nyomaidban jár: ahol te mentél, ott ő is. Ha a nyomaid a sáron át vezetnek, belelép. Ha közben siet – mert nagyon
+előreszaladtál –, beragad a bakancsa, és fél lábon ugrál, közben kiabál utánad (kb. 13 másodpercig rángatja); fuss vissza, és a
+közelében kiálts rá Szóközzel: „Apa, nézd, egy mókus!”
+A sár a nadrágján marad.
+
+- ★ – apa sárba lép
+- ★★ – beragad a bakancsa
+- ★★★ – a kiáltásra odafordul, és beleül a sárba
+
+## Irányítás
+
+- **WASD / nyilak** – mozgás · **Shift** – futás
+- **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
+- **E** – használat: mászás, kilátó, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
+- **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
+- **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
+- **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
+
+## Apa
+
+Apa a nyomodban jön, 2–4 méterre mögötted. Ahol te átjutottál, ott ő is – a patakon átgázol. A via ferrata aljánál megáll:
+„Óvatosan, fogd a kapaszkodót!” – és megvárja, amíg visszajössz.
+
+Ha apa lemaradt, **B**-vel magadhoz hívhatod („Apa, gyere ide!” – telefonon a 👋 APA gomb): odasiet; ha nagyon messze van
+és nem is látszik, utánad ér az ösvényen. A via ferratára és a fennsíkra viszont nem jön fel.

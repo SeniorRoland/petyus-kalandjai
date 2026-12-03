@@ -11,10 +11,12 @@
 // Bent csak a főépület földszintje járható: a folyosó és három terem. Amíg Petyus bent van, az emeletek eltűnnek, a kamera felőli
 // falak lesüllyednek. A kapunál: E – hazaindulás (→ otthon délután).
 import * as THREE from 'three';
-import { Actor, spawnFx } from '../actors.js';
+import { Actor, makePigeon, spawnFx } from '../actors.js';
 import { makePerson } from '../rigs.js';
 import { CAM_OFF, scene, sun } from '../scene.js';
-import { G } from '../state.js';
+import { G, ball as PB } from '../state.js';
+import { seating } from './appliances.js';
+import { startJuggle, updateJuggle } from '../activities/juggle.js';
 import { initYard, wrapYard } from './yardnav.js';
 import { buildClouds } from '../clouds.js';
 import { isTouch } from '../input.js';
@@ -24,7 +26,7 @@ import { R, V3, damp, pick } from '../util.js';
 import { addBoxCol, colliders, partMesh, vcMat } from '../world.js';
 import { TOILET, toiletSeatGeometry } from '../voxels-home.js';
 import { canPee, pee, peeFlushed, startPee } from './pee.js';
-import { noise, soundAt, tone } from '../audio.js';
+import { noise, sBird, sBounce, sFlap, sKick, soundAt, soundOut, tone } from '../audio.js';
 import { buildFurniture, put, wallView } from './home.js';
 import { getGeometry } from '../voxels.js';
 import { TIMETABLE, WRITERS, boardText, hungaryMap, makeClock, portrait, timesTable, timetable } from './posters.js';
@@ -335,6 +337,7 @@ function buildGround() {
 // ---------------------------------------------------------------- the square: bike racks, concrete benches with wooden tops,
 // wooden bins, plane trees; trees round the field and the buildings
 function buildSquare() {
+  BENCHES.length = 0;
   scene.add(partMesh((b) => {
     for (let k = 0; k < 8; k++) { const x = -8.5 + k * 1.0; b.bx(x - 0.3, 0, 5.2, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x + 0.3, 0, 5.2, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x, 0.78, 5.2, 0.65, 0.05, 0.05, 0xc8ccd0, 0, 0); }   // bike racks (U)
     for (let k = 0; k < 4; k++) { const x = 6.5 + k * 1.0; b.bx(x - 0.3, 0, 1.0, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x + 0.3, 0, 1.0, 0.05, 0.8, 0.05, 0xc8ccd0, 0, 0); b.bx(x, 0.78, 1.0, 0.65, 0.05, 0.05, 0xc8ccd0, 0, 0); }
@@ -342,7 +345,10 @@ function buildSquare() {
     HOP_SQ.forEach(([dx, dz], n) => b.bx(HOP.x + dx, 0.032, HOP.z0 + dz * HOP.step, dx ? 0.3 : 0.55, 0.01, 0.55, n % 2 ? 0xffca3a : 0xff70a6, 0, 0));   // the hopscotch (chalk on the pavers)
     for (const x of [0.3, 4.9]) { b.bx(x, 0, 4.0, 0.5, 0.85, 0.5, 0x6b4a32, 0, 0.03); for (let k = 0; k < 4; k++) b.bx(x, 0.12 + k * 0.2, 4.0, 0.52, 0.03, 0.52, 0x4e3524, 0, 0); }   // wooden bins
   }));
-  for (const [x, z, w, d] of [[-12, 14, 4.5, 1.0], [-2, 15, 6, 1.0], [8, 14, 4.5, 1.0], [-14.5, 4, 1.0, 4]]) addBoxCol(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0.5);
+  for (const [x, z, w, d] of [[-12, 14, 4.5, 1.0], [-2, 15, 6, 1.0], [8, 14, 4.5, 1.0], [-14.5, 4, 1.0, 4]]) {
+    addBoxCol(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 0.5);
+    BENCHES.push({ x, z, h: w > d ? 0 : Math.PI / 2, seatH: 0.52, half: Math.max(w, d) / 2 - 0.35, back: false });   // (the concrete benches: no back, either side)
+  }
   for (const x of [0.3, 4.9]) addBoxCol(x - 0.25, 3.75, x + 0.25, 4.25, 0.9);
   const g = { ground: true, col: true };
   // plane trees on the square and along the buildings (big oaks stand in for them), birches and pines round the field
@@ -351,6 +357,144 @@ function buildSquare() {
   for (const [x, z] of [[-16, 40], [62, 40], [62, -56], [-16, -56]]) put('pine', x, z, x, 1, { ground: true, col: true, s: 1.2 });
   for (const [x, z] of [[-10, 2.2], [11, 17], [34, 17], [-16, 17]]) put('bush', x, z, x, Math.abs(x) % 4, { ground: true, s: 1.0 });
   for (const [x, z] of [[-16, 2], [-3, 17.5], [13, 17.5], [30, 19.6], [38, -12], [-16, -16]]) put('lamp', x, z, 0, 0, g);
+}
+
+// ---------------------------------------------------------------- the lawns: a school garden like the park's
+// East of the paved walk (the big lawn by the hall): flower beds in a cross round a square one, benches facing them with bins,
+// bushes round the edge. On the west lawn (by the gate) beds, benches and bushes too; on every lawn tufts of grass and wild
+// flowers, like the park's (the same voxel props: world.js / voxels.js). Benches and bushes are solid (Petyus walks round them).
+const LAWNS = [{ x0: 41, x1: 63, z0: -23, z1: 17 }, { x0: -17, x1: 1, z0: 19, z1: 40 }, { x0: -17, x1: -10, z0: -13, z1: -1 }];
+const GARDEN = { x: 51.5, z: -8 };
+// the benches Petyus can sit on: { x, z, h (facing), seatH, half (half its length), back (only the front side) }
+export const BENCHES = [];
+function putBench(x, z, rot, v, o) { put('bench', x, z, rot, v, o); BENCHES.push({ x, z, h: rot, seatH: 0.45, half: 0.75, back: true }); }
+function buildGarden() {
+  const P = Math.PI, E = P / 2, W = -P / 2, g = { ground: true }, gc = { ground: true, col: true };
+
+  const { x, z } = GARDEN;
+  // the beds: a square one in the middle, four long ones round it
+  put('bed_square', x, z, 0, 0, g);
+  put('bed_long', x, z - 2.4, 0, 1, g); put('bed_long', x, z + 2.4, 0, 2, g); put('bed_long', x - 2.6, z, E, 0, g); put('bed_long', x + 2.6, z, E, 1, g);
+  // benches round them, facing the beds (a bin beside two of them)
+  putBench(x, z - 5.2, 0, 0, gc); putBench(x, z + 5.2, P, 1, gc); putBench(x - 5.4, z, E, 2, gc); putBench(x + 5.4, z, W, 0, gc);
+  put('bin', x + 1.7, z - 5.3, 0, 0, gc); put('bin', x - 1.7, z + 5.3, 0, 0, gc);
+  // a second, smaller corner by the playground: two benches facing it, a long bed between them
+  put('bed_long', 52, 13.5, 0, 2, g); putBench(49, 12, P / 4, 1, gc); putBench(55, 12, -P / 4, 2, gc); put('bed_small', 58.5, 7.5, 0, 0, g); put('bed_small', 45, 7.5, 0, 1, g);
+  for (const [bx, bz, v] of [[42.5, -20.5, 0], [47, -21.5, 1], [57, -21.5, 3], [62, -15, 1], [62, -3, 2], [62.2, 8, 3], [47.5, 3.5, 1], [42.5, 15.5, 0], [61, 14, 2], [42, 1, 3]]) put('bush', bx, bz, (bx * 7) % 4 * E, v, { ground: true, col: true, s: 1.0 });
+  // the west lawn: beds, two benches facing them, bushes along the fence
+  put('bed_long', -7, 25, E, 0, g); put('bed_square', -7, 30, 0, 1, g); put('bed_long', -7, 35, E, 2, g);
+  putBench(-10.6, 27.5, E, 0, gc); putBench(-10.6, 32.5, E, 1, gc); putBench(-3.4, 30, W, 2, gc); put('bin', -10.6, 30, 0, 0, gc);
+  for (const [bx, bz, v] of [[-16, 25, 1], [-16, 31, 3], [-16, 36.5, 0], [-2, 21, 2], [-1.5, 38.5, 1], [-14, -10, 3], [-12, -3, 1]]) put('bush', bx, bz, 0, v, { ground: true, col: true, s: 1.0 });
+  // grass tufts and wild flowers on the lawns (not on the beds, the paths)
+  let n = 0;
+  for (const L of LAWNS) {
+    const area = (L.x1 - L.x0) * (L.z1 - L.z0);
+    for (let k = 0; k < area * 0.5; k++) {
+      const gx = R(L.x0, L.x1), gz = R(L.z0, L.z1);
+      if (Math.hypot(gx - x, gz - z) < 4.2 || Math.hypot(gx + 7, gz - 30) < 3.2) continue;   // (the beds)
+      put(Math.random() < 0.22 ? 'wildflower' : 'grass', gx, gz, Math.random() * 6.28, Math.floor(Math.random() * 6), { ground: true, s: R(0.85, 1.25) }); n++;
+    }
+  }
+  return n;
+}
+// ---------------------------------------------------------------- birds: pigeons and sparrows on the lawns and the square
+// They peck about, hop, and flutter up when someone comes close (Petyus or any of the children, the teachers), then land again
+// a little further on. Now and then a small flock of sparrows flies over the yard; songbirds chirp in the trees.
+const birds = [];
+const BIRD_SPOTS = [[GARDEN.x, GARDEN.z, 9], [-7, 30, 7], [-4, 9, 7], [26, 19.3, 6], [55, 5, 6], [-13, -7, 4]];
+function makeSparrow() {   // a small brown bird (the pigeon's shape, smaller, its own colours)
+  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+  body.add(partMesh((b) => { b.bx(0, 0.03, 0, 0.07, 0.06, 0.11, 0x8b6a4a, 0, 0); b.bx(0, 0.035, -0.075, 0.04, 0.02, 0.06, 0x5a4330, 0, 0); b.bx(0, 0.02, 0.01, 0.065, 0.03, 0.06, 0xd9c4a3, 0, 0); }));
+  const head = new THREE.Group(); head.position.set(0, 0.08, 0.05); body.add(head);
+  head.add(partMesh((b) => { b.bx(0, 0, 0, 0.05, 0.05, 0.05, 0x6b4f37, 0, 0); b.bx(0, -0.005, 0.03, 0.02, 0.015, 0.025, 0x3a3a3a, 0, 0); b.bx(0, 0.02, -0.005, 0.052, 0.012, 0.04, 0x8a8f96, 0, 0); }));
+  const wings = [];
+  for (const sd of [-1, 1]) { const w = new THREE.Group(); w.position.set(sd * 0.035, 0.06, 0); body.add(w); w.add(partMesh((b) => b.box(sd * 0.045, 0, 0, 0.09, 0.012, 0.08, 0x7a5c40, 0, 0))); wings.push(w); }
+  return { root, body, head, wings };
+}
+const flyover = { t: 18, list: [] };
+function buildBirds() {
+  birds.length = 0; flyover.list.length = 0;
+  BIRD_SPOTS.forEach(([cx, cz, r], si) => {
+    const n = si < 2 ? 5 : 3;
+    for (let k = 0; k < n; k++) {
+      const sparrow = k % 2 === 1, m = sparrow ? makeSparrow() : makePigeon();
+      if (!sparrow) m.root.scale.setScalar(1.15);
+      scene.add(m.root);
+      const a = Math.random() * 6.28, d = Math.random() * r * 0.5;
+      birds.push({ m, sparrow, spot: si, pos: new V3(cx + Math.cos(a) * d, 0, cz + Math.sin(a) * d), heading: Math.random() * 6.28, st: 'idle', t: R(0.5, 3), y: 0, from: new V3(), to: new V3(), u: 0, dur: 1, peck: 0, checkT: Math.random() * 0.2 });
+    }
+  });
+  for (let k = 0; k < 6; k++) { const m = makeSparrow(); m.root.visible = false; scene.add(m.root); flyover.list.push({ m, off: new V3(R(-1.5, 1.5), R(-0.6, 0.6), R(-1.5, 1.5)), ph: Math.random() * 6 }); }
+}
+const birdWatchers = () => [G.petike, ...people.map((p) => p.a), ...pupils.map((p) => p.a), ...extras.map((e) => e.a), ...crowd.boys.map((b) => b.a), ...crowd.girls.map((g) => g.a), ...pe.kids.map((k) => k.a), pe.coach].filter((a) => a && a.rig && a.rig.root.visible !== false);
+let birdChirpT = 1.5;
+function birdsTick(dt) {
+  if (!birds.length) return;
+  const watchers = birdWatchers();
+  for (const b of birds) {
+    const m = b.m;
+    if (b.st === 'fly') {   // an arc to the new spot, wings beating
+      b.u = Math.min(1, b.u + dt / b.dur); const u = b.u;
+      b.pos.lerpVectors(b.from, b.to, u); b.y = Math.sin(u * Math.PI) * (b.sparrow ? 2.6 : 3.4);
+      const fl = Math.sin(G.clockT * (b.sparrow ? 48 : 34)); m.wings[0].rotation.z = -0.3 + fl * 0.9; m.wings[1].rotation.z = 0.3 - fl * 0.9;
+      if (u >= 1) { b.st = 'idle'; b.t = R(0.6, 2.5); b.y = 0; m.wings[0].rotation.z = m.wings[1].rotation.z = 0; }
+    } else {
+      // someone close: up and away (the whole little group follows soon after)
+      if ((b.checkT -= dt) <= 0) {
+        b.checkT = 0.2;
+        const near = watchers.some((a) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) < (b.sparrow ? 2.0 : 1.6) && (a.pos.y || 0) < 1);
+        if (near) { flyTo(b); continue; }
+      }
+      b.t -= dt;
+      if (b.st === 'walk') {   // a few quick steps (sparrows hop)
+        const sp = b.sparrow ? 0.9 : 0.45; b.pos.x += Math.sin(b.heading) * sp * dt; b.pos.z += Math.cos(b.heading) * sp * dt;
+        m.body.position.y = b.sparrow ? Math.abs(Math.sin(G.clockT * 14)) * 0.04 : 0; m.head.position.z = (b.sparrow ? 0.05 : 0.08) + Math.sin(G.clockT * 12) * 0.015;
+        if (b.t <= 0) { b.st = 'idle'; b.t = R(0.8, 2.5); m.body.position.y = 0; }
+      } else {   // pecking now and then
+        b.peck = Math.max(0, b.peck - dt); m.head.rotation.x = b.peck > 0 ? 0.9 : 0;
+        if (Math.random() < dt * 0.8) b.peck = 0.18;
+        if (b.t <= 0) {
+          const [cx, cz, r] = BIRD_SPOTS[b.spot];
+          const far = Math.hypot(b.pos.x - cx, b.pos.z - cz) > r;   // (strayed: back towards the middle of its spot)
+          b.heading = far ? Math.atan2(cx - b.pos.x, cz - b.pos.z) : b.heading + R(-1.6, 1.6);
+          b.st = 'walk'; b.t = R(0.4, 1.4);
+        }
+      }
+    }
+    m.root.position.set(b.pos.x, b.y, b.pos.z); m.root.rotation.y = b.heading;
+  }
+  // a little flock flies over now and then
+  if ((flyover.t -= dt) <= 0 && !flyover.on) {
+    flyover.on = true; flyover.u = 0; const a = Math.random() * 6.28, c = new V3(R(-5, 50), 0, R(-15, 35));
+    flyover.from = new V3(c.x - Math.cos(a) * 45, R(7, 11), c.z - Math.sin(a) * 45); flyover.to = new V3(c.x + Math.cos(a) * 45, R(7, 11), c.z + Math.sin(a) * 45);
+    flyover.h = Math.atan2(flyover.to.x - flyover.from.x, flyover.to.z - flyover.from.z);
+    for (const f of flyover.list) f.m.root.visible = true;
+    soundOut(c.x, c.z, () => { sFlap(); sBird(0.3); }, 0.8);
+  }
+  if (flyover.on) {
+    flyover.u += dt / 9; const p = new V3().lerpVectors(flyover.from, flyover.to, flyover.u);
+    for (const f of flyover.list) {
+      f.m.root.position.set(p.x + f.off.x + Math.sin(G.clockT * 1.3 + f.ph) * 0.6, p.y + f.off.y + Math.sin(G.clockT * 2 + f.ph) * 0.3, p.z + f.off.z); f.m.root.rotation.y = flyover.h;
+      const fl = Math.sin(G.clockT * 40 + f.ph); f.m.wings[0].rotation.z = -0.3 + fl; f.m.wings[1].rotation.z = 0.3 - fl;
+    }
+    if (flyover.u >= 1) { flyover.on = false; flyover.t = R(22, 40); for (const f of flyover.list) f.m.root.visible = false; }
+  }
+  // songbirds in the trees round the yard (heard outdoors – indoors faintly, through the outdoor bus)
+  if ((birdChirpT -= dt) <= 0) {
+    birdChirpT = R(1.2, 3.0);
+    const P = G.petike.pos, near = birds.filter((b) => Math.hypot(b.pos.x - P.x, b.pos.z - P.z) < 30);
+    const b = near.length ? near[Math.floor(Math.random() * near.length)] : null;
+    if (b) soundOut(b.pos.x + R(-4, 4), b.pos.z + R(-4, 4), () => sBird(), 1.1);
+  }
+}
+function flyTo(b) {
+  // to another spot (sometimes the same one, further on), with a flap
+  const si = Math.random() < 0.5 ? b.spot : Math.floor(Math.random() * BIRD_SPOTS.length); b.spot = si;
+  const [cx, cz, r] = BIRD_SPOTS[si], a = Math.random() * 6.28, d = Math.random() * r * 0.6;
+  b.from.copy(b.pos); b.to.set(cx + Math.cos(a) * d, 0, cz + Math.sin(a) * d);
+  const dist = b.from.distanceTo(b.to); if (dist < 2) { b.to.x += 3; }
+  b.heading = Math.atan2(b.to.x - b.from.x, b.to.z - b.from.z); b.u = 0; b.dur = Math.max(0.9, b.from.distanceTo(b.to) / (b.sparrow ? 7 : 5.5)); b.st = 'fly';
+  soundOut(b.pos.x, b.pos.z, () => sFlap(), b.sparrow ? 0.6 : 1);
 }
 
 // ---------------------------------------------------------------- inside: the classrooms and the corridor
@@ -522,10 +666,10 @@ function updatePeople(dt) {
       if (ck.writing) {
         a.targetHeading = -Math.PI / 2; a.update(dt);
         const r = a.rig, w = Math.sin(G.clockT * 7) * 0.15; r.sh[0].rotation.x = -2.1 + w; r.sh[0].rotation.z = 0.2; if (r.elbow) r.elbow[0] = 0.5; a.sync();   // the chalk hand up
-        if ((ck.wDur -= dt) <= 0) { ck.writing = false; ck.wT = R(8, 13); }
+        if ((ck.wDur -= dt) <= 0) { ck.writing = false; ck.wT = R(6, 10); }
       } else {
         ck.wT -= dt;
-        if (ck.wT <= 0 && !a.path) { ck.writing = true; ck.wDur = R(13, 19); school.chalkT = 0.2; a.walkTo([[0.6, -7.3 + R(-1.2, 1.2)]], 0.9); }
+        if (ck.wT <= 0 && !a.path) { ck.writing = true; ck.wDur = R(24, 32); school.chalkT = 0.2; a.walkTo([[0.6, -7.3 + R(-1.2, 1.2)]], 0.9); }
         p.t -= dt; if (p.t <= 0 && !a.path && !ck.writing) { p.t = R(3, 7); a.walkTo([[p.home.x + R(0, 0.5), p.home.z + R(-1.8, 1.8)]], 0.8); }
         if (!a.path) a.targetHeading = Math.PI / 2;
         a.update(dt);
@@ -708,7 +852,7 @@ function indoorLight(dt) {
 // lesson they go back in (through the entrance) and the yard is empty again.
 const HOP = { x: -4.2, z0: 6.6, step: 0.62 };   // the hopscotch grid on the square (8 squares northwards → southwards)
 const HOP_SQ = [[0, 0], [0, 1], [-0.32, 2], [0.32, 2], [0, 3], [-0.32, 4], [0.32, 4], [0, 5]];
-const crowd = { on: false, boys: [], girls: [], ball: null, bv: new V3(), hopper: -1, hopK: 0, hopT: 0, cheerT: 2, goalT: 0 };
+const crowd = { stats: { kicks: 0, shots: 0, passes: 0, minGap: 1e9, last: -1 }, on: false, boys: [], girls: [], ball: null, bv: new V3(), hopper: -1, hopK: 0, hopT: 0, cheerT: 2, goalT: 0 };
 const DOOR_OUT = { x: 2.6, z: 3.6 };
 function buildCrowd() {
   // the classes' children: the boys to the field (into the two teams), the girls round the hopscotch
@@ -717,7 +861,7 @@ function buildCrowd() {
     else { p.team = crowd.boys.length % 2; p.home = new V3(p.team ? R(24, 34) : R(10, 20), 0, R(FIELD.z0 + 3, FIELD.z1 - 3)); crowd.boys.push(p); }
   });
   const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 1), new THREE.MeshLambertMaterial({ color: 0xf4f4f4, flatShading: true }));
-  ball.castShadow = true; ball.visible = false; ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); scene.add(ball); crowd.ball = ball;
+  ball.castShadow = true; ball.visible = true; ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); scene.add(ball); crowd.ball = ball;
 }
 // the bell decides: out at the start of a break, back in at the start of a lesson
 // the way from a seat in the 6. b out to the yard (and back): along the aisle, through the classroom door, the corridor, the entrance
@@ -734,7 +878,7 @@ function crowdTick(dt, brk, early = false) {
   if (want && !crowd.on) {   // the break: the class stands up and goes out (the door is opened), the others come out of the entrance
     crowd.on = true; crowd.part = !brk;
     goOut(brk ? all : all.filter((k) => !k.pupil || k.room === ROOMS3[0]), brk ? ['6. b', '6. a'] : ['6. b']);
-    crowd.ball.visible = true; crowd.ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); crowd.bv.set(0, 0, 0);
+    crowd.ball.visible = true; crowd.ball.position.set((FIELD.x0 + FIELD.x1) / 2, 0.11, (FIELD.z0 + FIELD.z1) / 2); crowd.bv.set(0, 0, 0); crowd.holder = null;
   } else if (brk && crowd.on && crowd.part) {   // the real bell after an early release: now the 6. a comes out too
     crowd.part = false;
     goOut(all.filter((k) => k.pupil && k.room === ROOMS3[1] && !k.out), ['6. a']);
@@ -779,13 +923,61 @@ function crowdTick(dt, brk, early = false) {
     const dx = P.x - k.a.pos.x, dz = P.z - k.a.pos.z, d = Math.hypot(dx, dz);   // nobody walks through Petyus
     if (d < 0.5 && d > 1e-4) { P.x = k.a.pos.x + dx / d * 0.5; P.z = k.a.pos.z + dz / d * 0.5; }
   }
-  if (!crowd.on) { if (!crowd.boys.some((k) => k.out)) crowd.ball.visible = false; return; }
-  footballTick(dt); hopscotchTick(dt);
+  if (!crowd.on) { footballTick(dt, false); return; }   // (the ball stays on the field: Petyus can play with it any time)
+  footballTick(dt, true); hopscotchTick(dt);
 }
 // football: the nearest boy runs for the ball and kicks it on – to a team mate, or at the other team's goal
-function footballTick(dt) {
-  const B = crowd.ball.position, v = crowd.bv;
-  B.x += v.x * dt; B.z += v.z * dt; v.multiplyScalar(Math.pow(0.45, dt));
+const PK = { last: new V3(), vel: new V3(), kickPose: 0, juggling: false, by: 0.11, vy: 0 };
+// B / ⚽ IDE: the ball rolls to Petyus's feet (outside, when it is far)
+function schoolBallHere() {
+  const P = G.petike, B = crowd.ball.position; if (seating.on || G.pstate === 'juggle' || P.pos.z < 0.5) return;   // (not from inside the building)
+  if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; }
+  B.set(P.pos.x + Math.sin(P.heading) * 0.8, 0.11, P.pos.z + Math.cos(P.heading) * 0.8); crowd.bv.set(0, 0, 0); PK.by = 0.11; PK.vy = 0;
+}
+export const ballFar = () => { const P = G.petike.pos, B = crowd.ball.position; return P.z > 0.5 && !seating.on && G.pstate !== 'juggle' && Math.hypot(P.x - B.x, P.z - B.z) > 7; };
+function ballNear() { const P = G.petike.pos, B = crowd.ball.position; return !seating.on && PK.by < 0.6 && Math.hypot(P.x - B.x, P.z - B.z) < 1.0 && P.z > FIELD.z0 - 3; }
+// Space: a kick where he faces (it takes the ball off a boy dribbling it too)
+function petyusKick() {
+  const P = G.petike, B = crowd.ball.position, v = crowd.bv; if (!ballNear()) return;
+  const hx = Math.sin(P.heading), hz = Math.cos(P.heading), sp = PK.vel.length() > 1.5 ? 11 : 9;
+  if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; }
+  v.set(hx * sp, 0, hz * sp); PK.vy = 1.2; PK.by = Math.max(PK.by, 0.12); crowd.kickCD = 0.5;
+  soundAt(B.x, B.z, () => sKick(0.7), 1); PK.kickPose = 0.3;
+}
+// E by the ball: juggling – the park's game (activities/juggle.js) on the park's ball data, mirrored onto this ball
+function startSchoolJuggle() {
+  const B = crowd.ball.position; if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; }
+  PB.active = true; PB.juggle = false; PB.r = 0.11; PB.pos.set(B.x, 0.11, B.z); PB.vel.set(0, 0, 0); crowd.bv.set(0, 0, 0);
+  PK.juggling = true; startJuggle(G.petike);
+}
+// ep2.js, while juggling (instead of walking): the game itself, and the ball where it is
+export function schoolJuggleTick(dt) { updateJuggle(dt); crowd.ball.position.copy(PB.pos); }
+function footballTick(dt, kids = true) {
+  const B = crowd.ball.position, v = crowd.bv, P = G.petike.pos;
+  PK.vel.set((P.x - PK.last.x) / Math.max(dt, 1e-3), 0, (P.z - PK.last.z) / Math.max(dt, 1e-3)); PK.last.copy(P);
+  if (PK.juggling) {
+    if (G.pstate === 'juggle') { if (crowd.holder) crowd.holder = null; B.copy(PB.pos); kids = false; }
+    else { PK.juggling = false; G.pstate = 'home'; v.set(PB.vel.x, 0, PB.vel.z); PK.vy = PB.vel.y; PK.by = PB.pos.y; }   // dropped: it falls off his foot
+  }
+  if (!PK.juggling) {
+    // up and down: a kicked / dropped ball bounces a little
+    if (PK.by > 0.111 || PK.vy > 0) { PK.vy -= 9.8 * dt; PK.by += PK.vy * dt; if (PK.by < 0.11) { PK.by = 0.11; if (PK.vy < -1.6) { soundAt(B.x, B.z, () => sBounce(-PK.vy), 0.8); PK.vy *= -0.45; } else PK.vy = 0; } }
+    B.y = PK.by;
+    B.x += v.x * dt; B.z += v.z * dt; v.multiplyScalar(Math.pow(0.45, dt));
+    // walking into it: Petyus pushes it along (dribbling) – off a boy's feet too
+    const d = Math.hypot(B.x - P.x, B.z - P.z);
+    if (!seating.on && d < 0.42 && d > 1e-3 && PK.by < 0.4) {
+      const ux = (B.x - P.x) / d, uz = (B.z - P.z) / d, sp = Math.max(PK.vel.length() * 1.3, 1.2);
+      B.x = P.x + ux * 0.42; B.z = P.z + uz * 0.42; v.set(ux * sp, 0, uz * sp);
+      if (crowd.holder) { crowd.holder.cd = 1.5; crowd.holder = null; crowd.kickCD = 0.6; }
+    }
+    // the kick's swing (Petyus)
+    if (PK.kickPose > 0) {
+      PK.kickPose -= dt; const u = 1 - PK.kickPose / 0.3, sw = u < 0.35 ? u / 0.35 * 0.7 : 0.7 - (u - 0.35) / 0.65 * 1.9, r = G.petike.rig;
+      r.hip[0].rotation.x = sw; r.knee[0].rotation.x = u < 0.35 ? 0.9 : 0.2; r.sh[1].rotation.x = -sw * 0.6; if (r.apply) r.apply();
+    }
+  }
+  if (!kids) { crowd.ball.rotation.x += v.z * dt * 4; crowd.ball.rotation.z -= v.x * dt * 4; if (B.z < FIELD.z0 + 0.5 || B.z > FIELD.z1 - 0.5) { v.z *= -0.6; B.z = THREE.MathUtils.clamp(B.z, FIELD.z0 + 0.5, FIELD.z1 - 0.5); } if (B.x < FIELD.x0 + 1.6 || B.x > FIELD.x1 - 1.6) { v.x *= -0.6; B.x = THREE.MathUtils.clamp(B.x, FIELD.x0 + 1.6, FIELD.x1 - 1.6); } return; }
   crowd.ball.rotation.x += v.z * dt * 4; crowd.ball.rotation.z -= v.x * dt * 4;
   const cz = (FIELD.z0 + FIELD.z1) / 2;
   if (B.z < FIELD.z0 + 0.5 || B.z > FIELD.z1 - 0.5) { v.z *= -0.6; B.z = THREE.MathUtils.clamp(B.z, FIELD.z0 + 0.5, FIELD.z1 - 0.5); }
@@ -794,31 +986,55 @@ function footballTick(dt) {
       crowd.goalT = 3; const scorers = crowd.boys.filter((k) => k.play); const sc = pick(scorers);
       if (sc) say(sc.a, pick(['GÓÓÓL!!', 'Benne van!!', 'GÓL! Ez az!']), 1.8);
       soundAt(B.x, B.z, () => sfx.kidsGoal(), 1.2);
-      setTimeout(() => { B.set((FIELD.x0 + FIELD.x1) / 2, 0.11, cz); v.set(0, 0, 0); }, 1200);
+      crowd.holder = null; setTimeout(() => { B.set((FIELD.x0 + FIELD.x1) / 2, 0.11, cz); v.set(0, 0, 0); crowd.holder = null; }, 1200);
     }
     v.x *= -0.6; B.x = THREE.MathUtils.clamp(B.x, FIELD.x0 + 1.6, FIELD.x1 - 1.6);
   }
-  crowd.goalT -= dt;
+  crowd.goalT -= dt; crowd.kickCD = Math.max(0, (crowd.kickCD || 0) - dt);
+  // like real children: the one who gets to the ball first traps it, dribbles a few steps towards the other goal, then passes to
+  // a team mate or shoots – ONE kick, with a swing of the leg. The kicker rests a moment (another boy goes for the next ball),
+  // and nobody touches the ball again right after a kick (it has to get away first)
+  for (const k of crowd.boys) if (k.cd > 0) k.cd -= dt;
+  const H = crowd.holder;
+  if (H && (!H.play || crowd.goalT > 2)) crowd.holder = null;
+  if (crowd.holder) {
+    const k = crowd.holder, a = k.a, goalX = k.team ? FIELD.x0 + 1 : FIELD.x1 - 1;
+    // dribbling: the ball just in front of his feet, towards the other goal
+    a.path = [new V3(goalX, 0, THREE.MathUtils.clamp(a.pos.z + (cz - a.pos.z) * 0.3, FIELD.z0 + 1.5, FIELD.z1 - 1.5))]; a.speed = 2.3;
+    const hx = Math.sin(a.heading), hz = Math.cos(a.heading);
+    B.set(a.pos.x + hx * 0.38, 0.11, a.pos.z + hz * 0.38); v.set(hx * a.speed, 0, hz * a.speed);
+    if ((k.holdT -= dt) <= 0) {   // the kick: at the goal when near enough (or now and then from afar), otherwise a pass
+      const mates = crowd.boys.filter((m) => m.play && m.team === k.team && m !== k && !(m.cd > 0));
+      const shoot = Math.abs(goalX - a.pos.x) < 14 || !mates.length || Math.random() < 0.15;
+      const to = shoot ? new V3(goalX, 0, cz + R(-1.4, 1.4)) : pick(mates).a.pos;
+      const dx = to.x - B.x, dz = to.z - B.z, d = Math.hypot(dx, dz) || 1, sp = shoot ? R(8, 11) : THREE.MathUtils.clamp(d * 0.9, 4.5, 8.5);
+      v.set(dx / d * sp, 0, dz / d * sp); a.targetHeading = Math.atan2(dx, dz);
+      soundAt(B.x, B.z, () => sfx.kidKick(), 1);
+      const st = crowd.stats; st.kicks++; st[shoot ? 'shots' : 'passes']++; if (st.last >= 0) st.minGap = Math.min(st.minGap, G.clockT - st.last); st.last = G.clockT;
+      k.kickPose = 0.32; k.cd = R(1.6, 2.6); crowd.kickCD = 0.45; crowd.holder = null; a.path = null;
+    }
+  }
   let near = null, nd = 1e9;
-  for (const k of crowd.boys) { if (!k.play) continue; const d = Math.hypot(k.a.pos.x - B.x, k.a.pos.z - B.z); if (d < nd) { nd = d; near = k; } }
+  for (const k of crowd.boys) { if (!k.play || k.cd > 0) continue; const d = Math.hypot(k.a.pos.x - B.x, k.a.pos.z - B.z); if (d < nd) { nd = d; near = k; } }
   for (const k of crowd.boys) {
-    if (!k.play) continue;
-    if (k === near) {   // chase the ball, kick it when there
+    if (!k.play || k === crowd.holder) continue;
+    if (k === near && !crowd.holder) {   // run for the ball; when he gets there (and the last kick has gone off): trap it
       k.chase = true;
-      if (nd < 0.45) {
-        const goalX = k.team ? FIELD.x0 + 1 : FIELD.x1 - 1, mates = crowd.boys.filter((m) => m.play && m.team === k.team && m !== k);
-        const to = Math.random() < 0.45 || !mates.length ? new V3(goalX, 0, cz + R(-1.5, 1.5)) : pick(mates).a.pos;
-        const dx = to.x - B.x, dz = to.z - B.z, d = Math.hypot(dx, dz) || 1, sp = R(5, 9);
-        v.set(dx / d * sp, 0, dz / d * sp);
-        soundAt(B.x, B.z, () => sfx.kidKick(), 1);
-        k.a.kickT = 0;
-      } else { k.a.path = [new V3(B.x, 0, B.z)]; k.a.speed = 3.2; }
+      if (nd < 0.5 && crowd.kickCD <= 0) {
+        crowd.holder = k; k.holdT = R(0.5, 1.3); v.multiplyScalar(0.1);
+        if (v.length() > 0.5 || Math.random() < 0.5) soundAt(B.x, B.z, () => sfx.tap(), 0.7);   // (a soft touch: the trap)
+      } else { k.a.path = [new V3(B.x + v.x * 0.25, 0, B.z + v.z * 0.25)]; k.a.speed = 3.2; }   // (where the ball is going)
     } else {   // keep their place, drifting with the play
       k.chase = false;
       const tx = k.home.x + (B.x - 22) * 0.3, tz = k.home.z + (B.z - cz) * 0.3;
       if (Math.hypot(k.a.pos.x - tx, k.a.pos.z - tz) > 1.2) { k.a.path = [new V3(tx, 0, tz)]; k.a.speed = 2.0; }
       else if (!k.a.path) k.a.targetHeading = Math.atan2(B.x - k.a.pos.x, B.z - k.a.pos.z);
     }
+  }
+  // the kick's swing: the right leg back, then through (over the walk's own pose)
+  for (const k of crowd.boys) if (k.kickPose > 0) {
+    k.kickPose -= dt; const u = 1 - k.kickPose / 0.32, sw = u < 0.35 ? u / 0.35 * 0.7 : 0.7 - (u - 0.35) / 0.65 * 1.9;
+    const r = k.a.rig; r.hip[0].rotation.x = sw; r.knee[0].rotation.x = u < 0.35 ? 0.9 : 0.2; r.sh[1].rotation.x = -sw * 0.6;
   }
 }
 // hopscotch: one girl hops the squares (one foot / two feet), the others watch and cheer; then the next one
@@ -908,9 +1124,22 @@ function updateSounds(dt, min) {
 }
 
 // ---------------------------------------------------------------- Petyus's place: E – sitting down / standing up (ep2.js: seating)
+// the bench Petyus is at: the nearest point of its seat (in front of it, for the ones with a back)
+function nearBench(P) {
+  let best = null, bd = 0.85;
+  for (const b of BENCHES) {
+    const ux = Math.cos(b.h), uz = -Math.sin(b.h), fx = Math.sin(b.h), fz = Math.cos(b.h), dx = P.x - b.x, dz = P.z - b.z;
+    const t = Math.max(-b.half, Math.min(b.half, dx * ux + dz * uz)), f = dx * fx + dz * fz;
+    if (b.back && f < -0.15) continue;
+    const side = !b.back && f < 0 ? -1 : 1, sx = b.x + ux * t + fx * 0.05 * side, sz = b.z + uz * t + fz * 0.05 * side, d = Math.hypot(P.x - sx, P.z - sz);
+    if (d < bd) { bd = d; best = { x: sx, z: sz, h: side > 0 ? b.h : b.h + Math.PI, seatH: b.seatH }; }
+  }
+  return best;
+}
 export function schoolAction() {
   const P = G.petike.pos;
   if (pee.on) return null;
+  if (seating.on && seating.bench) return { bench: 'up', txt: 'E – felállás a padról · mozgás – felállás' };
   for (const t of toilets) if (Math.hypot(P.x - t.x, P.z - (t.z + 0.62)) < 0.55) return { toilet: t, txt: (t.st === 2 ? 'E – ülőke lehajtása' : 'E – ülőke felhajtása') + (isTouch ? '' : canPee(t.wc) ? ' · Szóköz – pisilés' : ' · Szóköz – lehúzás'), kick: canPee(t.wc) ? 'PISILÉS' : 'LEHÚZÁS' };
   for (const L of lamps) if (Math.hypot(P.x - L.sw, P.z - (CORR - 0.45)) < 0.6) return { light: L, txt: (L.on ? 'E – villany le' : 'E – villany fel') + ` (${L.name})` };
   let bd = null, bdist = 1.1;
@@ -939,11 +1168,17 @@ export function schoolAction() {
     if (lesson(school.min) && !ck.early) return { clock: 'drag', txt: 'E – a pótszék odahúzása a falióra alá' };
   }
   if (Math.hypot(P.x - (seat.x + 0.45), P.z - seat.z) < 0.8 || (school.seated && Math.hypot(P.x - seat.x, P.z - seat.z) < 0.6)) return { txt: school.seated ? 'E – felállás' : 'E – leülés (a helyed)', seat: true };
+  // outside: the ball (kick it, juggle it – like in the park), the benches (sit down)
+  if (!carry.what && ballNear()) return { ball: true, txt: 'Szóköz – rúgás · E – dekázás', kick: 'RÚGÁS' };
+  const bn = !carry.what && nearBench(P); if (bn) return { bench: bn, txt: 'E – leülés a padra' };
   return null;
 }
 // E and Space on what schoolAction found (the gate and the seat: ep2.js)
 export function schoolUse(act) {
-  if (act.frog) frogUse(act.frog);
+  if (act.bench === 'up') { seating.on = false; sfx.sitDown(false); }
+  else if (act.bench) { Object.assign(seating, { on: true, x: act.bench.x, z: act.bench.z, h: act.bench.h, seatH: act.bench.seatH, chair: true, base: 0, bench: true }); sfx.sitDown(true); }
+  else if (act.ball) startSchoolJuggle();
+  else if (act.frog) frogUse(act.frog);
   else if (act.glasses) glassesUse(act.glasses);
   else if (act.sponge) spongeUse(act.sponge);
   else if (act.clock === 'push') { if (!ck.early && ck.climbT <= 0) clockPush(); }
@@ -954,13 +1189,14 @@ export function schoolUse(act) {
   else if (act.toilet) { act.toilet.st = act.toilet.st === 2 ? 1 : 2; sfx.toiletSeat(act.toilet.st === 2); }
 }
 export function schoolKick(act) {
+  if (act && act.ball) { petyusKick(); return; }
   if (act && act.clock === 'climb') { chairTo(false); return; }   // the chair back to her desk
   if (!act || !act.toilet) return;
   if (canPee(act.toilet.wc)) startPee(act.toilet.wc); else flush(act.toilet);
 }
 export function toggleSeat(seating) {
   school.seated = !school.seated;
-  Object.assign(seating, { on: school.seated, x: seat.x, z: seat.z, h: -Math.PI / 2, seatH: 0.45, chair: true, base: 0 });
+  Object.assign(seating, { bench: false, on: school.seated, x: seat.x, z: seat.z, h: -Math.PI / 2, seatH: 0.45, chair: true, base: 0 });
   sfx.sitDown(school.seated);
   if (school.seated && !school.seatedSaid) { school.seatedSaid = true; setTimeout(() => say(school.teacher, 'Na végre, Petyus! Örülök, hogy megtisztelsz minket.', 2.8), 600); }
 }
@@ -1112,7 +1348,7 @@ function spongeHit(T) {
 export const carry = { what: null };
 // the music's cue at school (music.js via ep2.js): sneaking while Petyus is up to something
 export const schoolCue = () => (carry.what || sponge.where === 'hand' || tchair.at || gl.search ? 'sneak' : null);
-export const frog = { mesh: null, where: 'yard', home: new V3(-9.0, 0, 3.3), hopT: 1, hop: null, path: null, out: false, peeked: false, caught: false, done: false };
+export const frog = { mesh: null, where: 'yard', home: new V3(-11.2, 0, 3.4), hopT: 1, hop: null, path: null, out: false, peeked: false, caught: false, done: false };
 export const gl = { mesh: null, face: null, where: 'head', at: new V3(), search: false, t: 0, stage: 0, step: 0, returned: false };
 const GDESK = { x: 1.9, z: -9.25 };   // where she leaves her glasses (her desk)
 const FDESK = { x: 14.55, z: -9.6 };  // in front of the 6. a's teacher's desk (its drawer)
@@ -1125,6 +1361,27 @@ function buildFrog() {
 }
 const handPos = (out) => { const P = G.petike; P.rig.handBones?.[0] ? P.rig.handBones[0].getWorldPosition(out) : out.set(P.pos.x, 0.8, P.pos.z); return out; };
 const sees = (a, p, far, cone) => { const dx = p.x - a.pos.x, dz = p.z - a.pos.z, d = Math.hypot(dx, dz); if (d > far) return false; let da = Math.atan2(dx, dz) - a.heading; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < cone; };
+// may the frog be at (x, z), and hop there from where it is? Not through a wall, a tree, the fence (the tall colliders) – it
+// sits under bushes, benches all right
+function frogBlocked(x, z) {
+  if (x < CAMPUS.x0 + 0.3 || x > CAMPUS.x1 - 0.3 || z < CAMPUS.z0 + 0.3 || z > CAMPUS.z1 - 0.3) return true;
+  for (const c of colliders) {
+    if (c.h < 0.9) continue;
+    if (c.box ? x > c.x0 - 0.08 && x < c.x1 + 0.08 && z > c.z0 - 0.08 && z < c.z1 + 0.08 : Math.hypot(x - c.x, z - c.z) < c.r + 0.08) return true;
+  }
+  return false;
+}
+function frogCanHop(x0, z0, x1, z1) { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.1)); for (let k = 1; k <= n; k++) { const t = k / n; if (frogBlocked(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) return false; } return true; }
+// a free hop about 0.5–1.1 m (back towards its bush when it has strayed); none if every way is blocked
+function frogWander(away = null) {
+  const m = frog.mesh.position, toHome = Math.atan2(frog.home.x - m.x, frog.home.z - m.z), far = Math.hypot(frog.home.x - m.x, frog.home.z - m.z) > 1.6;
+  for (let k = 0; k < 10; k++) {
+    const a = away !== null ? away + R(-0.6, 0.6) : far && k < 6 ? toHome + R(-0.8, 0.8) : Math.random() * Math.PI * 2, r = R(0.5, 1.1);
+    const x = m.x + Math.sin(a) * r, z = m.z + Math.cos(a) * r;
+    if (frogCanHop(m.x, m.z, x, z)) { frogHopTo(x, z); return true; }
+  }
+  return false;
+}
 function frogHopTo(x, z) { frog.hop = { x0: frog.mesh.position.x, z0: frog.mesh.position.z, x1: x, z1: z, t: 0 }; frog.mesh.rotation.y = Math.atan2(x - frog.mesh.position.x, z - frog.mesh.position.z); }
 function frogTick(dt) {
   const m = frog.mesh, P = G.petike; if (!m) return;
@@ -1135,13 +1392,17 @@ function frogTick(dt) {
     if (h.t >= 1) { frog.hop = null; m.position.y = frog.hopY || 0; if (Math.random() < 0.3) say({ headWorld: (o) => o.set(m.position.x, 0.45, m.position.z) }, 'BREKK!', 0.9); }
     return;
   }
-  if (frog.path && frog.path.length) { const [x, z] = frog.path.shift(); frog.hopY = 0; frogHopTo(x, z); if (!frog.path.length) frog.path = null; return; }
+  if (frog.path && frog.path.length) {
+    const [x, z] = frog.path[0], dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx, dz); frog.hopY = 0;
+    if (d > 1.0) frogHopTo(m.position.x + dx / d * 0.9, m.position.z + dz / d * 0.9);   // (a long way: hop by hop)
+    else { frog.path.shift(); frogHopTo(x, z); if (!frog.path.length) frog.path = null; }
+    return;
+  }
   if (frog.where === 'yard') {   // now and then a hop near its bush; it hops off if Petyus comes close
     const d = Math.hypot(P.pos.x - m.position.x, P.pos.z - m.position.z);
     if ((frog.hopT -= dt) <= 0 || (d < 1.0 && Math.random() < dt * 0.8)) {
       frog.hopT = R(2, 4);
-      const a = Math.random() * Math.PI * 2, r = Math.random() * 1.4;
-      frogHopTo(frog.home.x + Math.cos(a) * r, frog.home.z + Math.sin(a) * r);
+      if (d < 1.0) frogWander(Math.atan2(m.position.x - P.pos.x, m.position.z - P.pos.z)); else frogWander();
     }
   }
 }
@@ -1149,18 +1410,24 @@ function frogUse(what) {
   const P = G.petike;
   if (what === 'catch') {
     if (Math.random() < 0.5) { frog.where = 'hand'; carry.what = 'frog'; frog.hop = null; say(P, 'Megvagy, brekike!', 1.4); sfx.pickup(); }
-    else { const a = Math.atan2(frog.mesh.position.x - P.pos.x, frog.mesh.position.z - P.pos.z); frogHopTo(frog.mesh.position.x + Math.sin(a) * 1.1, frog.mesh.position.z + Math.cos(a) * 1.1); say(P, pick(['Elugrott!', 'Hé, gyere vissza!']), 1.2); }
+    else { frogWander(Math.atan2(frog.mesh.position.x - P.pos.x, frog.mesh.position.z - P.pos.z)); say(P, pick(['Elugrott!', 'Hé, gyere vissza!']), 1.2); }
   } else if (what === 'drawer') {
     const T2 = ROOMS3[1].teacher;
     if (T2.pos.z < CORR && T2.pos.x > 12 && T2.pos.x < 24 && sees(T2, P.pos, 6, 1.3)) {   // he is in the room and sees it
       frog.caught = true; say(T2, 'Hát te mit keresel az asztalomnál, fiam?', 2.4);
-      frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.8, P.pos.z + 1], [14, -3.4], [17.1, -3.3], [17.1, -1.4], [2.6, -1.2], [2.6, 1.2], [2.6, 4.4], [frog.home.x, frog.home.z]];
+      frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.8, P.pos.z + 1], [14, -3.4], [17.1, -3.3], [17.1, -1.4], [2.6, -1.2], [2.6, 1.2], [2.6, 4.6], [-4, 5.0], [-10.2, 4.9], [frog.home.x, frog.home.z]];
       setTimeout(() => say(P, 'Csak… egy béka volt nálam. Már nincs.', 2), 2000);
       return;
     }
     frog.where = 'drawer'; carry.what = null; frog.mesh.visible = false; soundAt(FDESK.x, FDESK.z, () => sfx.drawerInOut(), 1);   // the drawer out and in
     say(P, 'Hihi… jó lesz neki ott.', 1.4);
-  } else if (what === 'free') { frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z); frog.path = [[P.pos.x + 0.5, P.pos.z + 0.4]]; }
+  } else if (what === 'free') {
+    frog.where = 'yard'; carry.what = null; frog.mesh.position.set(P.pos.x, 0, P.pos.z);
+    const inRoom = P.pos.z < CORR && P.pos.x > 0 && P.pos.x < 24, inCorr = P.pos.z >= CORR && P.pos.z < 0 && P.pos.x > 0 && P.pos.x < 36;
+    const out = [[2.6, -1.2], [2.6, 1.2], [2.6, 4.6], [-4, 5.0], [-10.2, 4.9], [frog.home.x, frog.home.z]];
+    frog.path = inRoom ? [[P.pos.x < 12 ? 5.1 : 17.1, -3.4], [P.pos.x < 12 ? 5.1 : 17.1, -1.6], ...out] : inCorr ? [[P.pos.x, -1.4], ...out] : null;
+    if (!frog.path) frogWander();
+  }
 }
 // the 6. a's teacher opens his drawer: the frog jumps out, he is up on his desk, the frog hops off to the corridor, past the 6. b
 function frogOut(p) {
@@ -1181,7 +1448,7 @@ function frogTeacher(p, dt) {   // on the desk until the frog is gone; then down
     frog.peeked = true; const d = doors.find((q) => q.name === '6. b'), open = d && d.open;
     if (open) { say(school.teacher, 'Egy BÉKA?! Gyerekek, maradjatok a helyeteken!', 2.6); pupils.filter((k) => k.room === ROOMS3[0]).slice(0, 3).forEach((k, i) => setTimeout(() => say(k.a, pick(['Egy béka!', 'Hahaha!', 'Brekk!']), 1.2), 600 + i * 300)); }
     frog.sixB = open;
-    setTimeout(() => { frog.path = [[5.1, -1.4], [2.6, -1.1], [2.6, 1.2], [2.6, 4.4], [frog.home.x, frog.home.z]]; }, 1600);
+    setTimeout(() => { frog.path = [[5.1, -1.4], [2.6, -1.1], [2.6, 1.2], [2.6, 4.6], [-4, 5.0], [-10.2, 4.9], [frog.home.x, frog.home.z]]; }, 1600);
   }
   if (frog.tt > 9 && T2.pos.y > 0.1) { T2.pos.y = 0; T2.cheer = 0; T2.place(p.room.x0 + 2.6, -9.0, Math.PI / 2); say(T2, 'Ki volt ez?! Na megállj, ha megtudom!', 2.4); }
   if (frog.tt > 9 && frog.peeked && !frog.done) { frog.done = true; const v = frog.caught ? 2 : 2 + (frog.sixB ? 1 : 0); setTimeout(() => award('r2-beka', v, { sixB: frog.sixB, caught: frog.caught }), 1500); }
@@ -1532,13 +1799,16 @@ function peTick(dt, lessonNow) {
   if ((pe.whT -= dt) <= 0) { pe.whT = R(6, 12); soundAt(c.pos.x, c.pos.z, () => sfx.peWhistle(), 1); if (Math.random() < 0.5) say(c, pick(['Gyorsabban, gyerekek!', 'Még két kör!', 'Ne gyalogoljatok!', 'Szép volt!']), 1.8); }
 }
 
+// (testing: the football's kicks – how many, the shortest time between two)
+export const footballStats = () => crowd.stats;
 // (testing: everybody walking in the yard)
 export const yardActors = () => [...new Set([...people, ...pupils, ...crowd.boys, ...crowd.girls, ...extras, ...pe.kids].map((p) => p.a)), pe.coach];
 
 // ---------------------------------------------------------------- build / tick
 export function buildSchool() {
   walls.length = 0; desks.length = 0; people.length = 0; clocks.length = 0; doors.length = 0; toilets.length = 0;
-  buildGround(); buildMain(); buildLow(); buildHall(); buildSquare();
+  buildGround(); buildMain(); buildLow(); buildHall(); buildSquare(); buildGarden(); buildBirds();
+  G.ballHereHook = schoolBallHere;   // (B / ⚽ IDE – input.js)
   for (const r of ROOMS3) buildClassroom(r);
   buildCorridor(); buildCeiling(); buildToilets(); buildLights();
   makeDoor(2.6, SCHOOL.z1 + TW / 2, 2.8, { double: true, glass: true, name: 'bejárat' });
@@ -1574,6 +1844,7 @@ function teachersOut(min) {
 }
 export function updateSchool(dt, min, solid) {
   school.min = min;
+  birdsTick(dt);
   teachersOut(min);
   updateWalls(dt, solid); updatePeople(dt); updateSounds(dt, min); updateDoors(dt); updateToilets(dt); indoorLight(dt); clockTick(dt, min); spongeTick(dt, min); crowdTick(dt, !lesson(min), ck.early); extrasTick(dt, crowd.on); peTick(dt, lesson(min)); trafficTick(dt);
   if (Math.floor(min) !== school.lastMin) { school.lastMin = Math.floor(min); clocks.forEach((c, i) => c.draw(min + (i === 0 ? ck.off : 0))); }   // (the 6. b's: maybe put forward)

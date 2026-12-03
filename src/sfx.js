@@ -133,6 +133,21 @@ export const plaff = () => { splash(0.6); };                                    
 
 // ---------------------------------------------------------------- the catalogue (hangterv.html): every sound with its name
 // (the ones defined in audio.js too)
+// ---------------------------------------------------------------- the hike (part 3)
+export const jump = () => { noise(0.08, 900, 0.9, 0.06, 0, 'bandpass', 'pink'); tone('sine', 220, 330, 0.1, 0.03); };   // a push off the ground
+export const wade = () => { noise(R(0.12, 0.2), R(700, 1100), 0.7, 0.09, 0, 'bandpass', 'white'); for (let i = 0; i < 2; i++) tone('sine', R(700, 1200), R(1500, 2300), 0.04, 0.025, R(0.02, 0.12)); };   // a foot in the stream
+export const climbStep = () => { tone('triangle', R(1300, 1500), R(1100, 1300), 0.05, 0.025); noise(0.04, 1800, 2, 0.04); };   // a hand on the cable, a boot on the rung
+export const squirrel = () => { for (let i = 0; i < 7; i++) tone('square', R(1700, 2300), R(1300, 1700), 0.035, 0.018, i * 0.055); noise(0.3, 5200, 1.5, 0.015, 0, 'bandpass', 'white'); };   // a squirrel's chatter (chk-chk-chk)
+export const scamper = () => { for (let i = 0; i < 4; i++) noise(0.03, R(2500, 4000), 1.2, 0.03, i * 0.06, 'bandpass', 'pink'); };   // little claws on bark / leaves
+export const plop = () => { tone('sine', 520, 1400, 0.06, 0.05); noise(0.12, 900, 0.8, 0.05, 0.02, 'bandpass', 'white'); };   // a frog into the water
+export const squelch = () => { noise(R(0.1, 0.16), R(500, 800), 1.6, 0.07, 0, 'bandpass', 'pink'); tone('sine', R(300, 420), R(160, 220), 0.09, 0.03); tone('sine', R(900, 1300), R(500, 700), 0.04, 0.015, 0.05); };   // a soaked boot (cupp)
+export const mud = () => { noise(0.18, 300, 1.2, 0.09, 0, 'lowpass', 'brown'); tone('sine', 140, 90, 0.12, 0.04); noise(0.06, 1200, 2, 0.03, 0.08); };   // a step in the mud (a sucking plop)
+export const knock = () => { for (let i = 0; i < 3; i++) { tone('sine', 190, 120, 0.07, 0.12, i * 0.18); noise(0.05, 900, 1.2, 0.1, i * 0.18, 'bandpass', 'pink'); } };   // knuckles on a wooden door (kopp-kopp-kopp)
+export const creak = () => { tone('sawtooth', R(140, 190), R(90, 120), 0.6, 0.02); noise(0.5, R(300, 500), 5, 0.05, 0, 'bandpass', 'pink'); };   // old planks groaning
+export const crash = () => { thud(2.2); for (let i = 0; i < 6; i++) { noise(R(0.08, 0.2), R(300, 900), 1.2, 0.18, i * R(0.05, 0.12), 'bandpass', 'pink'); tone('sine', R(90, 140), 50, 0.12, 0.08, i * 0.08); } noise(1.2, 220, 0.7, 0.12, 0.1, 'lowpass', 'brown'); };   // walls falling: thuds, cracks, the dust
+export const hammer = () => { tone('square', R(1500, 1900), R(900, 1200), 0.04, 0.03); noise(0.03, 3200, 1.5, 0.08); tone('sine', 220, 140, 0.06, 0.05); };   // a hammer on a nail
+export const babble = (k = 1) => { noise(R(0.5, 0.9), R(500, 900), 0.6, 0.05 * k, 0, 'bandpass', 'pink'); noise(R(0.4, 0.7), R(1800, 2600), 1.2, 0.025 * k, R(0, 0.2), 'bandpass', 'white'); for (let i = 0; i < 3; i++) tone('sine', R(700, 1300), R(1400, 2400), 0.035, 0.022 * k, R(0, 0.6)); };   // the stream gurgling over the stones
+
 export const CATALOG = [
   ['Játék és felület', [['pickup', 'Felvétel', pickup], ['putDown', 'Letétel', putDown], ['denied', 'Nem lehet', denied], ['click', 'Kapcsoló, gomb', click], ['success', 'Sikerült', success],
     ['star', 'Csillag (×3)', () => { star(0); setTimeout(() => star(1), 350); setTimeout(() => star(2), 700); }], ['countdown', 'Visszaszámlálás · rajt', () => { countdown(); setTimeout(() => countdown(), 600); setTimeout(() => countdown(true), 1200); }],
@@ -155,6 +170,7 @@ export const CATALOG = [
     ['squish', 'Vizes szivacs', squish], ['whistleTune', 'Petyus fütyörészik', whistleTune], ['gasp', 'Levegő után kap', gasp], ['shove', 'Félrelökés', shove], ['thud', 'Puffanás', () => thud()]]],
   ['Állatok', [['bark', 'Kutya', sBark], ['meow', 'Macska', sMeow], ['hiss', 'Macska fúj', hiss], ['purr', 'Dorombolás', catPurr], ['bird', 'Madár', () => sBird()], ['flap', 'Szárnycsapás', sFlap], ['flock', 'Felrebbenő madarak', flock],
     ['frog', 'Béka: BREKK', frogCroak], ['guineaPig', 'Karcsi (tengerimalac)', guineaPig], ['bush', 'Bokor zizeg', rustleBush]]],
+  ['Túra', [['jump', 'Elrugaszkodás', jump], ['wade', 'Gázolás a patakban', () => { for (let i = 0; i < 4; i++) setTimeout(wade, i * 330); }], ['climbStep', 'Mászás (kötél, fok)', () => { for (let i = 0; i < 4; i++) setTimeout(climbStep, i * 300); }], ['squirrel', 'Mókus cserreg', squirrel], ['scamper', 'Mókus kaparászik', scamper], ['plop', 'Béka a vízbe', plop], ['knock', 'Kopogás (fa ajtó)', knock], ['creak', 'Recsegő deszkák', creak], ['crash', 'Összedőlő budi', crash], ['hammer', 'Kalapálás', () => { for (let i = 0; i < 5; i++) setTimeout(hammer, i * 300); }], ['squelch', 'Vizes bakancs (cupp)', () => { for (let i = 0; i < 4; i++) setTimeout(squelch, i * 340); }], ['mud', 'Lépés a sárban', () => { for (let i = 0; i < 3; i++) setTimeout(mud, i * 380); }], ['babble', 'Csobogó patak', () => { for (let i = 0; i < 5; i++) setTimeout(babble, i * 500); }]]],
   ['Iskola', [['schoolBell', 'Csengő', schoolBell], ['chalk', 'Kréta a táblán', chalk], ['clockTick', 'A mutató tekerése', () => clockTick()], ['peWhistle', 'Tornatanár sípja', peWhistle], ['pingpong', 'Pingponglabda', () => { for (let i = 0; i < 4; i++) setTimeout(pingpong, i * 420); }],
     ['hoopBall', 'Kosárlabda', hoopBall], ['chatter', 'Gyerekzsivaj', () => { for (let i = 0; i < 10; i++) setTimeout(() => chatter(true), i * 120); }]]],
   ['Utca, környezet', [['bikeBell', 'Biciklicsengő', sBell], ['horn', 'Autóduda', () => sHorn(false)], ['horn2', 'Dudálás kétszer', () => sHorn(true)], ['screech', 'Fékcsikorgás', sScreech], ['sting', 'Drámai ütés (film)', () => sSting()], ['deflate', 'Lufi leereszt', deflate], ['bigPop', 'Nagy durranás', bigPop]]],

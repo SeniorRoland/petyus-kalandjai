@@ -1,6 +1,6 @@
 {
   "name": "petyus-kalandjai",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Petyus kalandjai – izometrikus voxel 3D játék; minden rész egy nap Petyus, Petya és Angi életéből (Three.js + Vite)",
   "private": true,
   "type": "module",
@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "models": "python tools/model-pipeline/rebuild.py --install && python tools/model-pipeline/roller_tpose.py && python tools/model-pipeline/rig_roller.py --install"
+    "models": "python tools/model-pipeline/rebuild.py --install && python tools/model-pipeline/roller_tpose.py && python tools/model-pipeline/rig_roller.py --install",
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
     "@fontsource/bangers": "5.3.0",

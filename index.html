@@ -31,7 +31,7 @@
   #touch, #touch * { touch-action:none; }
 
   /* start screen: the cover image behind a comic strip of 12 monthly episodes */
-  #overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  #overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:10px;
     padding:16px; background:#151515; z-index:50; transition:opacity .6s; overflow-y:auto; }
   #overlay.hide { opacity:0; pointer-events:none; }
   #coverBg { position:fixed; inset:-30px; background:url(kezdokep.webp) center / cover no-repeat; filter:blur(7px) brightness(.5) saturate(1.15); z-index:0; }
@@ -40,8 +40,9 @@
     -webkit-text-stroke:2px #151515; paint-order:stroke fill; text-shadow:5px 5px 0 #151515; line-height:1; text-align:center; }
   #overlay .tag { margin:0; color:#fff; font-family:'Patrick Hand', 'Comic Sans MS', cursive; font-size:clamp(17px,2vw,22px); text-shadow:0 2px 4px rgba(0,0,0,.6); text-align:center; }
   /* the 12 monthly episodes: polaroids scattered on the table (rotation / offset per tile from menu.js: --rot, --dx, --dy) */
-  #episodes { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:22px 26px; padding:14px 18px; align-items:start;
-    width:min(900px, 100%, calc((100vh - 300px) * 1.75)); margin-top:1.5vh; }
+  /* (a tile never gets narrower than ~160 px: fewer columns instead – the start screen scrolls; it fits the height while it can) */
+  #episodes { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(160px, 42vw), 1fr)); gap:22px 26px; padding:14px 18px; align-items:start;
+    width:min(900px, 100%, max(640px, calc((100vh - 300px) * 1.75))); margin-top:1.5vh; }
   .ep { position:relative; display:block; border:0; margin:0; font:inherit; text-align:left; color:#2a2a2a; cursor:default;
     background:#fbf9f2; padding:7px 7px 0; border-radius:2px; box-shadow:0 5px 12px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
     transform:translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg)); transition:transform .22s cubic-bezier(.3,1.5,.6,1), box-shadow .22s, filter .22s; }
@@ -58,8 +59,11 @@
   .ep .sub { display:block; font-size:16px; color:#444; }
   .ep .stars { position:absolute; left:6px; top:6px; background:rgba(255,253,243,.95); border:2px solid #151515; border-radius:8px; padding:1px 7px 0;
     font-family:'Bangers', Impact, sans-serif; font-size:14px; letter-spacing:1px; color:#7a5b00; }
-  .ep .go { position:absolute; right:6px; bottom:6px; padding:3px 12px 1px; border-radius:9px; background:var(--accent); color:#fff; border:2px solid #151515;
-    font-family:'Bangers', Impact, sans-serif; font-size:18px; letter-spacing:1px; box-shadow:0 3px 0 #151515; }
+  /* the play button: a small round one in the photo's top-right corner (▶ start · ↻ continue · … loading) */
+  .ep .go { position:absolute; right:6px; top:6px; width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:50%;
+    background:var(--accent); color:#fff; border:2px solid #151515; font-size:14px; line-height:1; box-shadow:0 2px 0 #151515; padding-left:2px; }
+  .ep .go.cont { padding-left:0; font-size:16px; }
+  .ep .dev { position:absolute; left:6px; bottom:6px; z-index:1; background:#151515; color:#ffd166; padding:1px 6px 0; border-radius:5px; font-family:'Bangers', Impact, sans-serif; font-size:11px; letter-spacing:1px; }
   .ep .lock { position:absolute; top:6px; right:6px; z-index:1; background:#151515; color:#fff; padding:2px 7px 1px; border-radius:6px;
     font-family:'Bangers', Impact, sans-serif; font-size:11px; letter-spacing:1px; transform:rotate(3deg); white-space:nowrap; }
   /* the playable one glows */
@@ -78,8 +82,8 @@
   .ep.ready:hover:not(:disabled), .ep.ready:focus-visible { animation:none; box-shadow:0 0 0 4px #ffd166, 0 14px 30px rgba(0,0,0,.55); }
   .ep.locked:hover .art { filter:grayscale(.25) brightness(.95); }
   .ep.locked:hover .photo::after { opacity:.35; }
-  @media (max-width: 900px), (max-height: 560px) { #episodes { grid-template-columns:repeat(3, minmax(0, 1fr)); width:100%; gap:16px 18px; } #overlay { justify-content:flex-start; } }
-  @media (max-width: 560px) { #episodes { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; padding:8px; } .ep .sub { font-size:14px; } .ep .lock .t { display:none; } .ep .go { font-size:15px; } .ep .num { font-size:12px; } }
+  @media (max-width: 900px), (max-height: 560px) { #episodes { width:min(900px, 100%); gap:16px 18px; } #overlay { justify-content:flex-start; } }
+  @media (max-width: 560px) { #episodes { gap:12px; padding:8px; } .ep .sub { font-size:14px; } .ep .lock .t { display:none; } .ep .go { width:26px; height:26px; font-size:12px; } .ep .num { font-size:12px; } }
   #loadbar { width:260px; max-width:70vw; height:8px; background:rgba(255,255,255,.35); border-radius:6px; overflow:hidden; }
   #loadbar div { height:100%; width:0; background:#ffd166; transition:width .2s; }
   #loadbar.done { visibility:hidden; }
@@ -436,14 +440,13 @@
   <dt>WASD / nyilak</dt><dd>mozgás</dd>
   <dt>Shift</dt><dd>futás</dd>
   <dt>Szóköz</dt><dd>rúgás (nyomva tartva erősebb, magasabb)</dd>
-  <dt>E</dt><dd>használat: ivókút, roller fel-le, …</dd>
-  <dt>Q</dt><dd>dekázás a labda mellett</dd>
+  <dt>E</dt><dd>használat: ivókút, roller fel-le, … · dekázás a labda mellett</dd>
   <dt>← → ↑</dt><dd>dekázáskor, amikor a kör ráér a gombra</dd>
-  <dt>R</dt><dd>labda ide</dd>
+  <dt>B</dt><dd>labda ide</dd>
   <dt>N</dt><dd>csibészség-napló</dd>
   <dt>L</dt><dd>a pálya leírása</dd>
   <dt>O</dt><dd>beállítások (hangerő)</dd>
-  <dt>, .</dt><dd>nézet forgatása (⟲ ⟳)</dd>
+  <dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd>
   <dt>Görgő / + −</dt><dd>zoom (0: alap)</dd>
   <dt>Egérrel húzva</dt><dd>körülnézés</dd>
   <dt>M</dt><dd>hang: minden · zene nélkül · néma</dd>

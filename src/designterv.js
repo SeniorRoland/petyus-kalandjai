@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { CATALOG, getGeometry } from './voxels.js';
 import './voxels-home.js';   // the flat's furniture (it adds itself to CATALOG)
+import './voxels-hike.js';   // part 3's hike (it adds itself too)
 
 const CHARS = [
   { id: 'petya', name: 'Petya (apa)', file: 'petya.glb', scale: 0.93, desc: 'Az apa. T-pose-ban riggelt modell, 27 Mixamo-nevű csonttal; a játék a csontokat mozgatja (séta, ülés, ujjongás).', use: 'Nyitójelenet, a családi padon ül' },
@@ -13,7 +14,7 @@ const CHARS = [
   { id: 'petike-foci', name: 'Petyus (focista ruha)', file: 'petike_foci.glb', scale: 0.833, desc: 'Riggelt T-pose modell; ebben a ruhában irányítja a játékos: fut, cselez és rúg.', use: 'Játékmenet' },
   { id: 'roller', name: 'Elektromos roller', file: 'roller_kicsi.glb', scale: 0.84, rotY: Math.PI / 2, desc: 'Gyerekméretű elektromos roller. A nyitójelenet végén Petyus a padhoz támasztja.', use: 'Nyitójelenet, a pad mellett' },
 ];
-const ORDER = ['Növények', 'Utcabútor', 'Park', 'Pálya', 'Utca', 'Lakás', 'Karakterek'];
+const ORDER = ['Növények', 'Utcabútor', 'Park', 'Pálya', 'Utca', 'Lakás', 'Túra', 'Karakterek'];
 const items = [...CATALOG.map((d) => ({ ...d, kind: 'voxel' })), ...CHARS.map((c) => ({ ...c, cat: 'Karakterek', kind: 'glb', variants: 1 }))];
 const slug = (id) => id.replace(/_/g, '-');
 const fmt = (n, d = 2) => n.toLocaleString('hu-HU', { minimumFractionDigits: d, maximumFractionDigits: d });

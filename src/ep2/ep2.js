@@ -19,7 +19,7 @@ import { $, V3, clamp, damp, dampAngle, lerp, pick } from '../util.js';
 import { INSTANCES, collide, colliders, setGround } from '../world.js';
 import { setPrompt } from '../activities/drinking.js';
 import { Q } from '../quality.js';
-import { FY, SPOTS, roomAt, buildHome, lightPool, ceiling, cutWalls, doors, switches, toggleDoor, toggleSwitch, flushToilet, toggleToiletSeat, toiletSeat, toiletSeatLabel, updateHome, wallView } from './home.js';
+import { FY, SPOTS, homeRoot, roomAt, buildHome, lightPool, ceiling, cutWalls, doors, switches, toggleDoor, toggleSwitch, flushToilet, toggleToiletSeat, toiletSeat, toiletSeatLabel, updateHome, wallView } from './home.js';
 import { noise, sStep, setMasterVol, setOutdoor, setSpace, soundAt, tone } from '../audio.js';
 import { buildOutside, placeOutsideProps, setEvening, updateOutside } from './outside.js';
 import { buildAppliances, devices, fx, seating, updateAppliances } from './appliances.js';
@@ -28,7 +28,10 @@ import { buildKarcsi, cageDoorOpen, cageFront, toggleCageDoor, updateKarcsi, whe
 import { TOPS, dressClothes, dressPajama } from './pajama.js';
 import { buildWardrobe, dress, dressLoad, dressSave, dressTick, hurryParents, leaveBlock, wardrobeCand, wardrobeLabel, wardrobeUse } from './dressing.js';
 import { buildSister, updateSister } from './sister.js';
-import { canPee, pee, peeFlushed, peeLabel, peeTick, startPee } from './pee.js';
+import { canPee, pee, peeFlushed, peeLabel, peeTick, setHomeToilet, startPee } from './pee.js';
+// the flat's WC for pee.js (the default toilet at home)
+setHomeToilet({ get x() { return toiletSeat.x; }, get z() { return toiletSeat.z; }, state: () => toiletSeat.state, get root() { return homeRoot; },
+  scold: (seat) => say(G.angi, seat ? 'PETYUS!! Hányszor mondjam, hogy hajtsd fel az ülőkét?!' : 'Petyus! Már megint mellé ment?! Töröld fel!!', 2.8), wet: () => { toiletSeat.wet = true; } });
 import { startWakeup, wakeTick, wakeupFocus, wk } from './wakeup.js';
 import { setBaseMusic, setMusicCue } from '../music.js';
 // the school (school.js) is loaded only for the school part of the day: startEp2 → SC
@@ -121,7 +124,8 @@ export function showPhaseCard(n, onGo) {
     <button class="btn" style="margin-top:12px;font-size:22px;padding:10px 26px">Tovább ▶</button>`;
   document.body.appendChild(el);
   const btn = el.querySelector('button'); btn.focus();
-  btn.onclick = () => { el.remove(); onGo(); };
+  // (the card stays up – „Betöltés…” – until the place is built: nothing else is seen in between)
+  btn.onclick = () => { btn.disabled = true; btn.textContent = 'Betöltés…'; Promise.resolve(onGo()).then((ok) => { if (ok === false) { btn.disabled = false; btn.textContent = 'Tovább ▶'; } else el.remove(); }); };
 }
 // the three ways on
 function leaveMorning() {
@@ -220,7 +224,7 @@ function startEp2Now(phase) {
   $('hud').innerHTML = '<span class="chip">📅 <span id="e2Date"></span></span> <span class="chip">🕕 <span id="e2Clock"></span></span> <span class="chip" id="e2RoomChip">📍 <span id="e2Room"></span></span> <span class="chip" id="e2Late" style="display:none">⏰ +<span id="e2LateN"></span> perc</span>'
     + (SCHOOL ? '<span class="chip row" id="e2Lesson"></span>' : '');   // at school: the lesson or the break (a line of its own)
   $('help').innerHTML = SCHOOL
-    ? '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>leülés a helyedre (6. b, első pad) · a kapunál: hazaindulás</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>'
+    ? '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>leülés a helyedre (6. b, első pad), a padokra · dekázás a labda mellett · a kapunál: hazaindulás</dd><dt>Szóköz</dt><dd>rúgás a labda mellett</dd><dt>← → ↑</dt><dd>dekázáskor, amikor a kör ráér a gombra</dd><dt>B</dt><dd>labda ide</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>'
     : '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>E</dt><dd>használat: ajtó nyitása / csukása, villany, kopogás' + (EVE ? ', lefekvés (Petyus ágyánál)' : ', indulás (a bejárati ajtónál)') + '</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>T</dt><dd>falak: átlátszó / lesüllyedő</dd><dt>V</dt><dd>belső nézet (FPS); kattintás után egérrel nézel, Esc: egér vissza</dd><dt>E · F</dt><dd>tárgy felvétele · a kiválasztott lerakása / bögre töltése</dd><dt>1–9 · Tab</dt><dd>tárgy kiválasztása</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   for (const id of ['kickBtn', 'runBtn']) { const el = $(id); if (el) el.style.display = id === 'kickBtn' ? 'none' : ''; }
   $('skipBtn').style.display = 'none'; $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
@@ -338,8 +342,6 @@ window.addEventListener('keydown', (e) => {
   if (/^Digit[1-9]$/.test(e.code)) selectItem(+e.code.slice(5) - 1);
   if (e.code === 'Tab') { e.preventDefault(); cycleItem(); }
   if (fp.on) return;
-  if (e.code === 'KeyQ') turnView(1);
-  if (e.code === 'KeyR') turnView(-1);
   if (e.code === 'KeyT') toggleWalls();
 });
 
@@ -657,11 +659,13 @@ export function stepEp2(dt) {
   if ((ep2.fitT = (ep2.fitT || 0) - dt) <= 0) { ep2.fitT = 0.5; fitHud(); }   // (buttons come and go: the HUD keeps clear of them)
   door.knockT -= dt;
   if (G.mode === 'play' && ep2.phase === 'school') {   // the school (school.js): walking about, the gate home
-    movePetyus(dt); SC.updateSchool(dt, ep2.min, fp.on || G.zoom > 1.55);   // (walls solid, the roof on: first person or zoomed out)
+    if (G.pstate === 'juggle') SC.schoolJuggleTick(dt); else movePetyus(dt);   // (juggling the school's ball: the park's game – school.js)
+    SC.updateSchool(dt, ep2.min, fp.on || G.zoom > 1.55);   // (walls solid, the roof on: first person or zoomed out)
     const P = G.petike.pos, room = SC.schoolRoom(P.x, P.z);
     setOutdoor(room === 'Iskola – udvar' || room === 'Az utca' ? 1 : fp.on ? 0.15 : 0.4);
     if (room !== ep2.room) { ep2.room = room; $('e2Room').textContent = room; }
-    const act = SC.schoolAction();   // doors, the toilets, Petyus's own place (sit down / stand up), the gate (home)
+    const act = G.pstate === 'juggle' ? null : SC.schoolAction();
+    if (isTouch) { const bb = $('ballBtn'); if (bb) bb.style.display = G.mode === 'play' && SC.ballFar() ? 'block' : 'none'; }   // ⚽ IDE: the ball far away   // doors, the toilets, Petyus's own place (sit down / stand up), the gate (home)
     const kb = $('kickBtn'); if (kb && isTouch) { const l = pee.on ? 'KÉSZ' : act && act.kick ? act.kick : ''; kb.style.display = l ? 'block' : 'none'; if (l && kb.textContent !== l) kb.textContent = l; }
     if (pee.on) setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész');
     else if (act) {

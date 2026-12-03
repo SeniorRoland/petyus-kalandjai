@@ -69,3 +69,7 @@
 ## Később, külön lépésként
 
 - Valódi app-boltos alkalmazás (Google Play, App Store) egy csomagoló réteggel (pl. Capacitor). Ez a fenti lépésekre épül.
+
+## Egységes gombok (felvéve: 2026. 12. 01.)  ✅ kész
+
+- [x] **Ugyanaz a funkció minden pályán azonos gombbal.** ✅ A felhasználó döntései: a dekázás mindenhol **E** (érintőn HASZNÁL), a nézetforgatás mindenhol **Q / R** és **, .**, a „labda ide” **B** (a parkban és az iskolában is; érintőn ⚽ IDE – az iskolában is megjelenik, ha messze a labda). A súgók, a pályaleírások, a telefonos leírás frissítve.

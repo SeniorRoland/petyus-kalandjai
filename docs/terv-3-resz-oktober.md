@@ -1,0 +1,320 @@
+# 3. rész (Október – Túra a szurdokban): terv
+
+Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
+büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
+
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
+a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
+
+## Röviden
+
+- **Helyszín:** egyetlen szabadtéri pálya (120 × 90 m, `src/ep3/layout.js`): a parkoló (DNy, a családi fekete kombi) → erdei ösvény → háromszor át a
+  patakon → tisztás (rönkasztalok, rönkpadok, tűzrakó, faházikós büfé, virágok) → a sziklafal alja → via ferrata → sziklás
+  fennsík (9 m) → kilátó (ÉK).
+- **Napszak:** egy októberi délután (napos, meleg színek).
+- **Csibészségek:** 10 (terv lent; egyik sincs még kész) – a tisztáson 4, a patak és az ösvény mentén 3, a sziklafalnál, a fennsíkon és a kilátóban 3.
+- **Szereplők:** Petyus (irányítható), Petya (a nyomában jön) – mindketten túraruhában –, a büfés néni, túrázók (párok, család, idősek, fiatalok), piknikező család; állatok: madarak, békák, mókusok; Angi csak telefonon (később).
+- **Nézet:** a megszokott izometrikus, Q / R-rel forgatható; a kamera követi Petyus magasságát.
+
+## Pontozás és csibészség-napló
+
+Mint az 1. és a 2. részben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
+számít), összesen ⭐ 30. Saját lista (`MISCHIEFS3` a `mischief.js`-ben) és mentés (`petyus.r3.csibeszsegek`); a napló (📒 / N)
+a 3. részben is megnyílik, az elvégzettek csillagokkal, a hátralévők „???” + tipp. ⭐ x/30 a HUD-on és az októberi csempén.
+A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül indítható).
+
+| # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
+|---|---|---|---|---|---|---|---|
+| 1 | Béka a budiban | patakpart → fa WC | a béka megijeszti a WC-ben ülőt | rázártad az ajtót: összedől a budi | apa nem látta, ki zárta be | „A patakparton brekeg valaki… a budiban is jól mutatna.” | ✅ |
+| 2 | Mókus a hátizsákban | büfé → tisztás | egy mókus bemászik apa hátizsákjába | apa legalább 3-szor körbepörög | 5 pörgés: a mókus elviszi apa szendvicsét a fára | „A mókusok imádják a pogácsát. Vajon apa hátizsákját is?” | ✅ |
+| 3 | Apa a sárban | ösvény, sáros foltok | apa sárba lép | beragad a bakancsa, fél lábon ugrál | beleül a sárba | „Apa mindig pont ott lép, ahol te.” | ✅ |
+| 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ⬜ |
+| 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ⬜ |
+| 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ⬜ |
+| 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ⬜ |
+| 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ⬜ |
+| 9 | Fordított túratábla | túratábla (parkoló) | egy csoport rossz felé indul | egy csoport a patakba gyalogol | három csoport tanakodik a táblánál | „A túratábla nyilai elfordíthatók…” | ⬜ |
+| 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ⬜ |
+
+---
+
+## 1. Béka a budiban  ✅ kész
+
+- **Megvalósítás:** `frogwc.js` – a béka a kézben (`me.carry`, a bal kezében vergődik), elengedés a budiban (`OUT.onFrogDrop`,
+  `OUT.frogIn`) vagy bárhol (F – visszaugrál a partjára: `freeFrog`); a brekegés a túrázó leülése után 10 mp-cel (`OUT.occupantT`);
+  rázárás nélkül `wcEvent('panic')` (kirohan) és `award('r3-budi', 1)`; rázárva jelenet: `cineStart`, rázkódás (`shakeOuthouse`),
+  recsegés, sikítás, a négy fal és a tető ledől (`OUT.walls` – csuklópánt a talpukon, `setWalls`, `setRoof`), porfelhő, a falak
+  ütközői kikapcsolnak, `wcEvent('flee')`, `award('r3-budi', 2, { seen })` (★★★: apa nem látta – `setOutLock` méri: 14 m-en belül
+  és felé néz); a büfés néni az oldalajtón (`HIKE.kioskDoor`) kalapáccsal kijön, falanként visszaszögeli (`vendorTick`), és visszamegy.
+  A túrázók WC-használata: `hikers3.js` (`wcSchedule`, `wcStep`: go → enter → sit → leave; rázárva `trapped`: dörömböl, 14 mp
+  után kitöri), a fa WC: `outhouse3.js` (külső forgóretesz `setOutLock`, `OUT.occupant`, a falak külön darabok). Békafogás:
+  `fauna3.js` (`frogNear`, `takeFrog`; lassan közelítve nem ugrik el, futásra igen).
+- **Menet:** a patak partján E – béka elkapása (Petyus a kezében viszi: 🐸); a fa WC-ben F / E – a béka elengedése (a pad alá
+  bújik). A túrázók időnként maguktól is használják a WC-t: bemennek, becsukják az ajtót, leülnek, egy idő múlva kijönnek.
+  Ha valaki bent van és a béka is, Petyus kívülről **rá tudja zárni az ajtót** (az ajtónál Szóköz – retesz, kívül egy fa
+  forgóretesz). ~10 mp múlva a béka brekegni kezd → bentről sikítás, kiabálás („BÉKAAA!!”, „Segítség!”). Ha az ajtó be van
+  zárva, jelenet indul: a budi rázkódni kezd, recseg, majd nagy porfelhő közepette kidőlnek a falai – csak a pad marad, rajta a
+  WC-n ülő túrázó (letolt nadrággal, rémült arccal). Felugrik és elrohan. Ezután a büfés néni kijön a büféből (ehhez a büfének
+  ajtó kell, hátul vagy oldalt), kalapáccsal odasétál, és – kopácsolva, porfelhőben – újra összeszögeli a budit.
+- **Poén:** a pucér meglepetés a kidőlt falak között; a büfés néni rutinja („Már megint…”), mintha ez naponta megtörténne.
+- **Mire épül:** `outhouse3.js` (ajtó, retesz, pad; a falak külön darabok legyenek, hogy ki tudjanak dőlni), `fauna3.js`
+  (békák – elkapható példány), `hikers3.js` (egy túrázó elindul a WC-hez, bemegy, ül), a büfés néni mozgatása (`Actor.walkTo`),
+  porfelhő (`spawnFx`, `poof`), hang: brekegés, sikítás, recsegés, dőlés, kalapálás (`sfx`).
+- **Csillagok:** ★ a béka megijeszti a WC-ben ülőt · ★★ rá is zártad az ajtót: a budi összedől · ★★★ közben apa nem látta,
+  hogy te zártad be (apa messze volt, vagy háttal állt).
+
+## 2. Mókus a hátizsákban  ✅ kész
+
+- **Megvalósítás:** `dadscenes.js` – a büfében E: pogácsa a kézbe (`me.carry = { kind: 'pogacsa' }`, `move3.js` `kiosk`; F – megeszi);
+  apa mögött (közelről nem fordul Petyus után) F – morzsa a zsákba (`DS.bait`); a legközelebbi földön lévő mókus (`squirrelNear`,
+  `takeSquirrel`) odaszalad, felmászik, eltűnik a zsákban (a zsák vonaglik); apa pörög (2 kör + Petyus minden kiáltása, Szóköz
+  4,5 m-en belül, legfeljebb 6); <3: kiugrik (★), 3–4: kirázza (★★), 5+: elszédül, leül, leveszi a zsákot (`packOff` / `packOn`
+  az `outfit.js`-ben), a mókus a szendviccsel fel a fára (`freeSquirrel`; ★★★). `award('r3-mokus', 1–3)`.
+- **Menet:** a büfében pogácsát lehet kérni (E a pultnál – Petyus kezében: 🥐). Ha apa ül vagy áll (pl. a tisztáson, a via
+  ferrata alján), mögé lopakodva F – pogácsamorzsa apa hátizsákjába. Egy közeli mókus megérzi, odaszalad, felmászik apára, és
+  bebújik a hátizsákba.
+- **Poén:** apa érzi, hogy valami mozog a hátán: pörögni kezd a saját tengelye körül, hogy meglássa („Mi mozog a hátamon?!”),
+  végül leveszi a zsákot – a mókus pedig apa szendvicsével felszalad a fára, és onnan rágcsál.
+- **Mire épül:** `fauna3.js` (mókusok: cél felé futás, fára mászás), apa követő AI (`followDad` – ilyenkor egy jelenet-állapot),
+  a hátizsák (`outfit.js` – a mókus a hátizsák helyére kerül), egy egyszerű „egy tárgy a kézben” rendszer (`carry`).
+- **Csillagok:** ★ a mókus bemászik a hátizsákba · ★★ apa legalább 3-szor körbepörög · ★★★ a mókus elviszi a szendvicset a fára.
+
+## 3. Apa a sárban  ✅ kész
+
+- **Megvalósítás:** `dadscenes.js` – `dadStepped` (a `followDad` minden lépése után): ha apa sétálás közben sáros cellára lép,
+  jelenet: lassan → megáll, rázza a bakancsát (★); sietve (`speed ≥ 3`: Petyus messze előreszaladt) → beragad, fél lábon ugrál,
+  rángatja, időnként kiabál Petyus után (★★, 13 mp után kiszabadul); közben Petyus 6 m-en belül Szóköz – „Apa, nézd, egy mókus!” → megfordul, megbillen,
+  beleül a sárba (`sitTarget` alacsony üléssel, sárfröccs; ★★★). A sár a nadrágon marad (`setMuddy` az `outfit.js`-ben).
+  `award('r3-sar', 1–3)`.
+- **Menet:** apa Petyus nyomait követi (`followDad`, morzsa-ösvény). Ha Petyus a sáros folt **szélén** ugrik át (Szóköz),
+  apa a nyomokat követve egyenesen belegázol.
+- **Poén:** cupp-cupp… beragad a bakancsa: fél lábon ugrál, kirántja – a bakancs bent marad. A legjobb, ha egyensúlyát veszti,
+  és fenékkel beleül. („Petyus!! Ezt szándékosan csináltad!” – „Én átugrottam, apa…”)
+- **Mire épül:** `MUD` / `MAT.MUD` (`terrain.js`), `followDad` (a morzsák a sáron át vezetnek), apa pózai (fél lábon ugrálás, ülés a földön).
+- **Csillagok:** ★ apa sárba lép · ★★ beragad a bakancsa (fél lábon ugrál) · ★★★ beleül a sárba.
+
+## 4. Patakgát  ⬜
+
+- **Menet:** a patak partján és a mederben nagyobb kövek vannak: E – felvétel, F – lerakás a mederbe. Ha egy átkelőnél
+  (lépőkövek) legalább 5 kő keresztben áll, a víz megemelkedik, és ellepi a lépőköveket (`waterAt` emelése azon a szakaszon,
+  a víz hálója is megnő).
+- **Poén:** a túrázók csak gázolva tudnak átmenni („Ez tegnap még nem volt itt!”), apa is – végül ketten cuppognak vizes
+  bakanccsal: „Na most már mindketten vizesek vagyunk. Gratulálok.”
+- **Mire épül:** `terrain.js` (víz a mederben – helyi emelés), `terrainMesh.js` (víz háló frissítése), `hikers3.js` (átkelés:
+  ha nincsenek kövek, gázolnak), `setWet` a túrázókra is (sötétebb lábbeli), `followDad`.
+- **Csillagok:** ★ a gát felépül, a víz ellepi a köveket · ★★ egy túrázó vizes lesz · ★★★ apa is vizes lesz.
+
+## 5. Avarszörny  ⬜
+
+- **Menet:** az ösvény menti avarkupacokba (`leaf_pile`) E – bebújás (Petyusból csak a szeme látszik ki a levelek közül).
+  Ha valaki elhalad mellette (1,5 m-en belül): Szóköz – kiugrás, levelek repülnek szét.
+- **Poén:** a túrázók sikítanak, a bácsi elejti a botját, a kislány nevet. És apa, aki a nyomában jön: „MEGADOM MAGAM!” –
+  vissza a 2. rész lepedős kísértetére (`ghost.js`).
+- **Mire épül:** `voxels-hike.js` (avarkupac), `hikers3.js` (ijedt reakció: megtorpanás, hátraugrás), részecskék (levelek),
+  apa reakciója (`dad`).
+- **Csillagok:** ★ egy túrázót megijesztesz · ★★ 3 különböző embert · ★★★ apát is.
+
+## 6. Pogácsatolvaj  ⬜
+
+- **Menet:** a büfés néni időnként hátat fordít (a teafőzőnél tölt, a hűtőbe hajol, a pogácsás tepsit hozza). Ilyenkor a pultnál
+  Szóköz – egy pogácsa elcsenése. Ha meglátja: „Na de kisfiam!” – és apát szólítja meg (apa fizet, morog).
+- **Poén:** a végén apa vesz egy zacskó pogácsát, és odaadja Petyusnak: „Tessék, ne mondd, hogy sosem kapsz semmit.”
+- **Mire épül:** a büfés néni állapotgépe (háttal / szemben, figyelmeztető jel: fejfordítás előtt), a pult áruja (`buildCounterGoods`).
+- **Csillagok:** ★ 1 pogácsa lebukás nélkül · ★★ 3 · ★★★ 5.
+
+## 7. Visszhang  ⬜
+
+- **Menet:** a kilátó tetején Szóköz – kiáltás („HAHÓÓÓ!”); a szurdok visszhangja kétszer-háromszor visszafelel – egyre
+  furcsábban: „…apa horkol… horkol… orrrrkol…”. A kiáltástól a környéken felrebbennek a madarak, a lenti túrázók felnéznek.
+- **Poén:** a harmadik kiáltásra lentről mindenki visszakiabál („CSEND LEGYEN!”), a büfés néni a pult mögül („Ki kiabál?!”), apa
+  pedig a via ferrata aljáról: „Petyus, ne szégyeníts meg!”
+- **Mire épül:** kilátó (`HIKE.stairs`), `fauna3.js` (madarak felrebbenése távolról is), `hikers3.js` (felnézés, bekiabálás),
+  hang: visszhang (késleltetett, halkuló ismétlés – a hangmotorban `delay` / zengetés).
+- **Csillagok:** ★ kiáltasz, felel a visszhang · ★★ legalább 5 madár rebben fel egy kiáltásra · ★★★ lentről mindenki visszakiabál.
+
+## 8. Amíg apa telefonál  ⬜
+
+- **Menet:** valamikor a tisztáson **Angi felhívja apát** (csengőhang, apa leül, „Szia, drágám!”). A beszélgetés kb. 60 mp,
+  apa közben nem figyel (háttal ül, gesztikulál). Ennyi idő alatt Petyus elszökik: fel a via ferratán, a kilátóba, onnan
+  integet, majd vissza – mielőtt apa leteszi.
+- **Poén:** a telefonbeszélgetés apa oldalról hallatszik: „Igen, minden rendben… Nem, nem lett vizes… Petyus? Itt van mellettem,
+  végig itt volt.” – miközben Petyus éppen a sziklafalon lóg. Angi csak a telefonból szól (a hangja kicsiben).
+- **Mire épül:** Angi telefonhívása (a rész terve szerint: csak hang), apa „telefonál” állapota (`followDad` szünetel), egy
+  időzítő a HUD-on, a via ferrata és a kilátó (`move3.js`).
+- **Csillagok:** ★ felérsz a via ferratán, mielőtt apa leteszi · ★★ integetsz a kilátóból · ★★★ vissza is érsz apa mellé, mielőtt leteszi.
+
+## 9. Fordított túratábla  ⬜
+
+- **Menet:** a parkolónál álló túratáblán E – a nyilak elforgatása. A tábla mellett elhaladó túrázócsoportok a nyíl szerint
+  indulnak – rossz felé: körbe a parkolóban, a sárba, vagy egyenesen a patakba (lépőkövek nélkül).
+- **Poén:** a csoportok a tábla előtt tanakodnak, térképet forgatnak, vitatkoznak („Biztos, hogy erre?” – „A tábla szerint!”),
+  a bácsi a botjával a nyílra bök. Apa közben: „Petyus, nem nyúlunk a táblához!”
+- **Mire épül:** `hikers3.js` (a csoportoknak egy mellékútvonal a sávjuk mellett), `voxels-hike.js` (túratábla elforgatható nyíllal),
+  a sár és a patak (`MUD`, gázolás).
+- **Csillagok:** ★ egy csoport rossz felé indul · ★★ egy csoport a patakba gyalogol · ★★★ egyszerre három csoport tanakodik a táblánál.
+
+## 10. Apa a via ferratán  ⬜
+
+- **Menet:** apa a via ferrata alján vár. Ha Petyus fent van, Szóköz – lekiabál: „Apa, gyere fel! Csak nem félsz?” Apa
+  sértődötten elindul a létrán. Félúton megdermed, átöleli a sziklát („Nem nézek le! Nem nézek le!”). Ilyenkor Petyus fentről
+  bátoríthatja: a megjelenő gombokat ütemre kell nyomni (mint a dekázásnál), és apa minden jó ütemre feljebb lép.
+- **Poén:** apa félelme és büszkesége; ha felér, a túrázók lentről megtapsolják, a büfés néni füttyent – apa pedig úgy tesz,
+  mintha semmi sem történt volna („Pff. Gyerekjáték.”), miközben remeg a lába.
+- **Mire épül:** `move3.js` (a via ferrata útja apára is), a dekázás ritmusjátéka (`juggle.js` – a gomb-megjelenítés és ablak),
+  `hikers3.js` (taps), apa pózai a falon.
+- **Csillagok:** ★ apa elindul felfelé · ★★ félúton megdermed, és te felbátorítod a tetejéig · ★★★ 30 mp-en belül felér, és megtapsolják.
+
+---
+
+## Közös hozzávalók a csibészségekhez  ⬜
+
+- **Egy tárgy a kézben** (`carry`): béka, pogácsa, kő – E felvétel, F lerakás / elengedés / odaadás (a 2. rész gombjai).
+- **A túrázók WC-használata**: időnként egy túrázó leválik a csoportjáról, bemegy a budiba, becsukja az ajtót, leül, majd kijön
+  és visszamegy (a csoport megvárja).
+- **A büfé ajtaja**: a büfés néni ki tud jönni a büféből (a hátsó vagy oldalsó falon nyíló ajtó; jelenetekhez: kalapálás,
+  bekiabálás), és vissza tud menni.
+- **Kívülről zárható WC-ajtó**: forgóretesz kívül is (1. csibészség).
+- **Apa jelenet-állapotai**: telefonálás, sárban ragadás, mászás – a követés ilyenkor szünetel.
+- **Napló, csillagok**: `MISCHIEFS3`, `award(id, érték, extra)`, a HUD ⭐ x/30, a napló megnyitása a 3. részben is.
+
+## A domborzat  ✅ kész
+
+- **Megvalósítás:** `src/ep3/terrain.js` (tiszta számítás, Node-tesztekkel: `tests/ep3/`) – 0,5 m-es oszlopok, 0,25 m-es
+  lépcsőkben: hullámzó erdőtalaj, a patak völgye (a mederben −1,2 m, 20 cm víz), sík tisztás, földút az ösvényen, a fennsík
+  függőleges sziklaperemmel; `canStep` (legfeljebb 0,5 m-es lépés), `jumpTarget` (1 m előre, 0,6 m fel), `moveStep` (falnál
+  csúszik). A hálók: `terrainMesh.js` (összevont tetők, sávos sziklafalak, 32 m-es darabok; áttetsző, hullámzó víz).
+
+## A pálya berendezése  ✅ kész
+
+- **Megvalósítás:** `src/ep3/world3.js` `buildHike()` és a „Túra” kellékei a `src/voxels-hike.js`-ben (őszi lombos fák, bokrok,
+  sziklák, lépőkövek, kidőlt rönkök, avar, gombák, rönkpad, rönkasztal, tűzrakó, büfé, túratábla, létra, kapaszkodó vas,
+  kötéltartó, kilátó). Az erdő a minőségszint szerint ritkul; a kamera felőli sávban (az ösvénytől délkeletre) nincs fa, hogy
+  ne takarja Petyust.
+
+## Mozgás és apa  ✅ kész
+
+- **Megvalósítás:** `src/ep3/move3.js` – járás, futás, gázolás (lassabban, csobbanva), a lépőkövek tetején szárazon; Szóköz:
+  ugrás (a közeli kőre igazít); E: mászás a via ferratán (W / S), fel a kilátóba, leülés a rönkpadra, a büfé; apa Petyus
+  nyomait követi, a via ferrata alján megáll és vár.
+- **Hangok:** `sfx.js` „Túra” (`jump`, `wade`, `climbStep`, `babble` – a patak csobogása a legközelebbi pontjáról, 14 m-en belül),
+  zene: `hike` („Őszi ösvény”).
+
+## Túraruha  ✅ kész
+
+- **Megvalósítás:** `src/ep3/outfit.js` `dressHike(rig, who)` – a modell átszínezve (bakancs, hosszú nadrág, kabát a vállrésszel és
+  az alján más színnel, hosszú ujj; finom szövetminta), a fej csontján kötött sapka bojttal, a gerinc csontján hátizsák (fedél,
+  zsebek, pántok a vállon át, tetején polifoam). Petya: zöld kabát, piros sapka, kék zsák; Petyus: narancs kabát, kék sapka, piros zsák.
+
+## Az erdő állatai  ✅ kész
+
+- **Megvalósítás:** `src/ep3/fauna3.js` – madarak (vörösbegy, széncinege, szajkó, veréb; a tisztáson és a kilátónál a legtöbb, pár
+  az ösvény mentén; csipegetnek, ugrálnak, felrebbennek; átrepülő csapat; madárdal a közelből), békák a patak partján (brekegés,
+  ha valaki közel jön: a vízbe – `sfx.plop` –, úsznak, visszamásznak), mókusok a tisztáson és a kilátónál (szaladgálnak, felülnek;
+  ha valaki közel jön: fel a legközelebbi fára – `sfx.scamper`, `sfx.squirrel` –, onnan cserregnek). Riasztja őket Petyus, apa és a túrázók.
+
+## Túrázók  ✅ kész
+
+- **Megvalósítás:** `src/ep3/hikers3.js` – öt csoport (fiatal pár, család két gyerekkel, idős pár bottal, két barát, idős bácsi)
+  jár oda-vissza a túratábla és a via ferrata alja között; a tisztáson leülnek a szabad rönkpadokra (`taken`), a sziklafal alján
+  felnéznek; a patakon libasorban kelnek át; Petyus elől kitérnek; elhaladáskor köszönnek, apa visszaköszön. Piknikező család az
+  első asztalnál. Hátizsák a `makePerson` figurákon, túrabot a kezükben.
+
+## A parkoló és a nyitány  ✅ kész
+
+- **Megvalósítás:** a parkoló (`layout.js` `PARKING`, `CAR`; `terrain.js` sík murva – `MAT.GRAVEL`; `world3.js` `buildParking`:
+  felfestés, faszegély, két másik autó); a családi fekete kombi (`car3.js` `buildCar`: áttetsző üvegek, ülések, kormány,
+  műszerfal, a bal oldali két ajtó nyitható – `updateCar`); sáros foltok az ösvényen (`MUD`, `MAT.MUD`: lassít, `sfx.mud`).
+  A nyitány (`intro3.js`, saját idővonal, Enter / Kihagyás → `finish`): kiszállás, ajtócsapás, zárás; séta – apa instruál, a
+  sárnál rászól; az első átkelőnél figyelmeztet, Petyus a második kőről a vízbe esik (megbillen, kapálózik a levegőben, csobbanás, „wah-wah”);
+  „NEM LETTÉL VIZES?!” – „Nem, dehogy!”; a tisztásig apa idegeskedik (vágás után a második átkelőn Petyus átgázol); leülnek
+  egy rönkasztalhoz. A nyitány alatt a túrázók a tisztás és a sziklafal közt maradnak.
+- **Vizes bakancs:** `outfit.js` `setWet` (sötétebb bakancs), `me.wet` (`move3.js`: vízben 1, ~150 mp alatt szárad;
+  cuppogás – `sfx.squelch` –, csöpögés; apa morog). A játék a padról indul (apa is ül: `dadSt.bench`, felálláskor kilép az asztal mellől).
+
+## A büfé és a belső nézet  ✅ kész
+
+- **Megvalósítás:** a büfé nagyobb (`voxels-hike.js` `kiosk`: 4 × 3 m-es gerendaház, széles pultablak, elöl nagy pult, csíkos
+  ponyva, téglakémény) – hátrébb, a tisztás északnyugati szélén (`KIOSK`, a talaja sík, fák nem nőnek rá); a pulton az áruk
+  (`world3.js` `buildCounterGoods`: cukorkás üvegek, nyalókák, csokik, pogácsa, kifli, üdítős üvegek, dobozok; rekesz a földön;
+  krétás árlap állványon); a kémény füstje (`ep3.js` `smokeTick`: újrahasznosított füstpamacsok – szállnak, sodródnak, nőnek, halványulnak).
+- **Belső nézet:** `fps3.js` (mint a 2. részben: **V** / 👁, egérrel / húzással körülnézés, ← → fordul; a szem a domborzatot,
+  az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik).
+
+## A fa WC  ✅ kész
+
+- **Megvalósítás:** `outhouse3.js` – deszkabudi a tisztás nyugati szélén (`OUTHOUSE`, a talaja sík, fák nem nőnek rá),
+  féltető, szív alakú kivágás az ajtón; az ajtó nyílik-csukódik (E; csukva az ütközője zár), bent pad lyukkal és fedéllel:
+  E – leülés (fedél fel, felálláskor le), Szóköz – pisilés a 2. rész `pee.js`-ével (a WC-objektum adja a méreteket: `dims` –
+  lyuk, a pad mint „ülőke”, magasságok; a `pee.js` már nem függ a lakástól: az otthoni WC-t az `ep2.js` állítja be –
+  `setHomeToilet`); bent a tető eltűnik, a kamera felőli falak és az ajtó áttetszők; a HUD-on „A fa WC”.
+- **A nyitány csúszása:** lassítás helyett a második kő szélén megbillen (szélmalomként forgó karok), aztán oldalra lerepül –
+  a levegőben kapálózik, rugdalózik, hátradől –, és csobban.
+
+## Fejlesztési lépések
+
+1. ✅ A pálya adatai és a domborzat (tesztekkel)
+2. ✅ A domborzat és a víz hálói
+3. ✅ Új voxel-kellékek (Túra)
+4. ✅ A pálya felépítése
+5. ✅ Mozgás a domborzaton, apa követése
+6. ✅ Bekötés: októberi csempe (csillag nélkül), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
+7. ✅ Túraruha, az erdő állatai, túrázók
+8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
+9. ⬜ A történet: Angi telefonhívásai (az első: 8. csibészség), csibészségek
+10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
+11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
+12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
+13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (3/10)
+14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
+15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
+16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban; ⬜ 4–10
+
+## Döntések
+
+- A 3. részben is 10 csibészség lesz. Az egyik a felhasználó ötlete: „Béka a budiban” (a túrázók is használják a WC-t,
+  béka a WC-ben, ráreteszelt ajtó, brekegés, sikítás, összedőlő budi, elfutó túrázó, a büfés néni kalapáccsal megjavítja –
+  ehhez a büfének ajtó kell). A többit Claude tervezte (2026. 12. 03.).
+- A túrán Petya és Petyus vesz részt; Angi csak telefonon hallható.
+- Egyelőre csak a környezet készül; a megnyitáshoz most nem kell csillag (később fog számítani).
+- A domborzat lépcsős voxel-magasságtérkép (nem sima felület).
+
+## Javítandók (felvéve: 2026. 12. 02.)
+
+- [ ] A kezdőpontnál a lombok még részben eltakarhatják a szereplőket elforgatott nézetben (a fa-mentes sáv csak az alapnézetre készült).
+- [x] A túrázók elakadtak a tárgyakban (asztal, tűzrakó, kő), és szétesett a mozgásuk ✅ – nem ütköznek többé: az ösvény mentén
+  előre kiszámolt szabad sáv (`hikers3.js` `buildLanes`: 0,5 m-enként a szabad keresztirányú eltolások, rajtuk sima középvonal és
+  a két oldal szélessége), abban haladnak; a padhoz hátulról, asztal körül kerülve mennek (`detour`), és onnan is lépnek ki.
+- [x] Az idős túrázók lassan léptek, de gyorsan haladtak ✅ – 0,5–0,55 m/s, rövidebb lépés (`stride` 6,4), és senki sem mehet
+  gyorsabban a saját tempójánál: a lábak a valódi elmozdulás szerint lépnek (nincs csúszás, fordulásnál nincs ugrás).
+- [x] A környezet megjelenítése nehéz volt (3,1 millió háromszög, ~14 ms rajzolás képkockánként) ✅ – a fák árnyékát könnyű
+  helyettesítő (törzs + gömb / kúp, 1-es réteg: csak az árnyéktérkép látja) veti; 16 m-es cellák (az apró kellékek 64 m-esek);
+  az állatok nem vetnek árnyékot, a messzi állatok és túrázók nem rajzolódnak: ~1,1 millió háromszög, ~2–3 ms.
+- [x] A kezdőképernyőn kis ablaknál a csempék összezsugorodtak, a kép és a szöveg egymásra csúszott ✅ – a csempe legalább
+  ~160 px széles marad (`auto-fill` rács), inkább kevesebb oszlop lesz és az oldal görgethető; a túl magas tartalom teteje sem
+  vágódik le (`justify-content: safe center`).
+- [x] A fa WC-ben a pisilés nem látszott ✅ – a sugár és a tócsa a ház (már eltolt) csoportjába került, így duplán eltolódott:
+  külön, csak a talaj magasságára emelt csoportot kap; a pad a nyugati falhoz került, Petyus oldalt áll a kamerához (eddig
+  háttal, a teste takarta a sugarat); a `pee.js` elforgatott WC-t is kezel (`rot`), a sugár a budiban vastagabb és enyhén világít.
+- [x] A WC ajtaja belülről nem volt elérhető ✅ – bent a nézés iránya dönt: az ajtó felé E – nyitás / csukás, Szóköz – retesz
+  (be- és kireteszelés); a pad felé E – leülés, Szóköz – pisilés; bezárkózva egy idő után apa bekopog (`sfx.knock`).
+- [x] A WC falain át lehetett menni ✅ – az ugrás (Szóköz) csak a domborzatot nézte: most a tárgyak ütközőit is (fal, fa, büfé,
+  autó – ami 0,7 m-nél magasabb, azon nem lehet átugrani: `jumpBlocked` a `move3.js`-ben); apa nem követi be Petyust a WC-be,
+  kint vár az ajtó előtt.
+- [x] A WC ajtaját belülről nem lehetett kinyitni ✅ – bent a hely dönt (nem a nézés iránya): az ajtó előtt E – ajtó / Szóköz –
+  retesz, beljebb a pad előtt E – leülés / Szóköz – pisilés.
+- [x] Ha valaki bent van, más is be tudott menni ✅ – amíg túrázó van bent (`OUT.npcIn`), az ajtónyílás zárva marad (kívülről:
+  kopogás); ha Petyus van bent, túrázó nem indul be.
+- [x] A WC nem az ajtóval szemben volt ✅ – nagyobb budi (1,6 × 1,6 m), a pad a hátsó falnál, szemben az ajtóval; a pisilés ilyenkor
+  belső nézetben látszik (Petyus háttal áll a kamerának), utána vissza a felülnézet.
+- [x] A kezdőképernyőn az „Indítás ▶” / „Folytatás ▶” túl sok helyet foglalt ✅ – kis kerek gomb a kép jobb felső sarkában
+  (▶ indítás · ↻ folytatás · … betöltés; a szöveg a buboréksúgóban), a „DEV: nyitva” jel a bal alsó sarokba került.
+- [x] A nyitányban a csobbanás utáni kamerarázás néha megmaradt, és onnan folyamatosan rezgett a felülnézet ✅ – a rázás
+  lecsengetését eddig egy másik lépés (`tickCine`) végezte, mint ami alkalmazta: ha az kimaradt vagy (fejlesztés közbeni
+  újratöltés után) a modul másik példányán futott, a rázás megmaradt. Most a rázás az indulása óta eltelt valós idő függvénye
+  (`shakeNow` a `cine.js`-ben – a kamera maga kérdezi le), és legfeljebb 2 mp-ig tart; ez minden részre érvényes.
+- [x] A sárba ragadás után kevés volt az idő visszafutni ✅ – 13 mp-ig rángatja a bakancsát, 4 mp-enként kiabál Petyus után, a
+  kiáltás 6 m-ről is elér.
+- [x] Apa néha teljesen lemaradt, és Petyus korábbi útjait járta be újra ✅ – apa útja: egyenesen, ha szabad (nincs fal, víz,
+  perem – `straightOk`), különben Petyus nyomain, de a hozzá legközelebbi *legfrissebb* nyomtól (`dadRoute` a `move3.js`-ben).
+  Petyus **B**-vel magához hívhatja (`callDad`, a `G.ballHereHook`-on át – másutt ez a „labda ide”; telefonon 👋 APA gomb):
+  apa siet; ha messze és a képen kívül van, Petyus mögött tűnik fel az ösvényen; a fennsíkra nem jön fel.

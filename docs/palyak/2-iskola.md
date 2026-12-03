@@ -1,6 +1,6 @@
 # 2. rész – Szeptember: Az iskola (8:00–15:30)
 
-**Helyszín:** a tököli Weöres Sándor Általános Iskola (fotók alapján): háromszintes főépület – bent a földszint járható: folyosó, a **6. b** és a **6. a** terme, fiú és lány WC –, a narancssárga szárny, a déli kisebb épület, a sportcsarnok, a kék pálya, a műfüves focipálya, játszótér (hinta, csúszda, mérleghinta, homokozó, mászóka), pingpongasztalok, kosárpalánk; körben a Kossuth Lajos, az Iskola és az Aradi utca autókkal.
+**Helyszín:** a tököli Weöres Sándor Általános Iskola (fotók alapján): háromszintes főépület – bent a földszint járható: folyosó, a **6. b** és a **6. a** terme, fiú és lány WC –, a narancssárga szárny, a déli kisebb épület, a sportcsarnok, a kék pálya, a műfüves focipálya, játszótér (hinta, csúszda, mérleghinta, homokozó, mászóka), pingpongasztalok, kosárpalánk; a füvön iskolakert virágágyásokkal, padokkal és bokrokkal, a fűben vadvirágok, galambok és verebek (felrebbennek, ha a közelükbe mész); körben a Kossuth Lajos, az Iskola és az Aradi utca autókkal.
 **Szereplők:** Petyus (a 6. b-be jár, az első padban ül), a tanító néni (6. b), a tanár bácsi (6. a), az osztálytársak, a többi osztály gyerekei, a tornatanár.
 **Csillagok:** a 2. rész 30 ★-jából **4 csibészség** van az iskolában.
 
@@ -8,9 +8,10 @@
 
 - **Érkezés** a nyugati kapun (Kossuth Lajos utca). Petyus helye a 6. b első padjában: **E – leülés**.
 - **Órarend:** 6 tanóra, közöttük szünetek – az óra és a szünet a HUD-on látszik; csengetéskor felirat. Az iskolában **lassabban telik az idő** (egy óra kb. 2 perc, egy szünet kb. 70 mp).
-  - **Tanóra alatt:** a tanító néni tanít, időnként **háttal a táblára ír** (13–19 mp-ig). A pályán tornaóra van.
+  - **Tanóra alatt:** a tanító néni tanít, időnként **háttal a táblára ír** (24–32 mp-ig). A pályán tornaóra van.
   - **Szünetben:** mindenki kimegy az udvarra – a fiúk fociznak, a lányok ugróiskoláznak, mások fogócskáznak, körben ülnek, hintáznak, csúszdáznak, pingpongoznak, kosaraznak. A tanárok kint állnak a folyosón a saját ajtajuk mellett. A tanító néni szünetben leveszi a szemüvegét, és az asztalán hagyja.
 - **Ajtók, villanyok:** a bejárat, a termek és a WC-k ajtaja nyitható; a teremlámpák kapcsolhatók. A WC-ben lehet pisilni, és le is lehet húzni.
+- **Kint:** a padokra le lehet ülni (**E**, a pad előtt; bármelyik mozgásgomb – felállás). A focipályán mindig ott a labda: ha nekimész, viszed magad előtt, **Szóköz** – rúgás (arra, amerre nézel; a labdát vezető gyerektől is elveheted), **E** a labda mellett – **dekázás**, ugyanúgy, mint a parkban (← bal láb, → jobb láb, ↑ fej, amikor a kör ráér a gombra; a rekord közös a parkéval).
 - **Hazaindulás:** a nyugati kapunál **E**, de csak **14:00-tól** („Hazamenni csak 14:00-tól lehet – még tanítás van!”).
 
 ## Irányítás (billentyűzet)
@@ -18,8 +19,10 @@
 | Gomb | Mit csinál |
 |---|---|
 | WASD / nyilak · Shift | mozgás · futás |
-| E | leülés a helyedre · ajtó, villany · a csibészségek tárgyai (szivacs, béka, szemüveg, szék, óra) · a kapunál hazaindulás |
-| Szóköz | a pótszék visszatolása a helyére · a WC-nél pisilés (felnyitott fedélnél) |
+| E | leülés a helyedre · leülés a kinti padokra · ajtó, villany · a csibészségek tárgyai (szivacs, béka, szemüveg, szék, óra) · dekázás a labda mellett · a kapunál hazaindulás |
+| Szóköz | rúgás a labda mellett · a pótszék visszatolása a helyére · a WC-nél pisilés (felnyitott fedélnél) |
+| ← → ↑ | dekázáskor: bal láb · jobb láb · fej |
+| B | a labda ide (ha messze gurult) |
 | Q / R · , . | nézet forgatása 90°-onként |
 | T | a falak: átlátszó / lesüllyedő |
 | V | belső nézet (FPS) |
