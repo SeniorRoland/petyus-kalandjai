@@ -21,6 +21,7 @@ import { OUT, outhouseAction } from './outhouse3.js';
 import { pee, peeTick } from '../ep2/pee.js';
 import { frogNear } from './fauna3.js';
 import { catchFrog, dropFrogHere } from './frogwc.js';
+import { dadSceneAction, dadSceneTick, dadStepped, resetDadScenes } from './dadscenes.js';
 import { spawnFx } from '../actors.js';
 
 export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
@@ -46,6 +47,7 @@ function startRail(kind, P, fromTop) { me.rail = { kind, P, len: railLen(P), s: 
 export function action3() {
   const p = G.petike.pos, F = L.FERRATA.pts;
   if (me.rail) return { txt: 'W / ↑ – fel · S / ↓ – le' };
+  const dsa = dadSceneAction(p); if (dsa) return dsa;   // dad's pranks (dadscenes.js): a shout at the right moment, crumbs into his backpack
   const oh = outhouseAction(p, me); if (oh) return oh;   // the outhouse (outhouse3.js): its door, sitting, peeing
   if (me.sit) return { txt: 'E – felállás · mozgás – felállás', use: standUp };
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
@@ -54,7 +56,7 @@ export function action3() {
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
   const K = HIKE.kiosk; if (K && Math.abs(p.x - K.x) < 2.1 && Math.abs(p.z - K.z) < 1.0) return { txt: 'E – a büféhez', use: kiosk };
   if (!me.carry) { const f = frogNear(p.x, p.z); if (f) return { txt: 'E – béka elkapása', use: () => catchFrog(f) }; }   // (creep up slowly: running scares it)
-  if (me.carry) return { txt: 'F – a béka elengedése', drop: dropFrogHere };
+  if (me.carry) return { txt: me.carry.kind === 'pogacsa' ? 'F – pogácsa megevése' : 'F – a béka elengedése', drop: dropFrogHere };
   if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
   return null;
 }
@@ -62,6 +64,12 @@ export function sitDown(b) { me.sit = b; b.taken = true; const a = G.petike; a.p
 export function standUp() { const a = G.petike; if (me.sit) { me.sit.taken = false; if (me.sit.onStand) me.sit.onStand(); } me.sit = null; a.sitTarget = 0; sfx.sitDown(false); }
 function kiosk() {
   const v = HIKE.vendor;
+  if (!me.carry) {   // a pogácsa (in his hand: F – eat it, or behind dad: crumbs into his backpack)
+    me.carry = { kind: 'pogacsa' }; sfx.pickup();
+    say(G.petike, pick(['Kérek egy pogácsát!', 'Csókolom! Egy pogácsát szeretnék.']), 1.8);
+    setTimeout(() => say(v, pick(['Tessék, egy friss pogácsa!', 'Ma reggel sült, kincsem!', 'Apukád majd fizet. Tessék!']), 2.4), 1200);
+    return;
+  }
   say(G.petike, pick(['Csókolom! Van forró tea?', 'Kérek egy pogácsát!', 'Mennyibe kerül a kakaó?']), 1.8);
   setTimeout(() => say(v, pick(['Szia! Forró tea, pogácsa, zsíros kenyér – mit kérsz?', 'Van forró csoki is, kincsem!', 'A pogácsa ma reggel sült!']), 2.6), 1300);
 }
@@ -176,11 +184,12 @@ function railStep(dt) {
 // ---------------------------------------------------------------- Petya: in Petyus's footsteps
 const crumbs = [];
 export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null };
-export function resetHikers() { crumbs.length = 0; me.carry = null; dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
+export function resetHikers() { crumbs.length = 0; me.carry = null; resetDadScenes(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
 export function followDad(dt) {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
   // Petyus's trail (only where he walked: not the jumps' arcs, not the climb)
   if (!me.rail && !me.jump) { const last = crumbs.at(-1); if (!last || Math.hypot(p.x - last[0], p.z - last[1]) > 0.5) { crumbs.push([p.x, p.z]); if (crumbs.length > 400) crumbs.shift(); } }
+  if (dadSceneTick(dt)) return;   // (stuck in the mud, a squirrel in his backpack: the scene moves him)
   const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
   if (onTop) {   // up the via ferrata / on the plateau: he waits at the foot (and says so, once)
     const bx = F[0][0] + L.FERRATA_WALL.nx * 1.6, bz = F[0][2] + L.FERRATA_WALL.nz * 1.6;
@@ -207,9 +216,9 @@ export function followDad(dt) {
       if (dadSt.front) { path.unshift(dadSt.front); dadSt.front = null; }
       if (path.length) d.walkTo(path, dist > 8 ? 3.6 : 2.3);
     } else if (dist < 2.0) d.path = null;
-    if (!d.path && !dadSt.bench) d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);
+    if (!d.path && !dadSt.bench && dist > 1.6) d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);   // (close by he doesn't turn after him: Petyus can sneak up behind)
   }
-  d.update(dt);
+  d.update(dt); dadStepped(d);   // (into the mud? – dadscenes.js)
   // his feet on the ground (stones too); in the water he wades
   const fy = floorAt(d.pos.x, d.pos.z); d.rig.root.position.y = d.sit > 0 ? d.seatBase : fy;
   // now and then a word (not while Petyus is climbing)

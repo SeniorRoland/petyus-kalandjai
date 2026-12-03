@@ -21,14 +21,17 @@ import { OUT, setDoor, setOutLock } from './outhouse3.js';
 import { freeFrog, makeFrog, takeFrog } from './fauna3.js';
 import { wcEvent } from './hikers3.js';
 
-const FW = { carryMesh: null, wcFrog: null, wcMesh: null, scene: null, croaked: false, hammer: null, timers: [] };
+const FW = { carry: null, wcFrog: null, wcMesh: null, scene: null, croaked: false, hammer: null, timers: [] };
 // in game time (stops when the game waits – the journal, the guide)
 const later = (t, fn) => FW.timers.push({ t, fn });
 export const vendorBusy = () => !!(FW.scene && FW.scene.vendor);
 
 export function initFrogWc() {
   Object.assign(FW, { scene: null, wcFrog: null, croaked: false, timers: [] });
-  FW.carryMesh = makeFrog(); FW.carryMesh.scale.setScalar(1.3); FW.carryMesh.visible = false; G.petike.rig.root.parent.add(FW.carryMesh);
+  // what Petyus carries in his left hand: a frog (wriggling) or a pogácsa from the kiosk
+  const sc = G.petike.rig.root.parent;
+  FW.carry = { frog: makeFrog(), pogacsa: partMesh((b) => { b.box(0, 0.035, 0, 0.1, 0.07, 0.1, 0xd8a04a, 0, 0.12); b.box(0, 0.075, 0, 0.06, 0.02, 0.06, 0xe8b860, 0, 0.1); }) };
+  FW.carry.frog.scale.setScalar(1.3); for (const m of Object.values(FW.carry)) { m.visible = false; sc.add(m); }
   FW.wcMesh = makeFrog(); FW.wcMesh.scale.setScalar(1.3); FW.wcMesh.visible = false; OUT.root.parent.add(FW.wcMesh);
   OUT.onFrogDrop = releaseInWc; OUT.FW = FW;   // (debugging)
   // the vendor's hammer: in her right hand (hidden until the repair)
@@ -40,6 +43,7 @@ export function initFrogWc() {
 export function catchFrog(f) { takeFrog(f); me.carry = { kind: 'frog', f }; soundAt(f.x, f.z, () => sfx.pickup(), 1); say(G.petike, pick(['Megvagy, béka!', 'Hehe… gyere csak!', 'Brekk-brekk!']), 1.6); }
 export function dropFrogHere() {
   const c = me.carry; if (!c) return; me.carry = null;
+  if (c.kind === 'pogacsa') { say(G.petike, pick(['Nyam!', 'Mmm, de finom!', 'Ezt megeszem inkább.']), 1.4); soundAt(G.petike.pos.x, G.petike.pos.z, () => sfx.crumb ? sfx.crumb() : sfx.pickup(), 1); return; }   // (F: he eats it)
   const p = G.petike.pos, h = G.petike.heading; freeFrog(c.f, p.x + Math.sin(h) * 0.5, p.z + Math.cos(h) * 0.5);
 }
 function releaseInWc() {
@@ -62,12 +66,13 @@ export function updateFrogWc(dt) {
   for (let i = FW.timers.length - 1; i >= 0; i--) if ((FW.timers[i].t -= dt) <= 0) { const t = FW.timers.splice(i, 1)[0]; t.fn(); }
   // the carried frog: in his left hand, the arm forward
   const c = me.carry, a = G.petike;
-  FW.carryMesh.visible = !!c && a.rig.root.visible;
+  for (const [k, m] of Object.entries(FW.carry)) m.visible = !!c && c.kind === k && a.rig.root.visible;
   if (c) {
+    const cm = FW.carry[c.kind];
     const r = a.rig; r.sh[1].rotation.x = -1.0; r.sh[1].rotation.z = -0.15; if (r.apply) r.apply(); r.root.updateMatrixWorld(true);
     const hb = r.handBones && r.handBones[1], p = new V3(); if (hb) hb.getWorldPosition(p); else p.set(a.pos.x, a.rig.root.position.y + 0.9, a.pos.z);
-    FW.carryMesh.position.set(p.x + Math.sin(a.heading) * 0.06, p.y - 0.05, p.z + Math.cos(a.heading) * 0.06); FW.carryMesh.rotation.y = a.heading;
-    FW.carryMesh.scale.y = 1.3 * (1 + Math.sin(G.clockT * 9) * 0.06);   // (wriggling)
+    cm.position.set(p.x + Math.sin(a.heading) * 0.06, p.y - 0.05, p.z + Math.cos(a.heading) * 0.06); cm.rotation.y = a.heading;
+    if (c.kind === 'frog') cm.scale.y = 1.3 * (1 + Math.sin(G.clockT * 9) * 0.06);   // (wriggling)
   }
   // the frog in the outhouse: now and then a little croak of its own (quietly) – and the prank's clock
   if (OUT.frogIn && !FW.scene) {

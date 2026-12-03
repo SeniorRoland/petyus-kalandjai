@@ -4,7 +4,7 @@ Petyus és apa (Petya) túrázni indul egy szurdokvölgybe – túraruhában: ho
 erdei tisztásra, majd egy sziklafalon, via ferratán felkapaszkodik a sziklás fennsíkra, ahol egy kilátó vár. Te vezetsz – apa a
 nyomodban jön.
 
-> Állapot: a helyszín kész; a 10 csibészségből 1 játszható (Béka a budiban), a többi a naplóban „???” + tipp. Angi telefonhívása később jön.
+> Állapot: a helyszín kész; a 10 csibészségből 3 játszható (Béka a budiban, Mókus a hátizsákban, Apa a sárban), a többi a naplóban „???” + tipp. Angi telefonhívása később jön.
 > A rész most csillagok nélkül is indítható.
 
 ## A nyitány
@@ -66,6 +66,26 @@ túrázó, aki felugrik és elrohan. A büfés néni pedig kijön a büfé oldal
 - ★ – a béka megijeszti a WC-ben ülőt
 - ★★ – rá is zártad az ajtót: összedől a budi
 - ★★★ – közben apa nem látta, hogy te zártad be (legyen messze, vagy álljon háttal)
+
+### Mókus a hátizsákban
+
+A büfében E-vel kérhetsz egy pogácsát (F-fel meg is eheted). Lopakodj apa háta mögé – amikor áll vagy ül, közelről nem fordul
+utánad –, és F: morzsa a hátizsákjába. Egy közeli mókus megérzi, odaszalad, felmászik apára, és bebújik a zsákba. Apa pörögni
+kezd („Mi mozog a hátamon?!”); a közelében Szóközzel bekiabálhatsz („Ott van a hátadon, apa!”) – minden kiáltás még egy pörgés.
+
+- ★ – a mókus bemászik a hátizsákba
+- ★★ – apa legalább 3-szor körbepörög, aztán kirázza
+- ★★★ – 5 pörgéstől elszédül, leül, leveszi a zsákot – és a mókus apa szendvicsével szalad fel a fára
+
+### Apa a sárban
+
+Apa a nyomaidban jár: ahol te mentél, ott ő is. Ha a nyomaid a sáron át vezetnek, belelép. Ha közben siet – mert nagyon
+előreszaladtál –, beragad a bakancsa, és fél lábon ugrál; ilyenkor a közelében kiálts rá Szóközzel: „Apa, nézd, egy mókus!”
+A sár a nadrágján marad.
+
+- ★ – apa sárba lép
+- ★★ – beragad a bakancsa
+- ★★★ – a kiáltásra odafordul, és beleül a sárba
 
 ## Irányítás
 

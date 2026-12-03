@@ -20,12 +20,12 @@ export function dressHike(rig, who) {
   const hipY = (rig.hip[0].getWorldPosition(v).y - y0) / s + 0.06;   // the trousers' top (model units)
   const bootY = (rig.ankleH ?? 0.1) / s + 0.06;
   const C = (h) => new THREE.Color(h), jacket = C(w.jacket), yoke = C(w.yoke), pants = C(w.pants), boot = C(w.boot), sole = C(w.sole);
-  rig.boots = [];   // the boots' vertices (setWet darkens them)
+  rig.boots = []; rig.legs = [];   // the boots' vertices (setWet darkens them), the legs' – boots and trousers (setMuddy)
   rig.root.traverse((o) => {
     if (!o.isMesh || !o.geometry.attributes.color) return;
     const g = o.geometry, pos = g.attributes.position, col = g.attributes.color;
     if (!g.userData.origColor) g.userData.origColor = col.array.slice();
-    const bv = { col, idx: [], base: [] }; rig.boots.push(bv);
+    const bv = { col, idx: [], base: [] }; rig.boots.push(bv); const lv = { col, idx: [], base: [], y: [] }; rig.legs.push(lv);
     let maxX = 0; for (let i = 0; i < pos.count; i++) maxX = Math.max(maxX, Math.abs(pos.getX(i)));
     const handX = maxX - 0.12;
     for (let i = 0; i < pos.count; i++) {
@@ -41,6 +41,7 @@ export function dressHike(rig, who) {
       else c = jacket;
       col.setXYZ(i, c.r * k, c.g * k, c.b * k);
       if (y < bootY) { bv.idx.push(i); bv.base.push(c.r * k, c.g * k, c.b * k); }
+      if (y < hipY) { lv.idx.push(i); lv.base.push(c.r * k, c.g * k, c.b * k); lv.y.push(y / hipY); }
     }
     col.needsUpdate = true;
     if (o.userData.dayMat) o.material = o.userData.dayMat;
@@ -98,6 +99,7 @@ function addGear(rig, sm, w) {
       for (let k = 0; k < 5; k++) b.bx(0, PH + 0.005 + Math.sin(k / 4 * Math.PI) * 0.05, -PD / 2 - 0.06 + k * 0.03, PW * 1.05, 0.05, 0.03, w.mat, 0, 0.02);   // the rolled mat
     });
     m.position.set(cx, y, back); hang(rig, spine, m);
+    rig.pack = { mesh: m, bone: spine, pos: m.position.clone(), quat: m.quaternion.clone(), scale: m.scale.clone() };   // (the squirrel prank takes it off and puts it back)
   }
 }
 
@@ -110,3 +112,21 @@ export function setWet(rig, k) {
     if (b.idx.length) b.col.needsUpdate = true;
   }
 }
+
+// mud on the legs (k: 0…1 – how high it reaches: 0.3 the boots, 1 up to the hips; the colour a muddy brown)
+export function setMuddy(rig, k) {
+  if (!rig.legs) return; const mud = [0.27, 0.19, 0.12];
+  for (const L of rig.legs) {
+    for (let n = 0; n < L.idx.length; n++) {
+      const m = L.y[n] < k ? 0.75 : 0, r = L.base[n * 3], g = L.base[n * 3 + 1], b = L.base[n * 3 + 2];
+      L.col.setXYZ(L.idx[n], r + (mud[0] - r) * m, g + (mud[1] - g) * m, b + (mud[2] - b) * m);
+    }
+    if (L.idx.length) L.col.needsUpdate = true;
+  }
+}
+// the backpack off (onto the ground at x, y, z, heading h) / back on
+export function packOff(rig, x, y, z, h) {
+  const P = rig.pack; if (!P) return; const m = P.mesh, sc = rig.root.parent;
+  sc.attach(m); m.position.set(x, y + 0.02, z); m.rotation.set(-Math.PI / 2 + 0.2, h, 0); m.scale.setScalar(rig.S.scale.y || 1);
+}
+export function packOn(rig) { const P = rig.pack; if (!P) return; P.bone.add(P.mesh); P.mesh.position.copy(P.pos); P.mesh.quaternion.copy(P.quat); P.mesh.scale.copy(P.scale); }

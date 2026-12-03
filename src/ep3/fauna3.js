@@ -119,7 +119,7 @@ export function updateFauna(dt) {
     fauna.cullT = 0.3; const C = camTarget, far = 30 * Math.max(1, G.zoom || 1);
     for (const b of birds) b.m.root.visible = Math.abs(b.pos.x - C.x) < far && Math.abs(b.pos.z - C.z) < far;
     for (const f of frogs) f.m.visible = Math.abs(f.x - C.x) < far && Math.abs(f.z - C.z) < far;
-    for (const q of squirrels) q.m.root.visible = Math.abs(q.x - C.x) < far && Math.abs(q.z - C.z) < far;
+    for (const q of squirrels) if (!q.ext) q.m.root.visible = Math.abs(q.x - C.x) < far && Math.abs(q.z - C.z) < far;
   }
   birdsTick(dt); frogsTick(dt); squirrelsTick(dt);
   // birdsong: from a bird near Petyus now and then (more of it on the clearing and at the lookout)
@@ -217,6 +217,7 @@ function hop(f, x, z, next) {
 // squirrels: about on the ground (in quick bounds), sit up, flick the tail; someone close: up the nearest tree, chatter, come down later
 function squirrelsTick(dt) {
   for (const s of squirrels) {
+    if (s.ext) continue;   // (in a prank: dadscenes.js moves it)
     const m = s.m; s.t -= dt;
     m.tail.rotation.x = Math.sin(G.clockT * (s.st === 'idle' ? 9 : 4) + s.home[0]) * (s.st === 'idle' ? 0.25 : 0.1);
     if (s.st === 'up') {   // on the trunk, head down, watching
@@ -262,3 +263,15 @@ export function takeFrog(f) { f.held = true; f.m.visible = false; soundAt(f.x, f
 // let it go at (x, z): it hops back to its bank (and lives on as before)
 export function freeFrog(f, x, z) { f.held = false; f.m.visible = true; f.x = x; f.z = z; f.y = ground(x, z); f.travel = true; const dx = f.home[0] - x, dz = f.home[1] - z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, 0.7 / d); hop(f, x + dx * k, z + dz * k, 'sit'); }
 export { makeFrog };
+
+// ---------------------------------------------------------------- a squirrel for the backpack prank (dadscenes.js)
+// one on the ground within r of (x, z) – it is then moved from outside (ext) until it is let go
+export function squirrelNear(x, z, r = 30) { let best = null, bd = r; for (const s of squirrels) { if (s.ext || s.st === 'up' || s.st === 'climb' || s.st === 'down') continue; const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } } return best; }
+export function takeSquirrel(s) { s.ext = true; s.m.root.rotation.x = 0; s.m.body.rotation.x = 0; return s; }
+// let it go at (x, z): straight up the nearest tree (scared)
+export function freeSquirrel(s, x, z) {
+  s.ext = false; s.x = x; s.z = z; s.y = ground(x, z); s.m.root.visible = true; s.m.root.rotation.x = 0;
+  let best = null, bd = 30; for (const t of trees) { const d = Math.hypot(t.x - x, t.z - z); if (d < bd) { bd = d; best = t; } }
+  if (best) { const dd = Math.max(0.01, bd); s.tree = best; s.st = 'run'; s.sp = 5; s.goal = [best.x + (x - best.x) / dd * 0.24, best.z + (z - best.z) / dd * 0.24]; } else { s.st = 'idle'; s.t = 2; }
+}
+export const squirrelPos = (s, x, y, z, h) => { s.x = x; s.y = y; s.z = z; s.heading = h; s.m.root.position.set(x, y, z); s.m.root.rotation.y = h; };
