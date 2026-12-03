@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
 a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -26,8 +26,8 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
 | 1 | Béka a budiban | patakpart → fa WC | a béka megijeszti a WC-ben ülőt | rázártad az ajtót: összedől a budi | apa nem látta, ki zárta be | „A patakparton brekeg valaki… a budiban is jól mutatna.” | ✅ |
-| 2 | Mókus a hátizsákban | büfé → tisztás | egy mókus bemászik apa hátizsákjába | apa pörögve kergeti a hátán | a mókus elviszi apa szendvicsét a fára | „A mókusok imádják a pogácsát. Vajon apa hátizsákját is?” | ⬜ |
-| 3 | Apa a sárban | ösvény, sáros foltok | apa sárba lép | beragad a bakancsa, fél lábon ugrál | beleül a sárba | „Apa mindig pont ott lép, ahol te.” | ⬜ |
+| 2 | Mókus a hátizsákban | büfé → tisztás | egy mókus bemászik apa hátizsákjába | apa legalább 3-szor körbepörög | 5 pörgés: a mókus elviszi apa szendvicsét a fára | „A mókusok imádják a pogácsát. Vajon apa hátizsákját is?” | ✅ |
+| 3 | Apa a sárban | ösvény, sáros foltok | apa sárba lép | beragad a bakancsa, fél lábon ugrál | beleül a sárba | „Apa mindig pont ott lép, ahol te.” | ✅ |
 | 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ⬜ |
 | 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ⬜ |
 | 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ⬜ |
@@ -63,8 +63,13 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 - **Csillagok:** ★ a béka megijeszti a WC-ben ülőt · ★★ rá is zártad az ajtót: a budi összedől · ★★★ közben apa nem látta,
   hogy te zártad be (apa messze volt, vagy háttal állt).
 
-## 2. Mókus a hátizsákban  ⬜
+## 2. Mókus a hátizsákban  ✅ kész
 
+- **Megvalósítás:** `dadscenes.js` – a büfében E: pogácsa a kézbe (`me.carry = { kind: 'pogacsa' }`, `move3.js` `kiosk`; F – megeszi);
+  apa mögött (közelről nem fordul Petyus után) F – morzsa a zsákba (`DS.bait`); a legközelebbi földön lévő mókus (`squirrelNear`,
+  `takeSquirrel`) odaszalad, felmászik, eltűnik a zsákban (a zsák vonaglik); apa pörög (2 kör + Petyus minden kiáltása, Szóköz
+  4,5 m-en belül, legfeljebb 6); <3: kiugrik (★), 3–4: kirázza (★★), 5+: elszédül, leül, leveszi a zsákot (`packOff` / `packOn`
+  az `outfit.js`-ben), a mókus a szendviccsel fel a fára (`freeSquirrel`; ★★★). `award('r3-mokus', 1–3)`.
 - **Menet:** a büfében pogácsát lehet kérni (E a pultnál – Petyus kezében: 🥐). Ha apa ül vagy áll (pl. a tisztáson, a via
   ferrata alján), mögé lopakodva F – pogácsamorzsa apa hátizsákjába. Egy közeli mókus megérzi, odaszalad, felmászik apára, és
   bebújik a hátizsákba.
@@ -74,8 +79,13 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   a hátizsák (`outfit.js` – a mókus a hátizsák helyére kerül), egy egyszerű „egy tárgy a kézben” rendszer (`carry`).
 - **Csillagok:** ★ a mókus bemászik a hátizsákba · ★★ apa legalább 3-szor körbepörög · ★★★ a mókus elviszi a szendvicset a fára.
 
-## 3. Apa a sárban  ⬜
+## 3. Apa a sárban  ✅ kész
 
+- **Megvalósítás:** `dadscenes.js` – `dadStepped` (a `followDad` minden lépése után): ha apa sétálás közben sáros cellára lép,
+  jelenet: lassan → megáll, rázza a bakancsát (★); sietve (`speed ≥ 3`: Petyus messze előreszaladt) → beragad, fél lábon ugrál,
+  rángatja, időnként kiabál Petyus után (★★, 13 mp után kiszabadul); közben Petyus 6 m-en belül Szóköz – „Apa, nézd, egy mókus!” → megfordul, megbillen,
+  beleül a sárba (`sitTarget` alacsony üléssel, sárfröccs; ★★★). A sár a nadrágon marad (`setMuddy` az `outfit.js`-ben).
+  `award('r3-sar', 1–3)`.
 - **Menet:** apa Petyus nyomait követi (`followDad`, morzsa-ösvény). Ha Petyus a sáros folt **szélén** ugrik át (Szóköz),
   apa a nyomokat követve egyenesen belegázol.
 - **Poén:** cupp-cupp… beragad a bakancsa: fél lábon ugrál, kirántja – a bakancs bent marad. A legjobb, ha egyensúlyát veszti,
@@ -254,10 +264,10 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
-13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (1/10)
-14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka kész; pogácsa, kő ⬜)
+13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (3/10)
+14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
-16. ⬜ 2–10. a többi csibészség
+16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban; ⬜ 4–10
 
 ## Döntések
 
@@ -302,3 +312,9 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   lecsengetését eddig egy másik lépés (`tickCine`) végezte, mint ami alkalmazta: ha az kimaradt vagy (fejlesztés közbeni
   újratöltés után) a modul másik példányán futott, a rázás megmaradt. Most a rázás az indulása óta eltelt valós idő függvénye
   (`shakeNow` a `cine.js`-ben – a kamera maga kérdezi le), és legfeljebb 2 mp-ig tart; ez minden részre érvényes.
+- [x] A sárba ragadás után kevés volt az idő visszafutni ✅ – 13 mp-ig rángatja a bakancsát, 4 mp-enként kiabál Petyus után, a
+  kiáltás 6 m-ről is elér.
+- [x] Apa néha teljesen lemaradt, és Petyus korábbi útjait járta be újra ✅ – apa útja: egyenesen, ha szabad (nincs fal, víz,
+  perem – `straightOk`), különben Petyus nyomain, de a hozzá legközelebbi *legfrissebb* nyomtól (`dadRoute` a `move3.js`-ben).
+  Petyus **B**-vel magához hívhatja (`callDad`, a `G.ballHereHook`-on át – másutt ez a „labda ide”; telefonon 👋 APA gomb):
+  apa siet; ha messze és a képen kívül van, Petyus mögött tűnik fel az ösvényen; a fennsíkra nem jön fel.
