@@ -7,13 +7,14 @@ import { G } from '../state.js';
 import { isTouch, keys, touch } from '../input.js';
 import { CAM_FWD, CAM_RIGHT } from '../player.js';
 import { collide, colliders } from '../world.js';
+import { camTarget } from '../scene.js';
 import { say } from '../ui.js';
 import { setPrompt } from '../activities/drinking.js';
 import { sStep, soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
 import { V3, clamp, damp, dampAngle, lerp, pick } from '../util.js';
 import * as L from './layout.js';
-import { MAT, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.js';
+import { MAT, canStep, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.js';
 import { HIKE, streamDist } from './world3.js';
 import { setWet } from './outfit.js';
 import { fp } from './fps3.js';
@@ -21,7 +22,7 @@ import { OUT, outhouseAction } from './outhouse3.js';
 import { pee, peeTick } from '../ep2/pee.js';
 import { frogNear } from './fauna3.js';
 import { catchFrog, dropFrogHere } from './frogwc.js';
-import { dadSceneAction, dadSceneTick, dadStepped, resetDadScenes } from './dadscenes.js';
+import { dadSceneAction, dadSceneOn, dadSceneTick, dadStepped, resetDadScenes } from './dadscenes.js';
 import { spawnFx } from '../actors.js';
 
 export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
@@ -183,6 +184,47 @@ function railStep(dt) {
 
 // ---------------------------------------------------------------- Petya: in Petyus's footsteps
 const crumbs = [];
+// dad's way to Petyus: straight, if the ground lets him (no wall, no water, no ledge on the way); else along Petyus's own
+// trail – from the latest crumb near dad (not an old one: then he would walk Petyus's earlier loops again) to the one 2.5 m
+// behind Petyus
+function straightOk(ax, az, bx, bz) {
+  const T = HIKE.T, n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+  let px = ax, pz = az;
+  for (let i = 1; i <= n; i++) {
+    const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
+    if (!canStep(T, px, pz, x, z) || waterAt(T, x, z) !== -Infinity) return false;
+    for (const c of colliders) { if (c.h < 0.5) continue; if (c.box ? (x > c.x0 - 0.35 && x < c.x1 + 0.35 && z > c.z0 - 0.35 && z < c.z1 + 0.35) : Math.hypot(x - c.x, z - c.z) < c.r + 0.35) return false; }
+    px = x; pz = z;
+  }
+  return true;
+}
+function dadRoute() {
+  const d = G.petya, p = G.petike.pos, dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
+  if (dist < 16) { const k = Math.max(0, dist - 2.2) / dist, tx = d.pos.x + (p.x - d.pos.x) * k, tz = d.pos.z + (p.z - d.pos.z) * k; if (straightOk(d.pos.x, d.pos.z, tx, tz)) return [[tx, tz]]; }
+  let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < 2.5) k--;
+  let j = -1; for (let i = k; i >= 0; i--) if (Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z) < 2.0) { j = i; break; }
+  if (j < 0) { let best = 1e9; for (let i = 0; i <= k; i++) { const dd = Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z); if (dd < best) { best = dd; j = i; } } }
+  return crumbs.slice(Math.max(0, j), k + 1).filter((c, i, arr) => i % 2 === 0 || i === arr.length - 1);
+}
+// B (and the 👋 APA button): Petyus calls dad – he hurries over (far and out of sight: he just turns up behind Petyus)
+export function callDad() {
+  const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
+  if (G.mode !== 'play' || dadSceneOn()) return;
+  say(G.petike, pick(['Apa! Gyere ide!', 'APAAA! Gyere már!', 'Apa, erre!']), 1.6);
+  const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
+  if (onTop) { setTimeout(() => say(d, pick(['Én nem mászok fel! Gyere le te!', 'Innen lentről is látlak, Petyus!']), 2.2), 900); return; }
+  const dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
+  if (dist < 3) { setTimeout(() => say(d, 'Itt vagyok, nem látod?', 1.8), 800); return; }
+  setTimeout(() => say(d, pick(['Jövök, jövök!', 'Megyek már!', 'Jól van, ott vagyok!']), 1.8), 800);
+  if (dadSt.bench) { d.sitTarget = 0; d.sit = 0; dadSt.bench.taken = false; dadSt.bench = null; }
+  const offScreen = Math.hypot(d.pos.x - camTarget.x, d.pos.z - camTarget.z) > 24 * Math.max(1, G.zoom || 1);
+  if (dist > 25 && offScreen) {   // (out of sight, far behind: he catches up off-screen – appears on the trail behind Petyus)
+    let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < 4) k--;
+    if (k >= 0 && crumbs[k]) { d.path = null; d.place(crumbs[k][0], crumbs[k][1], Math.atan2(p.x - crumbs[k][0], p.z - crumbs[k][1])); return; }
+  }
+  dadSt.called = true; d.path = null;
+  const path = dadRoute(); if (path.length) d.walkTo(path, 3.6);
+}
 export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null };
 export function resetHikers() { crumbs.length = 0; me.carry = null; resetDadScenes(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
 export function followDad(dt) {
@@ -209,13 +251,11 @@ export function followDad(dt) {
     if (dist > 3.0 && !d.path && dadSt.bench) {   // seated (the intro ends at the log table): up first, then out from the table
       d.sitTarget = 0;
       if (d.sit < 0.05) { const b = dadSt.bench; b.taken = false; dadSt.bench = null; dadSt.front = [b.x - Math.sin(b.h) * 0.75, b.z - Math.cos(b.h) * 0.75]; }   // (out over the back of the bench, not through the table)
-    } else if (dist > 3.0 && !d.path) {   // to the crumb 2.5 m behind Petyus (or the nearest one he can reach)
-      let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < 2.5) k--;
-      let j = 0, best = 1e9; for (let i = 0; i <= k; i++) { const dd = Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z); if (dd < best) { best = dd; j = i; } }
-      const path = crumbs.slice(j, k + 1).filter((c, i, arr) => i % 2 === 0 || i === arr.length - 1);
+    } else if (dist > 3.0 && !d.path) {
+      const path = dadRoute();
       if (dadSt.front) { path.unshift(dadSt.front); dadSt.front = null; }
-      if (path.length) d.walkTo(path, dist > 8 ? 3.6 : 2.3);
-    } else if (dist < 2.0) d.path = null;
+      if (path.length) d.walkTo(path, dadSt.called || dist > 8 ? 3.6 : 2.3);
+    } else if (dist < 2.0) { d.path = null; if (dadSt.called) { dadSt.called = false; } }
     if (!d.path && !dadSt.bench && dist > 1.6) d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);   // (close by he doesn't turn after him: Petyus can sneak up behind)
   }
   d.update(dt); dadStepped(d);   // (into the mud? – dadscenes.js)

@@ -83,7 +83,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 - **Megvalósítás:** `dadscenes.js` – `dadStepped` (a `followDad` minden lépése után): ha apa sétálás közben sáros cellára lép,
   jelenet: lassan → megáll, rázza a bakancsát (★); sietve (`speed ≥ 3`: Petyus messze előreszaladt) → beragad, fél lábon ugrál,
-  rángatja (★★, 5,5 mp után kiszabadul); közben Petyus 4 m-en belül Szóköz – „Apa, nézd, egy mókus!” → megfordul, megbillen,
+  rángatja, időnként kiabál Petyus után (★★, 13 mp után kiszabadul); közben Petyus 6 m-en belül Szóköz – „Apa, nézd, egy mókus!” → megfordul, megbillen,
   beleül a sárba (`sitTarget` alacsony üléssel, sárfröccs; ★★★). A sár a nadrágon marad (`setMuddy` az `outfit.js`-ben).
   `award('r3-sar', 1–3)`.
 - **Menet:** apa Petyus nyomait követi (`followDad`, morzsa-ösvény). Ha Petyus a sáros folt **szélén** ugrik át (Szóköz),
@@ -312,3 +312,9 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   lecsengetését eddig egy másik lépés (`tickCine`) végezte, mint ami alkalmazta: ha az kimaradt vagy (fejlesztés közbeni
   újratöltés után) a modul másik példányán futott, a rázás megmaradt. Most a rázás az indulása óta eltelt valós idő függvénye
   (`shakeNow` a `cine.js`-ben – a kamera maga kérdezi le), és legfeljebb 2 mp-ig tart; ez minden részre érvényes.
+- [x] A sárba ragadás után kevés volt az idő visszafutni ✅ – 13 mp-ig rángatja a bakancsát, 4 mp-enként kiabál Petyus után, a
+  kiáltás 6 m-ről is elér.
+- [x] Apa néha teljesen lemaradt, és Petyus korábbi útjait járta be újra ✅ – apa útja: egyenesen, ha szabad (nincs fal, víz,
+  perem – `straightOk`), különben Petyus nyomain, de a hozzá legközelebbi *legfrissebb* nyomtól (`dadRoute` a `move3.js`-ben).
+  Petyus **B**-vel magához hívhatja (`callDad`, a `G.ballHereHook`-on át – másutt ez a „labda ide”; telefonon 👋 APA gomb):
+  apa siet; ha messze és a képen kívül van, Petyus mögött tűnik fel az ösvényen; a fennsíkra nem jön fel.

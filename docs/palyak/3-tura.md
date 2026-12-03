@@ -80,7 +80,8 @@ kezd („Mi mozog a hátamon?!”); a közelében Szóközzel bekiabálhatsz (�
 ### Apa a sárban
 
 Apa a nyomaidban jár: ahol te mentél, ott ő is. Ha a nyomaid a sáron át vezetnek, belelép. Ha közben siet – mert nagyon
-előreszaladtál –, beragad a bakancsa, és fél lábon ugrál; ilyenkor a közelében kiálts rá Szóközzel: „Apa, nézd, egy mókus!”
+előreszaladtál –, beragad a bakancsa, és fél lábon ugrál, közben kiabál utánad (kb. 13 másodpercig rángatja); fuss vissza, és a
+közelében kiálts rá Szóközzel: „Apa, nézd, egy mókus!”
 A sár a nadrágján marad.
 
 - ★ – apa sárba lép
@@ -92,7 +93,7 @@ A sár a nadrágján marad.
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
 - **E** – használat: mászás, kilátó, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
-- **N** – csibészség-napló
+- **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
 
@@ -100,3 +101,6 @@ A sár a nadrágján marad.
 
 Apa a nyomodban jön, 2–4 méterre mögötted. Ahol te átjutottál, ott ő is – a patakon átgázol. A via ferrata aljánál megáll:
 „Óvatosan, fogd a kapaszkodót!” – és megvárja, amíg visszajössz.
+
+Ha apa lemaradt, **B**-vel magadhoz hívhatod („Apa, gyere ide!” – telefonon a 👋 APA gomb): odasiet; ha nagyon messze van
+és nem is látszik, utánad ér az ösvényen. A via ferratára és a fennsíkra viszont nem jön fel.

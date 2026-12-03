@@ -50,7 +50,7 @@ export function dadSceneTick(dt) {
 // what Space / F do near dad (move3.js action3 asks)
 export function dadSceneAction(p) {
   const d = G.petya, dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
-  if (DS.mud && DS.mud.st === 'stuck' && dist < 4 && !DS.mud.cry) return { txt: 'Szóköz – „Apa, nézd, egy mókus!”', kick: () => { DS.mud.cry = true; say(G.petike, 'APA, NÉZD, EGY MÓKUS!', 1.6); }, kickLabel: 'KIÁLTÁS' };
+  if (DS.mud && DS.mud.st === 'stuck' && dist < 6 && !DS.mud.cry) return { txt: 'Szóköz – „Apa, nézd, egy mókus!”', kick: () => { DS.mud.cry = true; say(G.petike, 'APA, NÉZD, EGY MÓKUS!', 1.6); }, kickLabel: 'KIÁLTÁS' };
   if (DS.sq && DS.sq.st === 'spin' && dist < 4.5) return { txt: 'Szóköz – „Ott van a hátadon, apa!”', kick: () => { DS.sq.extra = Math.min(4, DS.sq.extra + 1); say(G.petike, pick(['Ott van, a hátadon!', 'Még mindig ott van!', 'Jobbra, apa! Nem, balra!', 'Pörögj gyorsabban!']), 1.4); }, kickLabel: 'KIÁLTÁS' };
   // the pogácsa: crumbs into dad's backpack, from behind him (he stands or sits)
   const c = me.carry;
@@ -78,11 +78,12 @@ function mudTick(dt) {
     r.sh[0].rotation.set(-1.4 + Math.sin(t * 11) * 0.8, 0, -1.0); r.sh[1].rotation.set(-1.4 + Math.sin(t * 11 + 2) * 0.8, 0, 1.0);
     d.sync(); d.rig.root.position.y = gy - 0.12 + Math.abs(Math.sin(t * 6)) * 0.06;
     if ((M.sq -= dt) <= 0) { M.sq = 0.45; soundAt(d.pos.x, d.pos.z, () => sfx.squelch(), 1); }
-    if (M.t > 0.8 && !M.said) { M.said = true; say(d, pick(['Petyus! Beragadt a bakancsom!', 'Hú… nem jön ki!', 'Ne nevess, segíts inkább!']), 2.4); }
+    if (M.t > 0.8 && !M.said) { M.said = true; M.callT = 4; say(d, 'Petyus! Beragadt a bakancsom!', 2.4); }
+    if (M.said && (M.callT -= dt) <= 0) { M.callT = 4; say(d, pick(['Hú… nem jön ki!', 'Ne nevess, segíts inkább!', 'Petyus! Gyere vissza!', 'Ez a sár elnyel…']), 2.2); }   // (calling him back: there is time to run)
     if (M.cry && M.t > 0.5) {   // he looks round – and goes down
       M.st = 'fall'; M.t = 0; d.targetHeading = d.heading + 1.4;
       say(d, 'Hol? Hol a mó… JAJ!', 1.4);
-    } else if (M.t > 5.5) {   // free: plopp
+    } else if (M.t > 13) {   // free: plopp (time enough to run back and shout)
       soundAt(d.pos.x, d.pos.z, () => { sfx.mud(); sfx.pop && sfx.pop(); }, 1.2); say(d, pick(['Na végre! Plopp.', 'Kijött. A zokni majdnem bent maradt.']), 2);
       DS.muddy = Math.max(DS.muddy, 0.55); setMuddy(d.rig, DS.muddy);
       award('r3-sar', 2); finishMud();
