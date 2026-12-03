@@ -31,7 +31,7 @@
   #touch, #touch * { touch-action:none; }
 
   /* start screen: the cover image behind a comic strip of 12 monthly episodes */
-  #overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+  #overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:10px;
     padding:16px; background:#151515; z-index:50; transition:opacity .6s; overflow-y:auto; }
   #overlay.hide { opacity:0; pointer-events:none; }
   #coverBg { position:fixed; inset:-30px; background:url(kezdokep.webp) center / cover no-repeat; filter:blur(7px) brightness(.5) saturate(1.15); z-index:0; }
@@ -40,8 +40,9 @@
     -webkit-text-stroke:2px #151515; paint-order:stroke fill; text-shadow:5px 5px 0 #151515; line-height:1; text-align:center; }
   #overlay .tag { margin:0; color:#fff; font-family:'Patrick Hand', 'Comic Sans MS', cursive; font-size:clamp(17px,2vw,22px); text-shadow:0 2px 4px rgba(0,0,0,.6); text-align:center; }
   /* the 12 monthly episodes: polaroids scattered on the table (rotation / offset per tile from menu.js: --rot, --dx, --dy) */
-  #episodes { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:22px 26px; padding:14px 18px; align-items:start;
-    width:min(900px, 100%, calc((100vh - 300px) * 1.75)); margin-top:1.5vh; }
+  /* (a tile never gets narrower than ~160 px: fewer columns instead – the start screen scrolls; it fits the height while it can) */
+  #episodes { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(160px, 42vw), 1fr)); gap:22px 26px; padding:14px 18px; align-items:start;
+    width:min(900px, 100%, max(640px, calc((100vh - 300px) * 1.75))); margin-top:1.5vh; }
   .ep { position:relative; display:block; border:0; margin:0; font:inherit; text-align:left; color:#2a2a2a; cursor:default;
     background:#fbf9f2; padding:7px 7px 0; border-radius:2px; box-shadow:0 5px 12px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.4);
     transform:translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg)); transition:transform .22s cubic-bezier(.3,1.5,.6,1), box-shadow .22s, filter .22s; }
@@ -78,8 +79,8 @@
   .ep.ready:hover:not(:disabled), .ep.ready:focus-visible { animation:none; box-shadow:0 0 0 4px #ffd166, 0 14px 30px rgba(0,0,0,.55); }
   .ep.locked:hover .art { filter:grayscale(.25) brightness(.95); }
   .ep.locked:hover .photo::after { opacity:.35; }
-  @media (max-width: 900px), (max-height: 560px) { #episodes { grid-template-columns:repeat(3, minmax(0, 1fr)); width:100%; gap:16px 18px; } #overlay { justify-content:flex-start; } }
-  @media (max-width: 560px) { #episodes { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; padding:8px; } .ep .sub { font-size:14px; } .ep .lock .t { display:none; } .ep .go { font-size:15px; } .ep .num { font-size:12px; } }
+  @media (max-width: 900px), (max-height: 560px) { #episodes { width:min(900px, 100%); gap:16px 18px; } #overlay { justify-content:flex-start; } }
+  @media (max-width: 560px) { #episodes { gap:12px; padding:8px; } .ep .sub { font-size:14px; } .ep .lock .t { display:none; } .ep .go { font-size:15px; } .ep .num { font-size:12px; } }
   #loadbar { width:260px; max-width:70vw; height:8px; background:rgba(255,255,255,.35); border-radius:6px; overflow:hidden; }
   #loadbar div { height:100%; width:0; background:#ffd166; transition:width .2s; }
   #loadbar.done { visibility:hidden; }
