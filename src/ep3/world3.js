@@ -146,6 +146,10 @@ function buildClearing(T) {
   addBoxCol(K.x - 1.8, K.z + 1.5, K.x + 1.8, K.z + 2.25, 1.0);   // the counter out front
   HIKE.chimney = [K.x + 1.1, ky + 4.6, K.z - 0.6];               // (the smoke: ep3.js)
   buildCounterGoods(K.x, ky, K.z);
+  // the side door (west wall, towards the outhouse): planks on a hinge at its south edge, opens outwards
+  { const pv = new THREE.Group(); pv.position.set(K.x - 2.02, ky, K.z - 0.1); scene.add(pv);
+    const dm = partMesh((b) => { for (let i = 0; i < 4; i++) b.bx(-0.02, 0.1, -0.1 - i * 0.2, 0.05, 1.8, 0.19, i % 2 ? 0xa87a4a : 0x8a6440, 0, 0.04); b.bx(-0.05, 0.95, -0.68, 0.03, 0.1, 0.04, 0x3a2a1a, 0, 0); });
+    pv.add(dm); HIKE.kioskDoor = { pivot: pv, open: 0, want: 0, x: K.x - 2.0, z: K.z - 0.5 }; }
   // the sign over the counter: „BÜFÉ”
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const g = cv.getContext('2d');
   g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#8a3a22'; g.font = 'bold 46px Bangers, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BÜFÉ', 128, 34);

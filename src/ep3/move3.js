@@ -19,9 +19,11 @@ import { setWet } from './outfit.js';
 import { fp } from './fps3.js';
 import { outhouseAction } from './outhouse3.js';
 import { pee, peeTick } from '../ep2/pee.js';
+import { frogNear } from './fauna3.js';
+import { catchFrog, dropFrogHere } from './frogwc.js';
 import { spawnFx } from '../actors.js';
 
-export const me = { y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
+export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '' };
 const STONE_R = 0.36;
 // where his feet are: a stepping stone's top, else the ground (in water: the bed – he wades)
 export function floorAt(x, z) { const T = HIKE.T; for (const s of HIKE.stones) if (Math.hypot(x - s.x, z - s.z) < STONE_R) return s.top; return heightAt(T, x, z); }
@@ -51,6 +53,8 @@ export function action3() {
   const S = HIKE.stairs; if (S.length && Math.hypot(p.x - S[0][0], p.z - S[0][2]) < 1.0) return { txt: 'E – fel a kilátóba', use: () => startRail('stairs', S, false) };
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
   const K = HIKE.kiosk; if (K && Math.abs(p.x - K.x) < 2.1 && Math.abs(p.z - K.z) < 1.0) return { txt: 'E – a büféhez', use: kiosk };
+  if (!me.carry) { const f = frogNear(p.x, p.z); if (f) return { txt: 'E – béka elkapása', use: () => catchFrog(f) }; }   // (creep up slowly: running scares it)
+  if (me.carry) return { txt: 'F – a béka elengedése', drop: dropFrogHere };
   if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
   return null;
 }
@@ -69,6 +73,7 @@ export function movePetyus3(dt) {
   const act = action3();
   setPrompt(act ? act.txt : '');
   if (G.usePressed && act && act.use) act.use();
+  if (G.invPressed && act && act.drop) { act.drop(); G.invPressed = false; }   // F: let go of what he carries (the frog)
   if (G.kickPressed && act && act.kick) { act.kick(); G.kickPressed = false; return; }   // (Space has a job here: not a jump)
   if (me.rail) { railStep(dt); return; }
   if (me.sit) { if (moveKey() && a.sit > 0.95) standUp(); else { a.animate(dt, false, 0); a.sync(); return; } }
@@ -159,7 +164,7 @@ function railStep(dt) {
 // ---------------------------------------------------------------- Petya: in Petyus's footsteps
 const crumbs = [];
 export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null };
-export function resetHikers() { crumbs.length = 0; dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
+export function resetHikers() { crumbs.length = 0; me.carry = null; dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
 export function followDad(dt) {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
   // Petyus's trail (only where he walked: not the jumps' arcs, not the climb)

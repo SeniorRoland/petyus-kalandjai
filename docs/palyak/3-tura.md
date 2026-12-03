@@ -4,7 +4,7 @@ Petyus és apa (Petya) túrázni indul egy szurdokvölgybe – túraruhában: ho
 erdei tisztásra, majd egy sziklafalon, via ferratán felkapaszkodik a sziklás fennsíkra, ahol egy kilátó vár. Te vezetsz – apa a
 nyomodban jön.
 
-> Állapot: egyelőre csak a helyszín kész (bejárható pálya); csibészségek, Angi telefonhívása és a csillagok később jönnek.
+> Állapot: a helyszín kész; a 10 csibészségből 1 játszható (Béka a budiban), a többi a naplóban „???” + tipp. Angi telefonhívása később jön.
 > A rész most csillagok nélkül is indítható.
 
 ## A nyitány
@@ -50,11 +50,28 @@ Nem vagytok egyedül: egy fiatal pár, egy család két gyerekkel, egy idős há
 az ösvényt a túratábla és a sziklafal alja között. A tisztáson megpihennek a rönkpadokon, a sziklafal alján felnéznek, és ha
 elhaladnak melletted, köszönnek – apa visszaköszön. A tisztáson egy család piknikezik az egyik asztalnál.
 
+## A csibészségek
+
+A naplóban (📒 / N) mind a 10 látszik – amit még nem csináltál meg, az „???” és egy tipp. Csibészségenként legfeljebb 3 ⭐.
+
+### Béka a budiban
+
+A túrázók is használják a fa WC-t: bemennek, becsukják az ajtót, leülnek, aztán kijönnek. A patak partján lassan lopakodva
+elkaphatsz egy békát (E – ha futsz, beugrik a vízbe), és a WC-ben a pad előtt elengedheted (F). Ha ezután valaki bemegy, az
+ajtónál kívülről **rázárhatod** a forgóreteszt (Szóköz). Kb. 10 másodperc múlva a béka brekegni kezd… sikítás! Ha nem volt
+rázárva, a túrázó kirohan. Ha rá volt zárva: a budi rázkódni kezd, és nagy porfelhőben kidőlnek a falai – ott marad a deszkán ülő
+túrázó, aki felugrik és elrohan. A büfés néni pedig kijön a büfé oldalajtaján, és kalapáccsal összeszögeli a budit.
+
+- ★ – a béka megijeszti a WC-ben ülőt
+- ★★ – rá is zártad az ajtót: összedől a budi
+- ★★★ – közben apa nem látta, hogy te zártad be (legyen messze, vagy álljon háttal)
+
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
-- **E** – használat: mászás, kilátó, leülés, büfé
+- **E** – használat: mászás, kilátó, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
+- **N** – csibészség-napló
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
 
