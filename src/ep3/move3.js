@@ -6,7 +6,7 @@
 import { G } from '../state.js';
 import { isTouch, keys, touch } from '../input.js';
 import { CAM_FWD, CAM_RIGHT } from '../player.js';
-import { collide } from '../world.js';
+import { collide, colliders } from '../world.js';
 import { say } from '../ui.js';
 import { setPrompt } from '../activities/drinking.js';
 import { sStep, soundAt } from '../audio.js';
@@ -17,7 +17,7 @@ import { MAT, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.j
 import { HIKE, streamDist } from './world3.js';
 import { setWet } from './outfit.js';
 import { fp } from './fps3.js';
-import { outhouseAction } from './outhouse3.js';
+import { OUT, outhouseAction } from './outhouse3.js';
 import { pee, peeTick } from '../ep2/pee.js';
 import { frogNear } from './fauna3.js';
 import { catchFrog, dropFrogHere } from './frogwc.js';
@@ -66,6 +66,17 @@ function kiosk() {
   setTimeout(() => say(v, pick(['Szia! Forró tea, pogácsa, zsíros kenyér – mit kérsz?', 'Van forró csoki is, kincsem!', 'A pogácsa ma reggel sült!']), 2.6), 1300);
 }
 
+// a jump's way: blocked by anything taller than he can jump over (the colliders: walls, trees, the kiosk, the car…)
+function jumpBlocked(x0, z0, x1, z1) {
+  for (let k = 1; k <= 6; k++) {
+    const u = k / 6, x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * u, r = 0.18;
+    for (const c of colliders) {
+      if (c.h < 0.7) continue;
+      if (c.box ? (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) : Math.hypot(x - c.x, z - c.z) < c.r + r) return true;
+    }
+  }
+  return false;
+}
 // ---------------------------------------------------------------- Petyus
 export function movePetyus3(dt) {
   const a = G.petike;
@@ -79,7 +90,8 @@ export function movePetyus3(dt) {
   if (me.sit) { if (moveKey() && a.sit > 0.95) standUp(); else { a.animate(dt, false, 0); a.sync(); return; } }
   // Space: a jump – 1 m ahead in an arc (onto the next stone, over a puddle, up a small ledge)
   if (G.kickPressed && !me.jump) {
-    const t = jumpTarget(HIKE.T, a.pos.x, a.pos.z, a.heading);
+    let t = jumpTarget(HIKE.T, a.pos.x, a.pos.z, a.heading);
+    if (t && jumpBlocked(a.pos.x, a.pos.z, t.x, t.z)) t = null;   // (not over / into a wall, a tree, the kiosk: only over low things)
     if (t) for (const st of HIKE.stones) if (Math.hypot(st.x - t.x, st.z - t.z) < 0.6 && Math.hypot(st.x - a.pos.x, st.z - a.pos.z) > 0.3) { t.x = st.x; t.z = st.z; break; }   // (aimed near a stone: onto it)
     if (t) { me.jump = { x0: a.pos.x, z0: a.pos.z, y0: me.y, x1: t.x, z1: t.z, y1: floorAt(t.x, t.z), t: 0 }; sfx.jump(); }
     else { me.jump = { x0: a.pos.x, z0: a.pos.z, y0: me.y, x1: a.pos.x, z1: a.pos.z, y1: me.y, t: 0, small: true }; sfx.jump(); }   // (blocked: a hop on the spot)
@@ -175,7 +187,14 @@ export function followDad(dt) {
     if (Math.hypot(d.pos.x - bx, d.pos.z - bz) > 0.3 && !dadSt.waiting) d.walkTo([[bx, bz]], 2.6);
     else { dadSt.waiting = true; d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z); }
     if (!dadSt.said && Math.hypot(d.pos.x - bx, d.pos.z - bz) < 3) { dadSt.said = true; say(d, pick(['Óvatosan, fogd a kapaszkodót! Én itt lent várlak.', 'Két kézzel fogódzkodj! Én innen figyellek.']), 3); }
+  } else if (OUT.inside || (OUT.root && Math.hypot(p.x - OUT.x, p.z - OUT.z) < OUT.W + 0.6)) {   // Petyus in the outhouse: dad waits outside, by the door
+    const wx = OUT.x + OUT.W + 1.0, wz = OUT.z + OUT.W + 1.6;
+    if (dadSt.bench) { d.sitTarget = 0; if (d.sit < 0.05) { dadSt.bench.taken = false; dadSt.bench = null; } }
+    else if (!d.path && Math.hypot(d.pos.x - wx, d.pos.z - wz) > 0.4) d.walkTo([[wx, wz]], 2.0);
+    else if (!d.path) d.targetHeading = Math.atan2(OUT.x - d.pos.x, OUT.z - d.pos.z);
+    if (!dadSt.wcSaid && OUT.inside) { dadSt.wcSaid = true; say(d, pick(['Megvárlak itt kint.', 'Siess, Petyus!', 'Ne ess bele!']), 2); }
   } else {
+    dadSt.wcSaid = false;
     dadSt.waiting = false; dadSt.said = me.y > F[0][1] + 1 ? dadSt.said : false;
     const dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
     if (dist > 3.0 && !d.path && dadSt.bench) {   // seated (the intro ends at the log table): up first, then out from the table

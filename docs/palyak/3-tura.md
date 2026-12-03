@@ -27,11 +27,12 @@ morog miatta. A sárban lassabban lehet menni.
 - **A tisztás** – virágos rét rönkasztalokkal, rönkpadokkal (E – leülés) és tűzrakó hellyel. A szélén áll a **büfé**: gerendaház
   füstölgő kéménnyel, piros-fehér csíkos ponyvával és nagy pulttal – rajta cukorkás üvegek, nyalókák, csokik, pogácsa, kifli,
   üdítők; mellette egy rekesz üdítő és krétás árlap. A pultnál E: a büfés néni forró teát és pogácsát kínál.
-- **A fa WC** – a tisztás nyugati szélén, a büfé közelében: deszkabudi szív alakú kivágással az ajtaján. Kívülről E – ajtó
-  kinyitása / becsukása. Bent az számít, merre nézel: **az ajtó felé** E – kinyitás / becsukás, csukott ajtónál Szóköz –
-  bezárás a retesszel (E – kireteszelés); **a pad felé** E – leülés (a fedelet felnyitja, felálláskor lecsukja), Szóköz –
-  pisilés: A / D-vel célzol, a sugár magától is kalandozik; ami a lyuk mellé megy, a deszkára vagy a padlóra jut – és ha apa
-  a közelben van, meghallja. Ha sokáig bent vagy bezárkózva, apa bekopog.
+- **A fa WC** – a tisztás nyugati szélén, a büfé közelében: deszkabudi szív alakú kivágással az ajtaján, bent az ajtóval szemben
+  a deszkapad a lyukkal. Kívülről E – ajtó kinyitása / becsukása (ha valaki bent van: E – kopogás, be nem mehetsz). Bent **az
+  ajtó előtt** E – kinyitás / becsukás, csukott ajtónál Szóköz – bezárás a retesszel (E – kireteszelés); **beljebb, a pad előtt**
+  E – leülés (a fedelet felnyitja, felálláskor lecsukja), Szóköz – pisilés: ilyenkor Petyus szemével látod (belső nézet), A / D-vel
+  célzol; ami a lyuk mellé megy, a deszkára vagy a padlóra jut – és ha apa a közelben van, meghallja. Amíg bent vagy, apa kint
+  vár az ajtó előtt; ha sokáig bezárkózol, bekopog. A túrázók is használják a WC-t.
 - **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
   W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
 - **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.

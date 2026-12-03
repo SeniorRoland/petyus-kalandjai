@@ -37,14 +37,14 @@ export function buildEpisodeMenu() {
     if (ep.ready) {
       if (ep.sub) { const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = ep.sub; cap.appendChild(sub); }
       const st = document.createElement('span'); st.className = 'stars'; st.dataset.ep = ep.n; photo.appendChild(st);   // ⭐ x/30 (refreshTotals)
-      const go = document.createElement('span'); go.className = 'go'; go.textContent = 'Betöltés…'; photo.appendChild(go);
+      const go = document.createElement('span'); go.className = 'go'; go.textContent = '…'; go.title = 'Betöltés…'; photo.appendChild(go);
       tile.id = 'startBtn'; tile.disabled = true; tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.sub || ''}`);
       start = tile;
     } else if (open) {   // main.js wires it up once the models are loaded
       if (ep.sub) { const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = ep.sub; cap.appendChild(sub); }
       { const st = document.createElement('span'); st.className = 'stars'; st.dataset.ep = ep.n; photo.appendChild(st); }   // its own ⭐ x/y (refreshTotals)
-      if (import.meta.env.DEV && ep.need && totalStars() < ep.need) { const dv = document.createElement('span'); dv.className = 'lock'; dv.textContent = 'DEV: nyitva'; photo.appendChild(dv); }
-      const go = document.createElement('span'); go.className = 'go'; go.textContent = 'Betöltés…'; photo.appendChild(go);
+      if (import.meta.env.DEV && ep.need && totalStars() < ep.need) { const dv = document.createElement('span'); dv.className = 'dev'; dv.textContent = 'DEV: nyitva'; photo.appendChild(dv); }
+      const go = document.createElement('span'); go.className = 'go'; go.textContent = '…'; go.title = 'Betöltés…'; photo.appendChild(go);
       tile.id = `ep${ep.n}Btn`; tile.disabled = true; tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.sub || ''}`);
     } else if (ep.need) {
       const have = totalStars();
@@ -61,4 +61,12 @@ export function buildEpisodeMenu() {
 // the current version (package.json, via vite.config.js define), bottom right of the start screen
 export function showVersion() { const el = $('version'); if (el) el.textContent = `v${__APP_VERSION__}`; }
 // the playable tile's label: "Betöltés…" → "Indítás ▶" (or "Hiba")
-export function setStartLabel(txt, tile = $('startBtn')) { const go = tile && tile.querySelector('.go'); if (go) go.textContent = txt; }
+// the play button: an icon for the state (the words go to its tooltip and to screen readers)
+export function setStartLabel(txt, tile = $('startBtn')) {
+  const go = tile && tile.querySelector('.go'); if (!go) return;
+  const k = /^Folytat/.test(txt) ? 'cont' : /^Betölt/.test(txt) ? 'load' : /^Hiba/.test(txt) ? 'err' : 'start';
+  go.textContent = { start: '▶', cont: '↻', load: '…', err: '!' }[k];
+  go.className = 'go' + (k === 'cont' ? ' cont' : '');
+  go.title = txt.replace(/\s*▶$/, ''); go.setAttribute('aria-label', go.title);
+  if (tile) tile.title = go.title;
+}
