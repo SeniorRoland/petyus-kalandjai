@@ -300,7 +300,9 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   múlva egy másik bokor mögött bukkan fel, Petyustól messze (35 m+).
 - **A madár:** 50–90 mp után, majd 80–150 mp-enként egy varjú repül át 7 m magasan (károg), és lekakálja apát vagy
   Petyust (véletlen; apát csak ha a közelben áll, nem ül, és épp nincs más jelenetben). A piszok a jobb vállára esik, a
-  gallérja mellé (`onShoulder` az `outfit.js`-ben – ide ér el a jobb keze). **Apa:** megáll, lenéz („Mi a…?! Ez most
+  gallérja mellé (`onShoulder` az `outfit.js`-ben – ide ér el a jobb keze): nagy, rétegzett fehér kupac szürkészöld
+  csíkokkal és fröccsökkel, a kabát elején és hátán lefolyó csíkokkal (2,5 mp alatt nyúlnak meg, `splatMesh`), becsapódáskor
+  fehér cseppek fröccsennek szét és „PACCS!” felirat. **Apa:** megáll, lenéz („Mi a…?! Ez most
   komoly?!”), öklendezik (`gag`), aztán ~6 mp-ig dörzsöli a vállát, közben öklendezik (`gagSmall`) és szidja a madarat
   („Repülő patkány! ŐKH!”, „Az egész erdő a tiéd, és pont rám?!”) – a folt fogy, végül eltűnik; Petyus: „Fúúj, apa! Ne gyere
   a közelembe!”. **Petyus:** „FÚÚJ!! Lekakilt egy madár!!”, aztán a madárnak kiabál; apa odafordul, öklendezik, és öklét
@@ -396,3 +398,4 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   ha az sem elég, A* 0,5 m-es rácson (`gridRoute`: bútorok, fák, víz, lépcsők zárva). Elakadáskor (0,6 mp) ugyanígy kerülőt
   keres ugyanahhoz a ponthoz. A felállás a padról: előbb hátra, ki a pad mögé, onnan számolja az utat.
 - [x] Belső nézetben az avarból kiugrás után Petyus saját modellje a kamera előtt maradt ✅ – kibújáskor csak felülnézetben lesz újra látható (`leaves3.js`), és elbújva a nézetváltás sem hozza elő (`fps3.js`)
+- [x] A madárkaka nyoma alig látszott (a fej eltakarta) ✅ – nagyobb, rétegzett kupac, a kabát elején és hátán lefolyó csíkok, fröccsenés és „PACCS!” (`gags3.js` `splatMesh`, az `onShoulder` építőfüggvényt is kaphat)
