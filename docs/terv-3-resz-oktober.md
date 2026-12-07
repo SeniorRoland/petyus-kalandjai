@@ -232,6 +232,11 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   sziklák, lépőkövek, kidőlt rönkök, avar, gombák, rönkpad, rönkasztal, tűzrakó, büfé, túratábla, létra, kapaszkodó vas,
   kötéltartó, pihenőpárkány, via ferrata tábla, láncoszlop, kilátó és a teteje). Az erdő a minőségszint szerint ritkul; a kamera felőli sávban (az ösvénytől délkeletre) nincs fa, hogy
   ne takarja Petyust.
+- **Ködös pályaszél:** a pálya határán túl a talaj 24 m-en át folytatódik (`buildRim` a `terrainMesh.js`-ben: a szélső cellák
+  magasságán, nyugodt színnel, a patak vize is kifut), északon és nyugaton fák, délen és keleten – a kamera felől – csak
+  alacsony bokrok (`buildRimForest`). A köd (`edgeFog` az `fps3.js`-ben: a three köd-shaderdarabjai felülírva) a határtól
+  1,5 m-rel beljebb kezdődik, és 17 m-rel kívül teljes – a színe az égé, így a pálya széle beleolvad a ködbe, felülnézetben
+  és belső nézetben is.
 
 ## Mozgás és apa  ✅ kész
 
