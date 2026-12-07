@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
 a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -251,6 +251,29 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 - **A nyitány csúszása:** lassítás helyett a második kő szélén megbillen (szélmalomként forgó karok), aztán oldalra lerepül –
   a levegőben kapálózik, rugdalózik, hátradől –, és csobban.
 
+## Erdei gegek  ✅ kész
+
+Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól történnek az erdőben.
+
+- **Megvalósítás:** `gags3.js` (`buildGags`, `gagsTick` – a nyitányban is, `gagDadTick` – a `followDad`-ben, a `dadSceneTick`
+  után; debug: `__game.ep3.GAGS`: `bird('dad' | 'kid')`, `PP`). Új hangok: `sfx.strain`, `caw`, `splat`.
+- **Bokor mögött:** az ösvény mellett (2–6,5 m-re, nem a tisztáson, nem a büfé, a budi, a kilátó és a túratábla mellett)
+  három véletlen bokor mögött egy-egy túrázó guggol letolt nadrággal (`trousers`: bőrszínű comb és ülep, a nadrág a bokánál;
+  `squatPose`), arccal az ösvény felé, csak a feje látszik ki; időnként nyög (`strain`), néha egy puki. Az ösvény mellé
+  ezért a `world3.js` is ültet bokrokat (`HIKE.bushes` – minden bokor helye). Ha Petyus vagy apa 7 m-en belülre ér:
+  kiabál („HÉ! FOGLALT!!”, „Menjetek innen! Hadd végezzem a dolgom nyugodtan!” …) és hessegeti őket; Petyus és apa
+  bocsánatot kér („Petyus, gyere, hagyd a bácsit!”). Ha elmennek (3 mp), megnyugszik; ha nem (~7,5 mp), vagy Petyus egészen
+  odamegy, felpattan, és letolt nadrággal, apró lépésekkel, totyogva elszalad – az ösvénytől és Petyustól el, a fák, kövek
+  között (`keepOut` a fákra is: `maxH`), szakadék nélküli irányba (`startFlee`). Petyus nevet, apa szégyenkezik. 1–2 perc
+  múlva egy másik bokor mögött bukkan fel, Petyustól messze (35 m+).
+- **A madár:** 50–90 mp után, majd 80–150 mp-enként egy varjú repül át 7 m magasan (károg), és lekakálja apát vagy
+  Petyust (véletlen; apát csak ha a közelben áll, nem ül, és épp nincs más jelenetben). A piszok a jobb vállára esik, a
+  gallérja mellé (`onShoulder` az `outfit.js`-ben – ide ér el a jobb keze). **Apa:** megáll, lenéz („Mi a…?! Ez most
+  komoly?!”), öklendezik (`gag`), aztán ~6 mp-ig dörzsöli a vállát, közben öklendezik (`gagSmall`) és szidja a madarat
+  („Repülő patkány! ŐKH!”, „Az egész erdő a tiéd, és pont rám?!”) – a folt fogy, végül eltűnik; Petyus: „Fúúj, apa! Ne gyere
+  a közelembe!”. **Petyus:** „FÚÚJ!! Lekakilt egy madár!!”, aztán a madárnak kiabál; apa odafordul, öklendezik, és öklét
+  rázva szidja a varjút; a folt kb. 35 mp-ig marad Petyuson.
+
 ## Fejlesztési lépések
 
 1. ✅ A pálya adatai és a domborzat (tesztekkel)
@@ -269,6 +292,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
 16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban; ⬜ 4–10
+17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
 
 ## Döntések
 

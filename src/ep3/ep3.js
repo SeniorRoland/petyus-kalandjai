@@ -22,6 +22,7 @@ import { action3, callDad, dadSt, followDad, me, movePetyus3, resetHikers } from
 import { dressHike } from './outfit.js';
 import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
 import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
+import { GAGS, buildGags, gagsTick } from './gags3.js';
 import { introTick, startIntro } from './intro3.js';
 import { updateCar } from './car3.js';
 import { OUT, updateOuthouse } from './outhouse3.js';
@@ -50,7 +51,7 @@ export async function startEp3() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root);
   resetHikers();
-  buildHikers(); buildFauna(); initFrogWc();   // the other hikers (they need the benches), the birds, frogs and squirrels
+  buildHikers(); buildGags(); buildFauna(); initFrogWc();   // the other hikers (they need the benches), the birds, frogs and squirrels
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HIKE.T, S.x, S.z);
   G.petya.path = null; G.petya.sit = G.petya.sitTarget = 0; G.petya.place(S.x - 1.4, S.z + 0.9, S.h);
@@ -74,7 +75,7 @@ export async function startEp3() {
   // the opening film: out of the car in the car park, along the trail, into the stream, on to the clearing (intro3.js)
   startIntro(() => setTimeout(() => say(G.petike, 'Most már mehetünk tovább? A kilátóba!', 2.6), 900));
   ep3.place = '';
-  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT };   // (debugging, tests)
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS };   // (debugging, tests)
   return true;
 }
 
@@ -96,12 +97,12 @@ export function stepEp3(dt) {
   setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);
   waterTime.value += dt;
   updateCar(HIKE.car, dt); updateOuthouse(dt);
-  if (G.mode === 'intro') { introTick(dt); updateHikers(dt); updateFauna(dt); HIKE.vendor && HIKE.vendor.update(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
+  if (G.mode === 'intro') { introTick(dt); updateHikers(dt); gagsTick(dt); updateFauna(dt); HIKE.vendor && HIKE.vendor.update(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus3(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it: on the plateau he is 9 m up)
     followDad(dt);
-    updateHikers(dt); updateFauna(dt);
+    updateHikers(dt); gagsTick(dt); updateFauna(dt);
     if (HIKE.vendor && !vendorBusy()) { HIKE.vendor.update(dt); HIKE.vendor.targetHeading = Math.atan2(G.petike.pos.x - HIKE.vendor.pos.x, G.petike.pos.z - HIKE.vendor.pos.z); }
     updateFrogWc(dt);
     if ((ep3.starT = (ep3.starT || 0) - dt) <= 0) { ep3.starT = 1; const el = $('e3Stars'); if (el) el.textContent = episodeStars(3); }
