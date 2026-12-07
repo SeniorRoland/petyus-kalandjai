@@ -11,7 +11,7 @@ import { colliders, partMesh } from '../world.js';
 import { damp, dampAngle, pick } from '../util.js';
 import * as L from './layout.js';
 import { HIKE, keepOut } from './world3.js';
-import { floorAt } from './move3.js';
+import { floorAt, me } from './move3.js';
 import { OUT, outhouseFree, setDoor, setOutLock, shakeOuthouse } from './outhouse3.js';
 import { soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
@@ -102,7 +102,8 @@ function backpack(rig, col, small = false) {   // on the back of a voxel person 
   rig.S.add(partMesh((b) => { b.bx(0, 0.84, -0.2 * k, 0.32 * k, 0.44 * k, 0.15 * k, col, 0, 0.03); b.bx(0, 1.15, -0.2 * k, 0.33 * k, 0.12, 0.16 * k, 0x2b2b2b, 0, 0); for (const sx of [-0.09, 0.09]) b.bx(sx, 0.9, 0.125, 0.04, 0.46, 0.02, 0x2b2b2b, 0, 0); }));
 }
 function stick(rig) {   // a walking stick in the right hand (it swings with the arm)
-  rig.sh[0].add(partMesh((b) => { b.bx(0, -1.38, 0.06, 0.035, 0.92, 0.035, 0x6b4a2b, 0, 0); b.bx(0, -0.5, 0.06, 0.05, 0.06, 0.05, 0x3a2a1a, 0, 0); }));
+  rig.stick = partMesh((b) => { b.bx(0, -1.38, 0.06, 0.035, 0.92, 0.035, 0x6b4a2b, 0, 0); b.bx(0, -0.5, 0.06, 0.05, 0.06, 0.05, 0x3a2a1a, 0, 0); });
+  rig.sh[0].add(rig.stick);   // (leaves3.js: frightened, he drops it)
 }
 export function person(o, name) {   // (gags3.js: the man behind the bush)
   const rig = makePerson({ dress: false, longHair: false, ...o });
@@ -176,6 +177,7 @@ export function updateHikers(dt) {
         const [px, pz, dx, dz] = at(g.s), [cen] = laneAt(g.s), lx = px - dz * cen, lz = pz + dx * cen;   // (where the group's lane is now)
         for (const m of g.members) if (m.bench) { const b = m.bench, bh = behind(b); b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.up = [b.x, b.z]; m.path = [bh, ...detour(bh[0], bh[1], lx, lz)]; }
       }
+    } else if ((g.scareT = (g.scareT || 0) - dt) > 0) {   // frightened (leaves3.js): the group stops for a moment
     } else {
       g.s += g.dir * g.speed * dt;
       // the clearing: once per pass a rest on the benches (the old ones longer)
@@ -191,6 +193,7 @@ export function updateHikers(dt) {
     g.members.forEach((m, i) => {
       const a = m.a;
       if (m.wc) { wcStep(g, m, dt); return; }   // (at the outhouse)
+      if (m.scare > 0) { scaredStep(m, dt); return; }   // (the leaf monster: leaves3.js)
       if (m.bench && m.seated) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = m.bench.base; return; }
       // a short walk of its own: to a bench (from behind it), out from it again – then the lane
       if (m.path && m.path.length) {
@@ -214,7 +217,7 @@ export function updateHikers(dt) {
       const sm = g.s - g.dir * (cross ? i * 1.0 : m.lag * 0.55), [px, pz, dx, dz] = at(sm), [cen, lo, hi] = laneAt(sm);
       // side by side where there is room; stepping aside for Petyus (and dad) on the trail ahead – always inside the free lane
       let want = cross ? 0 : m.side;
-      for (const o of [G.petike, G.petya]) { const ox = o.pos.x - px, oz = o.pos.z - pz; if (Math.hypot(ox, oz) < 1.6) { const sideOf = ox * -dz + oz * dx - cen; want = sideOf > 0 ? -1.1 : 1.1; } }
+      for (const o of me.hide ? [G.petya] : [G.petike, G.petya]) { const ox = o.pos.x - px, oz = o.pos.z - pz; if (Math.hypot(ox, oz) < 1.6) { const sideOf = ox * -dz + oz * dx - cen; want = sideOf > 0 ? -1.1 : 1.1; } }
       m.off = damp(m.off, Math.max(lo + 0.05 - cen, Math.min(hi - 0.05 - cen, want)), 3, dt);
       const off = Math.max(lo, Math.min(hi, cen + m.off));
       let tx = px - dz * off, tz = pz + dx * off;
@@ -231,7 +234,7 @@ export function updateHikers(dt) {
     });
     // passing Petyus: a greeting (and dad answers)
     const dl = Math.hypot(lead.a.pos.x - P.x, lead.a.pos.z - P.z);
-    if (!g.greeted && G.mode === 'play' && dl < 3.5 && g.st === 'walk') {
+    if (!g.greeted && G.mode === 'play' && dl < 3.5 && g.st === 'walk' && !me.hide) {   // (hidden in the leaves: they don't see him)
       g.greeted = true; say(lead.a, pick(HELLO[g.kind]), 2.4);
       const kid = g.members.find((m) => m.kid); if (kid) setTimeout(() => say(kid.a, pick(KIDS), 2.2), 1400);
       if (Math.hypot(G.petya.pos.x - P.x, G.petya.pos.z - P.z) < 9) setTimeout(() => say(G.petya, pick(['Jó napot!', 'Jó napot kívánok!', 'Szép napot!']), 2), 900);
@@ -354,6 +357,46 @@ function wcStep(g, m, dt) {
       break;
   }
 }
+// ---------------------------------------------------------------- the leaf monster (leaves3.js): a fright
+const SCARED = { young: ['ÁÁÁÁ! Mi ez?!', 'Jézusom! Egy avarszörny!!', 'Hű, a frászt hoztad rám!'], family: ['Jaj! De megijesztettél!', 'Hű! A szívbajt hoztad rám, kisfiam!', 'Szent ég! Mi volt ez?!'], old: ['Jaj, a szívem!!', 'Uram atyám! Ilyet nem szabad, kisfiam!', 'Hogy az a… Majdnem elestem!'] };
+const KID_SCARED = ['Hahaha! Még egyszer!', 'Én is akarok avarszörny lenni!', 'Ez nagyon vicces volt!'];
+// he (or she) jumps, throws the hands up, steps back – a word; the old ones drop the stick (and pick it up again). false: not now
+export function scareHiker(a, x, z) {
+  for (const g of groups) for (const m of g.members) {
+    if (m.a !== a) continue;
+    if (m.wc || m.scare > 0) return false;
+    const seated = !!(m.bench && m.seated);
+    m.scare = 2.6; m.scareSeated = seated; g.scareT = Math.max(g.scareT || 0, 2.8);
+    const dx = a.pos.x - x, dz = a.pos.z - z, d = Math.hypot(dx, dz) || 1; m.scareV = [dx / d, dz / d];
+    a.targetHeading = Math.atan2(-dx, -dz);
+    say(a, pick(m.kid ? KID_SCARED : SCARED[g.kind]), 2.4);
+    if (!m.kid) soundAt(a.pos.x, a.pos.z, () => sfx.scream(), 1);
+    const st = a.rig.stick;
+    if (st && st.parent && !seated) {   // the stick: out of his hand, onto the ground
+      const th = a.heading + 0.8, cx = a.pos.x + Math.sin(a.heading + 1.6) * 0.45, cz = a.pos.z + Math.cos(a.heading + 1.6) * 0.45;
+      st.removeFromParent(); m.dropped = st; st.rotation.order = 'YXZ'; st.rotation.set(Math.PI / 2, th, 0);   // (laid down, then turned: its middle by his feet)
+      st.position.set(cx + Math.sin(th) * 1.38, floorAt(cx, cz) + 0.08, cz + Math.cos(th) * 1.38); a.rig.root.parent.add(st);
+      soundAt(cx, cz, () => sfx.thud(), 0.6);
+    }
+    return true;
+  }
+  return false;
+}
+function scaredStep(m, dt) {
+  const a = m.a, u = 2.6 - m.scare; m.scare -= dt;
+  if (!m.scareSeated && u < 0.45) { a.pos.x += m.scareV[0] * dt * 1.6; a.pos.z += m.scareV[1] * dt * 1.6; keepOut(a.pos, 0.28); }   // (a jump back)
+  a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
+  a.animate(dt, false, 0); a.sync();
+  if (u < 1.6 && !m.kid) armsUp(a); else if (m.kid && u < 1.6) { const r = a.rig; r.sh[0].rotation.x = r.sh[1].rotation.x = -0.6 + Math.sin(G.clockT * 14) * 0.3; if (r.apply) r.apply(); }   // (the kids: clapping, laughing)
+  const base = m.scareSeated ? m.bench.base : floorAt(a.pos.x, a.pos.z);
+  a.rig.root.position.y = base + (!m.scareSeated && u < 0.45 ? Math.sin(u / 0.45 * Math.PI) * 0.35 : 0);
+  if (m.scare <= 0 && m.dropped) {   // back into his hand
+    const st = m.dropped; m.dropped = null; st.removeFromParent(); st.position.set(0, 0, 0); st.rotation.order = 'XYZ'; st.rotation.set(0, 0, 0); a.rig.sh[0].add(st);
+    say(a, pick(['Na, hol a botom…', 'Ezek a mai gyerekek…', 'Megvan a botom.']), 1.8);
+  }
+}
+// the dam (dam3.js): wading where the water rose – a word, once per flood
+export function hikerGroupOf(a) { for (const g of groups) if (g.members.some((m) => m.a === a)) return g; return null; }
 function armsUp(a) { const r = a.rig, t = G.clockT; r.sh[0].rotation.x = -2.6 + Math.sin(t * 18) * 0.4; r.sh[1].rotation.x = -2.6 + Math.sin(t * 18 + 2) * 0.4; if (r.apply) r.apply(); }
 const soundAtDoor = (fn) => soundAt(OUT.x, OUT.z + 0.6, fn, 1);
 // the frog prank (frogwc.js): 'panic' – it croaked, they run out (not shut in) / sit there screaming (shut in); 'flee' – the walls fell

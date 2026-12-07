@@ -95,11 +95,33 @@ A sár a nadrágján marad.
 - ★★ – beragad a bakancsa
 - ★★★ – a kiáltásra odafordul, és beleül a sárba
 
+### Patakgát
+
+A patak partján, az átkelők közelében nagyobb kövek hevernek: E – felveszed (két kézzel viszed, a képernyő tetején is látszik 🪨),
+F – lerakod. A lépőkövek alatt (a víz folyásának irányában pár lépésre) gátat építhetsz: ott F-fel a kő a gátba kerül – öt kő
+kell keresztben. Ha kész, a víz megemelkedik a gát fölött, és ellepi a lépőköveket: aki most át akar kelni, az gázol. Két perc
+múlva a víz átszakítja a gátat, a kövek a mederbe gurulnak – újra kezdheted.
+
+- ★ – kész a gát, a víz ellepi a köveket
+- ★★ – egy túrázó belegázol („Ez tegnap még nem volt itt!”)
+- ★★★ – apa is beázik
+
+### Avarszörny
+
+Az ösvény mellett avarkupacok vannak. E – belebújsz: csak a szemed látszik ki a levelek közül (mozgással vagy E-vel kibújsz).
+Várd meg, amíg valaki elhalad mellette, és Szóköz – kiugrás: „BÚÚÚ!” A túrázók felugranak, a botos bácsi elejti a botját,
+a gyerekek nevetnek. Apa közben keres – ha ő is a közeledben van…
+
+- ★ – megijesztesz egy túrázót
+- ★★ – három különböző túrázót
+- ★★★ – apát is: „MEGADOM MAGAM!”
+
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
-- **E** – használat: mászás, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
+- **E** – használat: mászás, leülés, büfé, béka elkapása, kő felvétele, elbújás az avarban · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
+- **Szóköz** az avarkupacban – kiugrás
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások

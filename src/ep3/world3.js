@@ -20,7 +20,7 @@ import { buildTerrainMeshes, buildWater } from './terrainMesh.js';
 import { buildCar } from './car3.js';
 import { buildOuthouse } from './outhouse3.js';
 
-export const HIKE = { car: null, T: null, benches: [], stones: [], ferrata: L.FERRATA, decks: [], deckBox: null, lookoutRoof: null, kiosk: null, bushes: [], vendor: null, streamPts: L.STREAM.pts };
+export const HIKE = { car: null, T: null, benches: [], stones: [], ferrata: L.FERRATA, decks: [], deckBox: null, lookoutRoof: null, kiosk: null, bushes: [], leafPiles: [], vendor: null, streamPts: L.STREAM.pts };
 
 // a repeatable random (the forest looks the same every time)
 let seed = 12345;
@@ -101,7 +101,7 @@ export const trailDist = (x, z) => distSeg(L.TRAIL, x, z);
 const ferrataFootDist = (x, z) => distSeg([L.FERRATA_WALL.edgePt(0.12, 1.2), L.FERRATA_WALL.edgePt(0.86, 1.2)], x, z);   // (no tree in front of the climb)
 
 export function buildHike() {
-  seed = 12345; lists.clear(); HIKE.benches.length = 0; HIKE.stones.length = 0; HIKE.bushes.length = 0; HIKE.decks.length = 0;
+  seed = 12345; lists.clear(); HIKE.benches.length = 0; HIKE.stones.length = 0; HIKE.bushes.length = 0; HIKE.leafPiles.length = 0; HIKE.decks.length = 0;
   const T = buildTerrain(L); HIKE.T = T;
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
@@ -135,7 +135,7 @@ function buildForest(T) {
     if (r < 0.4) { const rot = rnd() * 6.28, v = Math.floor(rnd() * 3), s = R(0.9, 1.3); put3('autumn_bush', x, z, rot, v, { s }); HIKE.bushes.push([x, z, s]); }   // (the same order of the random numbers: the same forest)
     else if (r < 0.55 || sd < 4) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.6, 1.2) });
     else if (r < 0.65) put3('fallen_log', x, z, rnd() * 6.28, Math.floor(rnd() * 2));
-    else if (r < 0.85 && td < 6) put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true });
+    else if (r < 0.85 && td < 6) { put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true }); HIKE.leafPiles.push([x, z]); }   // (leaves3.js: one can hide in it)
     else put3('mushroom', x, z, rnd() * 6.28, Math.floor(rnd() * 2), { noCol: true });
   }
   // bushes close to the trail, here and there (gags3.js: somebody squats behind one or another)
@@ -144,6 +144,13 @@ function buildForest(T) {
     const x = ax + (bx - ax) * t - (bz - az) / d * off * side, z = az + (bz - az) * t + (bx - ax) / d * off * side;
     if (!free(x, z, 2.6, 2.5) || HIKE.bushes.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 6) || colliders.some((c) => c.box ? x > c.x0 - 1.4 && x < c.x1 + 1.4 && z > c.z0 - 1.4 && z < c.z1 + 1.4 : Math.hypot(x - c.x, z - c.z) < c.r + 1.4)) continue;   // (not on a tree, a rock – room behind it)
     const s = R(1.1, 1.35); put3('autumn_bush', x, z, rnd() * 6.28, Math.floor(rnd() * 3), { s }); HIKE.bushes.push([x, z, s]); k++;
+  }
+  // leaf piles right by the trail (leaves3.js: the leaf monster waits in them for the walkers)
+  for (let n = 0, k = 0; n < 90 && k < 16; n++) {
+    const i = 1 + Math.floor(rnd() * (L.TRAIL_FERRATA_INDEX - 1)), [ax, az] = L.TRAIL[i - 1], [bx, bz] = L.TRAIL[i], t = rnd(), d = Math.hypot(bx - ax, bz - az) || 1, side = rnd() < 0.5 ? -1 : 1, off = R(1.7, 2.6);
+    const x = ax + (bx - ax) * t - (bz - az) / d * off * side, z = az + (bz - az) * t + (bx - ax) / d * off * side;
+    if (!free(x, z, 1.5, 2.5) || HIKE.leafPiles.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 7) || colliders.some((c) => c.box ? x > c.x0 - 0.9 && x < c.x1 + 0.9 && z > c.z0 - 0.9 && z < c.z1 + 0.9 : Math.hypot(x - c.x, z - c.z) < c.r + 0.9)) continue;
+    put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true, s: 1.25 }); HIKE.leafPiles.push([x, z]); k++;
   }
   // a few big rocks at the cliff's foot (the gorge)
   for (let n = 0; n < 18; n++) { const t = rnd(), [ax, az] = L.PLATEAU.pts[5], [bx, bz] = L.PLATEAU.pts[4]; const x = ax + (bx - ax) * t - 2.2 - rnd() * 2, z = az + (bz - az) * t + 1.5 + rnd() * 2.5; if (trailDist(x, z) > 2 && !inPolygon(L.PLATEAU.pts, x, z)) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.8, 1.4) }); }
