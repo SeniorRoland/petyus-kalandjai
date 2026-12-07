@@ -25,6 +25,8 @@ import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
 import { GAGS, buildGags, gagsTick } from './gags3.js';
 import { DAM, buildDam, damTick } from './dam3.js';
 import { LEAVES, buildLeaves, leavesTick } from './leaves3.js';
+import { KIOSK, buildKiosk3, kioskTick } from './kiosk3.js';
+import { SIGN, buildSigns, signsTick } from './signs3.js';
 import { introTick, startIntro } from './intro3.js';
 import { updateCar } from './car3.js';
 import { OUT, updateOuthouse } from './outhouse3.js';
@@ -53,7 +55,7 @@ export async function startEp3() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root);
   resetHikers();
-  buildHikers(); buildGags(); buildDam(); buildLeaves(); buildFauna(); initFrogWc();   // the other hikers (they need the benches), the birds, frogs and squirrels
+  buildHikers(); buildGags(); buildDam(); buildLeaves(); buildFauna(); initFrogWc(); buildKiosk3(); buildSigns();   // the other hikers (they need the benches), the birds, frogs and squirrels
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HIKE.T, S.x, S.z);
   G.petya.path = null; G.petya.sit = G.petya.sitTarget = 0; G.petya.place(S.x - 1.4, S.z + 0.9, S.h);
@@ -66,7 +68,7 @@ export async function startEp3() {
   const ep = EPISODES[2];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">🍂 Október · túra</span> <span class="chip">⭐ <span id="e3Stars">0</span>/30</span> <span class="chip">📍 <span id="e3Place"></span></span> <span class="chip" id="e3Carry" style="display:none"></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre); az avarból: kiugrás</dd><dt>E</dt><dd>használat: mászás a via ferratán, leülés a rönkpadra, a büfé, kő felvétele, elbújás az avarkupacban (a kilátóra csak felsétálsz)</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>V</dt><dd>belső nézet (Petyus szemével); kattintás után egérrel nézel, Esc: egér vissza · ← → fordul</dd><dt>F</dt><dd>a kézben lévő dolog (béka, pogácsa, kő) elengedése / megevése / lerakása</dd><dt>B</dt><dd>„Apa, gyere ide!” – apa odasiet</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre); az avarból: kiugrás; a büfé pultjánál: pogácsa elcsenése</dd><dt>E</dt><dd>használat: mászás a via ferratán, leülés a rönkpadra, a büfé, kő felvétele, elbújás az avarkupacban, a túratábla nyila (a kilátóra csak felsétálsz)</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>V</dt><dd>belső nézet (Petyus szemével); kattintás után egérrel nézel, Esc: egér vissza · ← → fordul</dd><dt>F</dt><dd>a kézben lévő dolog (béka, pogácsa, kő) elengedése / megevése / lerakása</dd><dt>B</dt><dd>„Apa, gyere ide!” – apa odasiet</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // ⟲ ⟳ 👁 🏠
   buildSmoke();
@@ -77,7 +79,7 @@ export async function startEp3() {
   // the opening film: out of the car in the car park, along the trail, into the stream, on to the clearing (intro3.js)
   startIntro(() => setTimeout(() => say(G.petike, 'Most már mehetünk tovább? A kilátóba!', 2.6), 900));
   ep3.place = '';
-  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS, DAM, LEAVES };   // (debugging, tests)
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS, DAM, LEAVES, KIOSK, SIGN };   // (debugging, tests)
   return true;
 }
 
@@ -104,8 +106,8 @@ export function stepEp3(dt) {
     movePetyus3(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it: on the plateau he is 9 m up)
     followDad(dt);
-    updateHikers(dt); gagsTick(dt); damTick(dt); leavesTick(dt); updateFauna(dt);
-    if (HIKE.vendor && !vendorBusy()) { HIKE.vendor.update(dt); HIKE.vendor.targetHeading = Math.atan2(G.petike.pos.x - HIKE.vendor.pos.x, G.petike.pos.z - HIKE.vendor.pos.z); }
+    updateHikers(dt); gagsTick(dt); damTick(dt); leavesTick(dt); signsTick(dt); updateFauna(dt);
+    if (HIKE.vendor && !vendorBusy() && !kioskTick(dt)) { HIKE.vendor.update(dt); HIKE.vendor.targetHeading = Math.atan2(G.petike.pos.x - HIKE.vendor.pos.x, G.petike.pos.z - HIKE.vendor.pos.z); }
     updateFrogWc(dt);
     if ((ep3.starT = (ep3.starT || 0) - dt) <= 0) { ep3.starT = 1; const el = $('e3Stars'); if (el) el.textContent = episodeStars(3); }
     // the touch buttons: Space = jump, E = use (when there is something)
