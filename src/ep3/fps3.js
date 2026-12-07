@@ -23,7 +23,7 @@ export function toggleFps3(on = !fp.on, quiet = false) {
   fp.on = on; G.fps = on;
   let xh = $('xhair'); if (!xh) { xh = document.createElement('div'); xh.id = 'xhair'; xh.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65);z-index:14;pointer-events:none;'; document.body.appendChild(xh); }
   xh.style.display = on ? 'block' : 'none';
-  G.petike.rig.root.visible = !on;
+  G.petike.rig.root.visible = !on && !me.hide;   // (in a leaf pile: hidden either way – leaves3.js)
   if (scene.fog) [scene.fog.near, scene.fog.far] = on ? FOG_NEAR : FOG_FAR;
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.08;

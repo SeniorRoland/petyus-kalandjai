@@ -17,6 +17,7 @@ import { award } from '../mischief.js';
 import { HIKE } from './world3.js';
 import { floorAt, me } from './move3.js';
 import { scareHiker } from './hikers3.js';
+import { fp } from './fps3.js';
 
 const LV = { mound: null, eyes: null, scared: new Set(), dad: null, booT: 0, searchSaid: false };
 export const LEAVES = LV;   // (debugging)
@@ -57,7 +58,7 @@ function hide(pl) {
 }
 function unhide() {
   if (!me.hide) return; const h = me.hide; me.hide = null;
-  G.petike.rig.root.visible = true; LV.mound.visible = false;
+  G.petike.rig.root.visible = !fp.on; LV.mound.visible = false;   // (first person: his own model stays hidden)
   soundAt(h.x, h.z, () => sfx.leafRustle(), 1); leafFx(h.x, h.z, 8, 1.2);
 }
 function leafFx(x, z, n, up) { const y = floorAt(x, z); for (let i = 0; i < n; i++) spawnFx(new V3(x + (Math.random() - 0.5) * 0.8, y + 0.3, z + (Math.random() - 0.5) * 0.8), new V3((Math.random() - 0.5) * 3, up * (1.5 + Math.random() * 2.5), (Math.random() - 0.5) * 3), COLS[Math.floor(Math.random() * COLS.length)], 0.06, 1.1, 4); }

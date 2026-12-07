@@ -379,3 +379,4 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   nem járja be a köröket); ahol a nyomok egy asztalon át vezetnek (Petyus átugrotta), kerül: `detourDad` (egy-két oldalpont),
   ha az sem elég, A* 0,5 m-es rácson (`gridRoute`: bútorok, fák, víz, lépcsők zárva). Elakadáskor (0,6 mp) ugyanígy kerülőt
   keres ugyanahhoz a ponthoz. A felállás a padról: előbb hátra, ki a pad mögé, onnan számolja az utat.
+- [x] Belső nézetben az avarból kiugrás után Petyus saját modellje a kamera előtt maradt ✅ – kibújáskor csak felülnézetben lesz újra látható (`leaves3.js`), és elbújva a nézetváltás sem hozza elő (`fps3.js`)
