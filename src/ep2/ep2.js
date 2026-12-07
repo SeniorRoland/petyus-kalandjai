@@ -330,7 +330,7 @@ function lookAngle(w, size = 0.12) {
 }
 function updateFpsCam() {
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
-  const eye = (ep2.phase === 'school' ? 0 : FY) + 1.32 - (a.sit || 0) * 0.42;   // lower when he sits (the armchair)
+  const eye = (ep2.phase === 'school' ? 0 : FY) + 1.4 - (a.sit || 0) * 0.42;   // lower when he sits (the armchair)
   fpsCam.position.set(a.pos.x + fx * 0.1, eye, a.pos.z + fz * 0.1);
   fpsCam.lookAt(fpsCam.position.x + fx * cp, eye + Math.sin(fp.pitch), fpsCam.position.z + fz * cp);
 }
