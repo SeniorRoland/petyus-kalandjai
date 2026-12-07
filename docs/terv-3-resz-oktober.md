@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
 a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -28,8 +28,8 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 | 1 | Béka a budiban | patakpart → fa WC | a béka megijeszti a WC-ben ülőt | rázártad az ajtót: összedől a budi | apa nem látta, ki zárta be | „A patakparton brekeg valaki… a budiban is jól mutatna.” | ✅ |
 | 2 | Mókus a hátizsákban | büfé → tisztás | egy mókus bemászik apa hátizsákjába | apa legalább 3-szor körbepörög | 5 pörgés: a mókus elviszi apa szendvicsét a fára | „A mókusok imádják a pogácsát. Vajon apa hátizsákját is?” | ✅ |
 | 3 | Apa a sárban | ösvény, sáros foltok | apa sárba lép | beragad a bakancsa, fél lábon ugrál | beleül a sárba | „Apa mindig pont ott lép, ahol te.” | ✅ |
-| 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ⬜ |
-| 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ⬜ |
+| 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ✅ |
+| 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ✅ |
 | 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ⬜ |
 | 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ⬜ |
 | 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ⬜ |
@@ -93,21 +93,37 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 - **Mire épül:** `MUD` / `MAT.MUD` (`terrain.js`), `followDad` (a morzsák a sáron át vezetnek), apa pózai (fél lábon ugrálás, ülés a földön).
 - **Csillagok:** ★ apa sárba lép · ★★ beragad a bakancsa (fél lábon ugrál) · ★★★ beleül a sárba.
 
-## 4. Patakgát  ⬜
+## 4. Patakgát  ✅ kész
 
-- **Menet:** a patak partján és a mederben nagyobb kövek vannak: E – felvétel, F – lerakás a mederbe. Ha egy átkelőnél
-  (lépőkövek) legalább 5 kő keresztben áll, a víz megemelkedik, és ellepi a lépőköveket (`waterAt` emelése azon a szakaszon,
-  a víz hálója is megnő).
+- **Megvalósítás:** `dam3.js` – mindhárom átkelőnél ~7 laza kő a partokon (`buildDam`, a parttól 1,5–3,4 m-re, nem az ösvényen,
+  nem fa mellett); E – felvétel (`me.carry = { kind: 'rock' }`, két kézben – `frogwc.js`, 🪨 a HUD-on), F – lerakás (a vízbe:
+  csobbanás). A gát helye a lépőkövek alatt, folyásirányban 1,8 m-re, keresztben 5 hely: 2 m-en belül F – a kő a gátba
+  (`damAction`, `intoDam`, „(n/5)”). Kész gátnál (★) a víz 4 mp alatt 22 cm-t emelkedik a gát fölötti ~7 m-es szakaszon: a
+  `T.water` cellái átíródnak (mindenki gázol ott, a középső lépőkövek víz alá kerülnek), külön vízháló emelkedik (`buildWater`
+  egy csak az elárasztott cellákból álló rácsra). Túrázó a vízben → „Ez tegnap még nem volt itt!” (★★); apa → `setWet`, „Na most
+  már mindketten vizesek vagyunk. Gratulálok.” (★★★; a bakancsa 150 mp alatt szárad). 2 perc múlva a gát átszakad (`breakDam`):
+  a kövek a mederbe gurulnak (onnan újra felvehetők), a víz visszahúzódik. Hangok: `stoneClack`, `stonePlunk`, `waterRise`,
+  `damBreak`.
+- **Menet:** a patak partján nagyobb kövek vannak: E – felvétel, F – lerakás. A lépőkövek alatt 5 kő keresztben: a víz
+  megemelkedik, és ellepi a lépőköveket.
 - **Poén:** a túrázók csak gázolva tudnak átmenni („Ez tegnap még nem volt itt!”), apa is – végül ketten cuppognak vizes
   bakanccsal: „Na most már mindketten vizesek vagyunk. Gratulálok.”
 - **Mire épül:** `terrain.js` (víz a mederben – helyi emelés), `terrainMesh.js` (víz háló frissítése), `hikers3.js` (átkelés:
   ha nincsenek kövek, gázolnak), `setWet` a túrázókra is (sötétebb lábbeli), `followDad`.
 - **Csillagok:** ★ a gát felépül, a víz ellepi a köveket · ★★ egy túrázó vizes lesz · ★★★ apa is vizes lesz.
 
-## 5. Avarszörny  ⬜
+## 5. Avarszörny  ✅ kész
 
+- **Megvalósítás:** `leaves3.js` – az avarkupacok helye `HIKE.leafPiles` (az erdőiek, és még legfeljebb 16 nagyobb kupac
+  közvetlenül az ösvény mellett, 1,7–2,6 m-re – `world3.js`); E (1 m-en belül) – Petyus eltűnik, helyette nagyobb levélkupac
+  két pislogó szemmel a kamera felé (`me.hide`); mozgás / E – kibújás; Szóköz – kiugrás (`burst`): „BÚÚÚ!”, repülő levelek,
+  3 m-en belül mindenki megijed – a túrázók (`scareHiker` a `hikers3.js`-ben: a csoport megáll, hátraugrás, kéz fel, sikítás,
+  a botos bácsi/néni elejti a botját, aztán felveszi; a gyerekek nevetnek: „Még egyszer!”). Elbújva a túrázók nem térnek ki
+  előle és nem köszönnek; apa keresi („Petyus? Hová tűntél?”). Apa ijedtsége: `leafDadTick` (a `followDad`-ben) – felugrik,
+  kéz fel: „MEGADOM MAGAM!!”, majd kéz a szívén: „Petyus! Majdnem szívrohamot kaptam!”. ★ egy ijedt túrázó, ★★ 3 különböző,
+  ★★★ apa. Hangok: `leafRustle`, `leafBurst` (+ `boo`).
 - **Menet:** az ösvény menti avarkupacokba (`leaf_pile`) E – bebújás (Petyusból csak a szeme látszik ki a levelek közül).
-  Ha valaki elhalad mellette (1,5 m-en belül): Szóköz – kiugrás, levelek repülnek szét.
+  Ha valaki elhalad mellette (3 m-en belül): Szóköz – kiugrás, levelek repülnek szét.
 - **Poén:** a túrázók sikítanak, a bácsi elejti a botját, a kislány nevet. És apa, aki a nyomában jön: „MEGADOM MAGAM!” –
   vissza a 2. rész lepedős kísértetére (`ghost.js`).
 - **Mire épül:** `voxels-hike.js` (avarkupac), `hikers3.js` (ijedt reakció: megtorpanás, hátraugrás), részecskék (levelek),
@@ -291,7 +307,7 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (3/10)
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
-16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban; ⬜ 4–10
+16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny; ⬜ 6–10
 17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
 
 ## Döntések
