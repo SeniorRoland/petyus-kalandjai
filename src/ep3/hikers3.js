@@ -135,6 +135,8 @@ const GROUPS = () => [
 const HELLO = { young: ['Szia!', 'Sziasztok!', 'Csá!'], family: ['Jó napot!', 'Szép napot!'], old: ['Jó napot kívánok!', 'Jó napot! Szép idő van, ugye?', 'Csak óvatosan a köveken, fiam!'] };
 const KIDS = ['Szia!', 'Te is a kilátóba mész?', 'Láttál már mókust?'];
 const groups = [], picnic = [];
+// signs3.js (the turned trail sign): a group at the trailhead may stop to talk it over ('ponder'), then go astray ('astray')
+export const hikerHooks = { trailhead: null, group: null };
 export const HIKERS = { groups, lanes: () => ({ CEN, LO, HI }), forceWc: () => { wcT = 0; } };   // (debugging)
 
 export function buildHikers() {
@@ -170,6 +172,8 @@ export function updateHikers(dt) {
     // resting on the clearing / looking up at the rock face: standing (or sitting) for a while
     if (g.st === 'waitwc') {   // one of them is at the outhouse: the others wait
       if (!g.members.some((m) => m.wc)) { g.st = 'walk'; g.t = 0; }
+    } else if (g.st === 'ponder' || g.st === 'astray') {   // the trail sign (signs3.js)
+      if (hikerHooks.group) hikerHooks.group(g, dt);
     } else if (g.st !== 'walk') {
       g.t -= dt;
       if (g.t <= 0) {
@@ -185,7 +189,7 @@ export function updateHikers(dt) {
       if (Math.abs(g.s - S_CLEAR) > 6) g.rested = false;
       // the ends: the trailhead → turn back; the rock face's foot → look up, then back
       if (g.s >= LEN) { g.s = LEN; g.dir = -1; g.st = 'look'; g.t = R(6, 10); say(lead.a, pick(['Hű, de magas!', 'Ezt majd legközelebb…', 'Nézd, ott másznak fel!']), 2.6); }
-      if (g.s <= 0) { g.s = 0; g.dir = 1; g.st = 'look'; g.t = R(4, 8); }
+      if (g.s <= 0) { g.s = 0; g.dir = 1; if (!(hikerHooks.trailhead && hikerHooks.trailhead(g))) { g.st = 'look'; g.t = R(4, 8); } }   // (the sign turned: they stop to think)
       if (G.mode === 'intro' && g.dir < 0 && g.s < S_CLEAR - 3) { g.dir = 1; }   // (during the opening film: not down the trail towards the car park)
     }
     // the members: one behind the other (lag), side by side where the trail is wide; single file at the crossings
@@ -195,6 +199,7 @@ export function updateHikers(dt) {
       if (m.wc) { wcStep(g, m, dt); return; }   // (at the outhouse)
       if (m.scare > 0) { scaredStep(m, dt); return; }   // (the leaf monster: leaves3.js)
       if (m.bench && m.seated) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = m.bench.base; return; }
+      if (m.hold > 0) { m.hold -= dt; a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z); return; }   // (waiting for his turn: the trail sign's detour, one after the other)
       // a short walk of its own: to a bench (from behind it), out from it again – then the lane
       if (m.path && m.path.length) {
         if (a.sit > 0.02) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.seatBase; return; }   // (still getting up)
@@ -213,6 +218,10 @@ export function updateHikers(dt) {
         a.heading = dampAngle(a.heading, a.targetHeading, 8, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
         if (Math.hypot(tx - a.pos.x, tz - a.pos.z) <= 0.05 || (d <= st + 1e-3 && Math.hypot(tx - a.pos.x, tz - a.pos.z) < 0.4)) { m.path.shift(); m.replan = 0; if (!m.path.length) m.up = null; if (!m.path.length && m.bench) { const b = m.bench; m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; } }
         return;
+      }
+      if (g.st === 'ponder' || g.st === 'astray') {   // (at the trail sign: standing, looking at it)
+        if (m.face != null) a.targetHeading = m.face; a.heading = dampAngle(a.heading, a.targetHeading, 5, dt);
+        a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z); return;
       }
       const sm = g.s - g.dir * (cross ? i * 1.0 : m.lag * 0.55), [px, pz, dx, dz] = at(sm), [cen, lo, hi] = laneAt(sm);
       // side by side where there is room; stepping aside for Petyus (and dad) on the trail ahead – always inside the free lane

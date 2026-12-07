@@ -116,12 +116,33 @@ a gyerekek nevetnek. Apa közben keres – ha ő is a közeledben van…
 - ★★ – három különböző túrázót
 - ★★★ – apát is: „MEGADOM MAGAM!”
 
+### Pogácsatolvaj
+
+A büfés néni időnként hátat fordít: hátralép a teafőzőhöz, és teát tölt. Ilyenkor a pultnál Szóköz – egy pogácsa a zsebedbe.
+Fordulónként csak egyet vehetsz, és figyeld: mielőtt visszafordul, a válla fölött hátrapillant – ha akkor nyúlsz (vagy
+amikor szemben áll), lebuksz. „Na de kisfiam!” – és szól apának, aki fizet… és morog. Lebukás után elölről számolsz.
+
+- ★ – egy pogácsa lebukás nélkül
+- ★★ – három egymás után
+- ★★★ – öt egymás után
+
+### Fordított túratábla
+
+A parkoló melletti túratábla tetején sárga nyíl mutatja az utat. E-vel elforgathatod: az ösvény, a parkoló vagy a patak felé.
+A túrázók, akik a túra elejére érnek, megállnak a tábla előtt, és tanakodnak („Biztos, hogy erre?” – „A tábla szerint!”), aztán
+elindulnak, amerre a nyíl mutat: körbe a parkolóban, vagy az erdőn át egyenesen a patakba. Előbb-utóbb rájönnek… Apa nem
+örül, ha a táblához nyúlsz.
+
+- ★ – egy csoport rossz felé indul
+- ★★ – egy csoport a patakba gyalogol
+- ★★★ – egyszerre három csoport tanakodik a táblánál
+
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
-- **E** – használat: mászás, leülés, büfé, béka elkapása, kő felvétele, elbújás az avarban · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
-- **Szóköz** az avarkupacban – kiugrás
+- **E** – használat: mászás, leülés, büfé, béka elkapása, kő felvétele, elbújás az avarban, a túratábla nyilának elforgatása · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
+- **Szóköz** az avarkupacban – kiugrás · a büfé pultjánál – pogácsa elcsenése
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások

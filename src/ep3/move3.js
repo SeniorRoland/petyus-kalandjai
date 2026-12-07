@@ -29,6 +29,8 @@ import { dadSceneAction, dadSceneOn, dadSceneTick, dadStepped, resetDadScenes } 
 import { spawnFx } from '../actors.js';
 import { gagDadTick } from './gags3.js';
 import { damAction } from './dam3.js';
+import { kioskKick } from './kiosk3.js';
+import { signAction } from './signs3.js';
 import { booStep, leafAction, leafDadTick } from './leaves3.js';
 
 export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '', hide: null };   // (hide: in a leaf pile – leaves3.js)
@@ -76,8 +78,9 @@ export function action3() {
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
-  const lv = leafAction(p); if (lv) return lv;   // a leaf pile: hide in it (leaves3.js)
-  const K = HIKE.kiosk; if (K && Math.abs(p.x - K.x) < 2.1 && Math.abs(p.z - K.z) < 1.0) return { txt: 'E – a büféhez', use: kiosk };
+  const lv = leafAction(p); if (lv) return lv;
+  const sg = signAction(p); if (sg) return sg;   // the trail sign's arrow (signs3.js)   // a leaf pile: hide in it (leaves3.js)
+  const K = HIKE.kiosk; if (K && Math.abs(p.x - K.x) < 2.1 && Math.abs(p.z - K.z) < 1.0) { const kk = kioskKick(); return { txt: 'E – a büféhez' + (kk ? kk.extra : ''), use: kiosk, ...(kk ? { kick: kk.kick, kickLabel: kk.kickLabel } : {}) }; }   // (Space: a pogácsa stolen – kiosk3.js)
   if (!me.carry) { const f = frogNear(p.x, p.z); if (f) return { txt: 'E – béka elkapása', use: () => catchFrog(f) }; }   // (creep up slowly: running scares it)
   if (me.carry) return { txt: me.carry.kind === 'pogacsa' ? 'F – pogácsa megevése' : 'F – a béka elengedése', drop: dropFrogHere };
   if (streamDist(p.x, p.z) < 3.2) return { txt: 'Szóköz – ugrás (kőről kőre) · a vízben gázolhatsz is' };
@@ -306,6 +309,8 @@ function gridRoute(ax, az, bx, bz) {
   return out;
 }
 const roundTo = (ax, az, bx, bz) => detourDad(ax, az, bx, bz) || gridRoute(ax, az, bx, bz);
+// a walkable way from a to b for anybody (signs3.js: the hikers gone astray): straight, round a thing, or on the grid – null: none
+export const findWay = (ax, az, bx, bz) => (straightOk(ax, az, bx, bz) ? [[bx, bz]] : roundTo(ax, az, bx, bz));
 function dadRoute() {
   const d = G.petya, p = G.petike.pos, dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
   if (dist < 16) { const k = Math.max(0, dist - 2.2) / dist, tx = d.pos.x + (p.x - d.pos.x) * k, tz = d.pos.z + (p.z - d.pos.z) * k; if (straightOk(d.pos.x, d.pos.z, tx, tz)) return [[tx, tz]]; const w = roundTo(d.pos.x, d.pos.z, tx, tz); if (w) return w; }

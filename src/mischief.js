@@ -39,10 +39,10 @@ export const MISCHIEFS3 = [
   { id: 'r3-sar', title: 'Apa a sárban', hint: 'Apa mindig pont ott lép, ahol te. (ha nagyon előreszaladsz, apa siet – és ha beragad, kiálts neki Szóközzel)', fmt: (v) => (v >= 3 ? 'apa beleült a sárba' : v === 2 ? 'beragadt a bakancsa' : 'apa sárba lépett'), stars: (v) => v },
   { id: 'r3-gat', title: 'Patakgát', hint: 'Pár nagyobb kő a mederben… és a víz szintje megemelkedik. (E: kő a partról, a lépőkövek alatt F: a gátba – öt kell)', fmt: (v) => (v >= 3 ? 'apa is beázott' : v === 2 ? 'egy túrázó beázott' : 'kész a gát'), stars: (v) => v },
   { id: 'r3-avar', title: 'Avarszörny', hint: 'Egy avarkupacban kényelmesen el lehet bújni. (E: elbújás az ösvény melletti kupacban, Szóköz: kiugrás, ha jön valaki)', fmt: (v) => (v >= 3 ? 'apa megadta magát' : v === 2 ? 'három túrázó ijedt meg' : 'megijedt egy túrázó'), stars: (v) => v },
-  { id: 'r3-pogacsa', title: 'Pogácsatolvaj', hint: 'A büfés néni néha háttal áll – a teafőzőnél.', stars: (v) => v },
+  { id: 'r3-pogacsa', title: 'Pogácsatolvaj', hint: 'A büfés néni néha háttal áll – a teafőzőnél. (a pultnál Szóköz – de ha hátrapillant, vigyázz!)', fmt: (v) => `${v} pogácsa lebukás nélkül`, stars: (v) => (v >= 5 ? 3 : v >= 3 ? 2 : 1) },
   { id: 'r3-visszhang', title: 'Visszhang', hint: 'A kilátóból messzire hallatszik minden.', stars: (v) => v },
   { id: 'r3-telefon', title: 'Amíg apa telefonál', hint: 'Ha anya hívja apát, az hosszú beszélgetés…', stars: (v) => v },
-  { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyilai elfordíthatók…', stars: (v) => v },
+  { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyila elfordítható… (a parkolónál, E; a túrázók a túrakezdésnél nézik meg)', fmt: (v) => (v >= 3 ? 'három csoport tanakodott a táblánál' : v === 2 ? 'egy csoport a patakba gyalogolt' : 'egy csoport rossz felé indult'), stars: (v) => v },
   { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?”', stars: (v) => v },
 ];
 const BOOKS = {
