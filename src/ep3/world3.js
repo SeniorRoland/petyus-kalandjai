@@ -77,6 +77,26 @@ function flush3() {
 // ---------------------------------------------------------------- the build
 const distSeg = (pts, x, z) => { let b = Infinity; for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0; b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
 export const streamDist = (x, z) => distSeg(L.STREAM.pts, x, z);
+// the outdoor furniture (benches, tables, the fire pit, the counter, crates, big rocks: colliders 0.25–1.2 m high): whoever
+// walks into it is pushed back out, the way Petyus is (the trees, walls: the walkers' routes keep clear of those already).
+// own: [x, z] of a collider to leave out (the bench one is sitting down on / getting up from)
+export function keepOut(p, r = 0.28, own = null) {
+  for (const c of colliders) {
+    if (c.h < 0.25 || c.h > 1.2 || c.soft) continue;
+    const cx = c.box ? (c.x0 + c.x1) / 2 : c.x, cz = c.box ? (c.z0 + c.z1) / 2 : c.z;
+    if (own && Math.hypot(cx - own[0], cz - own[1]) < 0.35) continue;
+    if (c.box) {
+      if (p.x < c.x0 - r || p.x > c.x1 + r || p.z < c.z0 - r || p.z > c.z1 + r) continue;
+      const qx = clamp(p.x, c.x0, c.x1), qz = clamp(p.z, c.z0, c.z1), dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
+      if (d >= r) continue;
+      if (d > 1e-6) { p.x = qx + dx / d * r; p.z = qz + dz / d * r; }
+      else { const pen = [p.x - c.x0, c.x1 - p.x, p.z - c.z0, c.z1 - p.z], k = pen.indexOf(Math.min(...pen)); if (k === 0) p.x = c.x0 - r; else if (k === 1) p.x = c.x1 + r; else if (k === 2) p.z = c.z0 - r; else p.z = c.z1 + r; }
+    } else {
+      const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r;
+      if (d < m && d > 1e-6) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; }
+    }
+  }
+}
 const trailDist = (x, z) => distSeg(L.TRAIL, x, z);
 const ferrataFootDist = (x, z) => distSeg([L.FERRATA_WALL.edgePt(0.12, 1.2), L.FERRATA_WALL.edgePt(0.86, 1.2)], x, z);   // (no tree in front of the climb)
 

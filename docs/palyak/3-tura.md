@@ -52,7 +52,7 @@ morog miatta. A sárban lassabban lehet menni.
 
 Nem vagytok egyedül: egy fiatal pár, egy család két gyerekkel, egy idős házaspár túrabottal, két barát és egy idős bácsi járja
 az ösvényt a túratábla és a sziklafal alja között. A tisztáson megpihennek a rönkpadokon, a sziklafal alján felnéznek, és ha
-elhaladnak melletted, köszönnek – apa visszaköszön. A tisztáson egy család piknikezik az egyik asztalnál.
+elhaladnak melletted, köszönnek – apa visszaköszön. A padokat, asztalokat mindenki megkerüli, senki nem megy át rajtuk. A tisztáson egy család piknikezik az egyik asztalnál.
 
 ## A csibészségek
 
