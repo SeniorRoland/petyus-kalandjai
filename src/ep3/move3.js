@@ -32,6 +32,7 @@ import { damAction } from './dam3.js';
 import { kioskKick } from './kiosk3.js';
 import { signAction } from './signs3.js';
 import { booStep, leafAction, leafDadTick } from './leaves3.js';
+import { ferrataAction, ferrataDadTick, ferrataKidTick, ferrataOn, resetFerrata3 } from './ferrata3.js';
 
 export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '', hide: null };   // (hide: in a leaf pile – leaves3.js)
 const STONE_R = 0.36;
@@ -55,8 +56,8 @@ const moveKey = () => keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.A
 
 // ---------------------------------------------------------------- the rail: the via ferrata
 // a path of [x, y, z] points; s: the distance along it; dir +1 up / −1 down by the keys
-function railLen(P) { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]); return l; }
-function railAt(P, s) {
+export function railLen(P) { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]); return l; }
+export function railAt(P, s) {
   for (let i = 1; i < P.length; i++) {
     const a = P[i - 1], b = P[i], d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     if (s <= d || i === P.length - 1) { const t = d ? clamp(s / d, 0, 1) : 1; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, b[1] - a[1] > 0.3 * d && Math.hypot(b[0] - a[0], b[2] - a[2]) < 0.6 * d]; }
@@ -71,12 +72,14 @@ export function action3() {
   const p = G.petike.pos, F = L.FERRATA.pts;
   if (me.rail) return { txt: 'W / ↑ – fel · S / ↓ – le' };
   if (me.hide) return leafAction(p);   // (in the leaf pile: out, or out with a roar)
-  const dsa = dadSceneAction(p); if (dsa) return dsa;   // dad's pranks (dadscenes.js): a shout at the right moment, crumbs into his backpack
+  const dsa = dadSceneAction(p); if (dsa) return dsa;
+  const fa = ferrataAction();   // dad up the via ferrata (ferrata3.js): Space at the top – the taunt, the cheering   // dad's pranks (dadscenes.js): a shout at the right moment, crumbs into his backpack
   const oh = outhouseAction(p, me); if (oh) return oh;   // the outhouse (outhouse3.js): its door, sitting, peeing
   const dm = damAction(p); if (dm) return dm;   // the stream's rocks, the dam (dam3.js)
   if (me.sit) return { txt: 'E – felállás · mozgás – felállás', use: standUp };
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
-  const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán', use: () => startRail('ferrata', F, true) };
+  const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán' + (fa ? ' · ' + fa.txt : ''), use: () => { if (!ferrataOn()) startRail('ferrata', F, true); }, ...(fa ? { kick: fa.kick, kickLabel: fa.kickLabel } : {}) };
+  if (fa) return fa;
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
   const lv = leafAction(p); if (lv) return lv;
   const sg = signAction(p); if (sg) return sg;   // the trail sign's arrow (signs3.js)   // a leaf pile: hide in it (leaves3.js)
@@ -115,6 +118,7 @@ function jumpBlocked(x0, z0, x1, z1) {
 export function movePetyus3(dt) {
   const a = G.petike;
   if (pee.on) { setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész'); peeTick(dt); me.y = a.rig.root.position.y; return; }   // (at the outhouse: pee.js)
+  if (ferrataKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (cheering dad on: the beats – ferrata3.js)
   const act = action3();
   // telefon: there is no F – the HASZNÁL button lets go of what he carries (the frog, the pogácsa) where F would
   const touchDrop = isTouch && act && act.drop && me.carry;
@@ -191,19 +195,32 @@ export function movePetyus3(dt) {
 function landSound(x, z) { if (waterAt(HIKE.T, x, z) > floorAt(x, z)) soundAt(x, z, () => sfx.splash(0.5), 1); else soundAt(x, z, () => sfx.tap(), 1); }
 // climbing the via ferrata: along the rail, keys up and down; at the ends he steps off. He is clipped to the cable (two
 // lanyards from his harness: one a little ahead, one a little behind on the cable)
+// a pair of lanyards (red and yellow lines) from a climber's harness (hip: its height above the feet) to the cable
+export function makeLanyards(hip = 0.72) {
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.9, 0.2, 0.15, 0.9, 0.2, 0.15, 0.95, 0.75, 0.1, 0.95, 0.75, 0.1]), 3));
+  const ln = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true })); ln.frustumCulled = false; ln.visible = false; scene.add(ln);
+  return {
+    line: ln,
+    show(on, x, y, z, vert) {
+      ln.visible = on; if (!on) return;
+      const W = L.FERRATA_WALL, C = ferrataCable, ledgeY = L.FERRATA.ledge ? L.FERRATA.ledge.y : 0;
+      const sx = vert ? (y < ledgeY ? C.side : -C.side) : 0, cx = x + W.nx * C.off + W.ux * sx, cy = y + C.up, cz = z + W.nz * C.off + W.uz * sx;
+      const hx = x + W.nx * -0.12, hy = y + hip, hz = z + W.nz * -0.12, p = geo.attributes.position;
+      const ax = vert ? 0 : W.ux * 0.28, ay = vert ? 0.28 : 0, az = vert ? 0 : W.uz * 0.28;
+      p.setXYZ(0, hx, hy, hz); p.setXYZ(1, cx + ax, cy + ay, cz + az); p.setXYZ(2, hx, hy, hz); p.setXYZ(3, cx - ax, cy - ay * 0.5, cz - az); p.needsUpdate = true;
+    },
+  };
+}
 let lanyards = null;
-function showLanyards(on, x, y, z, vert) {
-  if (!lanyards) {
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array([0.9, 0.2, 0.15, 0.9, 0.2, 0.15, 0.95, 0.75, 0.1, 0.95, 0.75, 0.1]), 3));
-    lanyards = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true })); lanyards.frustumCulled = false; scene.add(lanyards);
+const showLanyards = (on, x, y, z, vert) => { if (!lanyards) lanyards = makeLanyards(0.72); lanyards.show(on, x, y, z, vert); };
+// the climbing pose: hands over hands, a foot up, a foot up (on the ledge: side steps, a hand on the cable)
+export function climbPose(r, ph0, ledge, vert) {
+  for (let i = 0; i < 2; i++) {
+    const ph = Math.sin(ph0 + i * Math.PI);
+    if (ledge) { r.sh[i].rotation.x = i ? -2.3 : -0.3; r.sh[i].rotation.z = (i ? -1 : 1) * 0.2; r.hip[i].rotation.x = ph * 0.2; r.knee[i].rotation.x = 0.1 + Math.max(0, ph) * 0.3; }
+    else { r.sh[i].rotation.x = vert ? -2.6 + ph * 0.35 : -1.6 + ph * 0.3; r.sh[i].rotation.z = (i ? -1 : 1) * 0.25; r.hip[i].rotation.x = -0.5 - ph * 0.35; r.knee[i].rotation.x = 0.7 + ph * 0.3; }
   }
-  lanyards.visible = on; if (!on) return;
-  const W = L.FERRATA_WALL, C = ferrataCable, ledgeY = L.FERRATA.ledge ? L.FERRATA.ledge.y : 0;
-  const sx = vert ? (y < ledgeY ? C.side : -C.side) : 0, cx = x + W.nx * C.off + W.ux * sx, cy = y + C.up, cz = z + W.nz * C.off + W.uz * sx;
-  const hx = x + W.nx * -0.12, hy = y + 0.72, hz = z + W.nz * -0.12, p = lanyards.geometry.attributes.position;
-  const ax = vert ? 0 : W.ux * 0.28, ay = vert ? 0.28 : 0, az = vert ? 0 : W.uz * 0.28;
-  p.setXYZ(0, hx, hy, hz); p.setXYZ(1, cx + ax, cy + ay, cz + az); p.setXYZ(2, hx, hy, hz); p.setXYZ(3, cx - ax, cy - ay * 0.5, cz - az); p.needsUpdate = true;
 }
 function railStep(dt) {
   const a = G.petike, R = me.rail;
@@ -215,13 +232,8 @@ function railStep(dt) {
   a.heading = a.targetHeading = L.FERRATA.wallHeading;
   if (dir) R.ph += dt * 5;
   a.animate(dt, false, 0);
-  // climbing: hands over hands, a foot up, a foot up (on the ledge: side steps, a hand on the cable)
-  const r = a.rig, ledge = L.FERRATA.ledge && Math.abs(y - L.FERRATA.ledge.y) < 0.02;
-  for (let i = 0; i < 2; i++) {
-    const ph = Math.sin(R.ph + i * Math.PI);
-    if (ledge) { r.sh[i].rotation.x = i ? -2.3 : -0.3; r.sh[i].rotation.z = (i ? -1 : 1) * 0.2; r.hip[i].rotation.x = ph * 0.2; r.knee[i].rotation.x = 0.1 + Math.max(0, ph) * 0.3; }
-    else { r.sh[i].rotation.x = vert ? -2.6 + ph * 0.35 : -1.6 + ph * 0.3; r.sh[i].rotation.z = (i ? -1 : 1) * 0.25; r.hip[i].rotation.x = -0.5 - ph * 0.35; r.knee[i].rotation.x = 0.7 + ph * 0.3; }
-  }
+  const ledge = L.FERRATA.ledge && Math.abs(y - L.FERRATA.ledge.y) < 0.02;
+  climbPose(a.rig, R.ph, ledge, vert);
   if (dir && Math.floor(R.ph / Math.PI) !== Math.floor((R.ph - dt * 5) / Math.PI)) soundAt(x, z, () => sfx.climbStep(), 0.9);
   if (ledge && !R.restSaid) { R.restSaid = true; say(G.petike, pick(['Itt egy kicsit megpihenek…', 'Hűha, innen látni a patakot!', 'Apa, integetek! …Nem, mégse engedem el!']), 2.2); }
   showLanyards(true, x, y, z, vert);
@@ -336,7 +348,7 @@ function dadRoute() {
 // B (and the 👋 APA button): Petyus calls dad – he hurries over (far and out of sight: he just turns up behind Petyus)
 export function callDad() {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
-  if (G.mode !== 'play' || dadSceneOn()) return;
+  if (G.mode !== 'play' || dadSceneOn() || ferrataOn()) return;
   say(G.petike, pick(['Apa! Gyere ide!', 'APAAA! Gyere már!', 'Apa, erre!']), 1.6);
   const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
   if (onTop) { setTimeout(() => say(d, pick(['Én nem mászok fel! Gyere le te!', 'Innen lentről is látlak, Petyus!']), 2.2), 900); return; }
@@ -353,12 +365,12 @@ export function callDad() {
   const path = dadRoute(); if (path.length) d.walkTo(path, 3.6);
 }
 export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null, route: () => dadRoute(), straight: (...a) => straightOk(...a), crumbs };   // (route, straight, crumbs: debugging)
-export function resetHikers() { if (lanyards) lanyards.visible = false; crumbs.length = 0; me.carry = null; me.hide = null; resetDadScenes(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
+export function resetHikers() { if (lanyards) lanyards.line.visible = false; crumbs.length = 0; me.carry = null; me.hide = null; resetDadScenes(); resetFerrata3(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
 export function followDad(dt) {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
   // Petyus's trail (only where he walked: not the jumps' arcs, not the climb)
   if (!me.rail && !me.jump) { const last = crumbs.at(-1); if (!last || Math.hypot(p.x - last[0], p.z - last[1]) > 0.5) { crumbs.push([p.x, p.z]); if (crumbs.length > 400) crumbs.shift(); } }
-  if (dadSceneTick(dt) || gagDadTick(dt) || leafDadTick(dt)) return;   // (… the bird got him: gags3.js)   // (stuck in the mud, a squirrel in his backpack: the scene moves him)
+  if (ferrataDadTick(dt) || dadSceneTick(dt) || gagDadTick(dt) || leafDadTick(dt)) return;   // (… the bird got him: gags3.js)   // (stuck in the mud, a squirrel in his backpack: the scene moves him)
   const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
   if (onTop) {   // up the via ferrata / on the plateau: he waits at the foot (and says so, once)
     const bx = F[0][0] + L.FERRATA_WALL.nx * 1.6, bz = F[0][2] + L.FERRATA_WALL.nz * 1.6;

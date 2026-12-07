@@ -137,6 +137,18 @@ elindulnak, amerre a nyíl mutat: körbe a parkolóban, vagy az erdőn át egyen
 - ★★ – egy csoport a patakba gyalogol
 - ★★★ – egyszerre három csoport tanakodik a táblánál
 
+### Apa a via ferratán
+
+Mássz fel a via ferratán, apa lent vár. Fentről a tetején Szóközzel lekiabálhatsz neki: „Apa, gyere fel! Csak nem félsz?” Apa
+megsértődik, és elindul felfelé – a pihenőpárkányon viszont megdermed, és átöleli a sziklát („Nem nézek le!”). Ilyenkor a
+tetején Szóköz – bátorítás: a megjelenő gombot (← ↑ →) nyomd meg akkor, amikor a kör összezárul, mint a dekázásnál. Minden jó
+ütemre apa feljebb lép, a rosszra visszacsúszik; három hibánál feladja, és lemászik. Ha nem bátorítod, egy idő után magától is
+lemegy. Ha felér, úgy tesz, mintha semmiség lett volna – pedig remeg a lába.
+
+- ★ – apa elindul felfelé
+- ★★ – felbátorítod a tetejéig
+- ★★★ – az indulástól számított 30 mp-en belül felér, és a túrázók megtapsolják
+
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
