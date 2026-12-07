@@ -27,7 +27,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyL') { toggleGuide(); return; }   // the level's description (guide.js)
   if (guideOpen()) { if (e.code === 'Escape') toggleGuide(false); return; }
   keys[e.code] = true;
-  if (G.pstate === 'juggle') { for (const k in JUG) if (JUG[k].codes.includes(e.code)) jugPress(k); }
+  if ((G.pstate === 'juggle' || G.jugAlt) && !(G.jugAlt && e.repeat)) { for (const k in JUG) if (JUG[k].codes.includes(e.code)) jugPress(k); }
   if (e.code === 'Space') { kickHeld = true; G.kickPressed = true; }
   if (e.code === 'Enter' || e.code === 'Escape') skipIntro();
   if (e.code === 'KeyM') toggleMute();

@@ -23,7 +23,7 @@ export function toggleFps3(on = !fp.on, quiet = false) {
   fp.on = on; G.fps = on;
   let xh = $('xhair'); if (!xh) { xh = document.createElement('div'); xh.id = 'xhair'; xh.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65);z-index:14;pointer-events:none;'; document.body.appendChild(xh); }
   xh.style.display = on ? 'block' : 'none';
-  G.petike.rig.root.visible = !on;
+  G.petike.rig.root.visible = !on && !me.hide;   // (in a leaf pile: hidden either way – leaves3.js)
   if (scene.fog) [scene.fog.near, scene.fog.far] = on ? FOG_NEAR : FOG_FAR;
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.08;
@@ -52,11 +52,11 @@ const look = (dx, dy) => { dx = clamp(dx, -60, 60); dy = clamp(dy, -60, 60); fp.
   app.addEventListener('touchend', () => { fp.tid = null; fp.mx = null; });
   window.addEventListener('keydown', (e) => { if (G.episode === 3 && G.mode === 'play' && !G.paused && !e.repeat && e.code === 'KeyV') toggleFps3(); });
 }
-// every frame: the eyes (his feet + 1.28 m; lower when he sits), looking where the yaw and the pitch say
+// every frame: the eyes (his feet + 1.4 m; lower when he sits), looking where the yaw and the pitch say
 export function updateFpsCam3() {
   if (!fp.on) return;
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
-  const eye = me.y + 1.28 - (a.sit || 0) * 0.42;
+  const eye = me.y + 1.4 - (a.sit || 0) * 0.42;   // (his eyes: the model is 1.5 m tall, the big voxel head from 1.1 m)
   fpsCam.position.set(a.pos.x + fx * 0.1, eye, a.pos.z + fz * 0.1);
   fpsCam.lookAt(fpsCam.position.x + fx * cp, eye + Math.sin(fp.pitch), fpsCam.position.z + fz * cp);
 }

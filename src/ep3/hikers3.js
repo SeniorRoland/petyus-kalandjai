@@ -10,8 +10,8 @@ import { say } from '../ui.js';
 import { colliders, partMesh } from '../world.js';
 import { damp, dampAngle, pick } from '../util.js';
 import * as L from './layout.js';
-import { HIKE } from './world3.js';
-import { floorAt } from './move3.js';
+import { HIKE, keepOut } from './world3.js';
+import { floorAt, me } from './move3.js';
 import { OUT, outhouseFree, setDoor, setOutLock, shakeOuthouse } from './outhouse3.js';
 import { soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
@@ -37,8 +37,9 @@ let S_CLEAR = 0, S_CROSS = [];
 // thing) and the room on its two sides (LO / HI); the hikers walk inside it, so they never get stuck on a prop.
 const LANE_STEP = 0.5, OFFS = []; for (let o = -2.6; o <= 2.61; o += 0.2) OFFS.push(Math.round(o * 10) / 10);
 let CEN = [], LO = [], HI = [];
-function clearAt(x, z, r = 0.3) {
+function clearAt(x, z, r = 0.3, own = null) {
   for (const c of colliders) {
+    if (own && Math.hypot((c.box ? (c.x0 + c.x1) / 2 : c.x) - own[0], (c.box ? (c.z0 + c.z1) / 2 : c.z) - own[1]) < 0.35) continue;   // (the bench he is heading for)
     if (c.box) { if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) return false; }
     else if (Math.hypot(x - c.x, z - c.z) < c.r + r) return false;
   }
@@ -79,13 +80,20 @@ function laneAt(s) {
   const L2 = (A) => A[k] + (A[k + 1] - A[k]) * u;
   return [L2(CEN), Math.min(L2(LO), L2(CEN)), Math.max(L2(HI), L2(CEN))];
 }
-// a straight walk across the clearing that does not go through a table: direct, or round a side point
-function detour(ax, az, bx, bz, skip) {
-  const ok = (x0, z0, x1, z1) => { const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 0.25); for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if (Math.hypot(x - skip[0], z - skip[1]) > 1.2 && !clearAt(x, z, 0.25)) return false; } return true; };
+// a straight walk across the clearing that does not go through a table: direct, or round a side point (or two).
+// skip: the place it leads to – near = true: only that thing's own collider is left out (a bench: not the table in front of
+// it); else everything within 1.2 m of it (the outhouse: its walls round the door)
+function detour(ax, az, bx, bz, skip, near = false) {
+  const ok = (x0, z0, x1, z1) => { const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 0.25); for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if ((near || !skip || Math.hypot(x - skip[0], z - skip[1]) > 1.2) && !clearAt(x, z, 0.25, near ? skip : null)) return false; } return true; };
   if (ok(ax, az, bx, bz)) return [[bx, bz]];
   const mx = (ax + bx) / 2, mz = (az + bz) / 2, d = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / d, nz = (bx - ax) / d;
   for (const k of [1.4, -1.4, 2.4, -2.4, 3.4, -3.4]) { const wx = mx + nx * k, wz = mz + nz * k; if (clearAt(wx, wz, 0.3) && ok(ax, az, wx, wz) && ok(wx, wz, bx, bz)) return [[wx, wz], [bx, bz]]; }
-  return [[bx, bz]];
+  // two side points: round a long table end to end (out to the side, along, back in)
+  for (const k of [1.6, -1.6, 2.6, -2.6]) {
+    const w1 = [ax + nx * k, az + nz * k], w2 = [bx + nx * k, bz + nz * k];
+    if (clearAt(...w1, 0.3) && clearAt(...w2, 0.3) && ok(ax, az, ...w1) && ok(...w1, ...w2) && ok(...w2, bx, bz)) return [w1, w2, [bx, bz]];
+  }
+  return [[bx, bz]];   // (nothing better: straight – the furniture pushes him round it: keepOut)
 }
 
 // ---------------------------------------------------------------- the people
@@ -94,9 +102,10 @@ function backpack(rig, col, small = false) {   // on the back of a voxel person 
   rig.S.add(partMesh((b) => { b.bx(0, 0.84, -0.2 * k, 0.32 * k, 0.44 * k, 0.15 * k, col, 0, 0.03); b.bx(0, 1.15, -0.2 * k, 0.33 * k, 0.12, 0.16 * k, 0x2b2b2b, 0, 0); for (const sx of [-0.09, 0.09]) b.bx(sx, 0.9, 0.125, 0.04, 0.46, 0.02, 0x2b2b2b, 0, 0); }));
 }
 function stick(rig) {   // a walking stick in the right hand (it swings with the arm)
-  rig.sh[0].add(partMesh((b) => { b.bx(0, -1.38, 0.06, 0.035, 0.92, 0.035, 0x6b4a2b, 0, 0); b.bx(0, -0.5, 0.06, 0.05, 0.06, 0.05, 0x3a2a1a, 0, 0); }));
+  rig.stick = partMesh((b) => { b.bx(0, -1.38, 0.06, 0.035, 0.92, 0.035, 0x6b4a2b, 0, 0); b.bx(0, -0.5, 0.06, 0.05, 0.06, 0.05, 0x3a2a1a, 0, 0); });
+  rig.sh[0].add(rig.stick);   // (leaves3.js: frightened, he drops it)
 }
-function person(o, name) {
+export function person(o, name) {   // (gags3.js: the man behind the bush)
   const rig = makePerson({ dress: false, longHair: false, ...o });
   if (o.pack !== false) backpack(rig, o.pack ?? pick([0x2f4f7a, 0x7a2f2f, 0x3f6f3f, 0x5a5a5a, 0xc07a2a]), (o.scale || 1) < 0.8);
   if (o.stick) stick(rig);
@@ -126,6 +135,8 @@ const GROUPS = () => [
 const HELLO = { young: ['Szia!', 'Sziasztok!', 'Csá!'], family: ['Jó napot!', 'Szép napot!'], old: ['Jó napot kívánok!', 'Jó napot! Szép idő van, ugye?', 'Csak óvatosan a köveken, fiam!'] };
 const KIDS = ['Szia!', 'Te is a kilátóba mész?', 'Láttál már mókust?'];
 const groups = [], picnic = [];
+// signs3.js (the turned trail sign): a group at the trailhead may stop to talk it over ('ponder'), then go astray ('astray')
+export const hikerHooks = { trailhead: null, group: null };
 export const HIKERS = { groups, lanes: () => ({ CEN, LO, HI }), forceWc: () => { wcT = 0; } };   // (debugging)
 
 export function buildHikers() {
@@ -161,9 +172,16 @@ export function updateHikers(dt) {
     // resting on the clearing / looking up at the rock face: standing (or sitting) for a while
     if (g.st === 'waitwc') {   // one of them is at the outhouse: the others wait
       if (!g.members.some((m) => m.wc)) { g.st = 'walk'; g.t = 0; }
+    } else if (g.st === 'ponder' || g.st === 'astray') {   // the trail sign (signs3.js)
+      if (hikerHooks.group) hikerHooks.group(g, dt);
     } else if (g.st !== 'walk') {
       g.t -= dt;
-      if (g.t <= 0) { g.st = 'walk'; for (const m of g.members) if (m.bench) { const b = m.bench; b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.path = [behind(b)]; } }
+      if (g.t <= 0) {
+        g.st = 'walk';
+        const [px, pz, dx, dz] = at(g.s), [cen] = laneAt(g.s), lx = px - dz * cen, lz = pz + dx * cen;   // (where the group's lane is now)
+        for (const m of g.members) if (m.bench) { const b = m.bench, bh = behind(b); b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.up = [b.x, b.z]; m.path = [bh, ...detour(bh[0], bh[1], lx, lz)]; }
+      }
+    } else if ((g.scareT = (g.scareT || 0) - dt) > 0) {   // frightened (leaves3.js): the group stops for a moment
     } else {
       g.s += g.dir * g.speed * dt;
       // the clearing: once per pass a rest on the benches (the old ones longer)
@@ -171,7 +189,7 @@ export function updateHikers(dt) {
       if (Math.abs(g.s - S_CLEAR) > 6) g.rested = false;
       // the ends: the trailhead → turn back; the rock face's foot → look up, then back
       if (g.s >= LEN) { g.s = LEN; g.dir = -1; g.st = 'look'; g.t = R(6, 10); say(lead.a, pick(['Hű, de magas!', 'Ezt majd legközelebb…', 'Nézd, ott másznak fel!']), 2.6); }
-      if (g.s <= 0) { g.s = 0; g.dir = 1; g.st = 'look'; g.t = R(4, 8); }
+      if (g.s <= 0) { g.s = 0; g.dir = 1; if (!(hikerHooks.trailhead && hikerHooks.trailhead(g))) { g.st = 'look'; g.t = R(4, 8); } }   // (the sign turned: they stop to think)
       if (G.mode === 'intro' && g.dir < 0 && g.s < S_CLEAR - 3) { g.dir = 1; }   // (during the opening film: not down the trail towards the car park)
     }
     // the members: one behind the other (lag), side by side where the trail is wide; single file at the crossings
@@ -179,20 +197,37 @@ export function updateHikers(dt) {
     g.members.forEach((m, i) => {
       const a = m.a;
       if (m.wc) { wcStep(g, m, dt); return; }   // (at the outhouse)
+      if (m.scare > 0) { scaredStep(m, dt); return; }   // (the leaf monster: leaves3.js)
+      if (m.clap > 0) { clapStep(m, dt); return; }   // (dad up the via ferrata: ferrata3.js)
       if (m.bench && m.seated) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = m.bench.base; return; }
+      if (m.hold > 0) { m.hold -= dt; a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z); return; }   // (waiting for his turn: the trail sign's detour, one after the other)
       // a short walk of its own: to a bench (from behind it), out from it again – then the lane
       if (m.path && m.path.length) {
         if (a.sit > 0.02) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.seatBase; return; }   // (still getting up)
         const [tx, tz] = m.path[0], dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz), sp = Math.min(g.speed, 1.1), st = Math.min(d, sp * dt);
         if (d > 1e-3) { a.pos.x += dx / d * st; a.pos.z += dz / d * st; a.targetHeading = Math.atan2(dx, dz); }
+        const own = m.bench ? [m.bench.x, m.bench.z] : m.path.length > 1 ? m.up : null;   // (sitting down / getting up: his own bench lets him through)
+        const bx0 = a.pos.x, bz0 = a.pos.z;
+        if (!(m.bench && m.path.length === 1 && d < 0.9)) keepOut(a.pos, 0.28, own);   // (only the last step onto his own bench goes into it)
+        m.stuckT = Math.hypot(a.pos.x - bx0 + dx / Math.max(d, 1e-6) * st, a.pos.z - bz0 + dz / Math.max(d, 1e-6) * st) < st * 0.25 && d > 0.4 ? (m.stuckT || 0) + dt : 0;
+        if (m.stuckT > 1.2) {   // pressed against a table: a new way round it to the same point (the bench: from behind again)
+          m.stuckT = 0; m.replan = (m.replan || 0) + 1;
+          if (m.replan > 3) { m.replan = 0; if (m.bench) { m.bench.taken = false; m.bench = null; } m.path = null; m.up = null; return; }   // (no way through: he gives it up, back to the lane)
+          const end = m.bench && m.path.length === 1 ? behind(m.bench) : m.path[0], way = detour(a.pos.x, a.pos.z, end[0], end[1], own, !!own);
+          m.path.splice(0, m.bench && m.path.length === 1 ? 0 : 1, ...way);
+        }
         a.heading = dampAngle(a.heading, a.targetHeading, 8, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
-        if (d <= st + 1e-3) { m.path.shift(); if (!m.path.length && m.bench) { const b = m.bench; m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; } }
+        if (Math.hypot(tx - a.pos.x, tz - a.pos.z) <= 0.05 || (d <= st + 1e-3 && Math.hypot(tx - a.pos.x, tz - a.pos.z) < 0.4)) { m.path.shift(); m.replan = 0; if (!m.path.length) m.up = null; if (!m.path.length && m.bench) { const b = m.bench; m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; } }
         return;
+      }
+      if (g.st === 'ponder' || g.st === 'astray') {   // (at the trail sign: standing, looking at it)
+        if (m.face != null) a.targetHeading = m.face; a.heading = dampAngle(a.heading, a.targetHeading, 5, dt);
+        a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z); return;
       }
       const sm = g.s - g.dir * (cross ? i * 1.0 : m.lag * 0.55), [px, pz, dx, dz] = at(sm), [cen, lo, hi] = laneAt(sm);
       // side by side where there is room; stepping aside for Petyus (and dad) on the trail ahead – always inside the free lane
       let want = cross ? 0 : m.side;
-      for (const o of [G.petike, G.petya]) { const ox = o.pos.x - px, oz = o.pos.z - pz; if (Math.hypot(ox, oz) < 1.6) { const sideOf = ox * -dz + oz * dx - cen; want = sideOf > 0 ? -1.1 : 1.1; } }
+      for (const o of me.hide ? [G.petya] : [G.petike, G.petya]) { const ox = o.pos.x - px, oz = o.pos.z - pz; if (Math.hypot(ox, oz) < 1.6) { const sideOf = ox * -dz + oz * dx - cen; want = sideOf > 0 ? -1.1 : 1.1; } }
       m.off = damp(m.off, Math.max(lo + 0.05 - cen, Math.min(hi - 0.05 - cen, want)), 3, dt);
       const off = Math.max(lo, Math.min(hi, cen + m.off));
       let tx = px - dz * off, tz = pz + dx * off;
@@ -201,7 +236,7 @@ export function updateHikers(dt) {
       const maxSt = g.speed * (d > 0.4 ? 1.5 : 1.25) * dt, stepLen = Math.min(d, maxSt);
       if (d > 1e-6) { tx = a.pos.x + mx / d * stepLen; tz = a.pos.z + mz / d * stepLen; }
       const moving = stepLen > g.speed * 0.15 * dt;
-      a.pos.x = tx; a.pos.z = tz;
+      a.pos.x = tx; a.pos.z = tz; keepOut(a.pos, 0.28);   // (the lane is clear of the furniture; this keeps him off it when catching up)
       if (moving) a.targetHeading = Math.atan2(mx, mz);
       else if (g.st === 'look' && g.s > LEN / 2) a.targetHeading = Math.atan2(L.FERRATA_WALL.nx * -1, L.FERRATA_WALL.nz * -1);
       a.heading = dampAngle(a.heading, a.targetHeading, 6, dt);
@@ -209,7 +244,7 @@ export function updateHikers(dt) {
     });
     // passing Petyus: a greeting (and dad answers)
     const dl = Math.hypot(lead.a.pos.x - P.x, lead.a.pos.z - P.z);
-    if (!g.greeted && G.mode === 'play' && dl < 3.5 && g.st === 'walk') {
+    if (!g.greeted && G.mode === 'play' && dl < 3.5 && g.st === 'walk' && !me.hide) {   // (hidden in the leaves: they don't see him)
       g.greeted = true; say(lead.a, pick(HELLO[g.kind]), 2.4);
       const kid = g.members.find((m) => m.kid); if (kid) setTimeout(() => say(kid.a, pick(KIDS), 2.2), 1400);
       if (Math.hypot(G.petya.pos.x - P.x, G.petya.pos.z - P.z) < 9) setTimeout(() => say(G.petya, pick(['Jó napot!', 'Jó napot kívánok!', 'Szép napot!']), 2), 900);
@@ -232,7 +267,7 @@ function rest(g) {
     let best = null, bd = 14; for (const b of HIKE.benches) { if (b.taken) continue; const d = Math.hypot(b.x - m.a.pos.x, b.z - m.a.pos.z); if (d < bd) { best = b; bd = d; } }
     if (!best) continue;
     best.taken = true; m.bench = best; m.seated = false;
-    const bh = behind(best); m.path = [...detour(m.a.pos.x, m.a.pos.z, bh[0], bh[1], [best.x, best.z]), [best.x, best.z]];
+    const bh = behind(best); m.path = [...detour(m.a.pos.x, m.a.pos.z, bh[0], bh[1], [best.x, best.z], true), [best.x, best.z]];
   }
 }
 
@@ -263,9 +298,15 @@ function wcSchedule(dt) {
 function walkWc(m, pts, sp, dt) {
   const a = m.a; if (!pts.length) return true;
   const [tx, tz] = pts[0], dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz), st = Math.min(d, sp * dt);
+  const x0 = a.pos.x, z0 = a.pos.z;
   if (d > 1e-3) { a.pos.x += dx / d * st; a.pos.z += dz / d * st; a.targetHeading = Math.atan2(dx, dz); }
+  if (Math.hypot(a.pos.x - OUT.x, a.pos.z - OUT.z) > 1.6) {   // (out on the clearing: round the benches and tables, not through them – inside the outhouse the seat is his)
+    keepOut(a.pos, 0.28);
+    m.wcStuck = Math.hypot(a.pos.x - x0, a.pos.z - z0) < st * 0.25 && d > 0.4 ? (m.wcStuck || 0) + dt : 0;
+    if (m.wcStuck > 1) { m.wcStuck = 0; m.wcTry = (m.wcTry || 0) + 1; if (m.wcTry > 3) { m.wcTry = 0; pts.shift(); } else pts.splice(0, 1, ...detour(a.pos.x, a.pos.z, tx, tz, null)); return !pts.length; }   // (a way round; after a few tries: on to the next point)
+  }
   a.heading = dampAngle(a.heading, a.targetHeading, 9, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
-  if (d <= st + 1e-3) pts.shift();
+  if (Math.hypot(tx - a.pos.x, tz - a.pos.z) <= 0.05 || (d <= st + 1e-3 && Math.hypot(tx - a.pos.x, tz - a.pos.z) < 0.4)) pts.shift();
   return !pts.length;
 }
 function standStill(a, dt, face) { if (face !== undefined) a.targetHeading = face; a.heading = dampAngle(a.heading, a.targetHeading, 6, dt); a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.sit > 0 ? a.seatBase : floorAt(a.pos.x, a.pos.z); }
@@ -326,6 +367,65 @@ function wcStep(g, m, dt) {
       break;
   }
 }
+// ---------------------------------------------------------------- the leaf monster (leaves3.js): a fright
+const SCARED = { young: ['ÁÁÁÁ! Mi ez?!', 'Jézusom! Egy avarszörny!!', 'Hű, a frászt hoztad rám!'], family: ['Jaj! De megijesztettél!', 'Hű! A szívbajt hoztad rám, kisfiam!', 'Szent ég! Mi volt ez?!'], old: ['Jaj, a szívem!!', 'Uram atyám! Ilyet nem szabad, kisfiam!', 'Hogy az a… Majdnem elestem!'] };
+const KID_SCARED = ['Hahaha! Még egyszer!', 'Én is akarok avarszörny lenni!', 'Ez nagyon vicces volt!'];
+// he (or she) jumps, throws the hands up, steps back – a word; the old ones drop the stick (and pick it up again). false: not now
+export function scareHiker(a, x, z) {
+  for (const g of groups) for (const m of g.members) {
+    if (m.a !== a) continue;
+    if (m.wc || m.scare > 0) return false;
+    const seated = !!(m.bench && m.seated);
+    m.scare = 2.6; m.scareSeated = seated; g.scareT = Math.max(g.scareT || 0, 2.8);
+    const dx = a.pos.x - x, dz = a.pos.z - z, d = Math.hypot(dx, dz) || 1; m.scareV = [dx / d, dz / d];
+    a.targetHeading = Math.atan2(-dx, -dz);
+    say(a, pick(m.kid ? KID_SCARED : SCARED[g.kind]), 2.4);
+    if (!m.kid) soundAt(a.pos.x, a.pos.z, () => sfx.scream(), 1);
+    const st = a.rig.stick;
+    if (st && st.parent && !seated) {   // the stick: out of his hand, onto the ground
+      const th = a.heading + 0.8, cx = a.pos.x + Math.sin(a.heading + 1.6) * 0.45, cz = a.pos.z + Math.cos(a.heading + 1.6) * 0.45;
+      st.removeFromParent(); m.dropped = st; st.rotation.order = 'YXZ'; st.rotation.set(Math.PI / 2, th, 0);   // (laid down, then turned: its middle by his feet)
+      st.position.set(cx + Math.sin(th) * 1.38, floorAt(cx, cz) + 0.08, cz + Math.cos(th) * 1.38); a.rig.root.parent.add(st);
+      soundAt(cx, cz, () => sfx.thud(), 0.6);
+    }
+    return true;
+  }
+  return false;
+}
+function scaredStep(m, dt) {
+  const a = m.a, u = 2.6 - m.scare; m.scare -= dt;
+  if (!m.scareSeated && u < 0.45) { a.pos.x += m.scareV[0] * dt * 1.6; a.pos.z += m.scareV[1] * dt * 1.6; keepOut(a.pos, 0.28); }   // (a jump back)
+  a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
+  a.animate(dt, false, 0); a.sync();
+  if (u < 1.6 && !m.kid) armsUp(a); else if (m.kid && u < 1.6) { const r = a.rig; r.sh[0].rotation.x = r.sh[1].rotation.x = -0.6 + Math.sin(G.clockT * 14) * 0.3; if (r.apply) r.apply(); }   // (the kids: clapping, laughing)
+  const base = m.scareSeated ? m.bench.base : floorAt(a.pos.x, a.pos.z);
+  a.rig.root.position.y = base + (!m.scareSeated && u < 0.45 ? Math.sin(u / 0.45 * Math.PI) * 0.35 : 0);
+  if (m.scare <= 0 && m.dropped) {   // back into his hand
+    const st = m.dropped; m.dropped = null; st.removeFromParent(); st.position.set(0, 0, 0); st.rotation.order = 'XYZ'; st.rotation.set(0, 0, 0); a.rig.sh[0].add(st);
+    say(a, pick(['Na, hol a botom…', 'Ezek a mai gyerekek…', 'Megvan a botom.']), 1.8);
+  }
+}
+// applause (ferrata3.js: dad made it up the rock face): the hikers within r of (x, z) stop, turn to the point and clap. → how many
+export function applaud(x, z, r, y = 0) {
+  let n = 0;
+  for (const g of groups) for (const m of g.members) {
+    const a = m.a; if (m.wc || m.scare > 0 || Math.hypot(a.pos.x - x, a.pos.z - z) > r) continue;
+    m.clap = 3.6 + Math.random() * 0.8; m.clapAt = [x, z]; g.scareT = Math.max(g.scareT || 0, m.clap + 0.2); n++;
+    if (n <= 2) setTimeout(() => say(a, pick(m.kid ? ['Hurrá! Felért a bácsi!', 'Bravó!!'] : ['Bravó!', 'Ügyes, apuka!', 'Gratulálunk!', 'Szép volt!']), 2), 300 + n * 500);
+  }
+  return n;
+}
+function clapStep(m, dt) {
+  const a = m.a, seated = !!(m.bench && m.seated); m.clap -= dt;
+  a.targetHeading = Math.atan2(m.clapAt[0] - a.pos.x, m.clapAt[1] - a.pos.z); a.heading = dampAngle(a.heading, a.targetHeading, 6, dt);
+  a.animate(dt, false, 0); a.sync();
+  const r = a.rig, k = Math.abs(Math.sin(G.clockT * 11 + a.pos.x));
+  for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.25; r.sh[i].rotation.y = 0; r.sh[i].rotation.z = (i ? 1 : -1) * (0.05 + 0.3 * k); }
+  if (r.apply) r.apply();
+  a.rig.root.position.y = seated ? m.bench.base : floorAt(a.pos.x, a.pos.z);
+}
+// the dam (dam3.js): wading where the water rose – a word, once per flood
+export function hikerGroupOf(a) { for (const g of groups) if (g.members.some((m) => m.a === a)) return g; return null; }
 function armsUp(a) { const r = a.rig, t = G.clockT; r.sh[0].rotation.x = -2.6 + Math.sin(t * 18) * 0.4; r.sh[1].rotation.x = -2.6 + Math.sin(t * 18 + 2) * 0.4; if (r.apply) r.apply(); }
 const soundAtDoor = (fn) => soundAt(OUT.x, OUT.z + 0.6, fn, 1);
 // the frog prank (frogwc.js): 'panic' – it croaked, they run out (not shut in) / sit there screaming (shut in); 'flee' – the walls fell

@@ -59,6 +59,7 @@ function newFlight() {
   $('jKey').textContent = JUG[jug.next].sym; $('jPart').textContent = JUG[jug.next].part;
 }
 export function jugPress(k) {
+  if (G.jugAlt) return G.jugAlt(k);   // (the same keys for another beat game: dad on the via ferrata – ep3/ferrata3.js)
   if (G.pstate !== 'juggle' || jug.hit) return;
   const dtc = jug.t - jug.T, W = jugWindow();
   if (dtc < -W) return jugFail('Korai!');

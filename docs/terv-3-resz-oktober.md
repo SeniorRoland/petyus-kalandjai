@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 9. Fordított túratábla, 10. Apa a via ferratán; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
 a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -28,13 +28,13 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 | 1 | Béka a budiban | patakpart → fa WC | a béka megijeszti a WC-ben ülőt | rázártad az ajtót: összedől a budi | apa nem látta, ki zárta be | „A patakparton brekeg valaki… a budiban is jól mutatna.” | ✅ |
 | 2 | Mókus a hátizsákban | büfé → tisztás | egy mókus bemászik apa hátizsákjába | apa legalább 3-szor körbepörög | 5 pörgés: a mókus elviszi apa szendvicsét a fára | „A mókusok imádják a pogácsát. Vajon apa hátizsákját is?” | ✅ |
 | 3 | Apa a sárban | ösvény, sáros foltok | apa sárba lép | beragad a bakancsa, fél lábon ugrál | beleül a sárba | „Apa mindig pont ott lép, ahol te.” | ✅ |
-| 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ⬜ |
-| 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ⬜ |
-| 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ⬜ |
+| 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ✅ |
+| 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ✅ |
+| 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ✅ |
 | 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ⬜ |
 | 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ⬜ |
-| 9 | Fordított túratábla | túratábla (parkoló) | egy csoport rossz felé indul | egy csoport a patakba gyalogol | három csoport tanakodik a táblánál | „A túratábla nyilai elfordíthatók…” | ⬜ |
-| 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ⬜ |
+| 9 | Fordított túratábla | túratábla (parkoló) | egy csoport rossz felé indul | egy csoport a patakba gyalogol | három csoport tanakodik a táblánál | „A túratábla nyila elfordítható…” | ✅ |
+| 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ✅ |
 
 ---
 
@@ -93,28 +93,51 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 - **Mire épül:** `MUD` / `MAT.MUD` (`terrain.js`), `followDad` (a morzsák a sáron át vezetnek), apa pózai (fél lábon ugrálás, ülés a földön).
 - **Csillagok:** ★ apa sárba lép · ★★ beragad a bakancsa (fél lábon ugrál) · ★★★ beleül a sárba.
 
-## 4. Patakgát  ⬜
+## 4. Patakgát  ✅ kész
 
-- **Menet:** a patak partján és a mederben nagyobb kövek vannak: E – felvétel, F – lerakás a mederbe. Ha egy átkelőnél
-  (lépőkövek) legalább 5 kő keresztben áll, a víz megemelkedik, és ellepi a lépőköveket (`waterAt` emelése azon a szakaszon,
-  a víz hálója is megnő).
+- **Megvalósítás:** `dam3.js` – mindhárom átkelőnél ~7 laza kő a partokon (`buildDam`, a parttól 1,5–3,4 m-re, nem az ösvényen,
+  nem fa mellett); E – felvétel (`me.carry = { kind: 'rock' }`, két kézben – `frogwc.js`, 🪨 a HUD-on), F – lerakás (a vízbe:
+  csobbanás). A gát helye a lépőkövek alatt, folyásirányban 1,8 m-re, keresztben 5 hely: 2 m-en belül F – a kő a gátba
+  (`damAction`, `intoDam`, „(n/5)”). Kész gátnál (★) a víz 4 mp alatt 22 cm-t emelkedik a gát fölötti ~7 m-es szakaszon: a
+  `T.water` cellái átíródnak (mindenki gázol ott, a középső lépőkövek víz alá kerülnek), külön vízháló emelkedik (`buildWater`
+  egy csak az elárasztott cellákból álló rácsra). Túrázó a vízben → „Ez tegnap még nem volt itt!” (★★); apa → `setWet`, „Na most
+  már mindketten vizesek vagyunk. Gratulálok.” (★★★; a bakancsa 150 mp alatt szárad). 2 perc múlva a gát átszakad (`breakDam`):
+  a kövek a mederbe gurulnak (onnan újra felvehetők), a víz visszahúzódik. Hangok: `stoneClack`, `stonePlunk`, `waterRise`,
+  `damBreak`.
+- **Menet:** a patak partján nagyobb kövek vannak: E – felvétel, F – lerakás. A lépőkövek alatt 5 kő keresztben: a víz
+  megemelkedik, és ellepi a lépőköveket.
 - **Poén:** a túrázók csak gázolva tudnak átmenni („Ez tegnap még nem volt itt!”), apa is – végül ketten cuppognak vizes
   bakanccsal: „Na most már mindketten vizesek vagyunk. Gratulálok.”
 - **Mire épül:** `terrain.js` (víz a mederben – helyi emelés), `terrainMesh.js` (víz háló frissítése), `hikers3.js` (átkelés:
   ha nincsenek kövek, gázolnak), `setWet` a túrázókra is (sötétebb lábbeli), `followDad`.
 - **Csillagok:** ★ a gát felépül, a víz ellepi a köveket · ★★ egy túrázó vizes lesz · ★★★ apa is vizes lesz.
 
-## 5. Avarszörny  ⬜
+## 5. Avarszörny  ✅ kész
 
+- **Megvalósítás:** `leaves3.js` – az avarkupacok helye `HIKE.leafPiles` (az erdőiek, és még legfeljebb 16 nagyobb kupac
+  közvetlenül az ösvény mellett, 1,7–2,6 m-re – `world3.js`); E (1 m-en belül) – Petyus eltűnik, helyette nagyobb levélkupac
+  két pislogó szemmel a kamera felé (`me.hide`); mozgás / E – kibújás; Szóköz – kiugrás (`burst`): „BÚÚÚ!”, repülő levelek,
+  3 m-en belül mindenki megijed – a túrázók (`scareHiker` a `hikers3.js`-ben: a csoport megáll, hátraugrás, kéz fel, sikítás,
+  a botos bácsi/néni elejti a botját, aztán felveszi; a gyerekek nevetnek: „Még egyszer!”). Elbújva a túrázók nem térnek ki
+  előle és nem köszönnek; apa keresi („Petyus? Hová tűntél?”). Apa ijedtsége: `leafDadTick` (a `followDad`-ben) – felugrik,
+  kéz fel: „MEGADOM MAGAM!!”, majd kéz a szívén: „Petyus! Majdnem szívrohamot kaptam!”. ★ egy ijedt túrázó, ★★ 3 különböző,
+  ★★★ apa. Hangok: `leafRustle`, `leafBurst` (+ `boo`).
 - **Menet:** az ösvény menti avarkupacokba (`leaf_pile`) E – bebújás (Petyusból csak a szeme látszik ki a levelek közül).
-  Ha valaki elhalad mellette (1,5 m-en belül): Szóköz – kiugrás, levelek repülnek szét.
+  Ha valaki elhalad mellette (3 m-en belül): Szóköz – kiugrás, levelek repülnek szét.
 - **Poén:** a túrázók sikítanak, a bácsi elejti a botját, a kislány nevet. És apa, aki a nyomában jön: „MEGADOM MAGAM!” –
   vissza a 2. rész lepedős kísértetére (`ghost.js`).
 - **Mire épül:** `voxels-hike.js` (avarkupac), `hikers3.js` (ijedt reakció: megtorpanás, hátraugrás), részecskék (levelek),
   apa reakciója (`dad`).
 - **Csillagok:** ★ egy túrázót megijesztesz · ★★ 3 különböző embert · ★★★ apát is.
 
-## 6. Pogácsatolvaj  ⬜
+## 6. Pogácsatolvaj  ✅ kész
+
+- **Megvalósítás:** `kiosk3.js` – a büfés néni állapotai (`KS.st`): `front` (10–18 mp, Petyus felé néz) → `turn` → `back`
+  (5–7 mp: hátralép a teafőzőhöz – kis asztal az urnával a pult mögött –, teát tölt, gőz) → `peek` (0,9 mp: hátrapillant a
+  válla fölött – figyelmeztetés) → `front`. A pultnál a Szóköz (`kioskKick`, a büfé E-je mellé): `back`-ben egy pogácsa a zsebbe
+  (fordulónként egy; `award('r3-pogacsa', sorozat)`); `peek`-ben, szemből, vagy ugyanabban a fordulóban másodszor → lebukás:
+  „Na de kisfiam!”, a sorozat elölről; ha apa 16 m-en belül van, jelenet: a néni szól neki, apa fizet („Mennyivel tartozunk?”),
+  morog, vesz egy zacskóval: „Tessék, Petyus. Ne mondd, hogy sosem kapsz semmit.” Amíg tart, a néni nem fordul el.
 
 - **Menet:** a büfés néni időnként hátat fordít (a teafőzőnél tölt, a hűtőbe hajol, a pogácsás tepsit hozza). Ilyenkor a pultnál
   Szóköz – egy pogácsa elcsenése. Ha meglátja: „Na de kisfiam!” – és apát szólítja meg (apa fizet, morog).
@@ -128,7 +151,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   furcsábban: „…apa horkol… horkol… orrrrkol…”. A kiáltástól a környéken felrebbennek a madarak, a lenti túrázók felnéznek.
 - **Poén:** a harmadik kiáltásra lentről mindenki visszakiabál („CSEND LEGYEN!”), a büfés néni a pult mögül („Ki kiabál?!”), apa
   pedig a via ferrata aljáról: „Petyus, ne szégyeníts meg!”
-- **Mire épül:** kilátó (`HIKE.stairs`), `fauna3.js` (madarak felrebbenése távolról is), `hikers3.js` (felnézés, bekiabálás),
+- **Mire épül:** kilátó (`HIKE.decks` – a kilátószint), `fauna3.js` (madarak felrebbenése távolról is), `hikers3.js` (felnézés, bekiabálás),
   hang: visszhang (késleltetett, halkuló ismétlés – a hangmotorban `delay` / zengetés).
 - **Csillagok:** ★ kiáltasz, felel a visszhang · ★★ legalább 5 madár rebben fel egy kiáltásra · ★★★ lentről mindenki visszakiabál.
 
@@ -143,7 +166,16 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   időzítő a HUD-on, a via ferrata és a kilátó (`move3.js`).
 - **Csillagok:** ★ felérsz a via ferratán, mielőtt apa leteszi · ★★ integetsz a kilátóból · ★★★ vissza is érsz apa mellé, mielőtt leteszi.
 
-## 9. Fordított túratábla  ⬜
+## 9. Fordított túratábla  ✅ kész
+
+- **Megvalósítás:** `signs3.js` – a túratábla tetején sárga irányjelző nyíl (piros-fehér-piros jelzéssel), E – elforgatás:
+  az ösvény → a parkoló → a patak felé (`SG.state`), apa 10 m-en belül rászól. A `hikers3.js` horgai (`hikerHooks`): a
+  túrakezdéshez érő csoport rossz nyílnál `ponder` – a tábla előtt félkörben áll, két tagja felváltva vitatkozik, a gyerek
+  nyűgös, a botos bácsi a nyílra mutat (12–15 mp; ha közben újabb csoport érkezik, mindenki tovább vár) –, aztán `astray`: a nyíl
+  szerint körbe a parkolóban, vagy az erdőn át (`findWay` a `move3.js`-ből: kerülő, A* rácson) a patak egy lépőkő nélküli pontjáig,
+  bele a vízbe; ugyanazon az úton vissza, és indulnak az ösvényen. A tagok egymás után indulnak (`m.hold`).
+  ★ egy csoport rossz felé indul · ★★ egy csoport a patakba gyalogol („Hé! Itt nincs is híd!”) · ★★★ egyszerre három csoport tanakodik.
+- **Eltérés a tervtől:** a sárba nem visz a nyíl (a sár az ösvényen van – oda a helyes irány is vezet).
 
 - **Menet:** a parkolónál álló túratáblán E – a nyilak elforgatása. A tábla mellett elhaladó túrázócsoportok a nyíl szerint
   indulnak – rossz felé: körbe a parkolóban, a sárba, vagy egyenesen a patakba (lépőkövek nélkül).
@@ -153,8 +185,18 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   a sár és a patak (`MUD`, gázolás).
 - **Csillagok:** ★ egy csoport rossz felé indul · ★★ egy csoport a patakba gyalogol · ★★★ egyszerre három csoport tanakodik a táblánál.
 
-## 10. Apa a via ferratán  ⬜
+## 10. Apa a via ferratán  ✅ kész
 
+- **Megvalósítás:** `ferrata3.js` – a via ferrata tetején (Petyus 4,5 m-en belül, apa lent vár: `dadSt.waiting`) Szóköz: a
+  csúfolódás; apa felnéz, odamegy a létra aljához, bekattint, és lassabban mászik, mint Petyus (0,55 m/s – a `move3.js`
+  közös `railAt`, `climbPose`, `makeLanyards` függvényeivel, saját kantárral). A pihenőpárkány közepén megdermed (`hug`:
+  széttárt karok a sziklán, remegő térd, `sfx.shiver`), és motyog; ha Petyus a tetején Szóközt nyom, indul a bátorítás:
+  ütemenként (1 mp) egy gomb ← ↑ → a dekázás felületén (`#juggle`, a gombokat a `G.jugAlt` tereli ide – `jugPress`,
+  `input.js`), ±0,22 mp-es ablak; 6 jó ütem → apa végigmászik, rossz / korai / késő → visszacsúszik 0,35 m-t, 3 hibánál
+  feladja (25 mp bátorítás nélkül is). Fent: „Pff. Gyerekjáték.”, remegő térd; 30 mp-en belül (az indulástól) a 28 m-en
+  belüli túrázók megállnak és tapsolnak (`applaud` a `hikers3.js`-ben, `sfx.applause`), a büfés néni füttyent
+  (`sfx.wolfWhistle`). Utána apa lemászik, és lent vár tovább. Amíg tart, apa követése szünetel, a varjú nem célozza
+  (`ferrataOn`), a B-hívás nem hat.
 - **Menet:** apa a via ferrata alján vár. Ha Petyus fent van, Szóköz – lekiabál: „Apa, gyere fel! Csak nem félsz?” Apa
   sértődötten elindul a létrán. Félúton megdermed, átöleli a sziklát („Nem nézek le! Nem nézek le!”). Ilyenkor Petyus fentről
   bátoríthatja: a megjelenő gombokat ütemre kell nyomni (mint a dekázásnál), és apa minden jó ütemre feljebb lép.
@@ -188,13 +230,14 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 - **Megvalósítás:** `src/ep3/world3.js` `buildHike()` és a „Túra” kellékei a `src/voxels-hike.js`-ben (őszi lombos fák, bokrok,
   sziklák, lépőkövek, kidőlt rönkök, avar, gombák, rönkpad, rönkasztal, tűzrakó, büfé, túratábla, létra, kapaszkodó vas,
-  kötéltartó, kilátó). Az erdő a minőségszint szerint ritkul; a kamera felőli sávban (az ösvénytől délkeletre) nincs fa, hogy
+  kötéltartó, pihenőpárkány, via ferrata tábla, láncoszlop, kilátó és a teteje). Az erdő a minőségszint szerint ritkul; a kamera felőli sávban (az ösvénytől délkeletre) nincs fa, hogy
   ne takarja Petyust.
 
 ## Mozgás és apa  ✅ kész
 
 - **Megvalósítás:** `src/ep3/move3.js` – járás, futás, gázolás (lassabban, csobbanva), a lépőkövek tetején szárazon; Szóköz:
-  ugrás (a közeli kőre igazít); E: mászás a via ferratán (W / S), fel a kilátóba, leülés a rönkpadra, a büfé; apa Petyus
+  ugrás (a közeli kőre igazít); E: mászás a via ferratán (W / S), leülés a rönkpadra, a büfé; a kilátóra felsétál (a lépcsők,
+  a pihenő és a kilátószint járható deszka: `HIKE.decks`, `levelAt`, `deckStep`); apa Petyus
   nyomait követi, a via ferrata alján megáll és vár.
 - **Hangok:** `sfx.js` „Túra” (`jump`, `wade`, `climbStep`, `babble` – a patak csobogása a legközelebbi pontjáról, 14 m-en belül),
   zene: `hike` („Őszi ösvény”).
@@ -250,6 +293,31 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 - **A nyitány csúszása:** lassítás helyett a második kő szélén megbillen (szélmalomként forgó karok), aztán oldalra lerepül –
   a levegőben kapálózik, rugdalózik, hátradől –, és csobban.
 
+## Erdei gegek  ✅ kész
+
+Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól történnek az erdőben.
+
+- **Megvalósítás:** `gags3.js` (`buildGags`, `gagsTick` – a nyitányban is, `gagDadTick` – a `followDad`-ben, a `dadSceneTick`
+  után; debug: `__game.ep3.GAGS`: `bird('dad' | 'kid')`, `PP`). Új hangok: `sfx.strain`, `caw`, `splat`.
+- **Bokor mögött:** az ösvény mellett (2–6,5 m-re, nem a tisztáson, nem a büfé, a budi, a kilátó és a túratábla mellett)
+  három véletlen bokor mögött egy-egy túrázó guggol letolt nadrággal (`trousers`: bőrszínű comb és ülep, a nadrág a bokánál;
+  `squatPose`), arccal az ösvény felé, csak a feje látszik ki; időnként nyög (`strain`), néha egy puki. Az ösvény mellé
+  ezért a `world3.js` is ültet bokrokat (`HIKE.bushes` – minden bokor helye). Ha Petyus vagy apa 7 m-en belülre ér:
+  kiabál („HÉ! FOGLALT!!”, „Menjetek innen! Hadd végezzem a dolgom nyugodtan!” …) és hessegeti őket; Petyus és apa
+  bocsánatot kér („Petyus, gyere, hagyd a bácsit!”). Ha elmennek (3 mp), megnyugszik; ha nem (~7,5 mp), vagy Petyus egészen
+  odamegy, felpattan, és letolt nadrággal, apró lépésekkel, totyogva elszalad – az ösvénytől és Petyustól el, a fák, kövek
+  között (`keepOut` a fákra is: `maxH`), szakadék nélküli irányba (`startFlee`). Petyus nevet, apa szégyenkezik. 1–2 perc
+  múlva egy másik bokor mögött bukkan fel, Petyustól messze (35 m+).
+- **A madár:** 50–90 mp után, majd 80–150 mp-enként egy varjú repül át 7 m magasan (károg), és lekakálja apát vagy
+  Petyust (véletlen; apát csak ha a közelben áll, nem ül, és épp nincs más jelenetben). A piszok a jobb vállára esik, a
+  gallérja mellé (`onShoulder` az `outfit.js`-ben – ide ér el a jobb keze): nagy, rétegzett fehér kupac szürkészöld
+  csíkokkal és fröccsökkel, a kabát elején és hátán lefolyó csíkokkal (2,5 mp alatt nyúlnak meg, `splatMesh`), becsapódáskor
+  fehér cseppek fröccsennek szét és „PACCS!” felirat. **Apa:** megáll, lenéz („Mi a…?! Ez most
+  komoly?!”), öklendezik (`gag`), aztán ~6 mp-ig dörzsöli a vállát, közben öklendezik (`gagSmall`) és szidja a madarat
+  („Repülő patkány! ŐKH!”, „Az egész erdő a tiéd, és pont rám?!”) – a folt fogy, végül eltűnik; Petyus: „Fúúj, apa! Ne gyere
+  a közelembe!”. **Petyus:** „FÚÚJ!! Lekakilt egy madár!!”, aztán a madárnak kiabál; apa odafordul, öklendezik, és öklét
+  rázva szidja a varjút; a folt kb. 35 mp-ig marad Petyuson.
+
 ## Fejlesztési lépések
 
 1. ✅ A pálya adatai és a domborzat (tesztekkel)
@@ -264,10 +332,11 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
-13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (3/10)
+13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (8/10)
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
-16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban; ⬜ 4–10
+16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán; ⬜ 7, 8
+17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
 
 ## Döntések
 
@@ -318,3 +387,25 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   perem – `straightOk`), különben Petyus nyomain, de a hozzá legközelebbi *legfrissebb* nyomtól (`dadRoute` a `move3.js`-ben).
   Petyus **B**-vel magához hívhatja (`callDad`, a `G.ballHereHook`-on át – másutt ez a „labda ide”; telefonon 👋 APA gomb):
   apa siet; ha messze és a képen kívül van, Petyus mögött tűnik fel az ösvényen; a fennsíkra nem jön fel.
+- [x] A via ferrata legyen részletesebben kidolgozva ✅ – hosszabb útvonal: létra, emelkedő átmenet kapaszkodó vasakkal, félúton
+  vasrácsos pihenőpárkány korláttal és konzolokkal (`ferrata_grate`; ott Petyus megpihen), újabb átmenet, létra a peremig. A
+  sodronykötél végig fut (a létrák mellett oldalt), csavarozott szemeken; Petyus mászás közben két kantárral be van akasztva
+  (`showLanyards` a `move3.js`-ben, a kötél helye: `ferrataCable`). Az alján tábla (`ferrata_sign`: nehézség, hossz, „Sisak,
+  beülő, kantár kell!”), fent lánckorlát a peremen, az átjáró nyitva (`chain_post`); a fal elé nem nő fa.
+- [x] A kilátó legyen részletesebben kidolgozva, és egyszerűbb legyen fel- és lemenni ✅ – új modell: kőalapok, keresztmerevítés,
+  deszkapadló, korlát, pad, távcső, panorámatábla, külön zsindelyes tető zászlóval (`lookout_roof` – áttetsző, amíg Petyus fent
+  van). A lépcső két szakasz, köztük pihenő, kétoldalt kapaszkodó. Nincs többé E: a lépcsők, a pihenő és a kilátószint járható
+  deszka (`HIKE.decks` a `world3.js`-ben, `levelAt` / `deckStep` a `move3.js`-ben) – egyszerűen fel- és lesétál, a korlát és az
+  oszlopok megfogják, a deszka alá nem lehet bemenni, onnan nem lehet leugrani.
+- [x] A szereplők (apa, a túrázók) ne menjenek át a kinti bútorokon – padokon, asztalokon, tűzrakón ✅ – `keepOut` a
+  `world3.js`-ben: a 0,25–1,2 m magas ütközőkből (rönkpad, asztal, tűzrakó, büfépult…) kitolja a szereplőt; csak a saját padjára
+  ülhet le hátulról (`detour(…, near)`), felálláskor hátrafelé lép ki és onnan kerül vissza az ösvényre. Ha elakad egy asztalnál,
+  új kerülőutat keres (`detour` két oldalpontos kerülővel is), néhány sikertelen próba után feladja a pihenést. A budihoz menők
+  is kerülnek (`walkWc`); apa követés közben szintén (`followDad`, elakadásnál új útvonal).
+- [x] Apa elakadt a padokban, és utána végigjárta Petyus egész addigi útját ✅ – a `straightOk` a padokat, asztalokat is
+  akadálynak veszi; a `dadRoute` Petyus nyomaiból a kanyarokat levágja (a legtávolabbi, egyenesen elérhető nyomig megy,
+  nem járja be a köröket); ahol a nyomok egy asztalon át vezetnek (Petyus átugrotta), kerül: `detourDad` (egy-két oldalpont),
+  ha az sem elég, A* 0,5 m-es rácson (`gridRoute`: bútorok, fák, víz, lépcsők zárva). Elakadáskor (0,6 mp) ugyanígy kerülőt
+  keres ugyanahhoz a ponthoz. A felállás a padról: előbb hátra, ki a pad mögé, onnan számolja az utat.
+- [x] Belső nézetben az avarból kiugrás után Petyus saját modellje a kamera előtt maradt ✅ – kibújáskor csak felülnézetben lesz újra látható (`leaves3.js`), és elbújva a nézetváltás sem hozza elő (`fps3.js`)
+- [x] A madárkaka nyoma alig látszott (a fej eltakarta) ✅ – nagyobb, rétegzett kupac, a kabát elején és hátán lefolyó csíkok, fröccsenés és „PACCS!” (`gags3.js` `splatMesh`, az `onShoulder` építőfüggvényt is kaphat)

@@ -262,7 +262,7 @@ export function frogNear(x, z, r = 1.4) { let best = null, bd = r; for (const f 
 export function takeFrog(f) { f.held = true; f.m.visible = false; soundAt(f.x, f.z, () => sfx.frogCroak(), 0.5); }
 // let it go at (x, z): it hops back to its bank (and lives on as before)
 export function freeFrog(f, x, z) { f.held = false; f.m.visible = true; f.x = x; f.z = z; f.y = ground(x, z); f.travel = true; const dx = f.home[0] - x, dz = f.home[1] - z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, 0.7 / d); hop(f, x + dx * k, z + dz * k, 'sit'); }
-export { makeFrog };
+export { makeFrog, smallBird };
 
 // ---------------------------------------------------------------- a squirrel for the backpack prank (dadscenes.js)
 // one on the ground within r of (x, z) – it is then moved from outside (ext) until it is let go

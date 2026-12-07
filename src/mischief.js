@@ -37,25 +37,23 @@ export const MISCHIEFS3 = [
   { id: 'r3-budi', title: 'Béka a budiban', hint: 'A patakparton brekeg valaki… a budiban is jól mutatna. (E: béka elkapása, a budiban F: elengedés; kívül az ajtón Szóköz: retesz)', fmt: (v, x) => (v >= 2 ? 'összedőlt a budi' : 'sikítozás a budiban') + (x && x.seen ? ', apa látta' : v >= 2 ? ', apa nem látta' : ''), stars: (v, x) => (v >= 2 ? (x && x.seen ? 2 : 3) : 1) },
   { id: 'r3-mokus', title: 'Mókus a hátizsákban', hint: 'A mókusok imádják a pogácsát. Vajon apa hátizsákját is? (pogácsa a büfében; apa háta mögött F; ha pörög, Szóközzel bekiabálhatsz)', fmt: (v) => (v >= 3 ? 'a mókus elvitte apa szendvicsét' : v === 2 ? 'apa kirázta a mókust' : 'mókus a hátizsákban'), stars: (v) => v },
   { id: 'r3-sar', title: 'Apa a sárban', hint: 'Apa mindig pont ott lép, ahol te. (ha nagyon előreszaladsz, apa siet – és ha beragad, kiálts neki Szóközzel)', fmt: (v) => (v >= 3 ? 'apa beleült a sárba' : v === 2 ? 'beragadt a bakancsa' : 'apa sárba lépett'), stars: (v) => v },
-  { id: 'r3-gat', title: 'Patakgát', hint: 'Pár nagyobb kő a mederben… és a víz szintje megemelkedik.', stars: (v) => v },
-  { id: 'r3-avar', title: 'Avarszörny', hint: 'Egy avarkupacban kényelmesen el lehet bújni.', stars: (v) => v },
-  { id: 'r3-pogacsa', title: 'Pogácsatolvaj', hint: 'A büfés néni néha háttal áll – a teafőzőnél.', stars: (v) => v },
+  { id: 'r3-gat', title: 'Patakgát', hint: 'Pár nagyobb kő a mederben… és a víz szintje megemelkedik. (E: kő a partról, a lépőkövek alatt F: a gátba – öt kell)', fmt: (v) => (v >= 3 ? 'apa is beázott' : v === 2 ? 'egy túrázó beázott' : 'kész a gát'), stars: (v) => v },
+  { id: 'r3-avar', title: 'Avarszörny', hint: 'Egy avarkupacban kényelmesen el lehet bújni. (E: elbújás az ösvény melletti kupacban, Szóköz: kiugrás, ha jön valaki)', fmt: (v) => (v >= 3 ? 'apa megadta magát' : v === 2 ? 'három túrázó ijedt meg' : 'megijedt egy túrázó'), stars: (v) => v },
+  { id: 'r3-pogacsa', title: 'Pogácsatolvaj', hint: 'A büfés néni néha háttal áll – a teafőzőnél. (a pultnál Szóköz – de ha hátrapillant, vigyázz!)', fmt: (v) => `${v} pogácsa lebukás nélkül`, stars: (v) => (v >= 5 ? 3 : v >= 3 ? 2 : 1) },
   { id: 'r3-visszhang', title: 'Visszhang', hint: 'A kilátóból messzire hallatszik minden.', stars: (v) => v },
   { id: 'r3-telefon', title: 'Amíg apa telefonál', hint: 'Ha anya hívja apát, az hosszú beszélgetés…', stars: (v) => v },
-  { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyilai elfordíthatók…', stars: (v) => v },
-  { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?”', stars: (v) => v },
+  { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyila elfordítható… (a parkolónál, E; a túrázók a túrakezdésnél nézik meg)', fmt: (v) => (v >= 3 ? 'három csoport tanakodott a táblánál' : v === 2 ? 'egy csoport a patakba gyalogolt' : 'egy csoport rossz felé indult'), stars: (v) => v },
+  { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?” (a via ferrata tetején Szóköz; ha apa megdermed, Szóköz – bátorítás, aztán a gombokat ütemre)', fmt: (v) => (v >= 3 ? 'apa felért, és megtapsolták' : v === 2 ? 'felbátorítottad apát a tetejéig' : 'apa elindult felfelé'), stars: (v) => v },
 ];
 const BOOKS = {
   1: { list: MISCHIEFS, key: 'petyus.r1.csibeszsegek', sub: '1. rész: Augusztus – Egy nap a parkban', tab: '1. Augusztus' },
   2: { list: MISCHIEFS2, key: 'petyus.r2.csibeszsegek', sub: '2. rész: Szeptember – Otthon és iskola', tab: '2. Szeptember' },
   3: { list: MISCHIEFS3, key: 'petyus.r3.csibeszsegek', sub: '3. rész: Október – Túra a szurdokban', tab: '3. Október' },
 };
-let jrBook = 1;   // the episode shown in the journal (its tab)
 for (const b of Object.values(BOOKS)) {
   try { b.saved = JSON.parse(localStorage.getItem(b.key) || '{}') || {}; } catch (e) { b.saved = {}; }   // storage blocked → this session only
 }
 const bookOf = (id) => Object.values(BOOKS).find((b) => b.list.some((m) => m.id === id));
-const curBook = () => BOOKS[G.episode] || BOOKS[1];
 const saveBook = (b) => { try { localStorage.setItem(b.key, JSON.stringify(b.saved)); } catch (e) { /* not stored */ } };
 const starsOf = (b) => b.list.reduce((s, m) => s + ((b.saved[m.id] && b.saved[m.id].stars) || 0), 0);
 export const MAX_STARS = MISCHIEFS.length * 3;
@@ -107,32 +105,55 @@ export function bestStarsByTitle(title) {
   return null;
 }
 // ---------- the journal
+// One page per level (pálya): in a game only the level being played; on the start screen all of them – the levels on the left
+// (grouped by episode, each with its stars and a progress bar), the chosen one's mischiefs on the right.
+// key: as G.guidePage (guide.js – the level's description); n: how many of the episode's list, in order
+const PAGES = [
+  { ep: 1, key: '1-park', icon: '⚽', name: 'A park', n: 10 },
+  { ep: 2, key: '2-otthon-reggel', icon: '☕', name: 'Reggel otthon', n: 3 },
+  { ep: 2, key: '2-iskola', icon: '🏫', name: 'Az iskola', n: 4 },
+  { ep: 2, key: '2-otthon-este', icon: '🌙', name: 'Este otthon', n: 3 },
+  { ep: 3, key: '3-tura', icon: '🍂', name: 'A túra', n: 10 },
+];
+{ const at = {}; for (const pg of PAGES) { at[pg.ep] = at[pg.ep] || 0; pg.from = at[pg.ep]; at[pg.ep] += pg.n; } }
+const pageItems = (pg) => BOOKS[pg.ep].list.slice(pg.from, pg.from + pg.n);
+const pageStars = (pg) => pageItems(pg).reduce((s, m) => s + ((BOOKS[pg.ep].saved[m.id] && BOOKS[pg.ep].saved[m.id].stars) || 0), 0);
+const MONTH = { 1: 'Augusztus', 2: 'Szeptember', 3: 'Október' };
+let jrPage = PAGES[0];
+const inGame = () => G.mode === 'play' || G.mode === 'intro';
+const herePage = () => PAGES.find((pg) => pg.key === (G.guidePage || '1-park') && pg.ep === (G.episode || 1)) || PAGES.find((pg) => pg.ep === (G.episode || 1)) || PAGES[0];
 export function journalOpen() { return $('journal').classList.contains('open'); }
 export function toggleJournal(open = !journalOpen()) {
   const el = $('journal');
-  if (open && !journalOpen() && G.mode === 'play') jrBook = BOOKS[G.episode] ? G.episode : 1;   // in a game: its own episode first
+  if (open && !journalOpen() && inGame()) jrPage = herePage();   // in a game: this level's page (and only that)
   if (open) renderJournal();
   el.classList.toggle('open', open);
   G.paused = open && G.mode === 'play';    // the game waits while you read
 }
 function renderJournal() {
-  const b = BOOKS[jrBook] || curBook(), L = b.list;
-  const tabs = $('jrTabs');
-  if (tabs) {
-    tabs.textContent = '';
-    for (const [k, bk] of Object.entries(BOOKS)) {
-      const t = document.createElement('button'); t.type = 'button'; t.className = +k === jrBook ? 'on' : '';
-      t.textContent = `${bk.tab} ⭐ ${starsOf(bk)}/${bk.list.length * 3}`;
-      t.onclick = () => { jrBook = +k; renderJournal(); };
-      tabs.appendChild(t);
+  const all = !inGame(), pg = all ? jrPage : herePage(), b = BOOKS[pg.ep], L = pageItems(pg);
+  $('journal').querySelector('.book').classList.toggle('all', all);
+  const nav = $('jrNav'); nav.textContent = '';
+  if (all) {
+    let ep = 0;
+    for (const p of PAGES) {
+      if (p.ep !== ep) {
+        ep = p.ep; const bk = BOOKS[ep], h = document.createElement('div'); h.className = 'jrEp';
+        h.innerHTML = `<span>${ep}. rész · ${MONTH[ep]}</span><small>⭐ ${starsOf(bk)}/${bk.list.length * 3}</small>`; nav.appendChild(h);
+      }
+      const got = pageStars(p), max = p.n * 3, t = document.createElement('button'); t.type = 'button'; t.className = 'jrPg' + (p === pg ? ' on' : '');
+      t.innerHTML = `<span class="ic">${p.icon}</span><span class="pn"></span><span class="ps">⭐ ${got}/${max}</span><span class="bar"><i style="width:${Math.round(got / max * 100)}%"></i></span>`;
+      t.querySelector('.pn').textContent = p.name; t.title = `${p.ep}. rész: ${MONTH[p.ep]} – ${p.name}`;
+      t.onclick = () => { jrPage = p; renderJournal(); };
+      nav.appendChild(t);
     }
   }
-  $('jrSub').textContent = b.sub;
-  $('jrSum').textContent = `⭐ ${starsOf(b)} / ${L.length * 3} · ${L.filter((m) => b.saved[m.id]).length} / ${L.length} csibészség`;
+  $('jrSub').textContent = `${pg.ep}. rész: ${MONTH[pg.ep]} – ${pg.name}`;
+  $('jrSum').textContent = `⭐ ${pageStars(pg)} / ${L.length * 3} · ${L.filter((m) => b.saved[m.id]).length} / ${L.length} csibészség` + (!all && PAGES.filter((p) => p.ep === pg.ep).length > 1 ? ` · az egész rész: ⭐ ${starsOf(b)}/${b.list.length * 3}` : '');
   const list = $('jrList'); list.textContent = '';
   for (const [i, m] of L.entries()) {
     const s = b.saved[m.id], row = document.createElement('div'); row.className = 'jr ' + (s ? 'done' : 'todo');
-    const num = document.createElement('span'); num.className = 'no'; num.textContent = i + 1 + '.';
+    const num = document.createElement('span'); num.className = 'no'; num.textContent = pg.from + i + 1 + '.';
     const txt = document.createElement('span'); txt.className = 'tx';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = s ? m.title : '???';
     const info = document.createElement('span'); info.className = 'info'; info.textContent = s ? (m.fmt ? 'Legjobb: ' + m.fmt(s.best, s.x) : 'Teljesítve') : 'Tipp: ' + touchText(m.hint);

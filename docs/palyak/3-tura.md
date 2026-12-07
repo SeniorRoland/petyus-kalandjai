@@ -33,9 +33,12 @@ morog miatta. A sárban lassabban lehet menni.
   E – leülés (a fedelet felnyitja, felálláskor lecsukja), Szóköz – pisilés: ilyenkor Petyus szemével látod (belső nézet), A / D-vel
   célzol; ami a lyuk mellé megy, a deszkára vagy a padlóra jut – és ha apa a közelben van, meghallja. Amíg bent vagy, apa kint
   vár az ajtó előtt; ha sokáig bezárkózol, bekopog. A túrázók is használják a WC-t.
-- **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
-  W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
-- **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.
+- **A via ferrata** – az aljánál tábla mutatja az útvonalat. A sziklafalon létra, kapaszkodó vasak, félúton egy vasrácsos
+  pihenőpárkány korláttal, aztán megint vasak és egy létra vezet fel a fennsíkra; végig sodronykötél fut mellette, és Petyus
+  két kantárral be van akasztva. Az aljánál E – mászás, W / ↑ fel, S / ↓ le. Fent lánckorlát a peremen. Apa lent marad és figyel.
+- **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó: egyszerűen sétálj fel a lépcsőjén (két
+  lépcsőszakasz, köztük egy pihenő). Fent padon üldögélhetsz, van távcső és panorámatábla, és belátni az egész völgyet; amíg
+  fent vagy, a tető áttetsző, hogy lásd magad. Le ugyanígy, a lépcsőn.
 
 ## Az erdő lakói
 
@@ -49,7 +52,11 @@ morog miatta. A sárban lassabban lehet menni.
 
 Nem vagytok egyedül: egy fiatal pár, egy család két gyerekkel, egy idős házaspár túrabottal, két barát és egy idős bácsi járja
 az ösvényt a túratábla és a sziklafal alja között. A tisztáson megpihennek a rönkpadokon, a sziklafal alján felnéznek, és ha
-elhaladnak melletted, köszönnek – apa visszaköszön. A tisztáson egy család piknikezik az egyik asztalnál.
+elhaladnak melletted, köszönnek – apa visszaköszön. A padokat, asztalokat mindenki megkerüli, senki nem megy át rajtuk. A tisztáson egy család piknikezik az egyik asztalnál.
+
+Vigyázz, merre jársz! Az ösvény melletti bokrok mögött néha valaki épp a dolgát végzi. Ha túl közel mész, rátok kiabál,
+hogy menjetek innen – és ha nem mentek, letolt nadrággal elszalad. A fák fölött pedig varjú köröz: időnként lekakálja
+apát vagy téged – PACCS!, a vállatokon fehér kupac, a kabáton lefolyik. Apa ilyenkor öklendezve törölgeti a kabátját, és nagyon csúnyákat mond a madárra.
 
 ## A csibészségek
 
@@ -88,11 +95,66 @@ A sár a nadrágján marad.
 - ★★ – beragad a bakancsa
 - ★★★ – a kiáltásra odafordul, és beleül a sárba
 
+### Patakgát
+
+A patak partján, az átkelők közelében nagyobb kövek hevernek: E – felveszed (két kézzel viszed, a képernyő tetején is látszik 🪨),
+F – lerakod. A lépőkövek alatt (a víz folyásának irányában pár lépésre) gátat építhetsz: ott F-fel a kő a gátba kerül – öt kő
+kell keresztben. Ha kész, a víz megemelkedik a gát fölött, és ellepi a lépőköveket: aki most át akar kelni, az gázol. Két perc
+múlva a víz átszakítja a gátat, a kövek a mederbe gurulnak – újra kezdheted.
+
+- ★ – kész a gát, a víz ellepi a köveket
+- ★★ – egy túrázó belegázol („Ez tegnap még nem volt itt!”)
+- ★★★ – apa is beázik
+
+### Avarszörny
+
+Az ösvény mellett avarkupacok vannak. E – belebújsz: csak a szemed látszik ki a levelek közül (mozgással vagy E-vel kibújsz).
+Várd meg, amíg valaki elhalad mellette, és Szóköz – kiugrás: „BÚÚÚ!” A túrázók felugranak, a botos bácsi elejti a botját,
+a gyerekek nevetnek. Apa közben keres – ha ő is a közeledben van…
+
+- ★ – megijesztesz egy túrázót
+- ★★ – három különböző túrázót
+- ★★★ – apát is: „MEGADOM MAGAM!”
+
+### Pogácsatolvaj
+
+A büfés néni időnként hátat fordít: hátralép a teafőzőhöz, és teát tölt. Ilyenkor a pultnál Szóköz – egy pogácsa a zsebedbe.
+Fordulónként csak egyet vehetsz, és figyeld: mielőtt visszafordul, a válla fölött hátrapillant – ha akkor nyúlsz (vagy
+amikor szemben áll), lebuksz. „Na de kisfiam!” – és szól apának, aki fizet… és morog. Lebukás után elölről számolsz.
+
+- ★ – egy pogácsa lebukás nélkül
+- ★★ – három egymás után
+- ★★★ – öt egymás után
+
+### Fordított túratábla
+
+A parkoló melletti túratábla tetején sárga nyíl mutatja az utat. E-vel elforgathatod: az ösvény, a parkoló vagy a patak felé.
+A túrázók, akik a túra elejére érnek, megállnak a tábla előtt, és tanakodnak („Biztos, hogy erre?” – „A tábla szerint!”), aztán
+elindulnak, amerre a nyíl mutat: körbe a parkolóban, vagy az erdőn át egyenesen a patakba. Előbb-utóbb rájönnek… Apa nem
+örül, ha a táblához nyúlsz.
+
+- ★ – egy csoport rossz felé indul
+- ★★ – egy csoport a patakba gyalogol
+- ★★★ – egyszerre három csoport tanakodik a táblánál
+
+### Apa a via ferratán
+
+Mássz fel a via ferratán, apa lent vár. Fentről a tetején Szóközzel lekiabálhatsz neki: „Apa, gyere fel! Csak nem félsz?” Apa
+megsértődik, és elindul felfelé – a pihenőpárkányon viszont megdermed, és átöleli a sziklát („Nem nézek le!”). Ilyenkor a
+tetején Szóköz – bátorítás: a megjelenő gombot (← ↑ →) nyomd meg akkor, amikor a kör összezárul, mint a dekázásnál. Minden jó
+ütemre apa feljebb lép, a rosszra visszacsúszik; három hibánál feladja, és lemászik. Ha nem bátorítod, egy idő után magától is
+lemegy. Ha felér, úgy tesz, mintha semmiség lett volna – pedig remeg a lába.
+
+- ★ – apa elindul felfelé
+- ★★ – felbátorítod a tetejéig
+- ★★★ – az indulástól számított 30 mp-en belül felér, és a túrázók megtapsolják
+
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
-- **E** – használat: mászás, kilátó, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
+- **E** – használat: mászás, leülés, büfé, béka elkapása, kő felvétele, elbújás az avarban, a túratábla nyilának elforgatása · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
+- **Szóköz** az avarkupacban – kiugrás · a büfé pultjánál – pogácsa elcsenése
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
