@@ -33,9 +33,12 @@ morog miatta. A sárban lassabban lehet menni.
   E – leülés (a fedelet felnyitja, felálláskor lecsukja), Szóköz – pisilés: ilyenkor Petyus szemével látod (belső nézet), A / D-vel
   célzol; ami a lyuk mellé megy, a deszkára vagy a padlóra jut – és ha apa a közelben van, meghallja. Amíg bent vagy, apa kint
   vár az ajtó előtt; ha sokáig bezárkózol, bekopog. A túrázók is használják a WC-t.
-- **A via ferrata** – a sziklafalon létrák, kapaszkodó vasak és sodronykötél vezet fel a fennsíkra. Az aljánál E – mászás,
-  W / ↑ fel, S / ↓ le. Apa lent marad és figyel.
-- **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó; a lépcsőjénél E – fel, onnan belátni az egész völgyet.
+- **A via ferrata** – az aljánál tábla mutatja az útvonalat. A sziklafalon létra, kapaszkodó vasak, félúton egy vasrácsos
+  pihenőpárkány korláttal, aztán megint vasak és egy létra vezet fel a fennsíkra; végig sodronykötél fut mellette, és Petyus
+  két kantárral be van akasztva. Az aljánál E – mászás, W / ↑ fel, S / ↓ le. Fent lánckorlát a peremen. Apa lent marad és figyel.
+- **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó: egyszerűen sétálj fel a lépcsőjén (két
+  lépcsőszakasz, köztük egy pihenő). Fent padon üldögélhetsz, van távcső és panorámatábla, és belátni az egész völgyet; amíg
+  fent vagy, a tető áttetsző, hogy lásd magad. Le ugyanígy, a lépcsőn.
 
 ## Az erdő lakói
 
@@ -92,7 +95,7 @@ A sár a nadrágján marad.
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
-- **E** – használat: mászás, kilátó, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
+- **E** – használat: mászás, leülés, büfé, béka elkapása · **F** – a kézben lévő béka elengedése
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások

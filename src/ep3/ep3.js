@@ -63,7 +63,7 @@ export async function startEp3() {
   const ep = EPISODES[2];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">🍂 Október · túra</span> <span class="chip">⭐ <span id="e3Stars">0</span>/30</span> <span class="chip">📍 <span id="e3Place"></span></span> <span class="chip" id="e3Carry" style="display:none"></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre)</dd><dt>E</dt><dd>használat: mászás a via ferratán, fel a kilátóba, leülés a rönkpadra, a büfé</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>V</dt><dd>belső nézet (Petyus szemével); kattintás után egérrel nézel, Esc: egér vissza · ← → fordul</dd><dt>F</dt><dd>a kézben lévő dolog (béka, pogácsa) elengedése / megevése</dd><dt>B</dt><dd>„Apa, gyere ide!” – apa odasiet</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás (a patakban gázolhatsz is)</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>ugrás (kőről kőre, kis peremre)</dd><dt>E</dt><dd>használat: mászás a via ferratán, leülés a rönkpadra, a büfé (a kilátóra csak felsétálsz)</dd><dt>W / S mászáskor</dt><dd>fel / le</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>V</dt><dd>belső nézet (Petyus szemével); kattintás után egérrel nézel, Esc: egér vissza · ← → fordul</dd><dt>F</dt><dd>a kézben lévő dolog (béka, pogácsa) elengedése / megevése</dd><dt>B</dt><dd>„Apa, gyere ide!” – apa odasiet</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   { const b = document.createElement('button'); b.className = 'btn'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // ⟲ ⟳ 👁 🏠
   buildSmoke();
@@ -82,7 +82,7 @@ export async function startEp3() {
 function placeName(x, z) {
   const C = L.CLEARING;
   if (me.rail && me.rail.kind === 'ferrata') return 'Via ferrata';
-  if (Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 6) return 'A kilátó';
+  if (Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z - 3) < 7) return 'A kilátó';
   if (Math.abs(x - L.OUTHOUSE.x) < 0.65 && Math.abs(z - L.OUTHOUSE.z) < 0.65) return 'A fa WC';
   if (heightAt(HIKE.T, x, z) > heightAt(HIKE.T, C.x, C.z) + 6) return 'A sziklás fennsík';
   if (Math.hypot(x - C.x, z - C.z) < C.r) return 'A tisztás';
