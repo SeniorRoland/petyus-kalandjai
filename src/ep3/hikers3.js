@@ -104,7 +104,7 @@ function backpack(rig, col, small = false) {   // on the back of a voxel person 
 function stick(rig) {   // a walking stick in the right hand (it swings with the arm)
   rig.sh[0].add(partMesh((b) => { b.bx(0, -1.38, 0.06, 0.035, 0.92, 0.035, 0x6b4a2b, 0, 0); b.bx(0, -0.5, 0.06, 0.05, 0.06, 0.05, 0x3a2a1a, 0, 0); }));
 }
-function person(o, name) {
+export function person(o, name) {   // (gags3.js: the man behind the bush)
   const rig = makePerson({ dress: false, longHair: false, ...o });
   if (o.pack !== false) backpack(rig, o.pack ?? pick([0x2f4f7a, 0x7a2f2f, 0x3f6f3f, 0x5a5a5a, 0xc07a2a]), (o.scale || 1) < 0.8);
   if (o.stick) stick(rig);

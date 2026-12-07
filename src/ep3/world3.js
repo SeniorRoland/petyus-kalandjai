@@ -20,7 +20,7 @@ import { buildTerrainMeshes, buildWater } from './terrainMesh.js';
 import { buildCar } from './car3.js';
 import { buildOuthouse } from './outhouse3.js';
 
-export const HIKE = { car: null, T: null, benches: [], stones: [], ferrata: L.FERRATA, decks: [], deckBox: null, lookoutRoof: null, kiosk: null, vendor: null, streamPts: L.STREAM.pts };
+export const HIKE = { car: null, T: null, benches: [], stones: [], ferrata: L.FERRATA, decks: [], deckBox: null, lookoutRoof: null, kiosk: null, bushes: [], vendor: null, streamPts: L.STREAM.pts };
 
 // a repeatable random (the forest looks the same every time)
 let seed = 12345;
@@ -80,9 +80,9 @@ export const streamDist = (x, z) => distSeg(L.STREAM.pts, x, z);
 // the outdoor furniture (benches, tables, the fire pit, the counter, crates, big rocks: colliders 0.25–1.2 m high): whoever
 // walks into it is pushed back out, the way Petyus is (the trees, walls: the walkers' routes keep clear of those already).
 // own: [x, z] of a collider to leave out (the bench one is sitting down on / getting up from)
-export function keepOut(p, r = 0.28, own = null) {
+export function keepOut(p, r = 0.28, own = null, maxH = 1.2) {   // (maxH: a runner off the trail – gags3.js – keeps out of the trees too)
   for (const c of colliders) {
-    if (c.h < 0.25 || c.h > 1.2 || c.soft) continue;
+    if (c.h < 0.25 || c.h > maxH || c.soft) continue;
     const cx = c.box ? (c.x0 + c.x1) / 2 : c.x, cz = c.box ? (c.z0 + c.z1) / 2 : c.z;
     if (own && Math.hypot(cx - own[0], cz - own[1]) < 0.35) continue;
     if (c.box) {
@@ -97,11 +97,11 @@ export function keepOut(p, r = 0.28, own = null) {
     }
   }
 }
-const trailDist = (x, z) => distSeg(L.TRAIL, x, z);
+export const trailDist = (x, z) => distSeg(L.TRAIL, x, z);
 const ferrataFootDist = (x, z) => distSeg([L.FERRATA_WALL.edgePt(0.12, 1.2), L.FERRATA_WALL.edgePt(0.86, 1.2)], x, z);   // (no tree in front of the climb)
 
 export function buildHike() {
-  seed = 12345; lists.clear(); HIKE.benches.length = 0; HIKE.stones.length = 0; HIKE.decks.length = 0;
+  seed = 12345; lists.clear(); HIKE.benches.length = 0; HIKE.stones.length = 0; HIKE.bushes.length = 0; HIKE.decks.length = 0;
   const T = buildTerrain(L); HIKE.T = T;
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
@@ -132,11 +132,18 @@ function buildForest(T) {
     const x = R(B.x0 + 1, B.x1 - 1), z = R(B.z0 + 1, B.z1 - 1), td = trailDist(x, z), sd = streamDist(x, z);
     if (!free(x, z, 1.6, 1.6)) continue;
     const r = rnd();
-    if (r < 0.4) put3('autumn_bush', x, z, rnd() * 6.28, Math.floor(rnd() * 3), { s: R(0.9, 1.3) });
+    if (r < 0.4) { const rot = rnd() * 6.28, v = Math.floor(rnd() * 3), s = R(0.9, 1.3); put3('autumn_bush', x, z, rot, v, { s }); HIKE.bushes.push([x, z, s]); }   // (the same order of the random numbers: the same forest)
     else if (r < 0.55 || sd < 4) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.6, 1.2) });
     else if (r < 0.65) put3('fallen_log', x, z, rnd() * 6.28, Math.floor(rnd() * 2));
     else if (r < 0.85 && td < 6) put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true });
     else put3('mushroom', x, z, rnd() * 6.28, Math.floor(rnd() * 2), { noCol: true });
+  }
+  // bushes close to the trail, here and there (gags3.js: somebody squats behind one or another)
+  for (let n = 0, k = 0; n < 80 && k < 14; n++) {
+    const i = 1 + Math.floor(rnd() * (L.TRAIL.length - 1)), [ax, az] = L.TRAIL[i - 1], [bx, bz] = L.TRAIL[i], t = rnd(), d = Math.hypot(bx - ax, bz - az) || 1, side = rnd() < 0.5 ? -1 : 1, off = R(3, 4.8);
+    const x = ax + (bx - ax) * t - (bz - az) / d * off * side, z = az + (bz - az) * t + (bx - ax) / d * off * side;
+    if (!free(x, z, 2.6, 2.5) || HIKE.bushes.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 6) || colliders.some((c) => c.box ? x > c.x0 - 1.4 && x < c.x1 + 1.4 && z > c.z0 - 1.4 && z < c.z1 + 1.4 : Math.hypot(x - c.x, z - c.z) < c.r + 1.4)) continue;   // (not on a tree, a rock – room behind it)
+    const s = R(1.1, 1.35); put3('autumn_bush', x, z, rnd() * 6.28, Math.floor(rnd() * 3), { s }); HIKE.bushes.push([x, z, s]); k++;
   }
   // a few big rocks at the cliff's foot (the gorge)
   for (let n = 0; n < 18; n++) { const t = rnd(), [ax, az] = L.PLATEAU.pts[5], [bx, bz] = L.PLATEAU.pts[4]; const x = ax + (bx - ax) * t - 2.2 - rnd() * 2, z = az + (bz - az) * t + 1.5 + rnd() * 2.5; if (trailDist(x, z) > 2 && !inPolygon(L.PLATEAU.pts, x, z)) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.8, 1.4) }); }

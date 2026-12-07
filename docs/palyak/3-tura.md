@@ -54,6 +54,10 @@ Nem vagytok egyedül: egy fiatal pár, egy család két gyerekkel, egy idős há
 az ösvényt a túratábla és a sziklafal alja között. A tisztáson megpihennek a rönkpadokon, a sziklafal alján felnéznek, és ha
 elhaladnak melletted, köszönnek – apa visszaköszön. A padokat, asztalokat mindenki megkerüli, senki nem megy át rajtuk. A tisztáson egy család piknikezik az egyik asztalnál.
 
+Vigyázz, merre jársz! Az ösvény melletti bokrok mögött néha valaki épp a dolgát végzi. Ha túl közel mész, rátok kiabál,
+hogy menjetek innen – és ha nem mentek, letolt nadrággal elszalad. A fák fölött pedig varjú köröz: időnként lekakálja
+apát vagy téged. Apa ilyenkor öklendezve törölgeti a kabátját, és nagyon csúnyákat mond a madárra.
+
 ## A csibészségek
 
 A naplóban (📒 / N) mind a 10 látszik – amit még nem csináltál meg, az „???” és egy tipp. Csibészségenként legfeljebb 3 ⭐.
