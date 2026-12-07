@@ -240,22 +240,86 @@ const crumbs = [];
 // behind Petyus
 function straightOk(ax, az, bx, bz) {
   const T = HIKE.T, n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.25);
+  // (only the colliders near the segment: the furniture too – a bench, a table is in his way as much as a tree)
+  const x0 = Math.min(ax, bx) - 1.5, x1 = Math.max(ax, bx) + 1.5, z0 = Math.min(az, bz) - 1.5, z1 = Math.max(az, bz) + 1.5;
+  const near = colliders.filter((c) => c.h >= 0.25 && !c.soft && (c.box ? c.x1 > x0 && c.x0 < x1 && c.z1 > z0 && c.z0 < z1 : c.x + c.r > x0 && c.x - c.r < x1 && c.z + c.r > z0 && c.z - c.r < z1));
   let px = ax, pz = az;
   for (let i = 1; i <= n; i++) {
     const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n;
     if (!canStep(T, px, pz, x, z) || waterAt(T, x, z) !== -Infinity) return false;
-    for (const c of colliders) { if (c.h < 0.5) continue; if (c.box ? (x > c.x0 - 0.35 && x < c.x1 + 0.35 && z > c.z0 - 0.35 && z < c.z1 + 0.35) : Math.hypot(x - c.x, z - c.z) < c.r + 0.35) return false; }
+    for (const c of near) { const m = c.h < 1.2 ? 0.3 : 0.35; if (c.box ? (x > c.x0 - m && x < c.x1 + m && z > c.z0 - m && z < c.z1 + m) : Math.hypot(x - c.x, z - c.z) < c.r + m) return false; }
     px = x; pz = z;
   }
   return true;
 }
+// round something in the way from a to b: a point out to the side (or two: along a long table) – null if none
+function detourDad(ax, az, bx, bz) {
+  const d = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / d, nz = (bx - ax) / d, mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  for (const k of [1.2, -1.2, 2, -2, 3, -3]) { const w = [mx + nx * k, mz + nz * k]; if (straightOk(ax, az, ...w) && straightOk(...w, bx, bz)) return [w, [bx, bz]]; }
+  for (const k of [1.5, -1.5, 2.5, -2.5]) { const w1 = [ax + nx * k, az + nz * k], w2 = [bx + nx * k, bz + nz * k]; if (straightOk(ax, az, ...w1) && straightOk(...w1, ...w2) && straightOk(...w2, bx, bz)) return [w1, w2, [bx, bz]]; }
+  return null;
+}
+// the way round when there is no simple one (a table Petyus jumped over, a row of benches): A* on a 0.5 m grid round a and b –
+// the furniture, the trees, the water and the steps closed – then the corners cut (straightOk). null: no way within reach
+function gridRoute(ax, az, bx, bz) {
+  const T = HIKE.T, S = 0.5, pad = 8, x0 = Math.min(ax, bx) - pad, z0 = Math.min(az, bz) - pad, W = Math.ceil((Math.max(ax, bx) + pad - x0) / S), H = Math.ceil((Math.max(az, bz) + pad - z0) / S);
+  if (W * H > 12000) return null;
+  const near = colliders.filter((c) => c.h >= 0.25 && !c.soft && (c.box ? c.x1 > x0 - 1 && c.x0 < x0 + W * S + 1 && c.z1 > z0 - 1 && c.z0 < z0 + H * S + 1 : c.x + c.r > x0 - 1 && c.x - c.r < x0 + W * S + 1 && c.z + c.r > z0 - 1 && c.z - c.r < z0 + H * S + 1));
+  const cx = (i) => x0 + (i + 0.5) * S, cz = (j) => z0 + (j + 0.5) * S, id = (i, j) => j * W + i;
+  const free = new Int8Array(W * H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = cx(i), z = cz(j); let ok = waterAt(T, x, z) === -Infinity && x > L.BOUNDS.x0 + 0.5 && x < L.BOUNDS.x1 - 0.5 && z > L.BOUNDS.z0 + 0.5 && z < L.BOUNDS.z1 - 0.5;
+    if (ok) for (const c of near) { const m = c.h < 1.2 ? 0.3 : 0.35; if (c.box ? (x > c.x0 - m && x < c.x1 + m && z > c.z0 - m && z < c.z1 + m) : Math.hypot(x - c.x, z - c.z) < c.r + m) { ok = false; break; } }
+    free[id(i, j)] = ok ? 1 : 0;
+  }
+  const cell = (x, z) => [Math.max(0, Math.min(W - 1, Math.floor((x - x0) / S))), Math.max(0, Math.min(H - 1, Math.floor((z - z0) / S)))];
+  const [si, sj] = cell(ax, az), [ti, tj] = cell(bx, bz), start = id(si, sj), goal = id(ti, tj);
+  free[start] = 1; free[goal] = 1;   // (he stands right by a bench: his own cell is fine)
+  const g = new Float32Array(W * H).fill(Infinity), from = new Int32Array(W * H).fill(-1), done = new Uint8Array(W * H), open = [start]; g[start] = 0;
+  const hh = (n) => Math.hypot((n % W) - ti, Math.floor(n / W) - tj);
+  let found = false;
+  for (let it = 0; open.length && it < 20000; it++) {
+    let bi = 0; for (let q = 1; q < open.length; q++) if (g[open[q]] + hh(open[q]) < g[open[bi]] + hh(open[bi])) bi = q;
+    const n = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (done[n]) continue; done[n] = 1; if (n === goal) { found = true; break; }
+    const i = n % W, j = Math.floor(n / W);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
+      const m = id(ni, nj); if (!free[m] || done[m]) continue;
+      if (di && dj && (!free[id(i + di, j)] || !free[id(i, j + dj)])) continue;   // (no corner cutting past a bench's edge)
+      if (!canStep(T, cx(i), cz(j), cx(ni), cz(nj))) continue;
+      const ng = g[n] + (di && dj ? 1.414 : 1); if (ng < g[m]) { g[m] = ng; from[m] = n; open.push(m); }
+    }
+  }
+  if (!found) return null;
+  const pts = []; for (let n = goal; n !== start && n >= 0; n = from[n]) pts.push([cx(n % W), cz(Math.floor(n / W))]);
+  pts.reverse(); pts[pts.length - 1] = [bx, bz];
+  const out = []; let px = ax, pz = az, i = 0;   // (the corners cut)
+  while (i < pts.length) { let m = i; for (let q = pts.length - 1; q > i; q--) if (straightOk(px, pz, pts[q][0], pts[q][1])) { m = q; break; } out.push(pts[m]); [px, pz] = pts[m]; i = m + 1; }
+  return out;
+}
+const roundTo = (ax, az, bx, bz) => detourDad(ax, az, bx, bz) || gridRoute(ax, az, bx, bz);
 function dadRoute() {
   const d = G.petya, p = G.petike.pos, dist = Math.hypot(p.x - d.pos.x, p.z - d.pos.z);
-  if (dist < 16) { const k = Math.max(0, dist - 2.2) / dist, tx = d.pos.x + (p.x - d.pos.x) * k, tz = d.pos.z + (p.z - d.pos.z) * k; if (straightOk(d.pos.x, d.pos.z, tx, tz)) return [[tx, tz]]; }
+  if (dist < 16) { const k = Math.max(0, dist - 2.2) / dist, tx = d.pos.x + (p.x - d.pos.x) * k, tz = d.pos.z + (p.z - d.pos.z) * k; if (straightOk(d.pos.x, d.pos.z, tx, tz)) return [[tx, tz]]; const w = roundTo(d.pos.x, d.pos.z, tx, tz); if (w) return w; }
   let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < 2.5) k--;
   let j = -1; for (let i = k; i >= 0; i--) if (Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z) < 2.0) { j = i; break; }
   if (j < 0) { let best = 1e9; for (let i = 0; i <= k; i++) { const dd = Math.hypot(crumbs[i][0] - d.pos.x, crumbs[i][1] - d.pos.z); if (dd < best) { best = dd; j = i; } } }
-  return crumbs.slice(Math.max(0, j), k + 1).filter((c, i, arr) => i % 2 === 0 || i === arr.length - 1);
+  const trail = crumbs.slice(Math.max(0, j), k + 1);
+  // Petyus's trail, the corners cut: from where dad is, on to the farthest crumb he can walk to straight (not every loop
+  // Petyus made); where even the next one can't be reached straight (a bench Petyus jumped over), round it
+  const out = []; let cx = d.pos.x, cz = d.pos.z, i = 0;
+  while (i < trail.length) {
+    let m = -1;
+    for (let q = Math.min(trail.length - 1, i + 80); q >= i; q -= q - i > 6 ? 3 : 1) { if (Math.hypot(trail[q][0] - cx, trail[q][1] - cz) > 30) continue; if (straightOk(cx, cz, trail[q][0], trail[q][1])) { m = q; break; } }
+    if (m >= 0) { out.push(trail[m]); [cx, cz] = trail[m]; i = m + 1; continue; }
+    const w = roundTo(cx, cz, trail[i][0], trail[i][1]);
+    if (w) out.push(...w); else out.push(trail[i]);
+    [cx, cz] = trail[i]; i++;
+  }
+  // the trail's end is 2.5 m behind Petyus – over a table he jumped, maybe: on to him from there, round it
+  if (Math.hypot(p.x - cx, p.z - cz) > 3) { const w = straightOk(cx, cz, p.x, p.z) ? null : roundTo(cx, cz, p.x, p.z); if (w) { w.pop(); out.push(...w); } }
+  return out;
 }
 // B (and the 👋 APA button): Petyus calls dad – he hurries over (far and out of sight: he just turns up behind Petyus)
 export function callDad() {
@@ -276,7 +340,7 @@ export function callDad() {
   dadSt.called = true; d.path = null;
   const path = dadRoute(); if (path.length) d.walkTo(path, 3.6);
 }
-export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null };
+export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null, route: () => dadRoute(), straight: (...a) => straightOk(...a), crumbs };   // (route, straight, crumbs: debugging)
 export function resetHikers() { if (lanyards) lanyards.visible = false; crumbs.length = 0; me.carry = null; resetDadScenes(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
 export function followDad(dt) {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
@@ -303,8 +367,7 @@ export function followDad(dt) {
       d.sitTarget = 0;
       if (d.sit < 0.05) { const b = dadSt.bench; b.taken = false; dadSt.bench = null; dadSt.front = [b.x - Math.sin(b.h) * 0.75, b.z - Math.cos(b.h) * 0.75]; }   // (out over the back of the bench, not through the table)
     } else if (dist > 3.0 && !d.path) {
-      const path = dadRoute();
-      if (dadSt.front) { path.unshift(dadSt.front); dadSt.front = null; }
+      const path = dadSt.front ? [dadSt.front] : dadRoute(); dadSt.front = null;   // (up from the bench: first out behind it – the way on from there)
       if (path.length) d.walkTo(path, dadSt.called || dist > 8 ? 3.6 : 2.3);
     } else if (dist < 2.0) { d.path = null; if (dadSt.called) { dadSt.called = false; } }
     if (!d.path && !dadSt.bench && dist > 1.6) d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);   // (close by he doesn't turn after him: Petyus can sneak up behind)
@@ -316,7 +379,10 @@ export function followDad(dt) {
     if (d.path && (mx !== d.pos.x || mz !== d.pos.z)) {   // (pushed: a point of his way too close to the furniture – the next one; stuck – a new way)
       if (Math.hypot(d.path[0].x - d.pos.x, d.path[0].z - d.pos.z) < 0.5) { d.path.shift(); if (!d.path.length) d.path = null; }
       dadSt.stuckT = Math.hypot(d.pos.x - ox, d.pos.z - oz) < d.speed * dt * 0.25 ? (dadSt.stuckT || 0) + dt : 0;
-      if (dadSt.stuckT > 1) { d.path = null; dadSt.stuckT = 0; }
+      if (dadSt.stuckT > 0.6) {   // pressed against a bench, a table: round it to the same point (or a new way, if there is no way round)
+        dadSt.stuckT = 0; const t = d.path[0], w = roundTo(d.pos.x, d.pos.z, t.x, t.z), rest = d.path.slice(1).map((v) => [v.x, v.z]);
+        if (w) d.walkTo([...w, ...rest], d.speed); else d.path = null;
+      }
     }
   }
   dadStepped(d);   // (into the mud? – dadscenes.js)
