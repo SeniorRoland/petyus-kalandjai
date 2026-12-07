@@ -1,7 +1,7 @@
 // Petyus kalandjai – 3. rész: a domborzat és a víz hálói (three.js).
 // Tetők: soronként összevont lapok (azonos magasság és anyag – kevesebb háromszög), őszies színfoltokkal; oldalak: csak ahol a
 // szomszéd alacsonyabb (a sziklafalak rétegzett kő, a kis lépcsők földszínűek); a pálya szélén szoknya lefelé. 32 m-es darabok
-// (a kamerán kívüli darabot a three nem rajzolja). A víz: áttetsző, finoman hullámzó felszín a mederben.
+// (a kamerán kívüli darabot a three nem rajzolja). A pálya szélén túl a talaj folytatódik (buildRim – a köd elnyeli). A víz: áttetsző, finoman hullámzó felszín a mederben.
 import * as THREE from 'three';
 import { MAT } from './terrain.js';
 import { lightMaskUniforms } from '../lightmask.js';
@@ -81,16 +81,59 @@ export function buildTerrainMeshes(T) {
   return meshes;
 }
 
+// beyond the map's edge: the edge cells' ground goes on outwards (W m) – flat strips at their heights, steps between them – and
+// the fog swallows it (fps3.js edgeFog); not walkable, no collider: only the edge is not a cut-off any more
+const RIM_COLOR = { [MAT.GRASS]: 0x86a042, [MAT.ROCK]: 0x8a8580, [MAT.BED]: 0x7b746a, [MAT.GRAVEL]: 0x9a958c };
+export function buildRim(T, W = 24) {
+  const P = [], N = [], C = [], col = new THREE.Color(), c = T.cell;
+  const X0 = T.x0, Z0 = T.z0, X1 = T.x0 + T.cols * c, Z1 = T.z0 + T.rows * c;
+  const quad = (a, b, cc, d, nx, ny, nz) => { for (const v of [a, b, cc, a, cc, d]) { P.push(...v); N.push(nx, ny, nz); C.push(col.r, col.g, col.b); } };
+  const hOf = (i, j) => T.h[j * T.cols + i], mOf = (i, j) => T.mat[j * T.cols + i];
+  // the four edges: k along the edge → its cell; a: the coordinate along (from), across: [near, far] out from the map
+  const edges = [
+    { n: T.cols, cell: (k) => [k, 0], x: true, across: [Z0, Z0 - W] }, { n: T.cols, cell: (k) => [k, T.rows - 1], x: true, across: [Z1, Z1 + W] },
+    { n: T.rows, cell: (k) => [0, k], x: false, across: [X0, X0 - W] }, { n: T.rows, cell: (k) => [T.cols - 1, k], x: false, across: [X1, X1 + W] },
+  ];
+  for (const E of edges) {
+    const [n0, n1] = E.across, lo = Math.min(n0, n1), hi = Math.max(n0, n1), base = E.x ? X0 : Z0;
+    let s = 0;
+    for (let k = 1; k <= E.n; k++) {
+      const [i0, j0] = E.cell(s), h0 = hOf(i0, j0), m0 = mOf(i0, j0);
+      if (k < E.n) { const [i, j] = E.cell(k); if (hOf(i, j) === h0 && mOf(i, j) === m0) continue; }
+      // a run s…k−1 at one height: its top strip
+      const a0 = base + s * c, a1 = base + k * c;
+      col.setHex(RIM_COLOR[m0] ?? RIM_COLOR[MAT.GRASS]).multiplyScalar(0.97 + hash(s, k) * 0.06);   // (one calm colour: the edge cells' leaves, paths would run out in stripes)
+      if (E.x) quad([a0, h0, lo], [a0, h0, hi], [a1, h0, hi], [a1, h0, lo], 0, 1, 0); else quad([lo, h0, a0], [hi, h0, a0], [hi, h0, a1], [lo, h0, a1], 0, 1, 0);
+      // the step to the next run (the side of the higher one)
+      if (k < E.n) {
+        const [i, j] = E.cell(k), h1 = hOf(i, j); if (h1 !== h0) {
+          const yl = Math.min(h0, h1), yh = Math.max(h0, h1), sg = h0 > h1 ? 1 : -1; col.setHex(yh - yl > 1.2 ? 0x8a847c : 0x7a5a3c);
+          if (E.x) quad([a1, yl, lo], [a1, yh, lo], [a1, yh, hi], [a1, yl, hi], sg, 0, 0); else quad([lo, yl, a1], [lo, yh, a1], [hi, yh, a1], [hi, yl, a1], 0, 0, sg);
+        }
+      }
+      s = k;
+    }
+  }
+  // the corners: the corner cell's ground
+  for (const [i, j, xa, xb, za, zb] of [[0, 0, X0 - W, X0, Z0 - W, Z0], [T.cols - 1, 0, X1, X1 + W, Z0 - W, Z0], [0, T.rows - 1, X0 - W, X0, Z1, Z1 + W], [T.cols - 1, T.rows - 1, X1, X1 + W, Z1, Z1 + W]]) {
+    const h = hOf(i, j); col.setHex(RIM_COLOR[mOf(i, j)] ?? RIM_COLOR[MAT.GRASS]); quad([xa, h, za], [xa, h, zb], [xb, h, zb], [xb, h, za], 0, 1, 0);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.receiveShadow = true; return m;
+}
+
 // the water: the bed's cells, a translucent surface that ripples (the shader moves it a little, along the flow)
 export const waterTime = { value: 0 };
-export function buildWater(T) {
+export function buildWater(T, W = 24) {
   const P = [];
   for (let j = 0; j < T.rows; j++) {
     let s = -1;
     for (let i = 0; i <= T.cols; i++) {
       const w = i < T.cols ? T.water[j * T.cols + i] : -Infinity, ws = s >= 0 ? T.water[j * T.cols + s] : -Infinity;
       if (s >= 0 && w !== ws) {
-        const x0 = T.x0 + s * T.cell, x1 = T.x0 + i * T.cell, z0 = T.z0 + j * T.cell, z1 = z0 + T.cell;
+        const x0 = T.x0 + s * T.cell - (s === 0 ? W : 0), x1 = T.x0 + i * T.cell + (i === T.cols ? W : 0), z0 = T.z0 + j * T.cell - (j === 0 ? W : 0), z1 = T.z0 + (j + 1) * T.cell + (j === T.rows - 1 ? W : 0);   // (the edge rows: out over the rim)
         P.push(x0, ws, z0, x0, ws, z1, x1, ws, z1, x0, ws, z0, x1, ws, z1, x1, ws, z0); s = -1;
       }
       if (s < 0 && w > -Infinity) s = i;

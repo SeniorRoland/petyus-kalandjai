@@ -2,6 +2,7 @@
 // Perspektív kamera a szeme magasságában (követi a domborzatot, az ugrást, a mászást, és lejjebb van, ha ül); a saját modellje
 // rejtve. W / S előre-hátra, A / D oldalra, ← → fordul; egérrel (kattintás után: mozgatás, Esc: egér vissza) vagy egy ujjal
 // húzva körülnéz. A távolban köd (a pálya széle ne látsszon); felülnézetben a köd nincs.
+// A pálya szélén mindkét nézetben köd: a talaj és az erdő a határon túl is folytatódik, és fokozatosan beleolvad (edgeFog).
 import * as THREE from 'three';
 import { camera, scene, view } from '../scene.js';
 import { G } from '../state.js';
@@ -14,8 +15,31 @@ const fpsCam = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 export const fp = { on: false, yaw: 0, pitch: -0.08, mx: null, my: null, tid: null };
 const FOG_FAR = [400, 500], FOG_NEAR = [45, 125];
 
-export function initFps3(bg) {
+// the edge fog: three's fog chunks, patched – besides the distance fog (the first-person view), the further a point is out over
+// the map's edge (x0…x1, z0…z1), the deeper in the fog (from `from` m inside to `to` m outside: the fog colour = the background)
+function edgeFog(B, from, to) {
+  const f = (v) => v.toFixed(2);
+  THREE.ShaderChunk.fog_pars_vertex = `#ifdef USE_FOG
+ varying float vFogDepth;
+ varying vec2 vFogXZ;
+#endif
+`;
+  // (the view matrix is a rotation and a shift: its inverse without inverse() – the point's world x, z)
+  THREE.ShaderChunk.fog_vertex = `#ifdef USE_FOG
+ vFogDepth = - mvPosition.z;
+ vFogXZ = (transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz)).xz;
+#endif
+`;
+  THREE.ShaderChunk.fog_pars_fragment = THREE.ShaderChunk.fog_pars_fragment.replace('varying float vFogDepth;', `varying float vFogDepth;
+ varying vec2 vFogXZ;`);
+  THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(',
+    `vec2 fogOut2 = max(vec2(${f(B.x0)}, ${f(B.z0)}) - vFogXZ, vFogXZ - vec2(${f(B.x1)}, ${f(B.z1)}));
+ fogFactor = max(fogFactor, smoothstep(${f(-from)}, ${f(to)}, max(fogOut2.x, fogOut2.y)));
+ gl_FragColor.rgb = mix(`);
+}
+export function initFps3(bg, bounds) {
   fp.on = false; G.fps = false;
+  if (bounds) edgeFog(bounds, 1.5, 17);
   scene.fog = new THREE.Fog(bg, FOG_FAR[0], FOG_FAR[1]);   // (always there: turning it on later would recompile every material)
 }
 export function toggleFps3(on = !fp.on, quiet = false) {

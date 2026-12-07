@@ -47,7 +47,7 @@ export async function startEp3() {
   colliders.length = 0; INSTANCES.length = 0;
   ball.active = false; roller.rider = null; roller.path = null;
   // a clear October afternoon: the sun lower in the south-west, warm; the sky light's ground colour: the leaf litter
-  scene.background.set(0xbcd9ee); initFps3(0xbcd9ee); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
+  scene.background.set(0xbcd9ee); initFps3(0xbcd9ee, L.BOUNDS); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
   scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 0.9; o.color.set(0xdfe8f2); o.groundColor.set(0x9c7a4e); } });
   sun.shadow.camera.layers.enableAll();   // (the trees' light shadow stand-ins are on layer 1: world3.js)
   buildHike();   // the terrain (setGround), the water, the forest, the clearing, the via ferrata, the lookout
