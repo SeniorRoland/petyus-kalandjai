@@ -50,12 +50,10 @@ const BOOKS = {
   2: { list: MISCHIEFS2, key: 'petyus.r2.csibeszsegek', sub: '2. rész: Szeptember – Otthon és iskola', tab: '2. Szeptember' },
   3: { list: MISCHIEFS3, key: 'petyus.r3.csibeszsegek', sub: '3. rész: Október – Túra a szurdokban', tab: '3. Október' },
 };
-let jrBook = 1;   // the episode shown in the journal (its tab)
 for (const b of Object.values(BOOKS)) {
   try { b.saved = JSON.parse(localStorage.getItem(b.key) || '{}') || {}; } catch (e) { b.saved = {}; }   // storage blocked → this session only
 }
 const bookOf = (id) => Object.values(BOOKS).find((b) => b.list.some((m) => m.id === id));
-const curBook = () => BOOKS[G.episode] || BOOKS[1];
 const saveBook = (b) => { try { localStorage.setItem(b.key, JSON.stringify(b.saved)); } catch (e) { /* not stored */ } };
 const starsOf = (b) => b.list.reduce((s, m) => s + ((b.saved[m.id] && b.saved[m.id].stars) || 0), 0);
 export const MAX_STARS = MISCHIEFS.length * 3;
@@ -107,32 +105,55 @@ export function bestStarsByTitle(title) {
   return null;
 }
 // ---------- the journal
+// One page per level (pálya): in a game only the level being played; on the start screen all of them – the levels on the left
+// (grouped by episode, each with its stars and a progress bar), the chosen one's mischiefs on the right.
+// key: as G.guidePage (guide.js – the level's description); n: how many of the episode's list, in order
+const PAGES = [
+  { ep: 1, key: '1-park', icon: '⚽', name: 'A park', n: 10 },
+  { ep: 2, key: '2-otthon-reggel', icon: '☕', name: 'Reggel otthon', n: 3 },
+  { ep: 2, key: '2-iskola', icon: '🏫', name: 'Az iskola', n: 4 },
+  { ep: 2, key: '2-otthon-este', icon: '🌙', name: 'Este otthon', n: 3 },
+  { ep: 3, key: '3-tura', icon: '🍂', name: 'A túra', n: 10 },
+];
+{ const at = {}; for (const pg of PAGES) { at[pg.ep] = at[pg.ep] || 0; pg.from = at[pg.ep]; at[pg.ep] += pg.n; } }
+const pageItems = (pg) => BOOKS[pg.ep].list.slice(pg.from, pg.from + pg.n);
+const pageStars = (pg) => pageItems(pg).reduce((s, m) => s + ((BOOKS[pg.ep].saved[m.id] && BOOKS[pg.ep].saved[m.id].stars) || 0), 0);
+const MONTH = { 1: 'Augusztus', 2: 'Szeptember', 3: 'Október' };
+let jrPage = PAGES[0];
+const inGame = () => G.mode === 'play' || G.mode === 'intro';
+const herePage = () => PAGES.find((pg) => pg.key === (G.guidePage || '1-park') && pg.ep === (G.episode || 1)) || PAGES.find((pg) => pg.ep === (G.episode || 1)) || PAGES[0];
 export function journalOpen() { return $('journal').classList.contains('open'); }
 export function toggleJournal(open = !journalOpen()) {
   const el = $('journal');
-  if (open && !journalOpen() && G.mode === 'play') jrBook = BOOKS[G.episode] ? G.episode : 1;   // in a game: its own episode first
+  if (open && !journalOpen() && inGame()) jrPage = herePage();   // in a game: this level's page (and only that)
   if (open) renderJournal();
   el.classList.toggle('open', open);
   G.paused = open && G.mode === 'play';    // the game waits while you read
 }
 function renderJournal() {
-  const b = BOOKS[jrBook] || curBook(), L = b.list;
-  const tabs = $('jrTabs');
-  if (tabs) {
-    tabs.textContent = '';
-    for (const [k, bk] of Object.entries(BOOKS)) {
-      const t = document.createElement('button'); t.type = 'button'; t.className = +k === jrBook ? 'on' : '';
-      t.textContent = `${bk.tab} ⭐ ${starsOf(bk)}/${bk.list.length * 3}`;
-      t.onclick = () => { jrBook = +k; renderJournal(); };
-      tabs.appendChild(t);
+  const all = !inGame(), pg = all ? jrPage : herePage(), b = BOOKS[pg.ep], L = pageItems(pg);
+  $('journal').querySelector('.book').classList.toggle('all', all);
+  const nav = $('jrNav'); nav.textContent = '';
+  if (all) {
+    let ep = 0;
+    for (const p of PAGES) {
+      if (p.ep !== ep) {
+        ep = p.ep; const bk = BOOKS[ep], h = document.createElement('div'); h.className = 'jrEp';
+        h.innerHTML = `<span>${ep}. rész · ${MONTH[ep]}</span><small>⭐ ${starsOf(bk)}/${bk.list.length * 3}</small>`; nav.appendChild(h);
+      }
+      const got = pageStars(p), max = p.n * 3, t = document.createElement('button'); t.type = 'button'; t.className = 'jrPg' + (p === pg ? ' on' : '');
+      t.innerHTML = `<span class="ic">${p.icon}</span><span class="pn"></span><span class="ps">⭐ ${got}/${max}</span><span class="bar"><i style="width:${Math.round(got / max * 100)}%"></i></span>`;
+      t.querySelector('.pn').textContent = p.name; t.title = `${p.ep}. rész: ${MONTH[p.ep]} – ${p.name}`;
+      t.onclick = () => { jrPage = p; renderJournal(); };
+      nav.appendChild(t);
     }
   }
-  $('jrSub').textContent = b.sub;
-  $('jrSum').textContent = `⭐ ${starsOf(b)} / ${L.length * 3} · ${L.filter((m) => b.saved[m.id]).length} / ${L.length} csibészség`;
+  $('jrSub').textContent = `${pg.ep}. rész: ${MONTH[pg.ep]} – ${pg.name}`;
+  $('jrSum').textContent = `⭐ ${pageStars(pg)} / ${L.length * 3} · ${L.filter((m) => b.saved[m.id]).length} / ${L.length} csibészség` + (!all && PAGES.filter((p) => p.ep === pg.ep).length > 1 ? ` · az egész rész: ⭐ ${starsOf(b)}/${b.list.length * 3}` : '');
   const list = $('jrList'); list.textContent = '';
   for (const [i, m] of L.entries()) {
     const s = b.saved[m.id], row = document.createElement('div'); row.className = 'jr ' + (s ? 'done' : 'todo');
-    const num = document.createElement('span'); num.className = 'no'; num.textContent = i + 1 + '.';
+    const num = document.createElement('span'); num.className = 'no'; num.textContent = pg.from + i + 1 + '.';
     const txt = document.createElement('span'); txt.className = 'tx';
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = s ? m.title : '???';
     const info = document.createElement('span'); info.className = 'info'; info.textContent = s ? (m.fmt ? 'Legjobb: ' + m.fmt(s.best, s.x) : 'Teljesítve') : 'Tipp: ' + touchText(m.hint);
