@@ -128,7 +128,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   furcsábban: „…apa horkol… horkol… orrrrkol…”. A kiáltástól a környéken felrebbennek a madarak, a lenti túrázók felnéznek.
 - **Poén:** a harmadik kiáltásra lentről mindenki visszakiabál („CSEND LEGYEN!”), a büfés néni a pult mögül („Ki kiabál?!”), apa
   pedig a via ferrata aljáról: „Petyus, ne szégyeníts meg!”
-- **Mire épül:** kilátó (`HIKE.stairs`), `fauna3.js` (madarak felrebbenése távolról is), `hikers3.js` (felnézés, bekiabálás),
+- **Mire épül:** kilátó (`HIKE.decks` – a kilátószint), `fauna3.js` (madarak felrebbenése távolról is), `hikers3.js` (felnézés, bekiabálás),
   hang: visszhang (késleltetett, halkuló ismétlés – a hangmotorban `delay` / zengetés).
 - **Csillagok:** ★ kiáltasz, felel a visszhang · ★★ legalább 5 madár rebben fel egy kiáltásra · ★★★ lentről mindenki visszakiabál.
 
@@ -188,13 +188,14 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 - **Megvalósítás:** `src/ep3/world3.js` `buildHike()` és a „Túra” kellékei a `src/voxels-hike.js`-ben (őszi lombos fák, bokrok,
   sziklák, lépőkövek, kidőlt rönkök, avar, gombák, rönkpad, rönkasztal, tűzrakó, büfé, túratábla, létra, kapaszkodó vas,
-  kötéltartó, kilátó). Az erdő a minőségszint szerint ritkul; a kamera felőli sávban (az ösvénytől délkeletre) nincs fa, hogy
+  kötéltartó, pihenőpárkány, via ferrata tábla, láncoszlop, kilátó és a teteje). Az erdő a minőségszint szerint ritkul; a kamera felőli sávban (az ösvénytől délkeletre) nincs fa, hogy
   ne takarja Petyust.
 
 ## Mozgás és apa  ✅ kész
 
 - **Megvalósítás:** `src/ep3/move3.js` – járás, futás, gázolás (lassabban, csobbanva), a lépőkövek tetején szárazon; Szóköz:
-  ugrás (a közeli kőre igazít); E: mászás a via ferratán (W / S), fel a kilátóba, leülés a rönkpadra, a büfé; apa Petyus
+  ugrás (a közeli kőre igazít); E: mászás a via ferratán (W / S), leülés a rönkpadra, a büfé; a kilátóra felsétál (a lépcsők,
+  a pihenő és a kilátószint járható deszka: `HIKE.decks`, `levelAt`, `deckStep`); apa Petyus
   nyomait követi, a via ferrata alján megáll és vár.
 - **Hangok:** `sfx.js` „Túra” (`jump`, `wade`, `climbStep`, `babble` – a patak csobogása a legközelebbi pontjáról, 14 m-en belül),
   zene: `hike` („Őszi ösvény”).
@@ -318,3 +319,13 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   perem – `straightOk`), különben Petyus nyomain, de a hozzá legközelebbi *legfrissebb* nyomtól (`dadRoute` a `move3.js`-ben).
   Petyus **B**-vel magához hívhatja (`callDad`, a `G.ballHereHook`-on át – másutt ez a „labda ide”; telefonon 👋 APA gomb):
   apa siet; ha messze és a képen kívül van, Petyus mögött tűnik fel az ösvényen; a fennsíkra nem jön fel.
+- [x] A via ferrata legyen részletesebben kidolgozva ✅ – hosszabb útvonal: létra, emelkedő átmenet kapaszkodó vasakkal, félúton
+  vasrácsos pihenőpárkány korláttal és konzolokkal (`ferrata_grate`; ott Petyus megpihen), újabb átmenet, létra a peremig. A
+  sodronykötél végig fut (a létrák mellett oldalt), csavarozott szemeken; Petyus mászás közben két kantárral be van akasztva
+  (`showLanyards` a `move3.js`-ben, a kötél helye: `ferrataCable`). Az alján tábla (`ferrata_sign`: nehézség, hossz, „Sisak,
+  beülő, kantár kell!”), fent lánckorlát a peremen, az átjáró nyitva (`chain_post`); a fal elé nem nő fa.
+- [x] A kilátó legyen részletesebben kidolgozva, és egyszerűbb legyen fel- és lemenni ✅ – új modell: kőalapok, keresztmerevítés,
+  deszkapadló, korlát, pad, távcső, panorámatábla, külön zsindelyes tető zászlóval (`lookout_roof` – áttetsző, amíg Petyus fent
+  van). A lépcső két szakasz, köztük pihenő, kétoldalt kapaszkodó. Nincs többé E: a lépcsők, a pihenő és a kilátószint járható
+  deszka (`HIKE.decks` a `world3.js`-ben, `levelAt` / `deckStep` a `move3.js`-ben) – egyszerűen fel- és lesétál, a korlát és az
+  oszlopok megfogják, a deszka alá nem lehet bemenni, onnan nem lehet leugrani.

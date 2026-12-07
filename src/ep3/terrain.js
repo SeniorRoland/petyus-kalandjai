@@ -55,13 +55,20 @@ export function buildTerrain(L) {
   buildFerrata(T, L, top);
   return T;
 }
-// the via ferrata's path against the real heights: a ladder up, a rising traverse along the wall, a ladder to the top, over the edge
+// the via ferrata's path against the real heights: a ladder up, a rising traverse along the wall, the resting ledge (flat),
+// a second rising traverse, a ladder to the top, over the edge
 function buildFerrata(T, L, top) {
   const W = L.FERRATA_WALL, P = L.FERRATA.pts; P.length = 0;
-  const [bx, bz] = W.edgePt(W.t0, 0.5), gb = heightAt(T, bx, bz), y1 = gb + 3.5, y2 = top - 2.5;
+  const [bx, bz] = W.edgePt(W.t0, 0.5), gb = heightAt(T, bx, bz), y1 = gb + 3.0, y2 = top - 2.0, ym = (y1 + y2) / 2;
   for (let y = gb; y < y1; y += 0.5) P.push([bx, y, bz]);
-  const len = Math.hypot(...W.edgePt(W.t1, 0.5).map((v, n) => v - [bx, bz][n])), n = Math.ceil(len / 0.4);
-  for (let k = 0; k <= n; k++) { const t = W.t0 + (W.t1 - W.t0) * k / n, [x, z] = W.edgePt(t, 0.5); P.push([x, y1 + (y2 - y1) * k / n, z]); }
+  const along = (ta, tb, ya, yb, first) => {   // along the wall from ta to tb, the feet from ya to yb (0.4 m apart)
+    const [ax, az] = W.edgePt(ta, 0.5), [cx, cz] = W.edgePt(tb, 0.5), n = Math.ceil(Math.hypot(cx - ax, cz - az) / 0.4);
+    for (let k = first ? 0 : 1; k <= n; k++) { const t = ta + (tb - ta) * k / n, [x, z] = W.edgePt(t, 0.5); P.push([x, ya + (yb - ya) * k / n, z]); }
+  };
+  along(W.t0, W.ta, y1, ym, true);
+  along(W.ta, W.tb, ym, ym, false);   // the ledge: a rest on the iron grate
+  along(W.tb, W.t1, ym, y2, false);
+  L.FERRATA.ledge = { a: [...W.edgePt(W.ta, 0.5)], b: [...W.edgePt(W.tb, 0.5)], y: ym };
   const [tx, tz] = W.edgePt(W.t1, 0.5);
   for (let y = y2 + 0.5; y < top; y += 0.5) P.push([tx, y, tz]);
   for (let out = 0.5; out >= -1.2 - 1e-6; out -= 0.4) { const [x, z] = W.edgePt(W.t1, out); P.push([x, top, z]); }

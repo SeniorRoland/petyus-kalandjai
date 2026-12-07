@@ -151,18 +151,89 @@ function cablePost(seed) {   // a short iron post with an eye for the steel cabl
   g.box(0, 0, -2, 0, 3, 0, P.iron); g.box(-1, 3, 0, 1, 5, 0, P.ironLight); g.box(0, 4, 0, 0, 4, 0, null);
   return g;
 }
-function lookout(seed) {   // a wooden lookout: four posts, a platform at 3.5 m with a railing and a roof; the stairs up its south side
+// the resting ledge of the via ferrata: 0.5 m of it – an iron frame with a grate floor (its top at y 0), a railing at the front
+// (+z, away from the rock), brackets down to the rock behind (−z)
+function ferrataGrate(seed) {
+  const g = new VoxelGrid(0.05, seed);
+  g.box(-5, -1, -8, 5, -1, 8, (i, j, k) => (i % 2 === 0 || k % 3 === 0 ? P.iron : null));   // the grate
+  for (const k of [-8, 8]) g.box(-5, -2, k, 5, -1, k, P.iron);                                 // the frame
+  for (const i of [-5, 5]) g.box(i, -2, -8, i, -1, 8, P.iron);
+  for (const i of [-5, 5]) { g.box(i, 0, 8, i, 18, 8, P.iron); g.line([i, -2, 6], [i, -12, -8], P.iron); }   // the railing's posts, the brackets
+  g.box(-5, 18, 8, 5, 18, 8, P.ironLight); g.box(-5, 10, 8, 5, 10, 8, P.ironLight);           // the rails
+  return g;
+}
+// the board at the foot of the via ferrata: two posts, a little roof (the board's text: world3.js)
+function ferrataSign(seed) {
+  const g = new VoxelGrid(0.05, seed);
+  for (const x of [-11, 11]) g.box(x - 1, 0, -1, x + 1, 36, 1, P.woodDark);
+  g.box(-13, 16, -1, 13, 34, -1, P.wood);
+  for (let n = 0; n < 3; n++) g.box(-14 + n, 37 + n, -4 + n, 14 - n, 37 + n, 3 - n, n % 2 ? P.roof : 0x6e4632);
+  return g;
+}
+// a short post at the plateau's edge for the chain (the via ferrata's exit)
+function chainPost(seed) {
+  const g = new VoxelGrid(0.05, seed);
+  g.box(-1, 0, -1, 1, 16, 1, P.iron); g.box(-2, 17, -2, 2, 18, 2, P.ironLight); g.box(0, 14, 2, 0, 15, 2, P.ironLight);
+  return g;
+}
+// a wooden lookout (0.1 m voxels, the tower's centre at 0): stone footings, four posts with cross braces, a platform at 3.5 m
+// (railing, a bench on the north side, a coin telescope, a panorama board); two flights of stairs from the south (the foot
+// 7.6 m out), a landing between them at 1.75 m, handrails on both sides. The roof: lookout_roof (on its own: it fades when
+// Petyus is up there). The walkable surfaces in the game: world3.js (HIKE.decks) – keep the two in step
+export const LOOKOUT_DIM = { R: 1.65, PL: 3.5, foot: 7.6, land0: 4.22, land1: 5.22, top: 1.84, half: 0.5, rise: 0.25, run: 0.34 };
+function lookout(seed) {
   const g = new VoxelGrid(0.1, seed);
-  const R = 15, PL = 35;
-  for (const [x, z] of [[-R, -R], [R, -R], [-R, R], [R, R]]) g.box(x - 1, 0, z - 1, x + 1, PL + 22, z + 1, P.woodDark);
-  g.box(-R - 2, PL, -R - 2, R + 2, PL + 1, R + 2, (i, j, k) => (i % 3 === 0 ? P.woodDark : P.wood));
-  for (const s of [-1, 1]) { g.box(-R - 2, PL + 9, s * (R + 2), R + 2, PL + 10, s * (R + 2), P.woodDark); g.box(s * (R + 2), PL + 9, -R - 2, s * (R + 2), PL + 10, R + 2, P.woodDark); }
-  for (let x = -R; x <= R; x += 4) for (const s of [-1, 1]) { g.box(x, PL + 2, s * (R + 2), x, PL + 8, s * (R + 2), P.wood); g.box(s * (R + 2), PL + 2, x, s * (R + 2), PL + 8, x, P.wood); }
-  g.box(-6, PL + 2, R + 2, 6, PL + 10, R + 2, null);   // the opening at the top of the stairs
-  for (let n = 0; n < 9; n++) g.box(-R - 4 + n * 2, PL + 22 + n, -R - 4 + n * 2, R + 4 - n * 2, PL + 22 + n, R + 4 - n * 2, n % 2 ? P.roof : 0x6e4632);
-  // the stairs: from the ground 7 m south of the tower up to the platform's south opening
-  for (let s = 0; s < 14; s++) { const z = R + 2 + 30 - s * 2.2 | 0, y = Math.round(s * PL / 14); g.box(-5, y, z, 5, y + 1, z + 2, P.wood); g.box(-6, 0, z, -6, y + 1, z, s % 3 ? null : P.woodDark); }
-  for (const x of [-6, 6]) g.line([x, 10, R + 32], [x, PL + 9, R + 3], P.woodDark);
+  const R = 16, PL = 35, TOP = 57, E = 18;
+  const stone = (i, j, k) => P.rock[(Math.abs(i * 7 + j * 3 + k * 5)) % 4];
+  for (const [x, z] of [[-R, -R], [R, -R], [-R, R], [R, R]]) { g.box(x - 2, 0, z - 2, x + 2, 2, z + 2, stone); g.box(x - 1, 3, z - 1, x + 1, TOP, z + 1, P.woodDark); }
+  for (const s of [-1, 1]) {   // the cross braces (an X on each side), the ring beam under the floor
+    g.line([-R, 5, s * R], [R, PL - 3, s * R], P.wood); g.line([R, 5, s * R], [-R, PL - 3, s * R], P.wood);
+    g.line([s * R, 5, -R], [s * R, PL - 3, R], P.wood); g.line([s * R, 5, R], [s * R, PL - 3, -R], P.wood);
+    g.box(-E, PL - 4, s * E, E, PL - 3, s * E, P.woodDark); g.box(s * E, PL - 4, -E, s * E, PL - 3, E, P.woodDark);
+  }
+  g.box(-E, PL - 2, -E, E, PL - 1, E, (i, j, k) => (i % 3 === 0 ? P.woodDark : (i + k) % 7 === 0 ? P.woodLight : P.wood));   // the floor (its top at 3.5 m)
+  // the railing: posts, a top and a middle rail; the opening at the top of the stairs (south)
+  const open = (x) => Math.abs(x) <= 6;
+  for (let x = -E; x <= E; x += 4) for (const s of [-1, 1]) { g.box(s * E, PL, x, s * E, PL + 9, x, P.woodDark); if (!(s > 0 && open(x))) g.box(x, PL, s * E, x, PL + 9, s * E, P.woodDark); }
+  for (const s of [-1, 1]) for (const j of [PL + 4, PL + 9]) {
+    g.box(s * E, j, -E, s * E, j, E, P.wood); g.box(-E, j, -E, E, j, -E, P.wood);
+    g.box(-E, j, E, -7, j, E, P.wood); g.box(7, j, E, E, j, E, P.wood);
+  }
+  // a bench along the north rail, a coin telescope in the south-east corner, a panorama board on the west rail
+  g.box(-9, PL + 4, -16, 9, PL + 4, -13, P.woodLight); for (const x of [-8, 8]) g.box(x, PL, -15, x, PL + 3, -14, P.woodDark); g.box(-9, PL + 5, -17, 9, PL + 8, -17, P.wood);
+  g.box(13, PL, 13, 13, PL + 10, 13, P.iron); g.box(12, PL + 11, 12, 15, PL + 13, 15, 0x2f6f4c); g.box(13, PL + 12, 16, 14, PL + 12, 17, 0x1b1b1b); g.box(12, PL + 11, 11, 15, PL + 13, 11, 0x1b1b1b);
+  for (const z of [-5, 5]) g.box(-17, PL, z, -17, PL + 7, z, P.woodDark);
+  g.box(-17, PL + 8, -7, -16, PL + 11, 7, (i, j, k) => (i === -16 ? ((j * 5 + k * 3) % 9 === 0 ? 0x3a86ff : (j + k) % 6 === 0 ? 0x6a9a3a : 0xf0e6c8) : P.wood));
+  // the stairs: two flights (7 steps of 0.25 m each), the landing between them; stringers, handrails
+  const D = LOOKOUT_DIM, VZ = (m) => Math.round(m * 10), VY = (m) => Math.round(m * 10);
+  const flight = (z0, y0) => {   // z0: where it starts (its low end, south), y0: its height there; it climbs northwards
+    for (let n = 0; n < 7; n++) {
+      const k1 = VZ(z0 - n * D.run) - 1, k0 = VZ(z0 - (n + 1) * D.run), j = VY(y0 + (n + 1) * D.rise) - 1;
+      g.box(-5, j - 1, k0, 5, j, k1, (i) => (i === -5 || i === 5 ? P.woodDark : P.wood));
+      if (n % 2 === 0) for (const x of [-6, 6]) g.box(x, VY(y0 + n * D.rise), k1, x, VY(y0 + n * D.rise) + 9, k1, P.woodDark);   // the handrail's posts
+    }
+    const zt = z0 - 7 * D.run, yt = y0 + 7 * D.rise;
+    for (const x of [-6, 6]) {
+      g.line([x, VY(y0), VZ(z0)], [x, VY(yt) - 1, VZ(zt)], P.woodDark);                                      // the stringer
+      g.line([x, VY(y0) + 9, VZ(z0)], [x, VY(yt) + 9, VZ(zt)], P.wood);                                      // the handrail
+    }
+  };
+  flight(D.foot, 0); flight(D.land0, D.rise * 7);
+  const lj = VY(D.rise * 7) - 1;
+  g.box(-6, lj - 1, VZ(D.land0), 6, lj, VZ(D.land1) - 1, (i, j, k) => (k % 3 === 0 ? P.woodDark : P.wood));   // the landing
+  for (const x of [-6, 6]) { for (const z of [D.land0, D.land1]) g.box(x, 0, VZ(z), x, lj + 9, VZ(z), P.woodDark); g.box(x, lj + 9, VZ(D.land0), x, lj + 9, VZ(D.land1), P.wood); }
+  for (const x of [-6, 6]) g.box(x, 0, VZ(6.4), x, VY(0.85), VZ(6.4), P.woodDark);   // a prop under each flight
+  for (const x of [-6, 6]) g.box(x, 0, VZ(3.0), x, VY(2.6), VZ(3.0), P.woodDark);
+  return g;
+}
+// the lookout's roof (the same origin as the tower; starts at 5.5 m): a ring beam, a shingled pyramid, a flagpole with a flag
+function lookoutRoof(seed) {
+  const g = new VoxelGrid(0.1, seed);
+  const R = 16, TOP = 57, E = 18;
+  for (const s of [-1, 1]) { g.box(-E, TOP - 2, s * E, E, TOP - 1, s * E, P.woodDark); g.box(s * E, TOP - 2, -E, s * E, TOP - 1, E, P.woodDark); }
+  for (let n = 0; n < 11; n++) g.box(-R - 5 + n * 2, TOP + n, -R - 5 + n * 2, R + 5 - n * 2, TOP + n, R + 5 - n * 2, (i, j, k) => ((i + k + n) % 4 === 0 ? 0x4a2e20 : n % 2 ? P.roof : 0x6e4632));
+  g.box(0, TOP + 11, 0, 0, TOP + 24, 0, P.ironLight);
+  for (let j = 0; j < 6; j++) g.box(1, TOP + 18 + j, 0, 8, TOP + 18 + j, 0, j < 2 ? 0x4a8a3a : j < 4 ? 0xf3f1ec : 0xc8302a);   // (red, white, green)
   return g;
 }
 
@@ -182,7 +253,11 @@ export const HIKE_CATALOG = [
   { id: 'ladder', name: 'Vaslétra (1 m)', cat: 'Túra', variants: 1, build: ladder, collider: null, desc: 'Via ferrata létradarab, konzolokkal a sziklához.', use: 'A sziklafalon' },
   { id: 'rung', name: 'Kapaszkodó vas', cat: 'Túra', variants: 1, build: rung, collider: null, noShadow: true, desc: 'U alakú vas: lépni és kapaszkodni.', use: 'A sziklafalon' },
   { id: 'cable_post', name: 'Kötéltartó', cat: 'Túra', variants: 1, build: cablePost, collider: null, noShadow: true, desc: 'Vasoszlop szemmel a sodronykötélnek.', use: 'A sziklafal peremén' },
-  { id: 'lookout', name: 'Kilátó', cat: 'Túra', variants: 1, build: lookout, collider: { hx: 1.7, hz: 1.7, h: 5 }, desc: 'Fa kilátó: négy oszlop, 3,5 m-es pihenő korláttal és tetővel, a déli oldalán lépcső.', use: 'A fennsík szélén' },
+  { id: 'ferrata_grate', name: 'Pihenőpárkány (0,5 m)', cat: 'Túra', variants: 1, build: ferrataGrate, collider: null, desc: 'Via ferrata pihenő: vasrács, elöl korlát, konzolok a sziklához.', use: 'A sziklafal közepén' },
+  { id: 'ferrata_sign', name: 'Via ferrata tábla', cat: 'Túra', variants: 1, build: ferrataSign, collider: { hx: 0.6, hz: 0.1, h: 1.8 }, desc: 'Tábla két oszlopon, kis tetővel – az útvonal adatai, figyelmeztetés.', use: 'A via ferrata alján' },
+  { id: 'chain_post', name: 'Láncoszlop', cat: 'Túra', variants: 1, build: chainPost, collider: null, noShadow: true, desc: 'Rövid vasoszlop a peremkorlát láncának.', use: 'A fennsík peremén' },
+  { id: 'lookout', name: 'Kilátó', cat: 'Túra', variants: 1, build: lookout, collider: null, desc: 'Fa kilátó kőalapon: négy oszlop keresztmerevítéssel, 3,5 m-es pihenő korláttal, paddal, távcsővel és panorámatáblával; délről két lépcsőszakasz, köztük pihenő, kétoldalt kapaszkodó.', use: 'A fennsíkon' },
+  { id: 'lookout_roof', name: 'A kilátó teteje', cat: 'Túra', variants: 1, build: lookoutRoof, collider: null, desc: 'Zsindelyes gúlatető koszorúgerendával, a csúcsán zászló.', use: 'A kilátón' },
 ];
 // into the object catalogue (getGeometry, the catalogue page) – once this file is loaded (part 3 / designterv.html)
 if (!CATALOG.some((d) => d.id === HIKE_CATALOG[0].id)) CATALOG.push(...HIKE_CATALOG);
