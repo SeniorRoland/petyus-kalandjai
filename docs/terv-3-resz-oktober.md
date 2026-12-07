@@ -358,3 +358,8 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   ülhet le hátulról (`detour(…, near)`), felálláskor hátrafelé lép ki és onnan kerül vissza az ösvényre. Ha elakad egy asztalnál,
   új kerülőutat keres (`detour` két oldalpontos kerülővel is), néhány sikertelen próba után feladja a pihenést. A budihoz menők
   is kerülnek (`walkWc`); apa követés közben szintén (`followDad`, elakadásnál új útvonal).
+- [x] Apa elakadt a padokban, és utána végigjárta Petyus egész addigi útját ✅ – a `straightOk` a padokat, asztalokat is
+  akadálynak veszi; a `dadRoute` Petyus nyomaiból a kanyarokat levágja (a legtávolabbi, egyenesen elérhető nyomig megy,
+  nem járja be a köröket); ahol a nyomok egy asztalon át vezetnek (Petyus átugrotta), kerül: `detourDad` (egy-két oldalpont),
+  ha az sem elég, A* 0,5 m-es rácson (`gridRoute`: bútorok, fák, víz, lépcsők zárva). Elakadáskor (0,6 mp) ugyanígy kerülőt
+  keres ugyanahhoz a ponthoz. A felállás a padról: előbb hátra, ki a pad mögé, onnan számolja az utat.
