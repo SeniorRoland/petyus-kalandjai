@@ -16,7 +16,7 @@ import { Actor } from '../actors.js';
 import { Q } from '../quality.js';
 import * as L from './layout.js';
 import { MAT, buildTerrain, heightAt, inPolygon, matAt, waterAt } from './terrain.js';
-import { buildTerrainMeshes, buildWater } from './terrainMesh.js';
+import { buildRim, buildTerrainMeshes, buildWater } from './terrainMesh.js';
 import { buildCar } from './car3.js';
 import { buildOuthouse } from './outhouse3.js';
 
@@ -105,14 +105,34 @@ export function buildHike() {
   const T = buildTerrain(L); HIKE.T = T;
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
-  scene.add(buildWater(T));
-  buildForest(T); buildCrossings(T); buildClearing(T); buildOuthouse(T); buildParking(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
+  scene.add(buildWater(T)); scene.add(buildRim(T));
+  buildForest(T); buildRimForest(T); buildCrossings(T); buildClearing(T); buildOuthouse(T); buildParking(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
   flush3();
   return HIKE;
 }
 
 // a tall tree between the (default, south-east) camera and the trail would hide Petyus: none in that strip, 1–8 m on the camera's side
 const hidesTrail = (x, z) => [1.5, 3, 4.5, 6, 7.5].some((k) => trailDist(x - k * 0.707, z - k * 0.707) < 2.4 || Math.hypot(x - k * 0.707 - L.START.x, z - k * 0.707 - L.START.z) < 3);
+// the forest goes on beyond the edge, into the fog: trees on the north and west rims (the far sides from the camera – on the
+// south and east they would stand between the camera and the level); their own random numbers (the forest inside is unchanged)
+function buildRimForest(T) {
+  const B = L.BOUNDS, dense = Q.level >= 2 ? 0.85 : Q.level === 1 ? 0.55 : 0, h = (x, z) => { const v = Math.sin(x * 91.7 + z * 47.3) * 43758.5; return v - Math.floor(v); };
+  if (!dense) return;
+  const tree = (x, z) => {
+    if (h(x, z) > dense) return;
+    const tx = x + (h(z, x) - 0.5) * 2.4, tz = z + (h(x + 3, z) - 0.5) * 2.4, y = heightAt(T, tx, tz), top = inPolygon(L.PLATEAU.pts, clamp(tx, B.x0 + 0.3, B.x1 - 0.3), clamp(tz, B.z0 + 0.3, B.z1 - 0.3));
+    if (streamDist(clamp(tx, B.x0, B.x1), clamp(tz, B.z0, B.z1)) < 4 && Math.abs(tx - clamp(tx, B.x0, B.x1)) + Math.abs(tz - clamp(tz, B.z0, B.z1)) < 30) return;   // (not in the stream's way out)
+    const r = h(tx, tz), v = Math.floor(h(tz, tx) * 4), rot = Math.floor(h(tx * 2, tz) * 4) * Math.PI / 2;
+    if (r < 0.62) put3('autumn_tree', tx, tz, rot, v, { y, s: top ? 1.4 : 1.7 + h(tx, 1) * 0.6, noCol: true, noOcc: true });
+    else put3('pine', tx, tz, 0, v, { y, s: top ? 1.1 : 1.3 + h(1, tz) * 0.4, noCol: true, noOcc: true });
+  };
+  for (let x = B.x0 - 16; x < B.x1 + 2; x += 3.4) for (let z = B.z0 - 16; z < B.z0 - 1; z += 3.4) tree(x, z);   // north
+  for (let x = B.x0 - 16; x < B.x0 - 1; x += 3.4) for (let z = B.z0 - 1; z < B.z1 + 2; z += 3.4) tree(x, z);   // west
+  // the south and east rims: only low bushes (nothing to stand between the camera and the level)
+  const bush = (x, z) => { if (h(x, z) > dense * 0.9) return; const bx = x + (h(z, x) - 0.5) * 2, bz = z + (h(x + 3, z) - 0.5) * 2; if (streamDist(clamp(bx, B.x0, B.x1), clamp(bz, B.z0, B.z1)) < 4) return; put3('autumn_bush', bx, bz, h(bx, bz) * 6.28, Math.floor(h(bz, bx) * 3), { y: heightAt(T, bx, bz), s: 1 + h(bx, 2) * 0.5, noCol: true, noOcc: true }); };
+  for (let x = B.x0 - 1; x < B.x1 + 12; x += 2.6) for (let z = B.z1 + 1.5; z < B.z1 + 12; z += 2.6) bush(x, z);   // south
+  for (let x = B.x1 + 1.5; x < B.x1 + 12; x += 2.6) for (let z = B.z0 - 1; z < B.z1 + 1; z += 2.6) bush(x, z);   // east
+}
 function buildForest(T) {
   const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45;
   const C = L.CLEARING, B = L.BOUNDS;
