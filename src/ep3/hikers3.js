@@ -198,6 +198,7 @@ export function updateHikers(dt) {
       const a = m.a;
       if (m.wc) { wcStep(g, m, dt); return; }   // (at the outhouse)
       if (m.scare > 0) { scaredStep(m, dt); return; }   // (the leaf monster: leaves3.js)
+      if (m.clap > 0) { clapStep(m, dt); return; }   // (dad up the via ferrata: ferrata3.js)
       if (m.bench && m.seated) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = m.bench.base; return; }
       if (m.hold > 0) { m.hold -= dt; a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z); return; }   // (waiting for his turn: the trail sign's detour, one after the other)
       // a short walk of its own: to a bench (from behind it), out from it again – then the lane
@@ -403,6 +404,25 @@ function scaredStep(m, dt) {
     const st = m.dropped; m.dropped = null; st.removeFromParent(); st.position.set(0, 0, 0); st.rotation.order = 'XYZ'; st.rotation.set(0, 0, 0); a.rig.sh[0].add(st);
     say(a, pick(['Na, hol a botom…', 'Ezek a mai gyerekek…', 'Megvan a botom.']), 1.8);
   }
+}
+// applause (ferrata3.js: dad made it up the rock face): the hikers within r of (x, z) stop, turn to the point and clap. → how many
+export function applaud(x, z, r, y = 0) {
+  let n = 0;
+  for (const g of groups) for (const m of g.members) {
+    const a = m.a; if (m.wc || m.scare > 0 || Math.hypot(a.pos.x - x, a.pos.z - z) > r) continue;
+    m.clap = 3.6 + Math.random() * 0.8; m.clapAt = [x, z]; g.scareT = Math.max(g.scareT || 0, m.clap + 0.2); n++;
+    if (n <= 2) setTimeout(() => say(a, pick(m.kid ? ['Hurrá! Felért a bácsi!', 'Bravó!!'] : ['Bravó!', 'Ügyes, apuka!', 'Gratulálunk!', 'Szép volt!']), 2), 300 + n * 500);
+  }
+  return n;
+}
+function clapStep(m, dt) {
+  const a = m.a, seated = !!(m.bench && m.seated); m.clap -= dt;
+  a.targetHeading = Math.atan2(m.clapAt[0] - a.pos.x, m.clapAt[1] - a.pos.z); a.heading = dampAngle(a.heading, a.targetHeading, 6, dt);
+  a.animate(dt, false, 0); a.sync();
+  const r = a.rig, k = Math.abs(Math.sin(G.clockT * 11 + a.pos.x));
+  for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.25; r.sh[i].rotation.y = 0; r.sh[i].rotation.z = (i ? 1 : -1) * (0.05 + 0.3 * k); }
+  if (r.apply) r.apply();
+  a.rig.root.position.y = seated ? m.bench.base : floorAt(a.pos.x, a.pos.z);
 }
 // the dam (dam3.js): wading where the water rose – a word, once per flood
 export function hikerGroupOf(a) { for (const g of groups) if (g.members.some((m) => m.a === a)) return g; return null; }

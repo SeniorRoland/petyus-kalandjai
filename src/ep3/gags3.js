@@ -25,6 +25,7 @@ import { smallBird } from './fauna3.js';
 import { onShoulder } from './outfit.js';
 import { OUT } from './outhouse3.js';
 import { dadSceneOn } from './dadscenes.js';
+import { ferrataOn } from './ferrata3.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
 const NEAR = 7;   // (closer than this: he shouts)
@@ -181,7 +182,7 @@ function crow() {
 }
 const shoulderY = (a) => (a === G.petya ? 1.46 : 1.08);
 const targetPt = (a) => new V3(a.pos.x, (a === G.petike ? me.y : floorAt(a.pos.x, a.pos.z)) + (a.sit > 0.5 ? shoulderY(a) - 0.45 : shoulderY(a)), a.pos.z);
-function dadFree() { const d = G.petya; return !dadSceneOn() && !B.dad && (d.sit || 0) < 0.05 && Math.hypot(d.pos.x - G.petike.pos.x, d.pos.z - G.petike.pos.z) < 14; }
+function dadFree() { const d = G.petya; return !dadSceneOn() && !ferrataOn() && !B.dad && (d.sit || 0) < 0.05 && Math.hypot(d.pos.x - G.petike.pos.x, d.pos.z - G.petike.pos.z) < 14; }
 function startBird() {
   if (me.rail || OUT.inside || me.sit) { B.t = 8; return; }
   const c = [];

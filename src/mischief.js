@@ -43,7 +43,7 @@ export const MISCHIEFS3 = [
   { id: 'r3-visszhang', title: 'Visszhang', hint: 'A kilátóból messzire hallatszik minden.', stars: (v) => v },
   { id: 'r3-telefon', title: 'Amíg apa telefonál', hint: 'Ha anya hívja apát, az hosszú beszélgetés…', stars: (v) => v },
   { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyila elfordítható… (a parkolónál, E; a túrázók a túrakezdésnél nézik meg)', fmt: (v) => (v >= 3 ? 'három csoport tanakodott a táblánál' : v === 2 ? 'egy csoport a patakba gyalogolt' : 'egy csoport rossz felé indult'), stars: (v) => v },
-  { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?”', stars: (v) => v },
+  { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?” (a via ferrata tetején Szóköz; ha apa megdermed, Szóköz – bátorítás, aztán a gombokat ütemre)', fmt: (v) => (v >= 3 ? 'apa felért, és megtapsolták' : v === 2 ? 'felbátorítottad apát a tetejéig' : 'apa elindult felfelé'), stars: (v) => v },
 ];
 const BOOKS = {
   1: { list: MISCHIEFS, key: 'petyus.r1.csibeszsegek', sub: '1. rész: Augusztus – Egy nap a parkban', tab: '1. Augusztus' },

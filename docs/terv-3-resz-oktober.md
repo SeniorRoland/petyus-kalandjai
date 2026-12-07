@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 9. Fordított túratábla; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 9. Fordított túratábla, 10. Apa a via ferratán; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
 a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
@@ -34,7 +34,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 | 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ⬜ |
 | 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ⬜ |
 | 9 | Fordított túratábla | túratábla (parkoló) | egy csoport rossz felé indul | egy csoport a patakba gyalogol | három csoport tanakodik a táblánál | „A túratábla nyila elfordítható…” | ✅ |
-| 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ⬜ |
+| 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ✅ |
 
 ---
 
@@ -185,8 +185,18 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   a sár és a patak (`MUD`, gázolás).
 - **Csillagok:** ★ egy csoport rossz felé indul · ★★ egy csoport a patakba gyalogol · ★★★ egyszerre három csoport tanakodik a táblánál.
 
-## 10. Apa a via ferratán  ⬜
+## 10. Apa a via ferratán  ✅ kész
 
+- **Megvalósítás:** `ferrata3.js` – a via ferrata tetején (Petyus 4,5 m-en belül, apa lent vár: `dadSt.waiting`) Szóköz: a
+  csúfolódás; apa felnéz, odamegy a létra aljához, bekattint, és lassabban mászik, mint Petyus (0,55 m/s – a `move3.js`
+  közös `railAt`, `climbPose`, `makeLanyards` függvényeivel, saját kantárral). A pihenőpárkány közepén megdermed (`hug`:
+  széttárt karok a sziklán, remegő térd, `sfx.shiver`), és motyog; ha Petyus a tetején Szóközt nyom, indul a bátorítás:
+  ütemenként (1 mp) egy gomb ← ↑ → a dekázás felületén (`#juggle`, a gombokat a `G.jugAlt` tereli ide – `jugPress`,
+  `input.js`), ±0,22 mp-es ablak; 6 jó ütem → apa végigmászik, rossz / korai / késő → visszacsúszik 0,35 m-t, 3 hibánál
+  feladja (25 mp bátorítás nélkül is). Fent: „Pff. Gyerekjáték.”, remegő térd; 30 mp-en belül (az indulástól) a 28 m-en
+  belüli túrázók megállnak és tapsolnak (`applaud` a `hikers3.js`-ben, `sfx.applause`), a büfés néni füttyent
+  (`sfx.wolfWhistle`). Utána apa lemászik, és lent vár tovább. Amíg tart, apa követése szünetel, a varjú nem célozza
+  (`ferrataOn`), a B-hívás nem hat.
 - **Menet:** apa a via ferrata alján vár. Ha Petyus fent van, Szóköz – lekiabál: „Apa, gyere fel! Csak nem félsz?” Apa
   sértődötten elindul a létrán. Félúton megdermed, átöleli a sziklát („Nem nézek le! Nem nézek le!”). Ilyenkor Petyus fentről
   bátoríthatja: a megjelenő gombokat ütemre kell nyomni (mint a dekázásnál), és apa minden jó ütemre feljebb lép.
@@ -322,10 +332,10 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
-13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (3/10)
+13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (8/10)
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
-16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 9. Fordított túratábla; ⬜ 7, 8, 10
+16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán; ⬜ 7, 8
 17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
 
 ## Döntések

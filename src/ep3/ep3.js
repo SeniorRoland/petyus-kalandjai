@@ -27,6 +27,7 @@ import { DAM, buildDam, damTick } from './dam3.js';
 import { LEAVES, buildLeaves, leavesTick } from './leaves3.js';
 import { KIOSK, buildKiosk3, kioskTick } from './kiosk3.js';
 import { SIGN, buildSigns, signsTick } from './signs3.js';
+import { FERRATA3 } from './ferrata3.js';
 import { introTick, startIntro } from './intro3.js';
 import { updateCar } from './car3.js';
 import { OUT, updateOuthouse } from './outhouse3.js';
@@ -79,7 +80,7 @@ export async function startEp3() {
   // the opening film: out of the car in the car park, along the trail, into the stream, on to the clearing (intro3.js)
   startIntro(() => setTimeout(() => say(G.petike, 'Most már mehetünk tovább? A kilátóba!', 2.6), 900));
   ep3.place = '';
-  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS, DAM, LEAVES, KIOSK, SIGN };   // (debugging, tests)
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS, DAM, LEAVES, KIOSK, SIGN, FERRATA3 };   // (debugging, tests)
   return true;
 }
 
