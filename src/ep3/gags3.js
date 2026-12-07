@@ -7,6 +7,7 @@
 // „A madár”: véletlen időközönként egy varjú repül át, és lekakálja apát vagy Petyust (a jobb vállát, a gallérja mellett). Apa megáll,
 //   öklendezik, a madarat szidja, és öklendezve törölgeti a kabátját; Petyus „Fúj!”-ozik. Ha Petyust találja el: ő
 //   bosszankodik és a madárnak kiabál, apa öklendezve szidja a madarat (a piszok kb. fél percig marad rajta).
+import * as THREE from 'three';
 import { spawnFx } from '../actors.js';
 import { scene } from '../scene.js';
 import { G } from '../state.js';
@@ -28,7 +29,7 @@ import { dadSceneOn } from './dadscenes.js';
 const R = (a, b) => a + Math.random() * (b - a);
 const NEAR = 7;   // (closer than this: he shouts)
 const PP = [];    // the men behind the bushes
-const B = { t: R(50, 90), st: null, bird: null, drop: null, who: null, dad: null, kid: null, splats: new Map() };
+const B = { t: R(50, 90), st: null, bird: null, drop: null, who: null, dad: null, kid: null, splats: new Map(), runs: [] };
 export const GAGS = { PP, B, bird: (who) => { B.t = 0; B.force = who; }, poop: () => PP };   // (debugging, tests)
 
 // ---------------------------------------------------------------- the men behind the bushes
@@ -195,8 +196,27 @@ function startBird() {
   B.bird.root.visible = true; B.bird.root.rotation.y = h;
   soundAt(t.x, t.z, () => sfx.caw(), 0.9);
 }
-function splatMesh() {
-  return partMesh((b) => { b.bx(0, 0, 0, 0.13, 0.03, 0.12, 0xf2f2ea, 0, 0.02); b.bx(0.02, 0.025, -0.01, 0.07, 0.025, 0.06, 0xffffff, 0, 0.02); b.bx(-0.05, -0.06, 0.05, 0.035, 0.07, 0.025, 0xe6e6dc, 0, 0); b.bx(0.05, -0.04, -0.05, 0.03, 0.05, 0.025, 0xe6e6dc, 0, 0); b.bx(0.01, 0.03, 0.0, 0.03, 0.02, 0.03, 0x3a3a2a, 0, 0); });   // (white, a dark speck, two drips down the jacket)
+// the falling dropping: a white blob with a dark core
+function dropMesh() { return partMesh((b) => { b.bx(0, 0, 0, 0.09, 0.08, 0.09, 0xf4f4ec, 0, 0.02); b.bx(0, 0.02, 0, 0.04, 0.04, 0.04, 0x4a4a32, 0, 0); }); }
+// on the shoulder: a big splat – white with grey-green streaks, dark specks, splashes round it – and runs down the jacket front
+// and back (a separate mesh: they grow longer for a while – B.runs), each ending in a fat drop
+function splatMesh(span = { front: 0.12, back: -0.12 }) {
+  const g = new THREE.Group();
+  g.add(partMesh((b) => {
+    b.bx(0, 0, 0, 0.3, 0.045, 0.27, 0xf2f2ea, 0, 0.03); b.bx(0.02, 0.04, -0.01, 0.2, 0.04, 0.18, 0xffffff, 0, 0.02); b.bx(-0.01, 0.075, 0.02, 0.1, 0.035, 0.09, 0xfafaf4, 0, 0.02);   // the heap
+    b.bx(-0.06, 0.045, 0.06, 0.12, 0.014, 0.04, 0x9aa088, 0, 0.02); b.bx(0.07, 0.045, -0.05, 0.08, 0.014, 0.05, 0x8a9478, 0, 0.02); b.bx(0.0, 0.08, -0.05, 0.05, 0.012, 0.03, 0x8a9478, 0, 0);   // greenish-grey streaks
+    for (const [x, z] of [[0.03, 0.02], [-0.05, -0.04], [0.08, 0.06], [-0.02, 0.08], [0.01, 0.1]]) b.bx(x, 0.06, z, 0.03, 0.025, 0.03, 0x3a3a2a, 0, 0);   // dark specks
+    for (const [x, z, w] of [[0.2, 0.07, 0.06], [-0.19, -0.06, 0.05], [0.12, -0.16, 0.045], [-0.13, 0.15, 0.05], [0.21, -0.1, 0.04], [-0.2, 0.1, 0.035]]) b.bx(x, 0, z, w, 0.025, w, 0xf2f2ea, 0, 0.02);   // the splashes round it
+  }));
+  const runs = partMesh((b) => {
+    for (const [x, len, side] of [[-0.09, 0.34, 1], [-0.02, 0.22, 1], [0.05, 0.42, 1], [0.11, 0.18, 1], [-0.05, 0.28, -1], [0.06, 0.2, -1]]) {
+      const z = (side > 0 ? span.front : span.back) + side * 0.008;
+      b.bx(x, -len, z, 0.05, len, 0.02, 0xeeeee4, 0, 0.02);                 // the run down the cloth
+      b.bx(x, -len - 0.045, z + side * 0.005, 0.07, 0.06, 0.03, 0xf6f6ee, 0, 0.02);   // its drop
+    }
+  });
+  runs.scale.y = 0.15; g.add(runs); g.userData.runs = runs;
+  return g;
 }
 function birdTick(dt) {
   const bd = B.bird;
@@ -204,7 +224,7 @@ function birdTick(dt) {
     B.ft += dt; const u = Math.min(1, B.ft / B.dur);
     bd.root.position.lerpVectors(B.a, B.b, u);
     for (const [i, w] of bd.wings.entries()) w.rotation.z = Math.sin(G.clockT * 18) * 0.8 * (i ? 1 : -1);
-    if (!B.dropped && u > 0.44) { B.dropped = true; B.drop = splatMesh(); B.drop.position.copy(bd.root.position); B.dv = 0; scene.add(B.drop); }
+    if (!B.dropped && u > 0.44) { B.dropped = true; B.drop = dropMesh(); B.drop.position.copy(bd.root.position); B.dv = 0; scene.add(B.drop); }
     if (B.drop) {   // falling onto him (it finds him: he can't dodge)
       const t = targetPt(B.who); B.dv += 14 * dt; const p = B.drop.position;
       p.y -= B.dv * dt; p.x += (t.x - p.x) * Math.min(1, dt * 9); p.z += (t.z - p.z) * Math.min(1, dt * 9);
@@ -214,10 +234,11 @@ function birdTick(dt) {
   }
 }
 function hit(a) {
-  const t = targetPt(a), m = splatMesh();
-  if (onShoulder(a.rig, m)) B.splats.set(a.rig, m);
-  soundAt(t.x, t.z, () => sfx.splat(), 1.2);
-  for (let i = 0; i < 8; i++) spawnFx(new V3(t.x, t.y + 0.05, t.z), new V3((Math.random() - 0.5) * 1.4, 0.6 + Math.random(), (Math.random() - 0.5) * 1.4), 0xf4f4ec, 0.03, 0.5, 9);
+  const t = targetPt(a), m = onShoulder(a.rig, splatMesh);
+  if (m) { B.splats.set(a.rig, m); B.runs.push({ m: m.userData.runs, t: 0 }); }
+  soundAt(t.x, t.z, () => sfx.splat(), 1.4);
+  for (let i = 0; i < 18; i++) spawnFx(new V3(t.x, t.y + 0.05, t.z), new V3((Math.random() - 0.5) * 2.2, 0.8 + Math.random() * 1.4, (Math.random() - 0.5) * 2.2), i % 4 ? 0xf4f4ec : 0x9aa088, 0.03 + Math.random() * 0.03, 0.7, 9);
+  say({ headWorld: (v) => v.set(t.x, t.y + 0.45, t.z) }, 'PACCS!', 1.2, '');   // (a sound-effect word)
   if (a === G.petya) {
     B.dad = { st: 'look', t: 0, wipe: 0, lineT: 0, gagT: 0 };
     say(a, pick(['Mi a…?! Ez most komoly?!', 'Mi volt ez?! Jaj, ne…!']), 1.6);
@@ -274,6 +295,7 @@ function gagPose(a) {   // a hand at the mouth, the other on the belly, bent
 export function gagsTick(dt) {
   for (const p of PP) poopTick(p, dt);
   if (G.mode !== 'play') return;
+  for (let i = B.runs.length - 1; i >= 0; i--) { const r = B.runs[i]; r.t += dt; r.m.scale.y = 0.15 + 0.85 * Math.min(1, Math.pow(r.t / 2.5, 0.6)); if (r.t > 2.5) B.runs.splice(i, 1); }   // (the runs creep down the jacket)
   if (B.st) birdTick(dt);
   else if ((B.t -= dt) <= 0) startBird();
   if (B.kid && (B.kid.t += dt) > B.kid.off) { const m = B.splats.get(G.petike.rig); if (m) { m.parent && m.parent.remove(m); B.splats.delete(G.petike.rig); } B.kid = null; }

@@ -56,7 +56,7 @@ elhaladnak melletted, köszönnek – apa visszaköszön. A padokat, asztalokat 
 
 Vigyázz, merre jársz! Az ösvény melletti bokrok mögött néha valaki épp a dolgát végzi. Ha túl közel mész, rátok kiabál,
 hogy menjetek innen – és ha nem mentek, letolt nadrággal elszalad. A fák fölött pedig varjú köröz: időnként lekakálja
-apát vagy téged. Apa ilyenkor öklendezve törölgeti a kabátját, és nagyon csúnyákat mond a madárra.
+apát vagy téged – PACCS!, a vállatokon fehér kupac, a kabáton lefolyik. Apa ilyenkor öklendezve törölgeti a kabátját, és nagyon csúnyákat mond a madárra.
 
 ## A csibészségek
 

@@ -132,6 +132,7 @@ export function packOff(rig, x, y, z, h) {
 export function packOn(rig) { const P = rig.pack; if (!P) return; P.bone.add(P.mesh); P.mesh.position.copy(P.pos); P.mesh.quaternion.copy(P.quat); P.mesh.scale.copy(P.scale); }
 // something on the right shoulder, by the collar – where his own right hand reaches (gags3.js: the bird's dropping; dad wipes it
 // off there). On the chest's bone, so it moves with him; false: no skinned model
+// mesh: the thing, or a builder (span) => thing – span: the jacket's front and back there ({ front, back }: z from the spot, local)
 export function onShoulder(rig, mesh) {
   const sm = skinnedOf(rig); if (!sm) return false;
   const spine = boneOf(sm, 'Spine2') || boneOf(sm, 'Spine1') || boneOf(sm, 'Spine'); if (!spine) return false;
@@ -142,7 +143,9 @@ export function onShoulder(rig, mesh) {
   rig.root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(rig.root.matrixWorld).invert();
   let top = tb.max.y, z0 = Infinity, z1 = -Infinity;
   for (let i = 0; i < P.count; i++) if (ids.includes(si.getX(i))) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld).applyMatrix4(inv); if (Math.abs(v.x - x) < 0.04) { top = Math.max(top, v.y); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z); } }
-  mesh.position.set(x, top + 0.005, z0 < z1 ? (z0 + z1) / 2 + 0.02 : 0); mesh.quaternion.identity(); mesh.scale.setScalar(1);
+  const zc = z0 < z1 ? (z0 + z1) / 2 + 0.02 : 0;
+  if (typeof mesh === 'function') mesh = mesh(z0 < z1 ? { front: z1 - zc, back: z0 - zc } : { front: 0.12, back: -0.12 });
+  mesh.position.set(x, top + 0.005, zc); mesh.quaternion.identity(); mesh.scale.setScalar(1);
   hang(rig, spine, mesh);
-  return true;
+  return mesh;
 }
