@@ -10,7 +10,7 @@ import { say } from '../ui.js';
 import { colliders, partMesh } from '../world.js';
 import { damp, dampAngle, pick } from '../util.js';
 import * as L from './layout.js';
-import { HIKE } from './world3.js';
+import { HIKE, keepOut } from './world3.js';
 import { floorAt } from './move3.js';
 import { OUT, outhouseFree, setDoor, setOutLock, shakeOuthouse } from './outhouse3.js';
 import { soundAt } from '../audio.js';
@@ -37,8 +37,9 @@ let S_CLEAR = 0, S_CROSS = [];
 // thing) and the room on its two sides (LO / HI); the hikers walk inside it, so they never get stuck on a prop.
 const LANE_STEP = 0.5, OFFS = []; for (let o = -2.6; o <= 2.61; o += 0.2) OFFS.push(Math.round(o * 10) / 10);
 let CEN = [], LO = [], HI = [];
-function clearAt(x, z, r = 0.3) {
+function clearAt(x, z, r = 0.3, own = null) {
   for (const c of colliders) {
+    if (own && Math.hypot((c.box ? (c.x0 + c.x1) / 2 : c.x) - own[0], (c.box ? (c.z0 + c.z1) / 2 : c.z) - own[1]) < 0.35) continue;   // (the bench he is heading for)
     if (c.box) { if (x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) return false; }
     else if (Math.hypot(x - c.x, z - c.z) < c.r + r) return false;
   }
@@ -79,13 +80,20 @@ function laneAt(s) {
   const L2 = (A) => A[k] + (A[k + 1] - A[k]) * u;
   return [L2(CEN), Math.min(L2(LO), L2(CEN)), Math.max(L2(HI), L2(CEN))];
 }
-// a straight walk across the clearing that does not go through a table: direct, or round a side point
-function detour(ax, az, bx, bz, skip) {
-  const ok = (x0, z0, x1, z1) => { const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 0.25); for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if (Math.hypot(x - skip[0], z - skip[1]) > 1.2 && !clearAt(x, z, 0.25)) return false; } return true; };
+// a straight walk across the clearing that does not go through a table: direct, or round a side point (or two).
+// skip: the place it leads to – near = true: only that thing's own collider is left out (a bench: not the table in front of
+// it); else everything within 1.2 m of it (the outhouse: its walls round the door)
+function detour(ax, az, bx, bz, skip, near = false) {
+  const ok = (x0, z0, x1, z1) => { const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 0.25); for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; if ((near || !skip || Math.hypot(x - skip[0], z - skip[1]) > 1.2) && !clearAt(x, z, 0.25, near ? skip : null)) return false; } return true; };
   if (ok(ax, az, bx, bz)) return [[bx, bz]];
   const mx = (ax + bx) / 2, mz = (az + bz) / 2, d = Math.hypot(bx - ax, bz - az) || 1, nx = -(bz - az) / d, nz = (bx - ax) / d;
   for (const k of [1.4, -1.4, 2.4, -2.4, 3.4, -3.4]) { const wx = mx + nx * k, wz = mz + nz * k; if (clearAt(wx, wz, 0.3) && ok(ax, az, wx, wz) && ok(wx, wz, bx, bz)) return [[wx, wz], [bx, bz]]; }
-  return [[bx, bz]];
+  // two side points: round a long table end to end (out to the side, along, back in)
+  for (const k of [1.6, -1.6, 2.6, -2.6]) {
+    const w1 = [ax + nx * k, az + nz * k], w2 = [bx + nx * k, bz + nz * k];
+    if (clearAt(...w1, 0.3) && clearAt(...w2, 0.3) && ok(ax, az, ...w1) && ok(...w1, ...w2) && ok(...w2, bx, bz)) return [w1, w2, [bx, bz]];
+  }
+  return [[bx, bz]];   // (nothing better: straight – the furniture pushes him round it: keepOut)
 }
 
 // ---------------------------------------------------------------- the people
@@ -163,7 +171,11 @@ export function updateHikers(dt) {
       if (!g.members.some((m) => m.wc)) { g.st = 'walk'; g.t = 0; }
     } else if (g.st !== 'walk') {
       g.t -= dt;
-      if (g.t <= 0) { g.st = 'walk'; for (const m of g.members) if (m.bench) { const b = m.bench; b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.path = [behind(b)]; } }
+      if (g.t <= 0) {
+        g.st = 'walk';
+        const [px, pz, dx, dz] = at(g.s), [cen] = laneAt(g.s), lx = px - dz * cen, lz = pz + dx * cen;   // (where the group's lane is now)
+        for (const m of g.members) if (m.bench) { const b = m.bench, bh = behind(b); b.taken = false; m.bench = null; m.seated = false; m.a.sitTarget = 0; m.up = [b.x, b.z]; m.path = [bh, ...detour(bh[0], bh[1], lx, lz)]; }
+      }
     } else {
       g.s += g.dir * g.speed * dt;
       // the clearing: once per pass a rest on the benches (the old ones longer)
@@ -185,8 +197,18 @@ export function updateHikers(dt) {
         if (a.sit > 0.02) { a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.seatBase; return; }   // (still getting up)
         const [tx, tz] = m.path[0], dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz), sp = Math.min(g.speed, 1.1), st = Math.min(d, sp * dt);
         if (d > 1e-3) { a.pos.x += dx / d * st; a.pos.z += dz / d * st; a.targetHeading = Math.atan2(dx, dz); }
+        const own = m.bench ? [m.bench.x, m.bench.z] : m.path.length > 1 ? m.up : null;   // (sitting down / getting up: his own bench lets him through)
+        const bx0 = a.pos.x, bz0 = a.pos.z;
+        if (!(m.bench && m.path.length === 1 && d < 0.9)) keepOut(a.pos, 0.28, own);   // (only the last step onto his own bench goes into it)
+        m.stuckT = Math.hypot(a.pos.x - bx0 + dx / Math.max(d, 1e-6) * st, a.pos.z - bz0 + dz / Math.max(d, 1e-6) * st) < st * 0.25 && d > 0.4 ? (m.stuckT || 0) + dt : 0;
+        if (m.stuckT > 1.2) {   // pressed against a table: a new way round it to the same point (the bench: from behind again)
+          m.stuckT = 0; m.replan = (m.replan || 0) + 1;
+          if (m.replan > 3) { m.replan = 0; if (m.bench) { m.bench.taken = false; m.bench = null; } m.path = null; m.up = null; return; }   // (no way through: he gives it up, back to the lane)
+          const end = m.bench && m.path.length === 1 ? behind(m.bench) : m.path[0], way = detour(a.pos.x, a.pos.z, end[0], end[1], own, !!own);
+          m.path.splice(0, m.bench && m.path.length === 1 ? 0 : 1, ...way);
+        }
         a.heading = dampAngle(a.heading, a.targetHeading, 8, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
-        if (d <= st + 1e-3) { m.path.shift(); if (!m.path.length && m.bench) { const b = m.bench; m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; } }
+        if (Math.hypot(tx - a.pos.x, tz - a.pos.z) <= 0.05 || (d <= st + 1e-3 && Math.hypot(tx - a.pos.x, tz - a.pos.z) < 0.4)) { m.path.shift(); m.replan = 0; if (!m.path.length) m.up = null; if (!m.path.length && m.bench) { const b = m.bench; m.seated = true; a.place(b.x, b.z, b.h); a.seatH = b.seatH; a.seatBase = b.base; a.sitTarget = 1; } }
         return;
       }
       const sm = g.s - g.dir * (cross ? i * 1.0 : m.lag * 0.55), [px, pz, dx, dz] = at(sm), [cen, lo, hi] = laneAt(sm);
@@ -201,7 +223,7 @@ export function updateHikers(dt) {
       const maxSt = g.speed * (d > 0.4 ? 1.5 : 1.25) * dt, stepLen = Math.min(d, maxSt);
       if (d > 1e-6) { tx = a.pos.x + mx / d * stepLen; tz = a.pos.z + mz / d * stepLen; }
       const moving = stepLen > g.speed * 0.15 * dt;
-      a.pos.x = tx; a.pos.z = tz;
+      a.pos.x = tx; a.pos.z = tz; keepOut(a.pos, 0.28);   // (the lane is clear of the furniture; this keeps him off it when catching up)
       if (moving) a.targetHeading = Math.atan2(mx, mz);
       else if (g.st === 'look' && g.s > LEN / 2) a.targetHeading = Math.atan2(L.FERRATA_WALL.nx * -1, L.FERRATA_WALL.nz * -1);
       a.heading = dampAngle(a.heading, a.targetHeading, 6, dt);
@@ -232,7 +254,7 @@ function rest(g) {
     let best = null, bd = 14; for (const b of HIKE.benches) { if (b.taken) continue; const d = Math.hypot(b.x - m.a.pos.x, b.z - m.a.pos.z); if (d < bd) { best = b; bd = d; } }
     if (!best) continue;
     best.taken = true; m.bench = best; m.seated = false;
-    const bh = behind(best); m.path = [...detour(m.a.pos.x, m.a.pos.z, bh[0], bh[1], [best.x, best.z]), [best.x, best.z]];
+    const bh = behind(best); m.path = [...detour(m.a.pos.x, m.a.pos.z, bh[0], bh[1], [best.x, best.z], true), [best.x, best.z]];
   }
 }
 
@@ -263,9 +285,15 @@ function wcSchedule(dt) {
 function walkWc(m, pts, sp, dt) {
   const a = m.a; if (!pts.length) return true;
   const [tx, tz] = pts[0], dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz), st = Math.min(d, sp * dt);
+  const x0 = a.pos.x, z0 = a.pos.z;
   if (d > 1e-3) { a.pos.x += dx / d * st; a.pos.z += dz / d * st; a.targetHeading = Math.atan2(dx, dz); }
+  if (Math.hypot(a.pos.x - OUT.x, a.pos.z - OUT.z) > 1.6) {   // (out on the clearing: round the benches and tables, not through them – inside the outhouse the seat is his)
+    keepOut(a.pos, 0.28);
+    m.wcStuck = Math.hypot(a.pos.x - x0, a.pos.z - z0) < st * 0.25 && d > 0.4 ? (m.wcStuck || 0) + dt : 0;
+    if (m.wcStuck > 1) { m.wcStuck = 0; m.wcTry = (m.wcTry || 0) + 1; if (m.wcTry > 3) { m.wcTry = 0; pts.shift(); } else pts.splice(0, 1, ...detour(a.pos.x, a.pos.z, tx, tz, null)); return !pts.length; }   // (a way round; after a few tries: on to the next point)
+  }
   a.heading = dampAngle(a.heading, a.targetHeading, 9, dt); a.animate(dt, true, sp); a.sync(); a.rig.root.position.y = floorAt(a.pos.x, a.pos.z);
-  if (d <= st + 1e-3) pts.shift();
+  if (Math.hypot(tx - a.pos.x, tz - a.pos.z) <= 0.05 || (d <= st + 1e-3 && Math.hypot(tx - a.pos.x, tz - a.pos.z) < 0.4)) pts.shift();
   return !pts.length;
 }
 function standStill(a, dt, face) { if (face !== undefined) a.targetHeading = face; a.heading = dampAngle(a.heading, a.targetHeading, 6, dt); a.animate(dt, false, 0); a.sync(); a.rig.root.position.y = a.sit > 0 ? a.seatBase : floorAt(a.pos.x, a.pos.z); }

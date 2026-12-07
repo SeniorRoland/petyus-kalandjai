@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { scene } from '../scene.js';
 import * as L from './layout.js';
 import { MAT, canStep, heightAt, jumpTarget, matAt, moveStep, waterAt } from './terrain.js';
-import { HIKE, ferrataCable, streamDist } from './world3.js';
+import { HIKE, ferrataCable, keepOut, streamDist } from './world3.js';
 import { setWet } from './outfit.js';
 import { fp } from './fps3.js';
 import { OUT, outhouseAction } from './outhouse3.js';
@@ -308,7 +308,17 @@ export function followDad(dt) {
     } else if (dist < 2.0) { d.path = null; if (dadSt.called) { dadSt.called = false; } }
     if (!d.path && !dadSt.bench && dist > 1.6) d.targetHeading = Math.atan2(p.x - d.pos.x, p.z - d.pos.z);   // (close by he doesn't turn after him: Petyus can sneak up behind)
   }
-  d.update(dt); dadStepped(d);   // (into the mud? – dadscenes.js)
+  const ox = d.pos.x, oz = d.pos.z;
+  d.update(dt);
+  if (d.sit < 0.05 && !dadSt.bench) {   // benches, tables, the fire pit: round them, not through
+    const mx = d.pos.x, mz = d.pos.z; keepOut(d.pos, 0.32);
+    if (d.path && (mx !== d.pos.x || mz !== d.pos.z)) {   // (pushed: a point of his way too close to the furniture – the next one; stuck – a new way)
+      if (Math.hypot(d.path[0].x - d.pos.x, d.path[0].z - d.pos.z) < 0.5) { d.path.shift(); if (!d.path.length) d.path = null; }
+      dadSt.stuckT = Math.hypot(d.pos.x - ox, d.pos.z - oz) < d.speed * dt * 0.25 ? (dadSt.stuckT || 0) + dt : 0;
+      if (dadSt.stuckT > 1) { d.path = null; dadSt.stuckT = 0; }
+    }
+  }
+  dadStepped(d);   // (into the mud? – dadscenes.js)
   // his feet on the ground (stones too); in the water he wades
   const fy = floorAt(d.pos.x, d.pos.z); d.rig.root.position.y = d.sit > 0 ? d.seatBase : fy;
   // now and then a word (not while Petyus is climbing)

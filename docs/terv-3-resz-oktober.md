@@ -329,3 +329,8 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   van). A lépcső két szakasz, köztük pihenő, kétoldalt kapaszkodó. Nincs többé E: a lépcsők, a pihenő és a kilátószint járható
   deszka (`HIKE.decks` a `world3.js`-ben, `levelAt` / `deckStep` a `move3.js`-ben) – egyszerűen fel- és lesétál, a korlát és az
   oszlopok megfogják, a deszka alá nem lehet bemenni, onnan nem lehet leugrani.
+- [x] A szereplők (apa, a túrázók) ne menjenek át a kinti bútorokon – padokon, asztalokon, tűzrakón ✅ – `keepOut` a
+  `world3.js`-ben: a 0,25–1,2 m magas ütközőkből (rönkpad, asztal, tűzrakó, büfépult…) kitolja a szereplőt; csak a saját padjára
+  ülhet le hátulról (`detour(…, near)`), felálláskor hátrafelé lép ki és onnan kerül vissza az ösvényre. Ha elakad egy asztalnál,
+  új kerülőutat keres (`detour` két oldalpontos kerülővel is), néhány sikertelen próba után feladja a pihenést. A budihoz menők
+  is kerülnek (`walkWc`); apa követés közben szintén (`followDad`, elakadásnál új útvonal).
