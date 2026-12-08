@@ -1,0 +1,204 @@
+// Petyus kalandjai – 4. rész: November – biciklitúra a Duna-parton. Indítás (a park / a túra helyett a gát és környéke), fő
+// lépés (stepEp4). Egyelőre a helyszín: Petyus bejárhatja a parkolót, a gátat, az ártéri erdőt, a stégeket, a büfét, a kompot,
+// a kilátót, a pumpapályát; apa és anya a nyomában jön. (A biciklizés a következő lépés: docs/terv-4-resz-november.md.)
+import * as THREE from 'three';
+import { updateFx } from '../actors.js';
+import { updateCamera } from '../camera.js';
+import { isTouch, keys, touch } from '../input.js';
+import { clearClouds } from '../clouds.js';
+import { updateOcclusion } from '../occlude.js';
+import { updateViewTurn } from '../viewturn.js';
+import { CAM_FWD, CAM_RIGHT } from '../player.js';
+import { EPISODES, G, SERIES, ball, rigs, roller } from '../state.js';
+import { SUN_OFF, camTarget, camera, renderer, scene, sun } from '../scene.js';
+import { say, updateBubbles } from '../ui.js';
+import { setPrompt } from '../activities/drinking.js';
+import { $, damp, dampAngle, pick } from '../util.js';
+import { INSTANCES, collide, colliders } from '../world.js';
+import { sStep, setMasterVol, setOutdoor, setSpace, soundAt } from '../audio.js';
+import { setBaseMusic, setMusicCue } from '../music.js';
+import * as sfx from '../sfx.js';
+import { MAT, heightAt, matAt, moveStep, waterAt } from '../ep3/terrain.js';
+import { waterTime } from '../ep3/terrainMesh.js';
+import { dressHike } from '../ep3/outfit.js';
+import * as L from './layout.js';
+import { BIKE, buildBike, trailDist } from './world4.js';
+
+const me = { y: 0, vx: 0, vz: 0, stepN: 0, place: '', riverT: 0, lineT: 6 };
+const crumbs = [];   // Petyus's trail (the parents follow it)
+
+// the edge fog (as in part 3: fps3.js edgeFog) – the further out over the map's edge, the deeper in the fog; November: a grey
+// morning, the fog thicker than in October
+function edgeFog(B, from, to) {
+  const f = (v) => v.toFixed(2);
+  THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying float vFogDepth;\n varying vec2 vFogXZ;\n#endif\n';
+  THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vFogDepth = - mvPosition.z;\n vFogXZ = (transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz)).xz;\n#endif\n';
+  if (!THREE.ShaderChunk.fog_pars_fragment.includes('vFogXZ')) THREE.ShaderChunk.fog_pars_fragment = THREE.ShaderChunk.fog_pars_fragment.replace('varying float vFogDepth;', 'varying float vFogDepth;\n varying vec2 vFogXZ;');
+  const frag = THREE.ShaderChunk.fog_fragment.replace(/vec2 fogOut2[^;]*;\s*fogFactor = max\(fogFactor, smoothstep\([^;]*;\s*/, '');
+  THREE.ShaderChunk.fog_fragment = frag.replace('gl_FragColor.rgb = mix(',
+    `vec2 fogOut2 = max(vec2(${f(B.x0)}, ${f(B.z0)}) - vFogXZ, vFogXZ - vec2(${f(B.x1)}, ${f(B.z1)}));
+ fogFactor = max(fogFactor, smoothstep(${f(-from)}, ${f(to)}, max(fogOut2.x, fogOut2.y)));
+ gl_FragColor.rgb = mix(`);
+}
+
+export async function startEp4() {
+  G.episode = 4;
+  G.guidePage = '4-bicikli';   // the 📖 description (guide.js)
+  setMasterVol(1);
+  clearClouds();
+  for (const o of [...scene.children]) if (!o.isLight && o !== sun.target) scene.remove(o);   // whatever was built before
+  colliders.length = 0; INSTANCES.length = 0;
+  ball.active = false; roller.rider = null; roller.path = null;
+  // a foggy November morning: a low, pale sun from the south-east, grey sky; the fog over the river and the map's edges
+  const BG = 0xc4c9cc;
+  scene.background.set(BG); edgeFog(L.BOUNDS, 2, 22); scene.fog = new THREE.Fog(BG, 70, 190);
+  SUN_OFF.set(22, 26, 30); sun.color.set(0xf3e6d2); sun.intensity = 1.7;
+  scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 1.05; o.color.set(0xdfe4e8); o.groundColor.set(0x7a6a52); } });
+  sun.shadow.camera.layers.enableAll();   // (the trees' light shadow stand-ins are on layer 1: world4.js)
+  buildBike();
+  // Petyus in his warm clothes (the football kit's model), mum and dad beside him
+  G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
+  scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
+  dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya');
+  const S = L.START;
+  G.petike.place(S.x, S.z, S.h); me.y = heightAt(BIKE.T, S.x, S.z);
+  for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
+  crumbs.length = 0; crumbs.push([S.x, S.z]);
+  G.pstate = 'bike'; G.petyaMode = 'bike'; G.saveHook = null; G.mode = 'play';
+  G.ballHereHook = callParents;   // B (elsewhere: the ball here) – here: call mum and dad over
+  G.viewSizeTarget = G.viewSize = 10; G.zoom = 1; G.zoomMax = 2.6;
+  camTarget.set(S.x, me.y, S.z);
+  // HUD, help, tab title
+  const ep = EPISODES[3];
+  document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
+  $('hud').innerHTML = '<span class="chip">🚲 November · biciklitúra</span> <span class="chip">📍 <span id="e4Place"></span></span>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
+  $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
+  if (isTouch) $('touch').style.display = 'block';
+  try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
+  setTimeout(() => say(G.petya, 'Na, megjöttünk! Fel a gátra, onnan indul a bicikliút.', 3.2), 900);
+  setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 4400);
+  me.place = '';
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs };   // (debugging, tests)
+  return true;
+}
+
+// where he is (the HUD's 📍)
+function placeName(x, z) {
+  const D = L.DIKE;
+  if (L.PIERS.some(([a, b, c, d]) => x >= a - 0.3 && x <= b + 0.3 && z >= c && z <= d + 0.5)) return 'A horgászstég';
+  if (x >= L.FERRY.x0 - 1 && x <= L.FERRY.x1 + 1 && z < L.FERRY.z1 + 2 && z > L.FERRY.z0 - 1) return 'A komp';
+  if (Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z - 2) < 7) return 'A kilátó';
+  if (Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z - 1) < 6) return 'A halsütő';
+  if (z < L.RIVER.bankZ + 0.5) return 'A Duna-part';
+  if (z >= D.z0 - 1 && z <= D.z1 + 1) return 'A gát – kerékpárút';
+  if (z < D.z0 - D.slope) return trailDist(x, z) < 2 ? 'Az erdei ösvény' : 'Az ártéri erdő';
+  if (x >= L.PARKING.x0 && x <= L.PARKING.x1 + 2 && z >= L.PARKING.z0 - 2) return 'A parkoló';
+  if (Math.hypot((x - L.PUMP.x) / (L.PUMP.rx + 3), (z - L.PUMP.z) / (L.PUMP.rz + 3)) < 1) return 'A pumpapálya';
+  if (x >= L.VILLAGE.x0 && z >= L.VILLAGE.z0) return 'A faluszél';
+  if (z >= L.TRACK.z0 - 0.5 && z <= L.TRACK.z1 + 0.5) return 'A dűlőút';
+  return 'A szántóföld';
+}
+
+// ---------------------------------------------------------------- Petyus on foot
+function movePetyus4(dt) {
+  const a = G.petike, T = BIKE.T;
+  setPrompt('');
+  let ix = 0, iy = 0;
+  if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
+  if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
+  if (touch.active) { ix = touch.x; iy = touch.y; }
+  let wx = CAM_RIGHT.x * ix + CAM_FWD.x * iy, wz = CAM_RIGHT.z * ix + CAM_FWD.z * iy;
+  const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
+  const m = matAt(T, a.pos.x, a.pos.z), wading = waterAt(T, a.pos.x, a.pos.z) > heightAt(T, a.pos.x, a.pos.z) + 0.1;
+  const maxSp = (keys.ShiftLeft || keys.ShiftRight || touch.run ? 4.2 : 2.5) * (wading ? 0.5 : m === MAT.MUD ? 0.75 : m === MAT.FIELD || m === MAT.FIELD2 ? 0.85 : 1);
+  me.vx = damp(me.vx, wx * maxSp, 10, dt); me.vz = damp(me.vz, wz * maxSp, 10, dt);
+  const n = moveStep(T, a.pos, me.vx * dt, me.vz * dt); a.pos.x = n.x; a.pos.z = n.z;
+  collide(a.pos, 0.22, 0, null);
+  if (Math.abs(heightAt(T, a.pos.x, a.pos.z) - heightAt(T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a ledge: back)
+  for (const o of [G.petya, G.angi]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
+  const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
+  if (moving) a.targetHeading = Math.atan2(me.vx, me.vz); a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
+  me.y = damp(me.y, heightAt(T, a.pos.x, a.pos.z), 14, dt);
+  a.animate(dt, moving, spd); a.sync(); a.rig.root.position.y = me.y;
+  // footsteps by the ground
+  if (moving) {
+    const k = Math.floor(a.phase / Math.PI);
+    if (k !== me.stepN) { me.stepN = k; if (wading) soundAt(a.pos.x, a.pos.z, () => sfx.wade(), 1); else if (m === MAT.MUD) soundAt(a.pos.x, a.pos.z, () => sfx.mud(), 1); else sStep(m === MAT.WOOD ? 'wood' : m === MAT.ASPHALT || m === MAT.GRAVEL ? 'stone' : 'grass', spd > 3 ? 1 : 0); }
+  }
+  const last = crumbs.at(-1); if (!last || Math.hypot(a.pos.x - last[0], a.pos.z - last[1]) > 0.5) { crumbs.push([a.pos.x, a.pos.z]); if (crumbs.length > 600) crumbs.shift(); }
+}
+
+// ---------------------------------------------------------------- mum and dad: on his trail (dad 2.2 m behind, mum 3.8 m)
+const FOLLOW = [{ who: 'petya', gap: 2.2 }, { who: 'angi', gap: 3.8 }];
+let called = 0;
+function callParents() { called = 6; say(G.petike, pick(['Apa, anya, gyertek!', 'Gyertek már!', 'Ide nézzetek!']), 1.8); }
+function routeFor(a, gap) {
+  const p = G.petike.pos;
+  let k = crumbs.length - 1; while (k > 0 && Math.hypot(crumbs[k][0] - p.x, crumbs[k][1] - p.z) < gap) k--;
+  let j = -1, best = 1e9; for (let i = 0; i <= k; i++) { const d = Math.hypot(crumbs[i][0] - a.pos.x, crumbs[i][1] - a.pos.z); if (d < best - 0.3 || (d < 1.5 && i > j)) { best = Math.min(best, d); j = i; } }
+  const out = []; for (let i = Math.max(0, j); i <= k; i += 2) out.push(crumbs[i]); if (out.length && out.at(-1) !== crumbs[k]) out.push(crumbs[k]);
+  return out;
+}
+function followParents(dt) {
+  const p = G.petike.pos; called = Math.max(0, called - dt);
+  for (const F of FOLLOW) {
+    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z);
+    if (dist > 40) {   // left far behind (a jump down the dike's side…): catch up off-screen
+      const c = crumbs[Math.max(0, crumbs.length - 12)]; a.place(c[0], c[1]); a.path = null;
+    }
+    if (dist > F.gap + 0.9 && !a.path) { const r = routeFor(a, F.gap); if (r.length) a.walkTo(r, 2.4); }
+    else if (a.path && dist < F.gap) a.path = null;
+    if (a.path) a.speed = called || dist > F.gap + 6 ? 4.2 : dist > F.gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry)
+    if (!a.path) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
+    a.update(dt);
+  }
+  // they keep out of each other's way
+  const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
+  if (dd < 0.7 && dd > 1e-4) { m.pos.x = d.pos.x + dx / dd * 0.7; m.pos.z = d.pos.z + dz / dd * 0.7; }
+  // now and then a line (the place he is at)
+  if ((me.lineT -= dt) <= 0) {
+    me.lineT = 14 + Math.random() * 10;
+    const pl = me.place, who = Math.random() < 0.55 ? G.petya : G.angi;
+    const LINES = {
+      'A gát – kerékpárút': ['Itt fent jó sima az aszfalt.', 'Nézd, mennyire köd van a víz fölött!', 'Jobbra tarts, jöhetnek biciklisek!'],
+      'Az erdei ösvény': ['Vigyázz, sáros!', 'Kerüld ki a tócsát!', 'Milyen szép sárgák a levelek…'],
+      'Az ártéri erdő': ['Ne menj be nagyon az erdőbe!', 'Itt minden csupa sár…'],
+      'A Duna-part': ['Ne menj közel a vízhez!', 'Hideg most a Duna, Petyus!'],
+      'A horgászstég': ['Csendben, a bácsi horgászik!', 'Ne hajolj ki!'],
+      'A halsütő': ['Iszunk egy forró teát?', 'Sült gesztenye! Kérsz?'],
+      'A komp': ['Ez a komp kézzel megy, kötélen.', 'Majd átmegyünk, ha kijön a révész.'],
+      'A kilátó': ['Fentről messzire ellátni, ha felszáll a köd.'],
+      'A pumpapálya': ['Ez a pumpapálya! Bicajjal kell rajta menni.'],
+      'A szántóföld': ['Ne a szántáson, Petyus! Csupa sár leszel!'],
+    }[pl];
+    if (LINES) say(who, pick(LINES), 2.6);
+  }
+}
+
+export function stepEp4(dt) {
+  G.clockT += dt;
+  setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);
+  waterTime.value += dt;
+  if (BIKE.raft) BIKE.raft.position.y = L.RIVER.level + Math.sin(G.clockT * 1.3) * 0.03;   // (bobbing on the river)
+  if (G.mode === 'play') {
+    movePetyus4(dt);
+    G.petike.pos.y = me.y;   // (occlude.js reads it)
+    followParents(dt);
+    const P = G.petike.pos, pl = placeName(P.x, P.z);
+    if (pl !== me.place) { me.place = pl; const el = $('e4Place'); if (el) el.textContent = pl; }
+    G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;
+  }
+  // the river laps: from the bank in front of him, heard within ~18 m
+  if ((me.riverT -= dt) <= 0) {
+    me.riverT = 0.6 + Math.random() * 0.4;
+    const P = G.petike.pos, d = P.z - L.RIVER.bankZ;
+    if (d < 18) soundAt(P.x, L.RIVER.bankZ - 1, () => sfx.babble(0.6 * (1 - d / 20)), 1);
+  }
+  camTarget.y = damp(camTarget.y, me.y, 3, dt);
+  updateViewTurn(dt);
+  updateFx(dt); updateCamera(dt); updateOcclusion(dt); updateBubbles(dt);
+  if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
+  if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
+}

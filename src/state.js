@@ -13,7 +13,7 @@ export const EPISODES = [
   { n: 1, month: 'Augusztus', day: 'Vasárnap', sub: 'Egy nap a parkban', art: { img: NYAR, col: 1, row: 1 }, ready: true },
   { n: 2, month: 'Szeptember', sub: 'Otthon és iskola', art: { img: NYAR, col: 0, row: 0 }, need: 15 },   // opens with 15 ⭐ from part 1 (ep2/ep2.js)
   { n: 3, month: 'Október', sub: 'Túra a szurdokban', art: { img: OSZTEL, col: 0, row: 0 }, free: true },   // always open: no stars needed, not even in the final version (ep3/ep3.js)
-  { n: 4, month: 'November', art: { img: OSZTEL, col: 1, row: 0 } },
+  { n: 4, month: 'November', sub: 'Biciklitúra a Duna-parton', art: { img: OSZTEL, col: 1, row: 0 }, free: true },   // open without stars, as October (ep4/ep4.js)
   { n: 5, month: 'December', art: { img: OSZTEL, col: 0, row: 1 } },
   { n: 6, month: 'Január', art: { img: OSZTEL, col: 1, row: 1 } },
   { n: 7, month: 'Február', art: { img: TAVASZ, col: 0, row: 0 } },

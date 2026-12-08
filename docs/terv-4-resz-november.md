@@ -4,8 +4,8 @@ A család – Petya, Angi és Petyus – egy ködös novemberi szombat délelőt
 aszfaltos kerékpárút a gát tetején, alatta ártéri erdő sáros ösvénnyel, horgászstégek, halsütő büfé, kis kézi komp, kilátó és
 egy pumpapálya a faluszélen.
 
-**Állapot:** ⬜ a helyszín (a pálya megtervezve, lásd lent) · ⬜ a biciklizés · ⬜ a 10 csibészség (megtervezve, egyik sincs kész)
-· ◐ megnyitás: csillag nélkül (`free: true`), mint az októberi rész – a csempe akkor nyílik, amikor a helyszín bejárható.
+**Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában)
+· ⬜ a biciklizés · ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
 
 ## Röviden
 
@@ -115,20 +115,29 @@ csillag (`free: true`).
 
 ---
 
-## A pálya  ⬜
+## A pálya  ✅
+
+- **Megvalósítás:** `src/ep4/layout.js` (az adatok), `terrain4.js` (a domborzat: a 3. rész rácsán – 0,5 m-es oszlopok, 0,25 m-es
+  lépcsők –, a folyó medre és partja, az ártéri erdő, a gát 5 m-es rézsűkkel, a szántó barázdái, a pumpapálya halmai, a stégek
+  deszkái; új anyagok: `MAT.ASPHALT`, `FIELD`, `FIELD2`, `WOOD`, `SAND` az `ep3/terrain.js`-ben), `world4.js` (`buildBike`: a 3. rész
+  hálói – `terrainMesh.js` –, példányosított kellékek, őszi erdő, nádas, a gát felezővonala, büfé padokkal, stégcölöpök, komp
+  kötélen, kilátó, parkoló a fekete kombival, faluszél, szalmabálák), `ep4.js` (`startEp4`, `stepEp4`: köd a pálya szélén –
+  `edgeFog` –, Petyus gyalog, Shift futás, a sárban / szántáson lassabban; apa és anya a nyomában – `followParents`, a lemaradók
+  sietnek; B: odahívja őket; szövegek helyszínenként; a folyó hangja). Tesztek: `tests/ep4/terrain4.test.mjs`. Dev: `?resz=4`.
+
 
 | Hely | Koordináta (x, z) | Leírás |
 |---|---|---|
 | Parkoló (`PARKING`) | −95…−75, 10…28 | murva, a családi kombi biciklitartóval, a rajt |
 | Felhajtó | −80…−72, −2…10 | rézsű a gátra |
 | Gát, kerékpárút (`DIKE`) | −100…100, −8…−2 | 2,5 m magas töltés, tetején 3 m-es aszfalt, felezővonal |
-| Horgászstégek (`PIERS`) | −60, −52 / z −28 | fa stégek a nádas között |
+| Horgászstégek (`PIERS`) | −62, −50 / z −34…−26 | fa stégek a nádas között |
 | Ártéri ösvény (`TRAIL`) | −35 → 45, z −20…−10 | kanyargó földút: tócsák, sár, gyökerek |
-| Halsütő büfé (`KIOSK`) | 0…6, −10…−8 | a gát lábánál, padok, kémény |
-| Komp (`FERRY`) | 65…70, −40…−26 | stég, kifeszített kötél, kis komp |
-| Kilátó (`LOOKOUT`) | 85, −20 | 6 m-es fa kilátó az erdőszélen |
-| Pumpapálya (`PUMP`) | 60…92, 1…10 | földhalmok, egy nagy ugrató |
-| Faluszél | 65…100, 15…40 | alacsony házak, kerítések (a kamera felőli oldalon, ezért alacsonyak) |
+| Halsütő büfé (`KIOSK`) | 6…10, −17…−14 | a gát lábánál, padok, asztalok |
+| Komp (`FERRY`) | 66…70, −31…−26 | stég, kifeszített kötél, kis tutaj; ösvény a gáttól (`SIDE_PATHS`) |
+| Kilátó (`LOOKOUT`) | 84, −21 | a 3. rész fa kilátója az erdőszélen, ösvény a gáttól |
+| Pumpapálya (`PUMP`) | 64…90, 4…11 | ovális kör földhalmokkal, keleten nagy ugrató |
+| Faluszél (`VILLAGE`, `HOUSES`) | 64…100, 20…40 | alacsony házak, sövény (a kamera felőli oldalon, ezért alacsonyak) |
 | Tarló, szántó | −60…60, 0…40 | barázdák, kukoricacsutka, köd |
 
 ## A biciklizés  ⬜
@@ -142,7 +151,7 @@ csillag (`free: true`).
 
 ## Fejlesztési lépések
 
-1. ⬜ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
+1. ✅ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
    erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; `startEp4`, `loadEp4` a `main.js`-ben, dev `?resz=4`; a novemberi
    csempe megnyitása (`free: true`, `sub: 'Biciklitúra a Duna-parton'`).
 2. ⬜ A biciklizés: bicikli-modellek, pedálozás, felületek, csengő.

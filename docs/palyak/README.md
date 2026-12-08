@@ -8,9 +8,11 @@ Játékosoknak szóló leírások: mi történik a pályán, milyen csibészség
 | 2. Szeptember | Otthon, reggel (6:00–7:30) | 3 | [Leírás](2-otthon-reggel.md) |
 | 2. Szeptember | Az iskola (8:00–15:30) | 4 | [Leírás](2-iskola.md) |
 | 2. Szeptember | Otthon, este (16:00–22:00) | 3 | [Leírás](2-otthon-este.md) |
+| 3. Október | Túra a szurdokban | 10 (30 ★) | [Leírás](3-tura.md) |
+| 4. November | Biciklitúra a Duna-parton | hamarosan | [Leírás](4-bicikli.md) |
 
 - **Csillagok:** minden csibészség legfeljebb 3 ★ (★ teljesítés, ★★ / ★★★ mérhető eredményért); mindig a **legjobb** eredmény számít, minden újrajátszható. A kezdőképernyőn minden rész csempéjén ott a saját ⭐ megszerzett / megszerezhető száma.
-- **A 2. rész** az 1. rész **15 ★**-ja után nyílik meg; a 2. rész 30 ★-ja külön számít.
+- **A 2. rész** az 1. rész **15 ★**-ja után nyílik meg; a 2. rész 30 ★-ja külön számít. **A 3. és a 4. rész** csillag nélkül is indítható.
 - **Csibészség-napló:** **N** vagy 📒 – az elvégzettek csillagokkal és a legjobb eredménnyel, a többinél „???” és egy tipp.
 - **A játékban:** játék közben a 📖 gomb (vagy az **L**) az épp játszott pálya leírását nyitja meg (a játék addig áll); a kezdőképernyőn a „📖 Pályaleírások” gomb.
 - **Telefonon:** [Játék telefonon](mobil.md).
