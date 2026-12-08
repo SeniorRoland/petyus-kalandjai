@@ -97,8 +97,9 @@ function keepOutOfRock(c) {
 export function updateFpsCam3() {
   if (!fp.on) return;
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
-  const eye = me.y + 1.4 - (a.sit || 0) * 0.42;   // (his eyes: the model is 1.5 m tall, the big voxel head from 1.1 m)
-  fpsCam.position.set(a.pos.x + fx * 0.1, eye, a.pos.z + fz * 0.1);
+  // (his eyes: the model is 1.5 m tall, the big voxel head from 1.1 m; in the leaf pile: low, at the mound's edge, looking out between the leaves)
+  const hid = me.hide, eye = hid ? me.y + 0.6 : me.y + 1.4 - (a.sit || 0) * 0.42, ex = hid ? 0.62 : 0.1;
+  fpsCam.position.set(a.pos.x + fx * ex, eye, a.pos.z + fz * ex);
   keepOutOfRock(fpsCam.position);
   fpsCam.lookAt(fpsCam.position.x + fx * cp, eye + Math.sin(fp.pitch), fpsCam.position.z + fz * cp);
 }

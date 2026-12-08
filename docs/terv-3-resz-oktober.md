@@ -114,8 +114,11 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 ## 5. Avarszörny  ✅ kész
 
 - **Megvalósítás:** `leaves3.js` – az avarkupacok helye `HIKE.leafPiles` (az erdőiek, és még legfeljebb 16 nagyobb kupac
-  közvetlenül az ösvény mellett, 1,7–2,6 m-re – `world3.js`); E (1 m-en belül) – Petyus eltűnik, helyette nagyobb levélkupac
-  két pislogó szemmel a kamera felé (`me.hide`); mozgás / E – kibújás; Szóköz – kiugrás (`burst`): „BÚÚÚ!”, repülő levelek,
+  közvetlenül az ösvény mellett, 1,7–2,6 m-re – `world3.js`; méretük 1,4×, ill. 1,7×: kb. 1,7–2 m széles); E (1,3 m-en belül) –
+  Petyus eltűnik, helyette nagyobb levélkupac (1,8 m széles, ~1 m magas) két pislogó szemmel a kamera felé (`me.hide`); amíg
+  bent van, a kamera alacsonyabbról néz: felülnézetben laposabb szögből (~31° → ~25°), közelebbről és kicsit ránagyítva
+  (`leafCam`; az előtte álló fák szinte eltűnnek – `G.camDir` az `occlude.js`-ben), belső nézetben a szem a kupac szélén,
+  ~60 cm magasan (`fps3.js`); mozgás / E – kibújás; Szóköz – kiugrás (`burst`): „BÚÚÚ!”, repülő levelek,
   3 m-en belül mindenki megijed – a túrázók (`scareHiker` a `hikers3.js`-ben: a csoport megáll, hátraugrás, kéz fel, sikítás,
   a botos bácsi/néni elejti a botját, aztán felveszi; a gyerekek nevetnek: „Még egyszer!”). Elbújva a túrázók nem térnek ki
   előle és nem köszönnek; apa keresi („Petyus? Hová tűntél?”). Apa ijedtsége: `leafDadTick` (a `followDad`-ben) – felugrik,
@@ -447,3 +450,4 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 - [x] Nem látszott a telefon apa kezében ✅ – nagyobb, piros tokos, világító kijelzős telefon, kilóg a markából; mindig a kamera felőli fülénél tartja (`earSide` a `phone3.js`-ben)
 - [x] **Apa pukizik, és másra keni** (minden részben – csillag nélküli geg). ✅ `src/dadfart.js` (`dadFartTick(dt, ok, suspects, env)`): 45–90 mp után, majd 70–160 mp-enként, ha apa épp nincs jelenetben: puki-hang (`sFart`), felirat („PRRRT!”, „BRÖTTYH!” …), zöld szagfelhő a csípője mögül (ülve is); 1,3 mp múlva a legközelebbi (6,5 m-en belüli) gyanúsítottra keni – Petyusra, túrázóra, mókusra, békára –, aki tud, tiltakozik; ha senki sincs a közelben, a mocsár szagát hibáztatja. A `followDad`-ben, a jelenetek (via ferrata, telefon, sár, mókus, varjú, avarszörny) után – ezek közben nem.
 - [x] A telefont furán tartotta apa a füléhez, a könyöke fordítva hajlott ✅ – a felkar a feje fölé lendült, és az alkar onnan hajlott vissza (a könyök a test mögött, befelé). Új illesztés (`posePhone`): a kéz a fülnél, a felkar előre-fel áll, a könyök a váll előtt és a kéz alatt, az alkar a természetes irányba hajlik vissza a fülhöz (apa felkarja rövid, ezért a könyök kb. vállmagasságban van); a hívás végén a felkar csavarása is visszaáll (`endCall`).
+- [x] Az avarkupac legyen nagyobb; ha Petyus benne van, a kamera alacsonyabbról nézzen ✅ – nagyobb kupacok (az erdőben 1,4×, az ösvény mellett 1,7×) és nagyobb rejtekdomb, 1,3 m-ről lehet belebújni. Felülnézetben bújás közben a kamera simán leereszkedik (~31° → ~25°), közelebb jön (a mögötte maradó fák nem rajzolódnak) és kicsit ránagyít; a kupac és a kamera közti fák szinte teljesen eltűnnek (`occlude.js`: `G.camDir` – a valódi nézési irány, kétszer akkora körzet; a koronák teteje +0,35 m ráhagyással). Belső nézetben a szem a kupac szélén, ~60 cm magasan. Kibújáskor minden visszaáll.

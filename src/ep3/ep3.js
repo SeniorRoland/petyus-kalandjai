@@ -24,7 +24,7 @@ import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
 import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
 import { GAGS, buildGags, gagsTick } from './gags3.js';
 import { DAM, buildDam, damTick } from './dam3.js';
-import { LEAVES, buildLeaves, leavesTick } from './leaves3.js';
+import { LEAVES, buildLeaves, leafCam, leavesTick } from './leaves3.js';
 import { KIOSK, buildKiosk3, kioskTick } from './kiosk3.js';
 import { SIGN, buildSigns, signsTick } from './signs3.js';
 import { FERRATA3 } from './ferrata3.js';
@@ -135,7 +135,7 @@ export function stepEp3(dt) {
   camTarget.y = damp(camTarget.y, me.y, 3, dt);
   updateViewTurn(dt);
   smokeTick(dt);
-  updateFx(dt); updateCamera(dt); updateFpsCam3(); updateOcclusion(dt); updateBubbles(dt);
+  updateFx(dt); updateCamera(dt); leafCam(dt); updateFpsCam3(); updateOcclusion(dt); updateBubbles(dt);
   if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
   if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
 }

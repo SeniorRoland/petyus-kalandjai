@@ -10,9 +10,9 @@ import { G } from './state.js';
 import { V3, damp } from './util.js';
 import { INSTANCES, vcMat } from './world.js';
 
-// the view direction (the camera can turn in part 2: recomputed every frame from CAM_OFF)
+// the view direction (the camera can turn in part 2: recomputed every frame from CAM_OFF; G.camDir: a scene's own, lower view – part 3's leaf pile)
 const DIR = CAM_OFF.clone().normalize(), DH = [0, 0]; let HL = 1;
-function viewDir() { DIR.copy(CAM_OFF).normalize(); HL = Math.hypot(DIR.x, DIR.z); DH[0] = DIR.x / HL; DH[1] = DIR.z / HL; }
+function viewDir() { DIR.copy(G.camDir || CAM_OFF).normalize(); HL = Math.hypot(DIR.x, DIR.z); DH[0] = DIR.x / HL; DH[1] = DIR.z / HL; }
 const MIN_H = 1.1, NEAR = 16, FADE = 0.32;
 const ghosts = new Map();   // instance → { mesh, op, on }
 const zero = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -26,7 +26,7 @@ function covers(it, P) {
     const ex = ox - DH[0] * t, ez = oz - DH[1] * t;
     if (Math.hypot(ex, ez) > it.r * 0.8) continue;
     const y = P.y + py + t * DIR.y / HL;                          // height of the ray there (P.y: part 2's flat is upstairs)
-    if (y > it.y && y < it.y + it.h) return true;
+    if (y > it.y && y < it.y + it.h + 0.35) return true;          // (+: the crown's top voxels reach a little higher)
   }
   return false;
 }
@@ -53,12 +53,12 @@ export function updateOcclusion(dt) {
   const active = P && (G.mode === 'play' || !!G.occludeAt) && !G.fps;   // not in part 2's first-person view
   if (active) {
     // the nearby tall props in front of him: re-listed a few times a second (cheap), tested every frame
-    if ((scanT -= dt) <= 0) { scanT = 0.25; candidates = INSTANCES.filter((it) => it.h >= MIN_H && Math.abs(it.x - P.x) < NEAR && Math.abs(it.z - P.z) < NEAR); }
+    if ((scanT -= dt) <= 0) { scanT = 0.25; const nr = G.camDir ? NEAR * 2 : NEAR; candidates = INSTANCES.filter((it) => it.h >= MIN_H && Math.abs(it.x - P.x) < nr && Math.abs(it.z - P.z) < nr); }
     const py = G.petike.flyY || 0, PP = py ? new V3(P.x, P.y + py, P.z) : P;
     for (const it of candidates) if (covers(it, PP)) ghostOf(it).on = true;
   }
   for (const [it, g] of ghosts) {
-    g.op = damp(g.op, g.on && active ? FADE : 1, 8, dt);
+    g.op = damp(g.op, g.on && active ? (G.camDir ? FADE * 0.35 : FADE) : 1, 8, dt);   // (G.camDir: a low view – almost gone)
     g.mesh.material.opacity = g.op;
     if (!g.on && g.op > 0.98) release(it, g);
     g.on = false;   // set again next frame while it still covers him

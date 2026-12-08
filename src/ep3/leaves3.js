@@ -6,10 +6,10 @@
 //   ★ egy ijedt túrázó · ★★ három különböző ijedt túrázó · ★★★ apa is megijedt.
 import * as THREE from 'three';
 import { G } from '../state.js';
-import { CAM_OFF, scene } from '../scene.js';
+import { CAM_OFF, camTarget, camera, scene } from '../scene.js';
 import { say } from '../ui.js';
 import { partMesh } from '../world.js';
-import { V3, dampAngle, pick } from '../util.js';
+import { V3, damp, dampAngle, lerp, pick } from '../util.js';
 import { soundAt } from '../audio.js';
 import { spawnFx } from '../actors.js';
 import * as sfx from '../sfx.js';
@@ -31,14 +31,14 @@ export function buildLeaves() {
   let seed = 77; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const g = new THREE.Group();
   g.add(partMesh((b) => {
-    for (let n = 0; n < 140; n++) {
-      const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.62, h = 0.72 * Math.sqrt(Math.max(0, 1 - (r / 0.66) ** 2));
-      const s = 0.1 + rnd() * 0.08; b.bx(Math.cos(a) * r, Math.max(0, h - s - rnd() * 0.2), Math.sin(a) * r, s * 1.4, s, s * 1.2, COLS[Math.floor(rnd() * COLS.length)], 0, 0.08);
+    for (let n = 0; n < 230; n++) {
+      const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.86, h = 0.95 * Math.sqrt(Math.max(0, 1 - (r / 0.9) ** 2));
+      const s = 0.11 + rnd() * 0.09; b.bx(Math.cos(a) * r, Math.max(0, h - s - rnd() * 0.2), Math.sin(a) * r, s * 1.4, s, s * 1.2, COLS[Math.floor(rnd() * COLS.length)], 0, 0.08);
     }
   }));
   const eyes = new THREE.Group();
-  for (const sx of [-0.09, 0.09]) eyes.add(partMesh((b) => { b.bx(sx, 0, 0.5, 0.1, 0.09, 0.04, 0xf4f1ea, 0, 0); b.bx(sx + 0.014, 0.014, 0.52, 0.045, 0.05, 0.03, 0x1a1a1a, 0, 0); }));   // (on the dome's camera side)
-  eyes.position.y = 0.4; g.add(eyes);
+  for (const sx of [-0.09, 0.09]) eyes.add(partMesh((b) => { b.bx(sx, 0, 0.66, 0.1, 0.09, 0.04, 0xf4f1ea, 0, 0); b.bx(sx + 0.014, 0.014, 0.68, 0.045, 0.05, 0.03, 0x1a1a1a, 0, 0); }));   // (on the dome's camera side)
+  eyes.position.y = 0.55; g.add(eyes);
   g.visible = false; scene.add(g); LV.mound = g; LV.eyes = eyes;
 }
 
@@ -46,7 +46,7 @@ export function buildLeaves() {
 export function leafAction(p) {
   if (me.hide) return { txt: 'Szóköz – kiugrás (BÚÚ!) · E / mozgás – kibújás', use: unhide, kick: burst, kickLabel: 'KIUGRÁS' };
   if (me.carry || LV.booT > 0) return null;
-  for (const pl of HIKE.leafPiles || []) if (Math.hypot(pl[0] - p.x, pl[1] - p.z) < 1.0) return { txt: 'E – elbújás az avarkupacban', use: () => hide(pl) };
+  for (const pl of HIKE.leafPiles || []) if (Math.hypot(pl[0] - p.x, pl[1] - p.z) < 1.3) return { txt: 'E – elbújás az avarkupacban', use: () => hide(pl) };
   return null;
 }
 function hide(pl) {
@@ -91,7 +91,7 @@ export function leavesTick(dt) {
     // the mound breathes a little; the eyes look towards the camera and blink now and then
     LV.mound.scale.set(1, 1 + Math.sin(G.clockT * 2.2) * 0.025, 1);
     LV.eyes.rotation.y = Math.atan2(CAM_OFF.x, CAM_OFF.z);
-    LV.eyes.scale.y = (G.clockT % 3.1) < 0.14 ? 0.15 : 1;
+    LV.eyes.scale.y = (G.clockT % 3.1) < 0.14 ? 0.15 : 1; LV.eyes.visible = !fp.on;   // (first person: he looks out between them)
     // dad looks for him
     const d = G.petya, dd = Math.hypot(d.pos.x - h.x, d.pos.z - h.z);
     if (!LV.searchSaid && h.t > 2.5 && dd < 8 && G.mode === 'play') { LV.searchSaid = true; say(d, pick(['Petyus? Hová tűntél?', 'Petyus! Hol vagy?', 'Na, hova bújtál már megint?']), 2.4); }
@@ -123,3 +123,20 @@ export function leafDadTick(dt) {
   return true;
 }
 export const leafHidden = () => !!me.hide;
+
+// ---------- the camera while he hides (ep3.js, after updateCamera): from above lower and closer – down at the leaves'
+// level, flatter (the elevation from ~31° to ~25°) and zoomed in a little; out again smoothly. (occlude.js: G.camDir – the
+// props between the camera and him are tested along the real view direction, and farther off: the flat view passes more trees.) First person: fps3.js lowers the eyes.
+const LOW_EL = 0.44, _cd = new V3();
+export function leafCam(dt) {
+  LV.low = damp(LV.low || 0, me.hide && !fp.on && G.mode === 'play' ? 1 : 0, 3, dt);
+  if (LV.low < 0.002) { if (G.camDir) { G.camDir = null; G.viewSizeTarget = 9; } return; }
+  G.viewSizeTarget = lerp(9, 6.8, LV.low);
+  // (the camera also comes closer – it is orthographic: the picture stays the same, but the trees farther towards it are
+  // behind it now, not drawn. Not too close: the ground at the picture's bottom edge lies viewSize·cot(elevation) towards it.)
+  const hz = Math.hypot(CAM_OFF.x, CAM_OFF.z), el = lerp(Math.atan2(CAM_OFF.y, hz), LOW_EL, LV.low);
+  const L0 = CAM_OFF.length(), L = lerp(L0, Math.min(L0, G.viewSize / Math.tan(el) * 1.25 + 4), LV.low);
+  _cd.set(CAM_OFF.x / hz * Math.cos(el), Math.sin(el), CAM_OFF.z / hz * Math.cos(el));
+  camera.position.copy(camTarget).addScaledVector(_cd, L); camera.lookAt(camTarget);
+  G.camDir = _cd;
+}

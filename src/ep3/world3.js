@@ -155,7 +155,7 @@ function buildForest(T) {
     if (r < 0.4) { const rot = rnd() * 6.28, v = Math.floor(rnd() * 3), s = R(0.9, 1.3); put3('autumn_bush', x, z, rot, v, { s }); HIKE.bushes.push([x, z, s]); }   // (the same order of the random numbers: the same forest)
     else if (r < 0.55 || sd < 4) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.6, 1.2) });
     else if (r < 0.65) put3('fallen_log', x, z, rnd() * 6.28, Math.floor(rnd() * 2));
-    else if (r < 0.85 && td < 6) { put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true }); HIKE.leafPiles.push([x, z]); }   // (leaves3.js: one can hide in it)
+    else if (r < 0.85 && td < 6) { put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true, s: 1.4 }); HIKE.leafPiles.push([x, z]); }   // (leaves3.js: one can hide in it)
     else put3('mushroom', x, z, rnd() * 6.28, Math.floor(rnd() * 2), { noCol: true });
   }
   // bushes close to the trail, here and there (gags3.js: somebody squats behind one or another)
@@ -170,7 +170,7 @@ function buildForest(T) {
     const i = 1 + Math.floor(rnd() * (L.TRAIL_FERRATA_INDEX - 1)), [ax, az] = L.TRAIL[i - 1], [bx, bz] = L.TRAIL[i], t = rnd(), d = Math.hypot(bx - ax, bz - az) || 1, side = rnd() < 0.5 ? -1 : 1, off = R(1.7, 2.6);
     const x = ax + (bx - ax) * t - (bz - az) / d * off * side, z = az + (bz - az) * t + (bx - ax) / d * off * side;
     if (!free(x, z, 1.5, 2.5) || HIKE.leafPiles.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 7) || colliders.some((c) => c.box ? x > c.x0 - 0.9 && x < c.x1 + 0.9 && z > c.z0 - 0.9 && z < c.z1 + 0.9 : Math.hypot(x - c.x, z - c.z) < c.r + 0.9)) continue;
-    put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true, s: 1.25 }); HIKE.leafPiles.push([x, z]); k++;
+    put3('leaf_pile', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { noCol: true, s: 1.7 }); HIKE.leafPiles.push([x, z]); k++;
   }
   // a few big rocks at the cliff's foot (the gorge)
   for (let n = 0; n < 18; n++) { const t = rnd(), [ax, az] = L.PLATEAU.pts[5], [bx, bz] = L.PLATEAU.pts[4]; const x = ax + (bx - ax) * t - 2.2 - rnd() * 2, z = az + (bz - az) * t + 1.5 + rnd() * 2.5; if (trailDist(x, z) > 2 && !inPolygon(L.PLATEAU.pts, x, z)) put3('rock_big', x, z, rnd() * 6.28, Math.floor(rnd() * 4), { s: R(0.8, 1.4) }); }
