@@ -58,6 +58,9 @@ Vigyázz, merre jársz! Az ösvény melletti bokrok mögött néha valaki épp a
 hogy menjetek innen – és ha nem mentek, letolt nadrággal elszalad. A fák fölött pedig varjú köröz: időnként lekakálja
 apát vagy téged – PACCS!, a vállatokon fehér kupac, a kabáton lefolyik. Apa ilyenkor öklendezve törölgeti a kabátját, és nagyon csúnyákat mond a madárra.
 
+Anya is sokszor hívja apát. Apa ilyenkor előveszi a piros tokos telefonját, ránéz, és… nem veszi fel. Inkább háborog
+(„Már megint anyád… Úgyis csak azt kérdezi, rajtad van-e a sapka.”). Egyszer viszont a tisztáson mégis felveszi – és akkor sokáig beszél.
+
 ## A csibészségek
 
 A naplóban (📒 / N) mind a 10 látszik – amit még nem csináltál meg, az „???” és egy tipp. Csibészségenként legfeljebb 3 ⭐.

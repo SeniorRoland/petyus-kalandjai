@@ -167,8 +167,9 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 - **Megvalósítás:** `phone3.js` – ha Petyus és apa 20 mp-ig a tisztáson van (más jelenet nélkül; utána 150 mp-enként újra),
   csörög apa telefonja (`sfx.phoneRing`); apa előveszi, a tisztás szabad rönkpadjai közül a sziklafalnak leginkább háttal állóra
-  ül (`pickBench`; ha már ül, marad), a jobb kezében a telefon a fülénél (a póz a csuklóra illesztve: `posePhone`, a telefon a
-  kézcsont helyén: `holdPhone`), a bal kezével gesztikulál. A hívás **120 mp** (a tervezett 60 helyett: a via ferrata és a
+  ül (`pickBench`; ha már ül, marad), a telefon a fülénél – azon a kezén, amelyik a kamera felé esik (`earSide`; a túlsó fülnél a
+  feje eltakarná) –, a póz a csuklóra illesztve (`posePhone`), a nagyobbra szabott, piros tokos, világító kijelzős telefon a
+  kézcsonton, kissé előre-felfelé kilógva (`holdPhone`); a másik kezével gesztikulál. A hívás **120 mp** (a tervezett 60 helyett: a via ferrata és a
   kilátó oda-vissza ennyi idő alatt futva fér bele), a HUD-on 📞 visszaszámlálás és a megszerzett ★. A beszélgetés: apa sora,
   majd Angié hanghatás-buborékként a telefonból, halk `sVoice`-szal (`TALK`); ha Petyus épp a falon van: „…és Petyus?” –
   „Itt van mellettem. Végig itt volt!”. A kilátó tetején Szóköz – integetés (`phoneAction`, `phoneKidTick`: két kar a
@@ -342,6 +343,12 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   („Repülő patkány! ŐKH!”, „Az egész erdő a tiéd, és pont rám?!”) – a folt fogy, végül eltűnik; Petyus: „Fúúj, apa! Ne gyere
   a közelembe!”. **Petyus:** „FÚÚJ!! Lekakilt egy madár!!”, aztán a madárnak kiabál; apa odafordul, öklendezik, és öklét
   rázva szidja a varjút; a folt kb. 35 mp-ig marad Petyuson.
+- **Angi hívogat:** `phone3.js` (`nag`, `nagTick` a `phoneDadTick` elején; debug: `__game.ep3.PHONE3.NAG`) – 70 mp után, majd
+  70–160 mp-enként csörög apa telefonja (`sfx.phoneRing` kétszer), ha apa épp nem ül, nincs más jelenetben, és nem a valódi
+  hívás (8. csibészség) megy. Apa megáll, a piros tokos telefont a szeme elé tartja (`posePeek`, a kijelző felé fordítva),
+  a másik keze a csípőjén; ránéz, és háborog – nem veszi fel („Már megint anyád…” – „Most nem veszem fel. Úgyis csak azt
+  kérdezi, rajtad van-e a sapka.”, hat változat, sorban). Néha Petyus is beszól („Apa, nem veszed fel?”). ~6 mp múlva elteszi.
+  Utána legalább 12 mp-ig a valódi hívás sem jön.
 
 ## Fejlesztési lépések
 
@@ -436,3 +443,4 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 - [x] A madárkaka nyoma alig látszott (a fej eltakarta) ✅ – nagyobb, rétegzett kupac, a kabát elején és hátán lefolyó csíkok, fröccsenés és „PACCS!” (`gags3.js` `splatMesh`, az `onShoulder` építőfüggvényt is kaphat)
 - [x] Belső nézetben a via ferratán / a sziklafal mellett át lehetett látni a falon ✅ – a szem 0,1 m-rel a fej előtt van, a lépcsős sziklacellák ennél közelebb jöttek; a kamerát a magasabb cellákból 0,24 m-re kitoljuk (`keepOutOfRock` az `fps3.js`-ben)
 - [x] A visszhang alig látszott, nem volt saját hangja ✅ – lebegő, hullámzó felirat a kép mélyén, hanghullám-gyűrűk, zengő hangeffekt (`sfx.echoCall`, `sfx.echoBack`)
+- [x] Nem látszott a telefon apa kezében ✅ – nagyobb, piros tokos, világító kijelzős telefon, kilóg a markából; mindig a kamera felőli fülénél tartja (`earSide` a `phone3.js`-ben)
