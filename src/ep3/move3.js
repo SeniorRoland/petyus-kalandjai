@@ -23,11 +23,12 @@ import { setWet } from './outfit.js';
 import { fp } from './fps3.js';
 import { OUT, outhouseAction } from './outhouse3.js';
 import { pee, peeTick } from '../ep2/pee.js';
-import { frogNear } from './fauna3.js';
+import { FAUNA, frogNear } from './fauna3.js';
 import { catchFrog, dropFrogHere } from './frogwc.js';
 import { dadSceneAction, dadSceneOn, dadSceneTick, dadStepped, resetDadScenes } from './dadscenes.js';
 import { spawnFx } from '../actors.js';
 import { gagDadTick } from './gags3.js';
+import { dadFartTick } from '../dadfart.js';
 import { damAction } from './dam3.js';
 import { kioskKick } from './kiosk3.js';
 import { signAction } from './signs3.js';
@@ -379,6 +380,10 @@ export function followDad(dt) {
   // Petyus's trail (only where he walked: not the jumps' arcs, not the climb)
   if (!me.rail && !me.jump) { const last = crumbs.at(-1); if (!last || Math.hypot(p.x - last[0], p.z - last[1]) > 0.5) { crumbs.push([p.x, p.z]); if (crumbs.length > 400) crumbs.shift(); } }
   if (ferrataDadTick(dt) || phoneDadTick(dt) || dadSceneTick(dt) || gagDadTick(dt) || leafDadTick(dt)) return;   // (… the bird got him: gags3.js)   // (stuck in the mud, a squirrel in his backpack: the scene moves him)
+  // the fart gag (dadfart.js): he blames Petyus, a hiker, a squirrel, a frog …
+  dadFartTick(dt, () => !G.paused, () => [{ kind: 'petyus', x: p.x, z: p.z, actor: G.petike },
+    ...HIKE.people.map((a) => ({ kind: 'person', x: a.pos.x, z: a.pos.z, actor: a })),
+    ...FAUNA.squirrels.map((q) => ({ kind: 'squirrel', x: q.x, z: q.z })), ...FAUNA.frogs.map((f) => ({ kind: 'frog', x: f.x, z: f.z }))], 'hike');
   const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
   if (onTop) {   // up the via ferrata / on the plateau: he waits at the foot (and says so, once)
     const bx = F[0][0] + L.FERRATA_WALL.nx * 1.6, bz = F[0][2] + L.FERRATA_WALL.nz * 1.6;

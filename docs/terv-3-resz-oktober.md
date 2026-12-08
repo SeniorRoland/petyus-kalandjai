@@ -349,6 +349,7 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   a másik keze a csípőjén; ránéz, és háborog – nem veszi fel („Már megint anyád…” – „Most nem veszem fel. Úgyis csak azt
   kérdezi, rajtad van-e a sapka.”, hat változat, sorban). Néha Petyus is beszól („Apa, nem veszed fel?”). ~6 mp múlva elteszi.
   Utána legalább 12 mp-ig a valódi hívás sem jön.
+- **Apa pukizik, és másra keni:** a közös `src/dadfart.js` (minden részben ugyanaz) – lásd a 2026. 12. 08-i javítandókat.
 
 ## Fejlesztési lépések
 
@@ -444,3 +445,4 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 - [x] Belső nézetben a via ferratán / a sziklafal mellett át lehetett látni a falon ✅ – a szem 0,1 m-rel a fej előtt van, a lépcsős sziklacellák ennél közelebb jöttek; a kamerát a magasabb cellákból 0,24 m-re kitoljuk (`keepOutOfRock` az `fps3.js`-ben)
 - [x] A visszhang alig látszott, nem volt saját hangja ✅ – lebegő, hullámzó felirat a kép mélyén, hanghullám-gyűrűk, zengő hangeffekt (`sfx.echoCall`, `sfx.echoBack`)
 - [x] Nem látszott a telefon apa kezében ✅ – nagyobb, piros tokos, világító kijelzős telefon, kilóg a markából; mindig a kamera felőli fülénél tartja (`earSide` a `phone3.js`-ben)
+- [x] **Apa pukizik, és másra keni** (minden részben – csillag nélküli geg). ✅ `src/dadfart.js` (`dadFartTick(dt, ok, suspects, env)`): 45–90 mp után, majd 70–160 mp-enként, ha apa épp nincs jelenetben: puki-hang (`sFart`), felirat („PRRRT!”, „BRÖTTYH!” …), zöld szagfelhő a csípője mögül (ülve is); 1,3 mp múlva a legközelebbi (6,5 m-en belüli) gyanúsítottra keni – Petyusra, túrázóra, mókusra, békára –, aki tud, tiltakozik; ha senki sincs a közelben, a mocsár szagát hibáztatja. A `followDad`-ben, a jelenetek (via ferrata, telefon, sár, mókus, varjú, avarszörny) után – ezek közben nem.

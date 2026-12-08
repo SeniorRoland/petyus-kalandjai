@@ -88,6 +88,7 @@ A GitHub Pagesre **csak verzió-tag** tesz ki új változatot (`.github/workflow
 | `activities/race.js` | csibészség: 8. „Rollerverseny a nyugdíjassal” (rolleren E a kalapos bácsi mellett; moped, szélárnyék, turbó; `raceTick`; a roller mozgása: `rideStep()` a `scooter.js`-ben) |
 | `activities/squirt.js` · `sled.js` | csibészségek: 4. „Vízipisztoly az ivókútból” (Szóköz az ivókútnál; HUD: `#mini`) · 5. „Kutyaszán” (rolleren E egy kutyasétáltató mellett; a kutyát ilyenkor `an.sled` alatt a `sled.js` mozgatja, a rollert `roller.scripted`) |
 | `dad.js` | az apa AI-ja és szövegei |
+| `dadfart.js` | geg minden részben (csillag nélkül): apa véletlen időközönként (45–90, majd 70–160 mp) pukizik – hang, felirat, zöld szagfelhő a csípője mögül –, majd a legközelebbi gyanúsítottra keni (`BLAME`: Petyus, Angi, kutya, macska, galamb, járókelő / túrázó, mókus, béka, Karcsi), aki tiltakozik (`REPLY`); ha senki sincs a közelben, a környéket hibáztatja (`EXCUSE`: park / otthon / túra). `dadFartTick(dt, ok, suspects, env)` – hívja: `main.js` (a padon, követés közben), `ep2.js` `updateParents` (otthon, ha apa nincs jelenetben), `ep3/move3.js` `followDad` (a jelenetek után); debug: `window.__fart` |
 | `main.js` | fő ciklus (`step(dt)`), betöltés, `window.__game` |
 
 - **Szabály:** egy importált változót a fogadó modul nem írhat felül (ES-modul). Ami több modulból is változik, az a `G` objektumon él (`G.pstate = 'free'`); a csak a saját modulban írt `let`-ek sima `export let`-ek maradnak (élő kötés). Függvényeket és objektumokat szabadon lehet importálni.

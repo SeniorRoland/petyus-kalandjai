@@ -43,6 +43,7 @@ import { giveKeyHint, kh, keyBusy, keyHintLabel, keyTick } from './keyhunt.js';
 import { brushBusy, buildBath, toothTick, tp } from './toothpaste.js';
 import { doorCorridors, navRoute } from './navgrid.js';
 import { tm, tvBusy, tvTick } from './tvmatch.js';
+import { dadFartTick } from '../dadfart.js';
 import { booReady, gh, ghostBusy, ghostTick, momGhostBusy, sheetLabel, sheetOffer, toggleSheet } from './ghost.js';
 import { karcsiState, karcsiTakeable, pigObj, takeKarcsi } from './karcsi.js';
 import * as sfx from '../sfx.js';
@@ -612,6 +613,11 @@ function updateParents(dt) {
   const m = G.angi;
   momRoutine(dt);
   m.update(dt);
+  // the fart gag (dadfart.js): not while a mischief drives dad (watching the match is fine)
+  dadFartTick(dt, () => (MORNING ? !dadBusy() && !dadChasing() : !brushBusy('petya') && !ghostBusy() && (!tvBusy() || tm.st === 'watch')), () => {
+    const k = karcsiState();
+    return [{ kind: 'petyus', x: G.petike.pos.x, z: G.petike.pos.z, actor: G.petike }, { kind: 'angi', x: m.pos.x, z: m.pos.z, actor: m }, { kind: 'karcsi', x: k.x, z: k.z }];
+  }, 'home');
   if (ep2.momAt === 'fridge' && !m.path && !momBusy() && !keyBusy() && !brushBusy('angi')) momLook();
   if (MORNING) {
     runawayTick(dt);   // „Karcsi nagy szökése”: mum on the chair, dad on all fours (runaway.js)
