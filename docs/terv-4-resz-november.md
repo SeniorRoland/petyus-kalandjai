@@ -168,4 +168,9 @@ csillag (`free: true`).
 
 ## Javítandók (felvéve: 2026. 12. 08.)
 
-- [ ] (még nincs)
+- [ ] **Köd határolja a pályát** itt is, látványosan, mint a 3. részben (a pálya széle ne látsszon).
+- [ ] **Belső nézet (FPS)**: V / 👁, mint a 3. részben.
+- [ ] **Angin is túraruha** legyen (mint Petyán és Petyuson).
+- [ ] **Biciklis sisak**: amikor biciklin ülnek, mindhármukon legyen biciklis sisak.
+- [ ] **Szélesebb töltés**, a padok ne az úton álljanak (a kerékpárút mellett, a gát tetején legyen hely nekik).
+- [ ] **Élet a pályán**: biciklisták, túrázók, horgászok; a büfé mellett rönkpadok asztalokkal.
