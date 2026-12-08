@@ -3,8 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 9. Fordított túratábla, 10. Apa a via ferratán; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
-a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 8. Amíg apa telefonál, 9. Fordított túratábla, 10. Apa a via ferratán (mind a 10); Angi első telefonhívása; a napló és a csillagok működnek · ⬜ a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
 
@@ -31,8 +30,8 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 | 4 | Patakgát | patak, egy átkelő | felépül a gát, a víz ellepi a köveket | egy túrázó vizes lesz | apa is vizes lesz | „Pár nagyobb kő a mederben… és a víz szintje megemelkedik.” | ✅ |
 | 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ✅ |
 | 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ✅ |
-| 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ⬜ |
-| 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ⬜ |
+| 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ✅ |
+| 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ✅ |
 | 9 | Fordított túratábla | túratábla (parkoló) | egy csoport rossz felé indul | egy csoport a patakba gyalogol | három csoport tanakodik a táblánál | „A túratábla nyila elfordítható…” | ✅ |
 | 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ✅ |
 
@@ -145,8 +144,17 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 - **Mire épül:** a büfés néni állapotgépe (háttal / szemben, figyelmeztető jel: fejfordítás előtt), a pult áruja (`buildCounterGoods`).
 - **Csillagok:** ★ 1 pogácsa lebukás nélkül · ★★ 3 · ★★★ 5.
 
-## 7. Visszhang  ⬜
+## 7. Visszhang  ✅ kész
 
+- **Megvalósítás:** `echo3.js` – a kilátó tetején (`HIKE.lookoutY` + 3,2 m fölött, a deszkán) Szóköz: Petyus tölcsért formál a
+  kezével (1 mp, `echoKidTick`), és kiált (hat kiáltás sorban: „HAHÓÓÓ!”, „APA HORKOL!” …); a visszhang háromszor felel
+  (0,9 / 1,65 / 2,4 mp múlva), egyre halkabban és furcsábban („…horkol… orrrrkol…”) – nagy, lebegő, betűnként hullámzó
+  felirat a kép mélyén (`CAM_FWD` felé, belső nézetben a nézés irányában; `echoText`: felszáll, ritkul, elmosódik, elhalványul),
+  körülötte táguló hanghullám-gyűrűk (`wave`, a kiáltásnál Petyus körül is), Petyus hangja (`sVoice`) és a visszhang zengése
+  (`sfx.echoCall` a kiáltásra, `sfx.echoBack(i)` – egyre mélyebb, halkabb csengés) onnan szól. A 30 m-en belüli madarak felrebbennek (`scareBirds` a `fauna3.js`-ben;
+  a kilátónál 8 madár). Ha 25 mp-en belül harmadszor kiált: a kilátó 60 m-es körében a túrázók felnéznek és öklüket rázzák
+  (`applaud(…, 'shout')` a `hikers3.js`-ben), a büfés néni és apa is visszakiabál. Kiáltásonként egy pontozás, a visszhang
+  végén.
 - **Menet:** a kilátó tetején Szóköz – kiáltás („HAHÓÓÓ!”); a szurdok visszhangja kétszer-háromszor visszafelel – egyre
   furcsábban: „…apa horkol… horkol… orrrrkol…”. A kiáltástól a környéken felrebbennek a madarak, a lenti túrázók felnéznek.
 - **Poén:** a harmadik kiáltásra lentről mindenki visszakiabál („CSEND LEGYEN!”), a büfés néni a pult mögül („Ki kiabál?!”), apa
@@ -155,8 +163,20 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   hang: visszhang (késleltetett, halkuló ismétlés – a hangmotorban `delay` / zengetés).
 - **Csillagok:** ★ kiáltasz, felel a visszhang · ★★ legalább 5 madár rebben fel egy kiáltásra · ★★★ lentről mindenki visszakiabál.
 
-## 8. Amíg apa telefonál  ⬜
+## 8. Amíg apa telefonál  ✅ kész
 
+- **Megvalósítás:** `phone3.js` – ha Petyus és apa 20 mp-ig a tisztáson van (más jelenet nélkül; utána 150 mp-enként újra),
+  csörög apa telefonja (`sfx.phoneRing`); apa előveszi, a tisztás szabad rönkpadjai közül a sziklafalnak leginkább háttal állóra
+  ül (`pickBench`; ha már ül, marad), a telefon a fülénél – azon a kezén, amelyik a kamera felé esik (`earSide`; a túlsó fülnél a
+  feje eltakarná) –, a póz a csuklóra illesztve (`posePhone`), a nagyobbra szabott, piros tokos, világító kijelzős telefon a
+  kézcsonton, kissé előre-felfelé kilógva (`holdPhone`); a másik kezével gesztikulál. A hívás **120 mp** (a tervezett 60 helyett: a via ferrata és a
+  kilátó oda-vissza ennyi idő alatt futva fér bele), a HUD-on 📞 visszaszámlálás és a megszerzett ★. A beszélgetés: apa sora,
+  majd Angié hanghatás-buborékként a telefonból, halk `sVoice`-szal (`TALK`); ha Petyus épp a falon van: „…és Petyus?” –
+  „Itt van mellettem. Végig itt volt!”. A kilátó tetején Szóköz – integetés (`phoneAction`, `phoneKidTick`: két kar a
+  magasban) – apa: „valami gyerek integet a kilátóból… Nem, nem Petyus”. Ha Petyus fent járt, és 2,6 m-re visszaér apához, apa
+  azonnal leteszi („Mit lihegsz így?”); ha lejár az idő, és nincs ott: „Petyus?! …PETYUS!!”. Hívásonként egy pontozás. Közben
+  apa követése szünetel (`phoneDadTick` a `followDad` elején), a mókus és a sár (`dadSceneAction`) és a varjú nem jön, a B-re
+  „Psszt! Anyáddal beszélek!”.
 - **Menet:** valamikor a tisztáson **Angi felhívja apát** (csengőhang, apa leül, „Szia, drágám!”). A beszélgetés kb. 60 mp,
   apa közben nem figyel (háttal ül, gesztikulál). Ennyi idő alatt Petyus elszökik: fel a via ferratán, a kilátóba, onnan
   integet, majd vissza – mielőtt apa leteszi.
@@ -286,7 +306,8 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   (`world3.js` `buildCounterGoods`: cukorkás üvegek, nyalókák, csokik, pogácsa, kifli, üdítős üvegek, dobozok; rekesz a földön;
   krétás árlap állványon); a kémény füstje (`ep3.js` `smokeTick`: újrahasznosított füstpamacsok – szállnak, sodródnak, nőnek, halványulnak).
 - **Belső nézet:** `fps3.js` (mint a 2. részben: **V** / 👁, egérrel / húzással körülnézés, ← → fordul; a szem a domborzatot,
-  az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik).
+  az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik). A kamera nem mehet a
+  sziklába: a körülötte lévő 3×3 cellából a szemmagasságnál magasabbak 0,24 m-re kitolják (`keepOutOfRock`).
 
 ## A fa WC  ✅ kész
 
@@ -322,6 +343,12 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   („Repülő patkány! ŐKH!”, „Az egész erdő a tiéd, és pont rám?!”) – a folt fogy, végül eltűnik; Petyus: „Fúúj, apa! Ne gyere
   a közelembe!”. **Petyus:** „FÚÚJ!! Lekakilt egy madár!!”, aztán a madárnak kiabál; apa odafordul, öklendezik, és öklét
   rázva szidja a varjút; a folt kb. 35 mp-ig marad Petyuson.
+- **Angi hívogat:** `phone3.js` (`nag`, `nagTick` a `phoneDadTick` elején; debug: `__game.ep3.PHONE3.NAG`) – 70 mp után, majd
+  70–160 mp-enként csörög apa telefonja (`sfx.phoneRing` kétszer), ha apa épp nem ül, nincs más jelenetben, és nem a valódi
+  hívás (8. csibészség) megy. Apa megáll, a piros tokos telefont a szeme elé tartja (`posePeek`, a kijelző felé fordítva),
+  a másik keze a csípőjén; ránéz, és háborog – nem veszi fel („Már megint anyád…” – „Most nem veszem fel. Úgyis csak azt
+  kérdezi, rajtad van-e a sapka.”, hat változat, sorban). Néha Petyus is beszól („Apa, nem veszed fel?”). ~6 mp múlva elteszi.
+  Utána legalább 12 mp-ig a valódi hívás sem jön.
 
 ## Fejlesztési lépések
 
@@ -333,14 +360,14 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 6. ✅ Bekötés: októberi csempe (csillag nélkül), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
 7. ✅ Túraruha, az erdő állatai, túrázók
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
-9. ⬜ A történet: Angi telefonhívásai (az első: 8. csibészség), csibészségek
+9. ◐ A történet: ✅ Angi első telefonhívása (8. csibészség), ✅ a csibészségek; ⬜ további hívások
 10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
-13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (8/10)
+13. ✅ A 10 csibészség terve (ez a dokumentum) és a megvalósításuk (10/10)
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
-16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán; ⬜ 7, 8
+16. ✅ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 7. Visszhang, ✅ 8. Amíg apa telefonál, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán
 17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
 
 ## Döntések
@@ -414,3 +441,6 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   keres ugyanahhoz a ponthoz. A felállás a padról: előbb hátra, ki a pad mögé, onnan számolja az utat.
 - [x] Belső nézetben az avarból kiugrás után Petyus saját modellje a kamera előtt maradt ✅ – kibújáskor csak felülnézetben lesz újra látható (`leaves3.js`), és elbújva a nézetváltás sem hozza elő (`fps3.js`)
 - [x] A madárkaka nyoma alig látszott (a fej eltakarta) ✅ – nagyobb, rétegzett kupac, a kabát elején és hátán lefolyó csíkok, fröccsenés és „PACCS!” (`gags3.js` `splatMesh`, az `onShoulder` építőfüggvényt is kaphat)
+- [x] Belső nézetben a via ferratán / a sziklafal mellett át lehetett látni a falon ✅ – a szem 0,1 m-rel a fej előtt van, a lépcsős sziklacellák ennél közelebb jöttek; a kamerát a magasabb cellákból 0,24 m-re kitoljuk (`keepOutOfRock` az `fps3.js`-ben)
+- [x] A visszhang alig látszott, nem volt saját hangja ✅ – lebegő, hullámzó felirat a kép mélyén, hanghullám-gyűrűk, zengő hangeffekt (`sfx.echoCall`, `sfx.echoBack`)
+- [x] Nem látszott a telefon apa kezében ✅ – nagyobb, piros tokos, világító kijelzős telefon, kilóg a markából; mindig a kamera felőli fülénél tartja (`earSide` a `phone3.js`-ben)

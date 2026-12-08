@@ -63,7 +63,7 @@ function makeSquirrel() {
 // ---------------------------------------------------------------- the places
 // bird spots [x, z, r, n]: the clearing and the lookout have the most, a few along the trail
 function birdSpots() {
-  const C = L.CLEARING, K = L.LOOKOUT, S = [[C.x, C.z, C.r - 1, 9], [K.x, K.z + 2, 5, 6]];
+  const C = L.CLEARING, K = L.LOOKOUT, S = [[C.x, C.z, C.r - 1, 9], [K.x, K.z + 2, 5, 8]];
   for (const i of [2, 5, 12, 14, 17]) { const [x, z] = L.TRAIL[i] || []; if (x !== undefined) S.push([x + 2, z + 1.5, 3, 2]); }
   return S;
 }
@@ -174,6 +174,8 @@ function birdsTick(dt) {
     if (flyover.u >= 1) { flyover.on = false; flyover.t = R(18, 35); for (const f of flyover.list) f.m.root.visible = false; }
   }
 }
+// a loud noise (echo3.js: a shout from the lookout): every bird on the ground within r flies up – how many
+export function scareBirds(x, z, r) { let n = 0; for (const b of birds) if (b.st !== 'fly' && Math.hypot(b.pos.x - x, b.pos.z - z) < r) { flyAway(b); n++; } return n; }
 function flyAway(b) {
   const [cx, cz, r] = b.spot, a = R(0, 6.28), d = R(0.3, 1) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
   b.st = 'fly'; b.u = 0; b.from.copy(b.pos); b.to.set(x, ground(x, z), z); b.dur = Math.max(0.8, Math.hypot(x - b.pos.x, z - b.pos.z) / 5);

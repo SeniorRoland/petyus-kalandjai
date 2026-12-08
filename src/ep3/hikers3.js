@@ -406,12 +406,13 @@ function scaredStep(m, dt) {
   }
 }
 // applause (ferrata3.js: dad made it up the rock face): the hikers within r of (x, z) stop, turn to the point and clap. → how many
-export function applaud(x, z, r, y = 0) {
+export function applaud(x, z, r, kind = 'clap') {   // (kind 'shout': they look up and shake a fist – echo3.js)
   let n = 0;
   for (const g of groups) for (const m of g.members) {
     const a = m.a; if (m.wc || m.scare > 0 || Math.hypot(a.pos.x - x, a.pos.z - z) > r) continue;
-    m.clap = 3.6 + Math.random() * 0.8; m.clapAt = [x, z]; g.scareT = Math.max(g.scareT || 0, m.clap + 0.2); n++;
-    if (n <= 2) setTimeout(() => say(a, pick(m.kid ? ['Hurrá! Felért a bácsi!', 'Bravó!!'] : ['Bravó!', 'Ügyes, apuka!', 'Gratulálunk!', 'Szép volt!']), 2), 300 + n * 500);
+    m.clap = 3.6 + Math.random() * 0.8; m.clapAt = [x, z]; m.clapKind = kind; g.scareT = Math.max(g.scareT || 0, m.clap + 0.2); n++;
+    const lines = kind === 'shout' ? (m.kid ? ['Hahó! Hahóóó!', 'Én is kiabálhatok?'] : ['CSEND LEGYEN!', 'Ne kiabálj, kisfiam!', 'Itt túrázni kell, nem ordítani!', 'Halljuk, halljuk!', 'Elég már!']) : (m.kid ? ['Hurrá! Felért a bácsi!', 'Bravó!!'] : ['Bravó!', 'Ügyes, apuka!', 'Gratulálunk!', 'Szép volt!']);
+    if (n <= (kind === 'shout' ? 3 : 2)) setTimeout(() => say(a, pick(lines), 2), 300 + n * 500);
   }
   return n;
 }
@@ -420,7 +421,8 @@ function clapStep(m, dt) {
   a.targetHeading = Math.atan2(m.clapAt[0] - a.pos.x, m.clapAt[1] - a.pos.z); a.heading = dampAngle(a.heading, a.targetHeading, 6, dt);
   a.animate(dt, false, 0); a.sync();
   const r = a.rig, k = Math.abs(Math.sin(G.clockT * 11 + a.pos.x));
-  for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.25; r.sh[i].rotation.y = 0; r.sh[i].rotation.z = (i ? 1 : -1) * (0.05 + 0.3 * k); }
+  if (m.clapKind === 'shout') { r.sh[0].rotation.x = -2.7 + Math.sin(G.clockT * 16 + a.pos.z) * 0.25; r.sh[0].rotation.z = 0.15; r.sh[1].rotation.x = -0.15; r.sh[1].rotation.z = -0.1; }   // (a fist up, shaking)
+  else for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.25; r.sh[i].rotation.y = 0; r.sh[i].rotation.z = (i ? 1 : -1) * (0.05 + 0.3 * k); }
   if (r.apply) r.apply();
   a.rig.root.position.y = seated ? m.bench.base : floorAt(a.pos.x, a.pos.z);
 }

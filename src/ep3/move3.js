@@ -32,7 +32,9 @@ import { damAction } from './dam3.js';
 import { kioskKick } from './kiosk3.js';
 import { signAction } from './signs3.js';
 import { booStep, leafAction, leafDadTick } from './leaves3.js';
+import { echoAction, echoKidTick, resetEcho3 } from './echo3.js';
 import { ferrataAction, ferrataDadTick, ferrataKidTick, ferrataOn, resetFerrata3 } from './ferrata3.js';
+import { phoneAction, phoneDadTick, phoneKidTick, phoneOn, resetPhone3 } from './phone3.js';
 
 export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '', hide: null };   // (hide: in a leaf pile – leaves3.js)
 const STONE_R = 0.36;
@@ -72,7 +74,7 @@ export function action3() {
   const p = G.petike.pos, F = L.FERRATA.pts;
   if (me.rail) return { txt: 'W / ↑ – fel · S / ↓ – le' };
   if (me.hide) return leafAction(p);   // (in the leaf pile: out, or out with a roar)
-  const dsa = dadSceneAction(p); if (dsa) return dsa;
+  const dsa = phoneOn() ? null : dadSceneAction(p); if (dsa) return dsa;   // (dad on the phone: no squirrel, no mud now)
   const fa = ferrataAction();   // dad up the via ferrata (ferrata3.js): Space at the top – the taunt, the cheering   // dad's pranks (dadscenes.js): a shout at the right moment, crumbs into his backpack
   const oh = outhouseAction(p, me); if (oh) return oh;   // the outhouse (outhouse3.js): its door, sitting, peeing
   const dm = damAction(p); if (dm) return dm;   // the stream's rocks, the dam (dam3.js)
@@ -80,6 +82,9 @@ export function action3() {
   if (Math.hypot(p.x - F[0][0], p.z - F[0][2]) < 1.1 && Math.abs(me.y - F[0][1]) < 0.6) return { txt: 'E – mászás (via ferrata)', use: () => { startRail('ferrata', F, false); say(G.petike, pick(['Felmászok!', 'Fogom a kapaszkodót!', 'Ez nagyon magas…']), 1.6); } };
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán' + (fa ? ' · ' + fa.txt : ''), use: () => { if (!ferrataOn()) startRail('ferrata', F, true); }, ...(fa ? { kick: fa.kick, kickLabel: fa.kickLabel } : {}) };
   if (fa) return fa;
+  const lookTop = HIKE.lookoutY != null && me.y > HIKE.lookoutY + 3.2 && deckAt(p.x, p.z, me.y) !== null;
+  const pa = phoneAction(lookTop); if (pa) return pa;   // dad on the phone: a wave from the lookout (phone3.js)
+  const ec = echoAction(lookTop); if (ec) return ec;   // the lookout's top: a shout into the gorge (echo3.js)
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
   const lv = leafAction(p); if (lv) return lv;
   const sg = signAction(p); if (sg) return sg;   // the trail sign's arrow (signs3.js)   // a leaf pile: hide in it (leaves3.js)
@@ -118,7 +123,9 @@ function jumpBlocked(x0, z0, x1, z1) {
 export function movePetyus3(dt) {
   const a = G.petike;
   if (pee.on) { setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész'); peeTick(dt); me.y = a.rig.root.position.y; return; }   // (at the outhouse: pee.js)
+  if (echoKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (shouting: hands round his mouth)
   if (ferrataKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (cheering dad on: the beats – ferrata3.js)
+  if (phoneKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (waving to dad from the lookout – phone3.js)
   const act = action3();
   // telefon: there is no F – the HASZNÁL button lets go of what he carries (the frog, the pogácsa) where F would
   const touchDrop = isTouch && act && act.drop && me.carry;
@@ -349,6 +356,7 @@ function dadRoute() {
 export function callDad() {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
   if (G.mode !== 'play' || dadSceneOn() || ferrataOn()) return;
+  if (phoneOn()) { say(G.petike, 'Apa!', 1); setTimeout(() => say(G.petya, 'Psszt! Anyáddal beszélek!', 1.8), 700); return; }
   say(G.petike, pick(['Apa! Gyere ide!', 'APAAA! Gyere már!', 'Apa, erre!']), 1.6);
   const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
   if (onTop) { setTimeout(() => say(d, pick(['Én nem mászok fel! Gyere le te!', 'Innen lentről is látlak, Petyus!']), 2.2), 900); return; }
@@ -365,12 +373,12 @@ export function callDad() {
   const path = dadRoute(); if (path.length) d.walkTo(path, 3.6);
 }
 export const dadSt = { waiting: false, said: false, lineT: 8, bench: null, front: null, route: () => dadRoute(), straight: (...a) => straightOk(...a), crumbs };   // (route, straight, crumbs: debugging)
-export function resetHikers() { if (lanyards) lanyards.line.visible = false; crumbs.length = 0; me.carry = null; me.hide = null; resetDadScenes(); resetFerrata3(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
+export function resetHikers() { if (lanyards) lanyards.line.visible = false; crumbs.length = 0; me.carry = null; me.hide = null; resetDadScenes(); resetFerrata3(); resetEcho3(); resetPhone3(); dadSt.bench = null; dadSt.front = null; me.wet = 0; me.rail = null; me.jump = null; me.sit = null; me.vx = me.vz = 0; dadSt.waiting = false; dadSt.said = false; }
 export function followDad(dt) {
   const d = G.petya, p = G.petike.pos, F = L.FERRATA.pts;
   // Petyus's trail (only where he walked: not the jumps' arcs, not the climb)
   if (!me.rail && !me.jump) { const last = crumbs.at(-1); if (!last || Math.hypot(p.x - last[0], p.z - last[1]) > 0.5) { crumbs.push([p.x, p.z]); if (crumbs.length > 400) crumbs.shift(); } }
-  if (ferrataDadTick(dt) || dadSceneTick(dt) || gagDadTick(dt) || leafDadTick(dt)) return;   // (… the bird got him: gags3.js)   // (stuck in the mud, a squirrel in his backpack: the scene moves him)
+  if (ferrataDadTick(dt) || phoneDadTick(dt) || dadSceneTick(dt) || gagDadTick(dt) || leafDadTick(dt)) return;   // (… the bird got him: gags3.js)   // (stuck in the mud, a squirrel in his backpack: the scene moves him)
   const onTop = me.y > F[0][1] + 3 || (me.rail && me.rail.kind === 'ferrata');
   if (onTop) {   // up the via ferrata / on the plateau: he waits at the foot (and says so, once)
     const bx = F[0][0] + L.FERRATA_WALL.nx * 1.6, bz = F[0][2] + L.FERRATA_WALL.nz * 1.6;
