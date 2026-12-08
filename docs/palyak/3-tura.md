@@ -4,7 +4,7 @@ Petyus és apa (Petya) túrázni indul egy szurdokvölgybe – túraruhában: ho
 erdei tisztásra, majd egy sziklafalon, via ferratán felkapaszkodik a sziklás fennsíkra, ahol egy kilátó vár. Te vezetsz – apa a
 nyomodban jön.
 
-> Állapot: a helyszín kész; a 10 csibészségből 3 játszható (Béka a budiban, Mókus a hátizsákban, Apa a sárban), a többi a naplóban „???” + tipp. Angi telefonhívása később jön.
+> Állapot: a helyszín kész; mind a 10 csibészség játszható (Angi telefonhívása: „Amíg apa telefonál”).
 > A rész most csillagok nélkül is indítható.
 
 ## A nyitány
@@ -147,6 +147,17 @@ kiáltasz, lentről mindenki visszakiabál: a túrázók, a büfés néni – é
 - ★★ – egy kiáltásra legalább 5 madár rebben fel
 - ★★★ – 25 mp-en belül háromszor kiáltasz: lentről mindenki visszakiabál
 
+### Amíg apa telefonál
+
+Ha apával egy ideje a tisztáson vagytok, megcsörren apa telefonja: anya hívja. Apa leül egy rönkpadra – háttal a sziklafalnak –,
+és két percig beszél (fent a 📞 mutatja, mennyi van még hátra). Közben nem figyel rád: szökj el! Fuss át a patakon a via ferratáig,
+mássz fel, menj a kilátó tetejére, és Szóközzel integess apának – aztán vissza, mielőtt leteszi! Apa közben vígan mondja anyának,
+hogy „Petyus? Itt van mellettem, végig itt volt.” Ha nem érsz vissza időben, apa keresni kezd… A hívás később újra jöhet.
+
+- ★ – felérsz a via ferratán, amíg apa telefonál
+- ★★ – a kilátó tetejéről integetsz apának
+- ★★★ – integettél, és vissza is érsz apa mellé, mielőtt leteszi
+
 ### Apa a via ferratán
 
 Mássz fel a via ferratán, apa lent vár. Fentről a tetején Szóközzel lekiabálhatsz neki: „Apa, gyere fel! Csak nem félsz?” Apa
@@ -164,7 +175,7 @@ lemegy. Ha felér, úgy tesz, mintha semmiség lett volna – pedig remeg a láb
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
 - **E** – használat: mászás, leülés, büfé, béka elkapása, kő felvétele, elbújás az avarban, a túratábla nyilának elforgatása · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
-- **Szóköz** az avarkupacban – kiugrás · a büfé pultjánál – pogácsa elcsenése
+- **Szóköz** az avarkupacban – kiugrás · a büfé pultjánál – pogácsa elcsenése · a kilátó tetején – kiáltás (ha apa telefonál: integetés)
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
