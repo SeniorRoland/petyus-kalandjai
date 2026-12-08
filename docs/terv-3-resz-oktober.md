@@ -3,8 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 9. Fordított túratábla, 10. Apa a via ferratán; a napló és a csillagok működnek · ⬜ Angi telefonhívásai,
-a csillagok, a napló és a megnyitási feltétel (most csillag nélkül indítható).
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 8. Amíg apa telefonál, 9. Fordított túratábla, 10. Apa a via ferratán (mind a 10); Angi első telefonhívása; a napló és a csillagok működnek · ⬜ a megnyitási feltétel (most csillag nélkül indítható).
 
 ## Röviden
 
@@ -32,7 +31,7 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 | 5 | Avarszörny | avarkupacok az ösvény mellett | egy túrázót megijesztesz | 3 különböző embert | apát: „MEGADOM MAGAM!” | „Egy avarkupacban kényelmesen el lehet bújni.” | ✅ |
 | 6 | Pogácsatolvaj | büfé | 1 pogácsa lebukás nélkül | 3 pogácsa | 5 pogácsa | „A büfés néni néha háttal áll – a teafőzőnél.” | ✅ |
 | 7 | Visszhang | kilátó | kiáltasz, felel a visszhang | felrebben a madárraj | lent mindenki visszakiabál | „A kilátóból messzire hallatszik minden.” | ✅ |
-| 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ⬜ |
+| 8 | Amíg apa telefonál | tisztás → via ferrata → kilátó | felérsz a via ferratán, amíg apa beszél | integetsz a kilátóból | visszaérsz, mielőtt leteszi | „Ha anya hívja apát, az hosszú beszélgetés…” | ✅ |
 | 9 | Fordított túratábla | túratábla (parkoló) | egy csoport rossz felé indul | egy csoport a patakba gyalogol | három csoport tanakodik a táblánál | „A túratábla nyila elfordítható…” | ✅ |
 | 10 | Apa a via ferratán | a sziklafal | apa elindul felfelé | félúton megdermed, te bátorítod | felér, a túrázók megtapsolják | „Fentről könnyű csúfolódni: »Csak nem félsz, apa?«” | ✅ |
 
@@ -164,8 +163,19 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   hang: visszhang (késleltetett, halkuló ismétlés – a hangmotorban `delay` / zengetés).
 - **Csillagok:** ★ kiáltasz, felel a visszhang · ★★ legalább 5 madár rebben fel egy kiáltásra · ★★★ lentről mindenki visszakiabál.
 
-## 8. Amíg apa telefonál  ⬜
+## 8. Amíg apa telefonál  ✅ kész
 
+- **Megvalósítás:** `phone3.js` – ha Petyus és apa 20 mp-ig a tisztáson van (más jelenet nélkül; utána 150 mp-enként újra),
+  csörög apa telefonja (`sfx.phoneRing`); apa előveszi, a tisztás szabad rönkpadjai közül a sziklafalnak leginkább háttal állóra
+  ül (`pickBench`; ha már ül, marad), a jobb kezében a telefon a fülénél (a póz a csuklóra illesztve: `posePhone`, a telefon a
+  kézcsont helyén: `holdPhone`), a bal kezével gesztikulál. A hívás **120 mp** (a tervezett 60 helyett: a via ferrata és a
+  kilátó oda-vissza ennyi idő alatt futva fér bele), a HUD-on 📞 visszaszámlálás és a megszerzett ★. A beszélgetés: apa sora,
+  majd Angié hanghatás-buborékként a telefonból, halk `sVoice`-szal (`TALK`); ha Petyus épp a falon van: „…és Petyus?” –
+  „Itt van mellettem. Végig itt volt!”. A kilátó tetején Szóköz – integetés (`phoneAction`, `phoneKidTick`: két kar a
+  magasban) – apa: „valami gyerek integet a kilátóból… Nem, nem Petyus”. Ha Petyus fent járt, és 2,6 m-re visszaér apához, apa
+  azonnal leteszi („Mit lihegsz így?”); ha lejár az idő, és nincs ott: „Petyus?! …PETYUS!!”. Hívásonként egy pontozás. Közben
+  apa követése szünetel (`phoneDadTick` a `followDad` elején), a mókus és a sár (`dadSceneAction`) és a varjú nem jön, a B-re
+  „Psszt! Anyáddal beszélek!”.
 - **Menet:** valamikor a tisztáson **Angi felhívja apát** (csengőhang, apa leül, „Szia, drágám!”). A beszélgetés kb. 60 mp,
   apa közben nem figyel (háttal ül, gesztikulál). Ennyi idő alatt Petyus elszökik: fel a via ferratán, a kilátóba, onnan
   integet, majd vissza – mielőtt apa leteszi.
@@ -343,14 +353,14 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 6. ✅ Bekötés: októberi csempe (csillag nélkül), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
 7. ✅ Túraruha, az erdő állatai, túrázók
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
-9. ⬜ A történet: Angi telefonhívásai (az első: 8. csibészség), csibészségek
+9. ◐ A történet: ✅ Angi első telefonhívása (8. csibészség), ✅ a csibészségek; ⬜ további hívások
 10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
-13. ◐ A 10 csibészség terve (ez a dokumentum) – a megvalósítás ◐ (9/10)
+13. ✅ A 10 csibészség terve (ez a dokumentum) és a megvalósításuk (10/10)
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
-16. ◐ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 9. Fordított túratábla, ✅ 7. Visszhang, ✅ 10. Apa a via ferratán; ⬜ 8
+16. ✅ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 7. Visszhang, ✅ 8. Amíg apa telefonál, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán
 17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
 
 ## Döntések
