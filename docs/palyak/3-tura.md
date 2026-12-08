@@ -111,7 +111,7 @@ múlva a víz átszakítja a gátat, a kövek a mederbe gurulnak – újra kezdh
 
 ### Avarszörny
 
-Az ösvény mellett avarkupacok vannak. E – belebújsz: csak a szemed látszik ki a levelek közül (mozgással vagy E-vel kibújsz).
+Az ösvény mellett nagy avarkupacok vannak. E – belebújsz: csak a szemed látszik ki a levelek közül, és a kamera is lejjebb ereszkedik, mintha te is a levelek közül kukucskálnál (mozgással vagy E-vel kibújsz).
 Várd meg, amíg valaki elhalad mellette, és Szóköz – kiugrás: „BÚÚÚ!” A túrázók felugranak, a botos bácsi elejti a botját,
 a gyerekek nevetnek. Apa közben keres – ha ő is a közeledben van…
 
