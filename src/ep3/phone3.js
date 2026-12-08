@@ -7,7 +7,7 @@
 // amikor apa leteszi: „Petyus?! …PETYUS!!”
 import * as THREE from 'three';
 import { G } from '../state.js';
-import { scene } from '../scene.js';
+import { scene, view } from '../scene.js';
 import { say } from '../ui.js';
 import { soundAt, sVoice } from '../audio.js';
 import * as sfx from '../sfx.js';
@@ -19,6 +19,8 @@ import { dadSt, findWay, floorAt, me } from './move3.js';
 import { dadSceneOn } from './dadscenes.js';
 import { ferrataOn } from './ferrata3.js';
 import { OUT } from './outhouse3.js';
+import { GAGS } from './gags3.js';
+import { leafHidden } from './leaves3.js';
 
 const FIRST = 20, AGAIN = 150, RING = 2.6, CALL = 120, WAVE = 2.2;
 // what dad says (his side of it) and what comes out of the phone (Angi, small and tinny)
@@ -44,9 +46,9 @@ const TALK = [
   ['dad', 'Igen, drágám. Nem, drágám. Igen.'],
 ];
 const PH = { st: null, t: 0, nextT: FIRST, lineI: 0, lineT: 0, b: null, top: false, waved: false, climbSaid: false, back: false, waveT: 0, phone: null, el: null };
-export const PHONE3 = { PH, ring: () => ring() };   // (debugging, tests)
+export const PHONE3 = { PH, NAG: null, ring: () => ring(), nag: () => nag() };   // (debugging, tests)
 export const phoneOn = () => !!PH.st;
-export function resetPhone3() { PH.st = null; PH.nextT = FIRST; PH.waveT = 0; if (PH.phone) PH.phone.visible = false; showHud(false); }
+export function resetPhone3() { NAG.st = null; NAG.nextT = NAG_FIRST + Math.random() * 40; PH.st = null; PH.nextT = FIRST; PH.waveT = 0; if (PH.phone) PH.phone.visible = false; showHud(false); }
 
 const dadNear = (r) => Math.hypot(G.petya.pos.x - G.petike.pos.x, G.petya.pos.z - G.petike.pos.z) < r;
 const inClearing = (a) => Math.hypot(a.pos.x - L.CLEARING.x, a.pos.z - L.CLEARING.z) < L.CLEARING.r;
@@ -56,17 +58,24 @@ const kidUp = () => me.y > L.FERRATA.pts[0][1] + 3 || (me.rail && me.rail.kind =
 function phoneMesh() {
   if (PH.phone) return PH.phone;
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.03), new THREE.MeshLambertMaterial({ color: 0x1d1f24 }));
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.084, 0.16), new THREE.MeshBasicMaterial({ color: 0x8fd3ff }));
-  scr.position.z = 0.016; g.add(body, scr);
+  // a bit larger than life (it has to show from up here): a red case, a lit screen on the front, a camera on the back
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.25, 0.04), new THREE.MeshLambertMaterial({ color: 0xd8342c }));
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.21), new THREE.MeshBasicMaterial({ color: 0xbfe8ff }));
+  scr.position.z = 0.021;
+  const cam = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.01), new THREE.MeshBasicMaterial({ color: 0x15161a }));
+  cam.position.set(0.03, 0.08, -0.024); g.add(body, scr, cam);
   g.visible = false; scene.add(g); PH.phone = g; return g;
 }
 const _v = new V3();
-function holdPhone(d) {
-  const ph = phoneMesh(), hb = d.rig.handBones && d.rig.handBones[0];
+// look: held in front of him, its screen to his face (the nagging gag); else at his ear, sticking out of the fist forward and up
+function holdPhone(d, look = false) {
+  const i = look ? 0 : PH.side || 0, ph = phoneMesh(), hb = d.rig.handBones && d.rig.handBones[i];
   if (!hb) { ph.visible = false; return; }
-  hb.getWorldPosition(_v); _v.y += 0.07; ph.position.copy(_v);   // (its top over the fist: in his hand, by his ear – the pose is fitted so: posePhone)
-  ph.rotation.set(0, d.heading - Math.PI / 2, -0.25); ph.visible = true;   // (upright, its face to the side – the screen shows)
+  const h = d.heading, fx = Math.sin(h), fz = Math.cos(h);
+  hb.getWorldPosition(_v);
+  if (look) { _v.y += 0.17; ph.position.copy(_v); ph.rotation.set(-0.35, h + Math.PI, 0, 'YXZ'); }   // (over the fist, tilted to his eyes)
+  else { _v.x += fx * 0.07; _v.z += fz * 0.07; _v.y += 0.1; ph.position.copy(_v); ph.rotation.set(0, h + (i ? 1 : -1) * Math.PI / 2, (i ? 1 : -1) * 0.3, 'YXZ'); }   // (the pose is fitted so: posePhone)
+  ph.visible = true;
 }
 // the phone's place, for Angi's tinny little voice (a sound-effect bubble: not an Actor)
 const phoneSpot = { headWorld: (v) => { if (PH.phone && PH.phone.visible) v.copy(PH.phone.position); else G.petya.headWorld(v); v.y += 0.15; return v; } };
@@ -109,8 +118,9 @@ const behind = (b, k = 0.7) => [b.x - Math.sin(b.h) * k, b.z - Math.cos(b.h) * k
 // ---------------------------------------------------------------- dad (followDad asks first: true – the scene moves him)
 export function phoneDadTick(dt) {
   const d = G.petya;
+  if (nagTick(dt)) return true;   // (Angi calling again – he doesn't pick it up: the gag below)
   if (!PH.st) {   // waiting for the call: both of them on the clearing a while, nothing else going on
-    if (G.mode === 'play' && inClearing(d) && inClearing(G.petike) && !dadSceneOn() && !ferrataOn() && !OUT.inside && !me.rail && !d.path) {
+    if (G.mode === 'play' && inClearing(d) && inClearing(G.petike) && !dadSceneOn() && !ferrataOn() && !OUT.inside && !me.rail && !d.path && !NAG.st) {
       if ((PH.nextT -= dt) <= 0) ring();
     }
     if (!PH.st) return false;
@@ -118,7 +128,7 @@ export function phoneDadTick(dt) {
   PH.t += dt;
   if (PH.st === 'ring') {   // patting his pockets, out with the phone
     d.update(dt); ground(d);
-    if (PH.t > 1.2) { posePhone(d, Math.min(1, (PH.t - 1.2) / 0.6), 0); holdPhone(d); }
+    if (PH.t > 1.2) { earSide(d); posePhone(d, Math.min(1, (PH.t - 1.2) / 0.6), 0); holdPhone(d); }
     if (PH.t > RING) {
       PH.b = pickBench(); PH.t = 0; PH.st = 'go'; PH.lineT = 0;
       if (PH.b && dadSt.bench !== PH.b) { PH.b.taken = true; const w = findWay(d.pos.x, d.pos.z, ...behind(PH.b)); d.walkTo(w, 1.6); }
@@ -137,7 +147,7 @@ export function phoneDadTick(dt) {
   } else if (PH.st === 'talk') d.update(dt);
   else if (PH.st === 'bye') { d.update(dt); posePhone(d, Math.max(0, 1 - PH.byeT / 0.5), 0); }
   ground(d);
-  if (PH.st !== 'bye') { posePhone(d, 1, 1); holdPhone(d); hudText(); }
+  if (PH.st !== 'bye') { earSide(d); posePhone(d, 1, 1); holdPhone(d); hudText(); }
   talkTick(dt);
   if (PH.st !== 'bye') kidProgress();
   if (PH.st === 'bye') {
@@ -149,14 +159,21 @@ export function phoneDadTick(dt) {
 }
 const ground = (d) => { d.rig.root.position.y = d.sit > 0 ? d.seatBase : floorAt(d.pos.x, d.pos.z); };
 // the right hand at his ear (k: 0…1 up), the left one talking (g: how much)
+// (the ear the camera sees: from behind, the phone at the far ear would hide behind his head – PH.side 0: right hand, 1: left)
+function earSide(d) {
+  const c = view.cam.position, h = d.heading, rx = -Math.cos(h), rz = Math.sin(h);   // (his right, in the world)
+  const dot = ((c.x - d.pos.x) * rx + (c.z - d.pos.z) * rz) / Math.max(0.01, Math.hypot(c.x - d.pos.x, c.z - d.pos.z));
+  if (dot > 0.25) PH.side = 0; else if (dot < -0.25) PH.side = 1; else if (PH.side == null) PH.side = 0;
+  return PH.side;
+}
 function posePhone(d, k, g) {
-  const r = d.rig, t = G.clockT;
-  r.sh[0].rotation.x = -0.8 * k; r.sh[0].rotation.z = 2.5 * k; r.sh[0].rotation.y = 0;   // (fitted: the wrist at his ear)
-  if (r.elbow) r.elbow[0] = 1.2 * k;
+  const r = d.rig, t = G.clockT, i = PH.side || 0, o = 1 - i, sg = i ? -1 : 1;
+  r.sh[i].rotation.x = -0.8 * k; r.sh[i].rotation.z = sg * 2.5 * k; r.sh[i].rotation.y = 0;   // (fitted: the wrist at his ear)
+  if (r.elbow) r.elbow[i] = 1.2 * k;
   if (g) {   // the free hand: explaining, waving it about
     const w = Math.sin(t * 2.3) * 0.5 + Math.sin(t * 5.1) * 0.2;
-    r.sh[1].rotation.x = -0.7 + w * 0.4 * g; r.sh[1].rotation.z = 0.15 + Math.max(0, w) * 0.3 * g;
-    if (r.elbow) r.elbow[1] = 1.0 + w * 0.5 * g;
+    r.sh[o].rotation.x = -0.7 + w * 0.4 * g; r.sh[o].rotation.z = -sg * (0.15 + Math.max(0, w) * 0.3 * g);
+    if (r.elbow) r.elbow[o] = 1.0 + w * 0.5 * g;
   }
   d.sync();
 }
@@ -203,6 +220,60 @@ function endCall() {
   const r = G.petya.rig; if (r.elbow) r.elbow[0] = r.elbow[1] = 0;
   if (PH.phone) PH.phone.visible = false;
 }
+
+// ---------------------------------------------------------------- the gag: Angi rings again (and again) – he won't pick it up
+// Every minute or two, wherever they are (not in the middle of something else): the ringtone, he fishes the phone out, looks at
+// the screen, sighs and grumbles, lets it ring out and puts it away. No stars – just dad.
+const NAG_FIRST = 70, NAG_MIN = 70, NAG_MAX = 160;
+const NAG = { st: null, t: 0, nextT: NAG_FIRST, n: 0 };
+PHONE3.NAG = NAG;
+const GRUMBLES = [
+  ['Már megint anyád…', 'Most nem veszem fel. Úgyis csak azt kérdezi, rajtad van-e a sapka.'],
+  ['Anyád. Harmadszor fél órán belül.', 'Majd visszahívom. …Holnap.'],
+  ['Na, tessék. Angi.', 'Ha most felveszem, egy óra. Nem veszem fel.'],
+  ['Ki az? …Persze, hogy anyád.', 'Biztos megint a zokni miatt. Hallgass, Petyus, nem vagyunk itt!'],
+  ['Angi hív. Nem, nem, nem.', 'Pont most, amikor végre jó a túra!'],
+  ['Már megint?!', 'Mondtam neki, hogy itt nincs térerő. …Most már tényleg nincs.'],
+];
+function nag() {
+  const d = G.petya;
+  NAG.st = 'ring'; NAG.t = 0; NAG.line = GRUMBLES[NAG.n++ % GRUMBLES.length]; d.path = null;
+  soundAt(d.pos.x, d.pos.z, () => sfx.phoneRing(), 1);
+  setTimeout(() => { if (NAG.st) soundAt(G.petya.pos.x, G.petya.pos.z, () => sfx.phoneRing(), 0.9); }, 2500);
+  say(d, pick(['Hoppá, csörög.', 'Csörög a telefonom…', 'Ki az már megint?']), 1.4);
+}
+const nagFree = (d) => G.mode === 'play' && !PH.st && !dadSceneOn() && !ferrataOn() && !(d.sit > 0.05) && !(GAGS.B && GAGS.B.dad) && !leafHidden();
+function nagTick(dt) {
+  const d = G.petya;
+  if (!NAG.st) {
+    if (PH.st) return false;
+    if ((NAG.nextT -= dt) > 0 || !nagFree(d)) return false;
+    nag();
+  }
+  NAG.t += dt; const t = NAG.t;
+  d.update(dt); ground(d);
+  const k = t < 0.8 ? 0 : t < 1.3 ? (t - 0.8) / 0.5 : t < 5.4 ? 1 : Math.max(0, 1 - (t - 5.4) / 0.5);
+  if (k > 0) { posePeek(d, k); holdPhone(d, true); } else if (PH.phone) PH.phone.visible = false;
+  if (t > 1.6 && !NAG.s1) { NAG.s1 = true; say(d, NAG.line[0], 2); }
+  if (t > 3.6 && !NAG.s2) { NAG.s2 = true; say(d, NAG.line[1], 2.6); if (Math.random() < 0.35 && dadNear(8)) setTimeout(() => say(G.petike, pick(['Apa, nem veszed fel?', 'Anya az? Hadd beszéljek vele!', 'Szólok anyának, hogy nem vetted fel!']), 1.8), 2700); }
+  if (t > 6) {
+    NAG.st = null; NAG.s1 = NAG.s2 = false; NAG.nextT = NAG_MIN + Math.random() * (NAG_MAX - NAG_MIN);
+    if (PH.phone) PH.phone.visible = false;
+    const r = d.rig; if (r.elbow) r.elbow[0] = 0;
+    PH.nextT = Math.max(PH.nextT, 12);   // (the real call not right after this)
+    return false;
+  }
+  return true;
+}
+// the phone held up before his eyes (k: 0…1), the other hand on his hip
+function posePeek(d, k) {
+  const r = d.rig;
+  r.sh[0].rotation.x = PEEK[0] * k; r.sh[0].rotation.z = PEEK[1] * k; r.sh[0].rotation.y = 0;
+  if (r.elbow) r.elbow[0] = PEEK[2] * k;
+  r.sh[1].rotation.x = 0.2 * k; r.sh[1].rotation.z = -0.5 * k; if (r.elbow) r.elbow[1] = 1.4 * k;
+  d.sync();
+}
+const PEEK = [-1.5, 0.9, 0];   // (fitted: the arm reaches forward, the wrist before his chest – the phone held up to his eyes)
 
 // ---------------------------------------------------------------- Petyus on the lookout's top: Space – waving (move3.js action3 asks first)
 export function phoneAction(onTop) {
