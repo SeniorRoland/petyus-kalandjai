@@ -85,7 +85,7 @@ function judge() {
   // he drinks it
   cf.st = 'drink'; cf.t = 0; cf.cream = !!m.tejszin;
   lockItem('mug', true);
-  const mug = itemObj('mug'); cf.mugHome = mug.position.clone();
+  const mug = itemObj('mug'); cf.mugHome = mug.position.clone(); cf.mugRot = mug.quaternion.clone();
   say(dad, m.tej || m.tejszin ? 'Ó, tejjel! Köszönöm, fiam!' : 'Köszönöm, fiam!', 2.2);
 }
 
@@ -123,14 +123,26 @@ function poseBelly(k, hunch) {
   for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = lerp(r.sh[i].rotation.x, -0.55, k); r.sh[i].rotation.z = lerp(r.sh[i].rotation.z, i === 0 ? 0.32 : -0.32, k); r.elbow[i] = lerp(r.elbow[i], 1.25, k); }
   if (hunch) { const h = r.hipH * 0 + 0.45; r.inner.rotation.x = hunch; r.inner.position.z -= h * Math.sin(hunch); r.inner.position.y += h * (1 - Math.cos(hunch)); }
 }
-function poseDrink(k) {
-  const r = G.petya.rig;
-  r.sh[0].rotation.x = lerp(r.sh[0].rotation.x, -1.25, k); r.sh[0].rotation.z = lerp(r.sh[0].rotation.z, 0.42, k); r.elbow[0] = lerp(r.elbow[0], 1.75, k);
+// the mug in his right hand: k 0…1 (up from the table and back), sip 0…1 (from before his chest up to his mouth, tilted)
+// (the arm's angles fitted to the hand: HOLD – the wrist before his chest, SIP – at his mouth)
+const HOLD = [-0.3, -0.8, 1.1, 0], SIP = [-2.2, -0.2, 1.0, 0];
+function poseDrink(k, sip = 0) {
+  const r = G.petya.rig, P = HOLD.map((v, i) => lerp(v, SIP[i], sip));
+  r.sh[0].rotation.x = lerp(r.sh[0].rotation.x, P[0], k); r.sh[0].rotation.y = lerp(r.sh[0].rotation.y, P[1], k); r.sh[0].rotation.z = lerp(r.sh[0].rotation.z, P[2], k); r.elbow[0] = lerp(r.elbow[0], P[3], k);
 }
-const _h = new V3();
-function mugInHand() {
-  const mug = itemObj('mug'); G.petya.rig.handBones[0].getWorldPosition(_h);
-  mug.position.set(_h.x, _h.y - FY - 0.06, _h.z);
+const _h = new V3(), _m = new V3(), _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _e = new THREE.Euler();
+// the mug's parent is not the scene (a group of its own place): the hand's world point into its frame, and a world turn too
+function mugInHand(sip = 0, k = 1) {
+  const mug = itemObj('mug'), d = G.petya, h = d.heading;
+  d.rig.handBones[0].getWorldPosition(_h);
+  _h.x += Math.sin(h) * 0.03; _h.z += Math.cos(h) * 0.03; _h.y -= 0.03;   // (in the fist: a little ahead of the wrist – the rim over his fingers)
+  // on a sip: up to his lips (the arm reaches only so far – the last few cm the mug goes on its own)
+  d.rig.headBone.getWorldPosition(_m); _m.x += Math.sin(h) * 0.17; _m.z += Math.cos(h) * 0.17; _m.y += 0.1;   // (his lips: the head bone is at the neck)
+  _h.lerp(_m, sip * 0.5);
+  const par = mug.parent; par.updateMatrixWorld(true); par.worldToLocal(_h);
+  mug.position.copy(cf.mugHome).lerp(_h, clamp(k * 1.6, 0, 1));   // (picked up from the table – and put back at the end)
+  _e.set(-1.0 * sip, h + Math.PI / 2, 0, 'YXZ'); _q.setFromEuler(_e);   // (the handle to the side; tipped towards his mouth on a sip)
+  par.getWorldQuaternion(_pq); mug.quaternion.copy(cf.mugRot).slerp(_pq.invert().multiply(_q), clamp(k * 1.6, 0, 1));
 }
 
 // ---------------------------------------------------------------- the WC door: dad shuts it behind him, opens it when he is done
@@ -173,10 +185,11 @@ export function coffeeTick(dt) {
       break;
     case 'drink': {   // three sips (≈ 4 s): the mug in his right hand
       const k = clamp(Math.min(cf.t * 2, (4.2 - cf.t) * 2), 0, 1);
-      poseDrink(k); dad.sync(); mugInHand();
+      const sip = cf.t > 0.6 && cf.t < 3.8 ? Math.pow(Math.sin(Math.PI * ((cf.t - 0.6) / 1.0667 % 1)), 2) : 0;   // (three sips)
+      poseDrink(k, sip); dad.sync(); mugInHand(sip * k, k);
       if (cf.t > 0.9 && cf.t < 3.6 && Math.floor(cf.t * 1.25) !== Math.floor((cf.t - dt) * 1.25)) { soundAt(dad.pos.x, dad.pos.z, () => { sfx.stomachRumble(); }); }
       if (cf.t > 4.2) {
-        const mug = itemObj('mug'); mug.position.copy(cf.mugHome); lockItem('mug', false);
+        const mug = itemObj('mug'); mug.position.copy(cf.mugHome); mug.quaternion.copy(cf.mugRot); lockItem('mug', false);
         inv.mug = {}; refreshMug();
         if (cf.cream) { say(dad, 'Hmm… finom volt. Kicsit más, mint szokott…', 2.8); cf.st = 'growl'; cf.growls = 0; cf.growlT = 7; }
         else { setTimeout(() => say(dad, 'Ez jólesett!', 2), 400); cf.st = 'wait'; cf.askT = 80; clean(); }

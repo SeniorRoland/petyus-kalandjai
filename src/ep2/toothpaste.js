@@ -13,6 +13,7 @@ import { spawnFx } from '../actors.js';
 import { noise, soundAt, tone } from '../audio.js';
 import { award } from '../mischief.js';
 import { G } from '../state.js';
+import { scene } from '../scene.js';
 import { say } from '../ui.js';
 import { V3, clamp, damp, lerp, pick } from '../util.js';
 import { devices, fx } from './appliances.js';
@@ -75,10 +76,11 @@ export function buildBath() {
       say(G.petike, kid.what === 'toothpaste' ? pick(['Fogmosás… három percig, ahogy anya mondja.', 'Mentás!']) : 'Na, lássuk…', 1.8);
     },
     update: (dt) => {
-      if (!kid.on) return;
       const P = G.petike;
+      if (!kid.on) { brushFx(P, 'petyus', false, 0, dt); return; }   // (the foam fades: rinsed)
       if (Math.hypot(P.pos.x - kid.x, P.pos.z - kid.z) > 0.15) { kid.on = false; return; }   // he walked away: stops
-      kid.t += dt; brushPose(P, Math.min(1, kid.t * 3));
+      kid.t += dt; brushPose(P, Math.min(1, kid.t * 3), 'petyus');
+      brushFx(P, 'petyus', kid.t > 0.25, kid.t > 0.6 ? 1 : 0, dt, kid.what === 'chili' ? 0xff8a7a : kid.what === 'heelcream' ? 0xf3e6c0 : 0xffffff);
       if (Math.random() < dt * 4) soundAt(P.pos.x, P.pos.z, () => sfx.brush());
       if (kid.what === 'chili' && kid.t > 2.5 && kid.t - dt <= 2.5) say(P, 'ÁÁÁ! Ez CSÍP!! Vizet!!', 2);
       if (kid.what === 'heelcream' && kid.t > 2.5 && kid.t - dt <= 2.5) say(P, 'Fúúúj! Ez sarokkrém!', 2);
@@ -124,11 +126,57 @@ function redFace(a, who, k) {
 }
 
 // ---------------------------------------------------------------- poses
-function brushPose(a, k) {   // the right hand at the mouth, brushing
-  const r = a.rig, w = Math.sin(G.clockT * 22) * 0.12;
-  r.sh[0].rotation.x = lerp(r.sh[0].rotation.x, -1.45 + w, k); r.sh[0].rotation.z = lerp(r.sh[0].rotation.z, 0.5, k); r.elbow[0] = lerp(r.elbow[0], 2.0, k);
+// the right hand by the mouth, brushing (the arm's angles fitted per person – the rigs differ: the wrist beside the lips)
+const BRUSH_POSE = { petya: [-1.6, -0.6, 1.2, 0.2], angi: [-1.4, 0.8, -0.3, 1.4], petyus: [-2.9, -1.0, 0, -1.0] };
+function brushPose(a, k, who) {
+  const r = a.rig, P = BRUSH_POSE[who], w = Math.sin(G.clockT * 22) * 0.07;
+  r.sh[0].rotation.x = lerp(r.sh[0].rotation.x, P[0] + w, k); r.sh[0].rotation.y = lerp(r.sh[0].rotation.y, P[1], k); r.sh[0].rotation.z = lerp(r.sh[0].rotation.z, P[2], k); r.elbow[0] = lerp(r.elbow[0], P[3], k);
   a.sync();
 }
+// ---------------------------------------------------------------- the toothbrush in the hand, the foam round the mouth
+const BRUSH_COL = { petya: 0x3a86ff, angi: 0xf4a6c6, petyus: 0x8ac926 };   // (the colours of their cups on the shelf)
+const brushFxs = new Map();
+function makeBrushFx(who) {
+  const brush = new THREE.Group();   // (its origin: the bristles; the handle runs along +z)
+  const hm = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.012, 0.17), mat(BRUSH_COL[who])); hm.position.z = 0.095;
+  const bm = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.024, 0.034), mat(0xffffff)); bm.position.set(0, -0.012, 0.008);
+  brush.add(hm, bm);
+  const foam = new THREE.Group(), fm = new THREE.MeshBasicMaterial({ color: 0xffffff });   // (unlit: bright white even in the dim bathroom)
+  // white blobs on the lips, at the corners of the mouth, a drip on the chin
+  for (const [x, y, z, sz] of [[0, 0, 0, 0.05], [-0.04, 0.005, -0.008, 0.032], [0.04, -0.004, -0.008, 0.034], [-0.018, -0.022, 0.004, 0.03], [0.022, 0.018, 0.002, 0.026], [0.012, -0.05, 0.0, 0.018], [0.014, -0.075, -0.004, 0.012]]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sz, sz * 0.8, sz * 0.7), fm); m.position.set(x, y, z); m.rotation.set(Math.random() * 0.5, Math.random() * 0.6, Math.random() * 0.4); foam.add(m);
+  }
+  brush.visible = foam.visible = false; scene.add(brush, foam);
+  return { brush, foam, fm, f: 0 };
+}
+const _hp = new V3(), _mp = new V3(), _tp = new V3(), _z = new V3(0, 0, 1);
+// on: the brush in his hand (brushing), foam: the foam's target (0…1), tint: the foam's colour (the chili: red, the heel cream: yellowish)
+function brushFx(a, who, on, foam, dt, tint = 0xffffff) {
+  let F = brushFxs.get(who); if (!F) { if (!on && !foam) return; F = makeBrushFx(who); brushFxs.set(who, F); }
+  F.f = damp(F.f, foam, foam > F.f ? 0.9 : 6, dt);
+  if (!on && F.f < 0.02) { F.brush.visible = F.foam.visible = false; return; }
+  const r = a.rig, h = a.heading, fx = Math.sin(h), fz = Math.cos(h), rx = -Math.cos(h), rz = Math.sin(h);
+  r.root.updateMatrixWorld(true);
+  r.headBone.getWorldPosition(_mp); a.headTop(_tp);
+  const hh = Math.max(0.2, _tp.y - _mp.y), sc = hh / 0.4;
+  _mp.x += fx * 0.42 * hh; _mp.z += fz * 0.42 * hh; _mp.y += 0.3 * hh;   // (the lips)
+  if (on) {
+    r.handBones[0].getWorldPosition(_hp);
+    const sw = Math.sin(G.clockT * 22) * 0.018 * sc;   // (scrubbing: side to side)
+    F.brush.position.set(_mp.x + rx * (0.02 * sc + sw) - fx * 0.03 * sc, _mp.y, _mp.z + rz * (0.02 * sc + sw) - fz * 0.03 * sc);
+    _tp.subVectors(_hp, F.brush.position).normalize(); F.brush.quaternion.setFromUnitVectors(_z, _tp);
+    F.brush.scale.setScalar(sc); F.brush.visible = true;
+  } else F.brush.visible = false;
+  F.foam.visible = F.f > 0.02;
+  if (F.foam.visible) {
+    F.foam.position.set(_mp.x + fx * 0.012, _mp.y - 0.01 * sc, _mp.z + fz * 0.012); F.foam.rotation.set(0, h, 0);
+    F.foam.scale.setScalar(sc * (0.3 + 0.7 * F.f) * (1 + Math.sin(G.clockT * 9) * 0.03 * F.f));
+    F.fm.color.setHex(tint);
+    F.foam.children.forEach((m, i) => { m.visible = F.f > i * 0.12; });   // (it builds up, blob by blob)
+  }
+}
+function hideBrushFx(who) { const F = brushFxs.get(who); if (F) { F.brush.visible = F.foam.visible = false; F.f = 0; } }
+
 function drinkPose(a, k) {   // bent over the sink, the mouth under the tap
   const r = a.rig; r.inner.rotation.x = 0.75 * k; r.inner.position.z -= 0.2 * k;
   for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = lerp(r.sh[i].rotation.x, -1.1, k); r.elbow[i] = lerp(r.elbow[i], 0.6, k); }
@@ -182,6 +230,7 @@ export function toothTick(dt, min, busy = () => false) {
     }
   }
   if (!tp.cur) {
+    hideBrushFx('angi'); hideBrushFx('petya');
     if (!tp.momDone && min >= T_MOM && min < T_MOM + 40 && !busy('angi')) { tp.momDone = true; begin('angi'); }
     else if (!tp.dadDone && min >= T_DAD && min < T_DAD + 40 && !busy('petya')) { tp.dadDone = true; begin('petya'); }
     return;
@@ -190,6 +239,12 @@ export function toothTick(dt, min, busy = () => false) {
   tp.t += dt;
   // doors open before them on the way (the path counts them passable)
   if (tp.red > 0) { tp.red = clamp(tp.red, 0, 1); redFace(a, 'petya', tp.red); if (tp.red > 0.5 && Math.random() < dt * 9) { const h = a.headWorld(new V3()); for (const s of [-1, 1]) spawnFx(new V3(h.x + s * 0.16, h.y - 0.35, h.z), new V3(s * 0.3, 0.6, 0), 0xf1f1f1, 0.05, 0.9, -0.2); } }
+  {   // the brush in the hand while brushing; the foam from then until it is rinsed off (at the kitchen tap, or spat out)
+    const st = tp.st, brushing = (st === 'brush' && tp.t < 6.5) || (st === 'brushGag' && tp.t < 4) || (st === 'brushHot' && tp.t < 4.5);
+    const foamy = brushing ? (tp.t > 0.7 ? 1 : 0) : st === 'brushGag' || st === 'brushHot' || st === 'run' || st === 'toTap' ? 1 : 0;
+    const tint = tp.what === 'chili' ? 0xff8a7a : tp.what === 'heelcream' ? 0xf3e6c0 : 0xffffff;
+    brushFx(a, who, brushing && tp.t > 0.25, foamy, dt, tint);
+  }
   switch (tp.st) {
     case 'stand':
       if (tp.t > (mom ? 0.3 : 0.9)) { tp.st = 'go'; go(a, SINK.x, SINK.z, 1.15); }
@@ -219,7 +274,7 @@ export function toothTick(dt, min, busy = () => false) {
       break;
     }
     case 'brush':   // an ordinary brushing: ≈ 6 s, humming, then spitting
-      brushPose(a, Math.min(1, tp.t * 3));
+      brushPose(a, Math.min(1, tp.t * 3), who);
       if (Math.random() < dt * 4) soundAt(a.pos.x, a.pos.z, () => sfx.brush());
       if (tp.t > 1 && tp.t - dt <= 1) say(head(a), '♪ hmm-hmm ♪', 1.6);
       if (tp.t > 6.5) { soundAt(a.pos.x, a.pos.z, () => sfx.spit()); lightOff(); finish(); }
@@ -240,7 +295,7 @@ export function toothTick(dt, min, busy = () => false) {
     }
     // ------------------------------------------------ mum and the heel cream
     case 'brushGag':
-      if (tp.t < 4) brushPose(a, Math.min(1, tp.t * 3)); else gagPose(a);
+      if (tp.t < 4) brushPose(a, Math.min(1, tp.t * 3), who); else gagPose(a);
       if (tp.t < 4 && Math.random() < dt * 4) soundAt(a.pos.x, a.pos.z, () => sfx.brush());
       if (tp.t > 1 && tp.t - dt <= 1) say(head(a), '♪ hmm-hmm-hmm ♪', 1.6);
       if (tp.t > 3 && tp.t - dt <= 3) say(a, 'Hmm… ez valahogy…', 1.6);
@@ -248,7 +303,7 @@ export function toothTick(dt, min, busy = () => false) {
       break;
     // ------------------------------------------------ dad and the chili cream
     case 'brushHot':
-      brushPose(a, Math.min(1, tp.t * 3) * (tp.t < 4.5 ? 1 : 0.3));
+      brushPose(a, Math.min(1, tp.t * 3) * (tp.t < 4.5 ? 1 : 0.3), who);
       if (tp.t < 4 && Math.random() < dt * 5) soundAt(a.pos.x, a.pos.z, () => sfx.brush());
       if (tp.t > 1.2 && tp.t - dt <= 1.2) say(a, 'Brrr, de friss…', 1.8);
       if (tp.t > 4) tp.red = Math.min(1, (tp.t - 4) / 2.2);
