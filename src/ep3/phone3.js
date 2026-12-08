@@ -168,8 +168,10 @@ function earSide(d) {
 }
 function posePhone(d, k, g) {
   const r = d.rig, t = G.clockT, i = PH.side || 0, o = 1 - i, sg = i ? -1 : 1;
-  r.sh[i].rotation.x = -0.8 * k; r.sh[i].rotation.z = sg * 2.5 * k; r.sh[i].rotation.y = 0;   // (fitted: the wrist at his ear)
-  if (r.elbow) r.elbow[i] = 1.2 * k;
+  // (fitted: the hand at his ear, the elbow out in front of the shoulder and below the hand – it bends the natural way;
+  // his upper arm is short, so the elbow is up at about shoulder height)
+  r.sh[i].rotation.x = -2.3 * k; r.sh[i].rotation.y = sg * 1.0 * k; r.sh[i].rotation.z = sg * -0.2 * k;
+  if (r.elbow) r.elbow[i] = 1.4 * k;
   if (g) {   // the free hand: explaining, waving it about
     const w = Math.sin(t * 2.3) * 0.5 + Math.sin(t * 5.1) * 0.2;
     r.sh[o].rotation.x = -0.7 + w * 0.4 * g; r.sh[o].rotation.z = -sg * (0.15 + Math.max(0, w) * 0.3 * g);
@@ -217,7 +219,7 @@ function hangUp(early) {
 }
 function endCall() {
   PH.st = null; PH.nextT = AGAIN; PH.b = null;
-  const r = G.petya.rig; if (r.elbow) r.elbow[0] = r.elbow[1] = 0;
+  const r = G.petya.rig; if (r.elbow) r.elbow[0] = r.elbow[1] = 0; r.sh[0].rotation.y = r.sh[1].rotation.y = 0;   // (the phone pose twists the upper arm)
   if (PH.phone) PH.phone.visible = false;
 }
 
