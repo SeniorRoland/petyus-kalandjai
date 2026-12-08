@@ -137,6 +137,16 @@ elindulnak, amerre a nyíl mutat: körbe a parkolóban, vagy az erdőn át egyen
 - ★★ – egy csoport a patakba gyalogol
 - ★★★ – egyszerre három csoport tanakodik a táblánál
 
+### Visszhang
+
+Mássz fel a kilátó tetejére, és Szóközzel kiálts bele a szurdokba! A visszhang háromszor felel – egyre halkabban, és egyre
+furcsábban („…apa horkol… horkol… orrrrkol…”). A kiáltásra a környék madarai felrebbennek. Ha egymás után háromszor is
+kiáltasz, lentről mindenki visszakiabál: a túrázók, a büfés néni – és apa is.
+
+- ★ – kiáltasz, és felel a visszhang
+- ★★ – egy kiáltásra legalább 5 madár rebben fel
+- ★★★ – 25 mp-en belül háromszor kiáltasz: lentről mindenki visszakiabál
+
 ### Apa a via ferratán
 
 Mássz fel a via ferratán, apa lent vár. Fentről a tetején Szóközzel lekiabálhatsz neki: „Apa, gyere fel! Csak nem félsz?” Apa
