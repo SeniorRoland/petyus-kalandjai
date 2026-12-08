@@ -139,8 +139,8 @@ elindulnak, amerre a nyíl mutat: körbe a parkolóban, vagy az erdőn át egyen
 
 ### Visszhang
 
-Mássz fel a kilátó tetejére, és Szóközzel kiálts bele a szurdokba! A visszhang háromszor felel – egyre halkabban, és egyre
-furcsábban („…apa horkol… horkol… orrrrkol…”). A kiáltásra a környék madarai felrebbennek. Ha egymás után háromszor is
+Mássz fel a kilátó tetejére, és Szóközzel kiálts bele a szurdokba! A visszhang háromszor felel – messziről zengve, nagy
+betűkkel a szurdok mélyén, egyre halkabban, és egyre furcsábban („…apa horkol… horkol… orrrrkol…”). A kiáltásra a környék madarai felrebbennek. Ha egymás után háromszor is
 kiáltasz, lentről mindenki visszakiabál: a túrázók, a büfés néni – és apa is.
 
 - ★ – kiáltasz, és felel a visszhang

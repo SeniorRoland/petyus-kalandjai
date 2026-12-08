@@ -149,8 +149,10 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 
 - **Megvalósítás:** `echo3.js` – a kilátó tetején (`HIKE.lookoutY` + 3,2 m fölött, a deszkán) Szóköz: Petyus tölcsért formál a
   kezével (1 mp, `echoKidTick`), és kiált (hat kiáltás sorban: „HAHÓÓÓ!”, „APA HORKOL!” …); a visszhang háromszor felel
-  (0,9 / 1,65 / 2,4 mp múlva), egyre halkabban és furcsábban („…horkol… orrrrkol…”) – hanghatás-buborék a kép mélyén
-  (`CAM_FWD` felé), Petyus hangja (`sVoice`) onnan szól. A 30 m-en belüli madarak felrebbennek (`scareBirds` a `fauna3.js`-ben;
+  (0,9 / 1,65 / 2,4 mp múlva), egyre halkabban és furcsábban („…horkol… orrrrkol…”) – nagy, lebegő, betűnként hullámzó
+  felirat a kép mélyén (`CAM_FWD` felé, belső nézetben a nézés irányában; `echoText`: felszáll, ritkul, elmosódik, elhalványul),
+  körülötte táguló hanghullám-gyűrűk (`wave`, a kiáltásnál Petyus körül is), Petyus hangja (`sVoice`) és a visszhang zengése
+  (`sfx.echoCall` a kiáltásra, `sfx.echoBack(i)` – egyre mélyebb, halkabb csengés) onnan szól. A 30 m-en belüli madarak felrebbennek (`scareBirds` a `fauna3.js`-ben;
   a kilátónál 8 madár). Ha 25 mp-en belül harmadszor kiált: a kilátó 60 m-es körében a túrázók felnéznek és öklüket rázzák
   (`applaud(…, 'shout')` a `hikers3.js`-ben), a büfés néni és apa is visszakiabál. Kiáltásonként egy pontozás, a visszhang
   végén.
@@ -293,7 +295,8 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
   (`world3.js` `buildCounterGoods`: cukorkás üvegek, nyalókák, csokik, pogácsa, kifli, üdítős üvegek, dobozok; rekesz a földön;
   krétás árlap állványon); a kémény füstje (`ep3.js` `smokeTick`: újrahasznosított füstpamacsok – szállnak, sodródnak, nőnek, halványulnak).
 - **Belső nézet:** `fps3.js` (mint a 2. részben: **V** / 👁, egérrel / húzással körülnézés, ← → fordul; a szem a domborzatot,
-  az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik).
+  az ugrást, a mászást is követi, ülve lejjebb van; távolban köd – felülnézetben nincs, a köd mindig megvan, csak a távolsága változik). A kamera nem mehet a
+  sziklába: a körülötte lévő 3×3 cellából a szemmagasságnál magasabbak 0,24 m-re kitolják (`keepOutOfRock`).
 
 ## A fa WC  ✅ kész
 
@@ -421,3 +424,5 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   keres ugyanahhoz a ponthoz. A felállás a padról: előbb hátra, ki a pad mögé, onnan számolja az utat.
 - [x] Belső nézetben az avarból kiugrás után Petyus saját modellje a kamera előtt maradt ✅ – kibújáskor csak felülnézetben lesz újra látható (`leaves3.js`), és elbújva a nézetváltás sem hozza elő (`fps3.js`)
 - [x] A madárkaka nyoma alig látszott (a fej eltakarta) ✅ – nagyobb, rétegzett kupac, a kabát elején és hátán lefolyó csíkok, fröccsenés és „PACCS!” (`gags3.js` `splatMesh`, az `onShoulder` építőfüggvényt is kaphat)
+- [x] Belső nézetben a via ferratán / a sziklafal mellett át lehetett látni a falon ✅ – a szem 0,1 m-rel a fej előtt van, a lépcsős sziklacellák ennél közelebb jöttek; a kamerát a magasabb cellákból 0,24 m-re kitoljuk (`keepOutOfRock` az `fps3.js`-ben)
+- [x] A visszhang alig látszott, nem volt saját hangja ✅ – lebegő, hullámzó felirat a kép mélyén, hanghullám-gyűrűk, zengő hangeffekt (`sfx.echoCall`, `sfx.echoBack`)

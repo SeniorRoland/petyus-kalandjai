@@ -10,6 +10,7 @@ import { isTouch } from '../input.js';
 import { toast } from '../ui.js';
 import { $, clamp } from '../util.js';
 import { me } from './move3.js';
+import { HIKE } from './world3.js';
 
 const fpsCam = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 130);   // (beyond the fog: not drawn)
 export const fp = { on: false, yaw: 0, pitch: -0.08, mx: null, my: null, tid: null };
@@ -77,10 +78,27 @@ const look = (dx, dy) => { dx = clamp(dx, -60, 60); dy = clamp(dy, -60, 60); fp.
   window.addEventListener('keydown', (e) => { if (G.episode === 3 && G.mode === 'play' && !G.paused && !e.repeat && e.code === 'KeyV') toggleFps3(); });
 }
 // every frame: the eyes (his feet + 1.4 m; lower when he sits), looking where the yaw and the pitch say
+// the eyes never go into the rock: a ground column that reaches up to them (the cliffs: by the via ferrata, at the foot of a wall)
+// pushes the camera out, CLEAR m off its side – else the near plane cuts into the wall, and it is seen through
+const CLEAR = 0.24;
+function keepOutOfRock(c) {
+  const T = HIKE.T; if (!T) return;
+  for (let pass = 0; pass < 2; pass++) {
+    const i0 = Math.floor((c.x - T.x0) / T.cell), j0 = Math.floor((c.z - T.z0) / T.cell);
+    for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) {
+      if (i < 0 || j < 0 || i >= T.cols || j >= T.rows || T.h[j * T.cols + i] < c.y - 0.12) continue;
+      const x0 = T.x0 + i * T.cell, z0 = T.z0 + j * T.cell, qx = clamp(c.x, x0, x0 + T.cell), qz = clamp(c.z, z0, z0 + T.cell), dx = c.x - qx, dz = c.z - qz, d = Math.hypot(dx, dz);
+      if (d >= CLEAR) continue;
+      if (d > 1e-5) { c.x = qx + dx / d * CLEAR; c.z = qz + dz / d * CLEAR; }
+      else { const pen = [c.x - x0, x0 + T.cell - c.x, c.z - z0, z0 + T.cell - c.z], k = pen.indexOf(Math.min(...pen)); if (k === 0) c.x = x0 - CLEAR; else if (k === 1) c.x = x0 + T.cell + CLEAR; else if (k === 2) c.z = z0 - CLEAR; else c.z = z0 + T.cell + CLEAR; }
+    }
+  }
+}
 export function updateFpsCam3() {
   if (!fp.on) return;
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
   const eye = me.y + 1.4 - (a.sit || 0) * 0.42;   // (his eyes: the model is 1.5 m tall, the big voxel head from 1.1 m)
   fpsCam.position.set(a.pos.x + fx * 0.1, eye, a.pos.z + fz * 0.1);
+  keepOutOfRock(fpsCam.position);
   fpsCam.lookAt(fpsCam.position.x + fx * cp, eye + Math.sin(fp.pitch), fpsCam.position.z + fz * cp);
 }
