@@ -10,7 +10,7 @@ export function buildEpisodeMenu() {
   let start = null;
   for (const ep of EPISODES) {
     // an episode that opens with stars (September: 15 ⭐ from August) – playable once they are there, else locked with the count
-    const open = ep.free || (ep.need && ep2Unlocked());   // (free: open without stars – October, for now)
+    const open = ep.free || (ep.need && ep2Unlocked());   // (free: open without stars – October, for good)
     const tile = document.createElement(ep.ready || open ? 'button' : 'div');
     tile.className = 'ep ' + (ep.ready || open ? 'ready' : 'locked');
     tile.setAttribute('role', 'listitem');

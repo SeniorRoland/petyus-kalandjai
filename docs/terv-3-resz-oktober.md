@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 8. Amíg apa telefonál, 9. Fordított túratábla, 10. Apa a via ferratán (mind a 10); Angi első telefonhívása; a napló és a csillagok működnek · ⬜ a megnyitási feltétel (most csillag nélkül indítható).
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 8. Amíg apa telefonál, 9. Fordított túratábla, 10. Apa a via ferratán (mind a 10); Angi első telefonhívása; a napló és a csillagok működnek · ✅ megnyitás: csillag nélkül, a végleges változatban is (nincs csibészségpont-feltétel).
 
 ## Röviden
 
@@ -20,7 +20,7 @@ büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefon
 Mint az 1. és a 2. részben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
 számít), összesen ⭐ 30. Saját lista (`MISCHIEFS3` a `mischief.js`-ben) és mentés (`petyus.r3.csibeszsegek`); a napló (📒 / N)
 a 3. részben is megnyílik, az elvégzettek csillagokkal, a hátralévők „???” + tipp. ⭐ x/30 a HUD-on és az októberi csempén.
-A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül indítható).
+A megnyitáshoz nem kell csillag – a végleges változatban sem: az októberi rész mindig indítható (`free: true`).
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
@@ -365,7 +365,7 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 7. ✅ Túraruha, az erdő állatai, túrázók
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
 9. ◐ A történet: ✅ Angi első telefonhívása (8. csibészség), ✅ a csibészségek; ⬜ további hívások
-10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
+10. ✅ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel: nincs – csillag nélkül nyitva ✅
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
 13. ✅ A 10 csibészség terve (ez a dokumentum) és a megvalósításuk (10/10)
@@ -380,7 +380,8 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   béka a WC-ben, ráreteszelt ajtó, brekegés, sikítás, összedőlő budi, elfutó túrázó, a büfés néni kalapáccsal megjavítja –
   ehhez a büfének ajtó kell). A többit Claude tervezte (2026. 12. 03.).
 - A túrán Petya és Petyus vesz részt; Angi csak telefonon hallható.
-- Egyelőre csak a környezet készül; a megnyitáshoz most nem kell csillag (később fog számítani).
+- Egyelőre csak a környezet készül; a megnyitáshoz most nem kell csillag (később fog számítani – felülírva, lásd a következő pontot).
+- **A megnyitáshoz nem kell csillag, a végleges változatban sem** (2026. 12. 08.): az októberi rész mindig indítható, nincs csibészségpont-feltétel.
 - A domborzat lépcsős voxel-magasságtérkép (nem sima felület).
 
 ## Javítandók (felvéve: 2026. 12. 02.)
