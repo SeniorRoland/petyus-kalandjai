@@ -3,7 +3,7 @@
 // belül lejtő partok, a mederben 20 cm víz), a sík tisztás, az ösvény (földút), a sziklás fennsík függőleges peremmel.
 // Járni csak legfeljebb 0,5 m-es lépcsőn lehet (canStep); ugrani 1 m-t előre, 0,6 m-t fel (jumpTarget).
 
-export const MAT = { GRASS: 0, PATH: 1, ROCK: 2, BED: 3, LEAVES: 4, MUD: 5, GRAVEL: 6 };
+export const MAT = { GRASS: 0, PATH: 1, ROCK: 2, BED: 3, LEAVES: 4, MUD: 5, GRAVEL: 6, ASPHALT: 7, FIELD: 8, FIELD2: 9, WOOD: 10, SAND: 11 };   // (7–11: part 4 – ep4/terrain4.js)
 const CELL = 0.5, STEP = 0.5, JUMP_UP = 0.6, JUMP_DOWN = 1.5;
 const q = (h) => Math.round(h * 4) / 4;
 const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };

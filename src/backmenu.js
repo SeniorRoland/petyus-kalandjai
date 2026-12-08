@@ -10,7 +10,7 @@ export function setupBackToMenu() {
   const close = () => { dlg.classList.remove('open'); G.paused = false; };
   btn.onclick = () => {
     if (document.pointerLockElement) document.exitPointerLock();
-    $('backTxt').textContent = G.episode === 3 ? 'A túra a következő indításkor a túratáblától kezdődik.' : G.episode === 2
+    $('backTxt').textContent = G.episode === 4 ? 'A biciklitúra a következő indításkor a parkolóból kezdődik.' : G.episode === 3 ? 'A túra a következő indításkor a túratáblától kezdődik.' : G.episode === 2
       ? 'A mai nap állását (dátum, óra, hol tartasz, ajtók, lámpák) elmentem, a szeptemberi képről innen folytathatod.'
       : 'A csibészségek eredményei és a dekázás-rekord el vannak mentve. A mostani játék (gólok, hol tartasz) a következő indításkor elölről kezdődik.';
     dlg.classList.add('open'); G.paused = true; $('backYes').focus();

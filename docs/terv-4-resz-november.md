@@ -1,0 +1,171 @@
+# 4. rész (November – Biciklitúra a Duna-parton): terv
+
+A család – Petya, Angi és Petyus – egy ködös novemberi szombat délelőtt biciklitúrára indul a Duna-parti gáton, Tököl mellett:
+aszfaltos kerékpárút a gát tetején, alatta ártéri erdő sáros ösvénnyel, horgászstégek, halsütő büfé, kis kézi komp, kilátó és
+egy pumpapálya a faluszélen.
+
+**Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában)
+· ⬜ a biciklizés · ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
+
+## Röviden
+
+- **Helyszín:** egyetlen szabadtéri pálya, kb. 200 × 80 m (`src/ep4/layout.js`, x −100…100, z −40…40). Északról délre:
+  a Duna (z −40…−26) → ártéri erdő a stégekkel és a sáros ösvénnyel (z −26…−8) → a gát, tetején az aszfaltos kerékpárút
+  (z −8…−2) → felszántott föld, kukoricatarló (z −2…40). DNy-on a parkoló (rajt), DK-en a faluszél és a pumpapálya, ÉK-en a
+  kilátó és a komp. A magas dolgok (erdő, kilátó) északon vannak, mert a kamera délkelet felől néz.
+- **Útvonal:** parkoló → felhajtó a gátra → kelet felé a gáton → letérő az erdei ösvényre (sár, tócsák, gyökerek) → halsütő
+  büfé a gát lábánál → vissza a gátra → kilátó és komp a keleti végen → pumpapálya a faluszélen. Szabadon bejárható, nincs
+  kötelező sorrend.
+- **Napszak:** novemberi szombat délelőtt, köd a folyó fölött, ami délre felszáll (a pálya széle ködbe vész, mint az
+  októberinél: `edgeFog`).
+- **Csibészségek:** 10 (terv lent) – a gáton 3, az erdőben és a stégeknél 3, a büfénél 2, a keleti végen 2.
+- **Szereplők:** Petyus (irányítható, biciklin vagy gyalog), Petya és Angi biciklin (követik Petyust, mint apa a túrán, de
+  kerékpárral; megállnak, ha Petyus leszáll), a büfés bácsi, horgászok, kocogók, országúti kerékpárosok, kutyasétáltatók,
+  a révész a kompnál; állatok: vadkacsák, hattyúk, kormoránok, varjak, egy őz az erdőszélen.
+- **Nézet:** a megszokott izometrikus, Q / R-rel forgatható, V – belső nézet; gyors biciklizésnél a kamera kissé előre néz és
+  kijjebb zoomol.
+
+## Pontozás és csibészség-napló
+
+Mint az előző részekben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
+számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és mentés (`petyus.r4.csibeszsegek`); a napló
+(📒 / N) pályaként: „Bicikli” (`G.guidePage = 'bike'`). ⭐ x/30 a HUD-on és a novemberi csempén. A megnyitáshoz nem kell
+csillag (`free: true`).
+
+| # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
+|---|---|---|---|---|---|---|---|
+| 1 | Tócsafröccs | erdei ösvény | apát lefröcskölöd egy tócsával | anyát is | egy kocogót is, egyetlen áthajtással | „Egy jó nagy tócsa… és valaki pont mellette teker.” | ⬜ |
+| 2 | Csengőkoncert | horgászstégek | megriasztod a horgászt | elejti a botját | beleesik a vízbe a stégről | „A horgászok nagyon szeretik a csendet.” | ⬜ |
+| 3 | Gesztenye a zsebben | büfé | forró gesztenye apa zsebében | apa ugrál, rázza a nadrágját | Angi a kamerájával lefilmezi | „A sült gesztenye forró… nagyon forró.” | ⬜ |
+| 4 | Kacsakaraván | stégek → gát | a kacsák követnek a morzsáért | apa után mennek, körbeveszik | a gáton libasorban a biciklik után totyognak | „A kacsák mindenkit követnek, akinél kenyér van.” | ⬜ |
+| 5 | Lapos gumi | büfé, a lerakott biciklik | kiengeded apa kerekéből a levegőt | apa pumpál, nem tudja, ki volt | anyáét is, és egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel.” | ⬜ |
+| 6 | Verseny a gáton | a gát | lehagysz egy országúti kerékpárost | szélárnyékból előzöd | apa is versenyre kel, és a tarlóba hajt | „Aki elől teker, az fogja a szelet.” | ⬜ |
+| 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
+| 8 | Dudálj, hajó! | kilátó | integetsz, az uszály dudál | a hullám elmossa a horgászt a stégről | a hullám apát is eléri a parton | „A hajósok visszaintegetnek… néha dudálnak is.” | ⬜ |
+| 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
+| 10 | Eltűnés a ködben | kukoricatarló | elbújsz a ködben | apa és anya keresni kezd | 60 mp-ig nem találnak meg | „A ködben két méterre se látni.” | ⬜ |
+
+---
+
+## 1. Tócsafröccs  ⬜
+
+- **Játék:** az erdei ösvényen több tócsa van (sár: `MAT.MUD` mint a 3. részben, víztükörrel). Ha Petyus gyorsan áthajt egy
+  tócsán, sárfröccs indul oldalra (részecskék, `sfx.splash`); akit eltalál, sáros lesz (`setMuddy` az `outfit.js`-ből).
+- **Poén:** apa fehér széldzsekije, Angi felháborodása („A NEGYVENEZRES KABÁTOM!!”); a kocogó „Köszönöm szépen!” – szarkasztikusan.
+- **Mire épül:** a tócsák helyei a `layout.js`-ben, a fröccs a sebességtől függ, a szülők követése (mellette tekernek).
+- **Csillagok:** ★ apa sáros · ★★ anya is · ★★★ apa, anya és egy kocogó egyetlen áthajtással.
+
+## 2. Csengőkoncert  ⬜
+
+- **Játék:** a stégeken horgászok ülnek, mozdulatlanul figyelik az úszót. Ha Petyus mögöttük csenget (Szóköz biciklin a
+  stég mellett), a horgász összerezzen; harmadszorra elejti a botot; ha közben épp kapása van, hátrahőköl, és beleesik a vízbe.
+- **Poén:** a horgász hosszú, néma nézése; apa bocsánatot kér, Angi nevet.
+- **Csillagok:** ★ megriad · ★★ elejti a botját · ★★★ beleesik a vízbe.
+
+## 3. Gesztenye a zsebben  ⬜
+
+- **Játék:** a halsütő büfénél sült gesztenyét lehet venni (E). Apa a padon ül, a kabátja zsebe nyitva. F – egy forró
+  gesztenye a zsebébe; pár másodperc múlva ugrálni kezd, rázza a kabátját.
+- **Poén:** „AÚÚ! MI ÉG?!” – apa forog, a gesztenye kiesik, a büfés bácsi röhög.
+- **Csillagok:** ★ a gesztenye apa zsebében · ★★ apa ugrál · ★★★ Angi lefilmezi (közel áll, a telefonja a kezében).
+
+## 4. Kacsakaraván  ⬜
+
+- **Játék:** a büfében zsemle kapható; Petyus morzsát szór (Szóköz, mint a galamboknál az 1. részben). A vadkacsák
+  követik; ha Petyus apa mellett szór, apát veszik körül; ha felviszi őket a gátra, libasorban totyognak a biciklik után.
+- **Csillagok:** ★ a kacsák követnek · ★★ körbeveszik apát · ★★★ 5 kacsa libasorban a gáton.
+
+## 5. Lapos gumi  ⬜
+
+- **Játék:** a büfénél a szülők lerakják a biciklit. E a kerék mellett – a szelep kitekerése (sziszegés). Apa visszaül,
+  döccen, leszáll, pumpál.
+- **Csillagok:** ★ apa kereke lapos · ★★ apa nem látta (mint a budinál: nem néz felé, 14 m-en kívül) · ★★★ anyáé is lapos,
+  egymást gyanúsítják.
+
+## 6. Verseny a gáton  ⬜
+
+- **Játék:** az országúti kerékpárosok gyorsan húznak el a gáton. Ha Petyus mögéjük áll, szélárnyékba kerül (mint az 1. rész
+  rollerversenyében: `race.js`), és Shift – sprint – előzhet.
+- **Csillagok:** ★ lehagysz egyet · ★★ szélárnyékból előzöl · ★★★ apa is versenyre kel, és a kanyarban a tarlóba hajt.
+
+## 7. Komp a túlpartra  ⬜
+
+- **Játék:** a kis kompot egy kifeszített kötélen kézzel kell húzni (E a kötélnél – húzás ütemre, mint a dekázásnál: ← →).
+  A túlpart nem játszható, a komp csak a folyó közepéig és vissza jár (a túlpart a ködben). Ha apa a parton marad, kiabál;
+  ha apa a kompon van, és Petyus a partról visszahúzza félúton, apa a víz közepén ragad.
+- **Csillagok:** ★ áthúzod a kompot · ★★ apa a parton marad · ★★★ apa a komp közepén ragad.
+
+## 8. Dudálj, hajó!  ⬜
+
+- **Játék:** időnként uszály halad el a folyón. A kilátó tetején Szóköz – integetés; a hajós visszadudál. A hajó hulláma
+  kicsap a partra: a stégen álló horgász, illetve apa vizes lesz, ha épp ott van.
+- **Csillagok:** ★ az uszály dudál · ★★ a hullám elmossa a horgászt · ★★★ apát is eléri.
+
+## 9. Pumpapálya-bajnok  ⬜
+
+- **Játék:** a faluszélen kis földhalmos pumpapálya. Tekerni nem lehet rajta, csak lendületet venni: a halmokon lefelé
+  Shift (pumpálás) gyorsít, felfelé lassít; a nagy halmon Szóköz – ugrás.
+- **Csillagok:** ★ 1 kör leesés nélkül · ★★ 3 ugrás egy körben · ★★★ apa is kipróbálja, és a bokorban köt ki.
+
+## 10. Eltűnés a ködben  ⬜
+
+- **Játék:** reggel még sűrű a köd a tarlón. Ha Petyus leszáll a bicikliről, és bebújik a kukoricatarlóba (E – lekuporodás),
+  a szülők egy idő után keresni kezdik, mint a bújócskában (1. rész `hide.js`): kiabálnak, szétválnak.
+- **Csillagok:** ★ elbújsz · ★★ apa és anya keresni kezd · ★★★ 60 mp-ig nem találnak meg.
+
+---
+
+## A pálya  ✅
+
+- **Megvalósítás:** `src/ep4/layout.js` (az adatok), `terrain4.js` (a domborzat: a 3. rész rácsán – 0,5 m-es oszlopok, 0,25 m-es
+  lépcsők –, a folyó medre és partja, az ártéri erdő, a gát 5 m-es rézsűkkel, a szántó barázdái, a pumpapálya halmai, a stégek
+  deszkái; új anyagok: `MAT.ASPHALT`, `FIELD`, `FIELD2`, `WOOD`, `SAND` az `ep3/terrain.js`-ben), `world4.js` (`buildBike`: a 3. rész
+  hálói – `terrainMesh.js` –, példányosított kellékek, őszi erdő, nádas, a gát felezővonala, büfé padokkal, stégcölöpök, komp
+  kötélen, kilátó, parkoló a fekete kombival, faluszél, szalmabálák), `ep4.js` (`startEp4`, `stepEp4`: köd a pálya szélén –
+  `edgeFog` –, Petyus gyalog, Shift futás, a sárban / szántáson lassabban; apa és anya a nyomában – `followParents`, a lemaradók
+  sietnek; B: odahívja őket; szövegek helyszínenként; a folyó hangja). Tesztek: `tests/ep4/terrain4.test.mjs`. Dev: `?resz=4`.
+
+
+| Hely | Koordináta (x, z) | Leírás |
+|---|---|---|
+| Parkoló (`PARKING`) | −95…−75, 10…28 | murva, a családi kombi biciklitartóval, a rajt |
+| Felhajtó | −80…−72, −2…10 | rézsű a gátra |
+| Gát, kerékpárút (`DIKE`) | −100…100, −8…−2 | 2,5 m magas töltés, tetején 3 m-es aszfalt, felezővonal |
+| Horgászstégek (`PIERS`) | −62, −50 / z −34…−26 | fa stégek a nádas között |
+| Ártéri ösvény (`TRAIL`) | −35 → 45, z −20…−10 | kanyargó földút: tócsák, sár, gyökerek |
+| Halsütő büfé (`KIOSK`) | 6…10, −17…−14 | a gát lábánál, padok, asztalok |
+| Komp (`FERRY`) | 66…70, −31…−26 | stég, kifeszített kötél, kis tutaj; ösvény a gáttól (`SIDE_PATHS`) |
+| Kilátó (`LOOKOUT`) | 84, −21 | a 3. rész fa kilátója az erdőszélen, ösvény a gáttól |
+| Pumpapálya (`PUMP`) | 64…90, 4…11 | ovális kör földhalmokkal, keleten nagy ugrató |
+| Faluszél (`VILLAGE`, `HOUSES`) | 64…100, 20…40 | alacsony házak, sövény (a kamera felőli oldalon, ezért alacsonyak) |
+| Tarló, szántó | −60…60, 0…40 | barázdák, kukoricacsutka, köd |
+
+## A biciklizés  ⬜
+
+- **Megvalósítás (terv):** a roller mozgására épül (`rideStep` a `scooter.js`-ben): kormányzás a kamera-relatív irány felé,
+  Shift – gyorsítás (tekerés), Szóköz – fék, E – leszállás / felszállás. Új: pedálozó láb-animáció (a `hip` / `knee` a
+  hajtókar szögéből), csengő, a felület szerinti gurulás (aszfalt gyors, murva közepes, sár lassú és csúszik), lejtőn
+  gyorsul. A bicikli voxel-modell (`voxels-bike.js`): gyerekbicikli, apa és anya biciklije (anyáé rózsaszín csomagtartós).
+- **A szülők:** saját biciklin követik Petyust (a 3. rész nyomkövetése, `dadRoute`, biciklis sebességgel); ha Petyus leszáll,
+  ők is megállnak és leszállnak.
+
+## Fejlesztési lépések
+
+1. ✅ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
+   erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; `startEp4`, `loadEp4` a `main.js`-ben, dev `?resz=4`; a novemberi
+   csempe megnyitása (`free: true`, `sub: 'Biciklitúra a Duna-parton'`).
+2. ⬜ A biciklizés: bicikli-modellek, pedálozás, felületek, csengő.
+3. ⬜ A szülők biciklin követik Petyust.
+4. ⬜ Járókelők: kocogók, kerékpárosok, horgászok, kutyások; állatok: kacsák, hattyúk, varjak.
+5. ⬜ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás.
+6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
+7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
+
+## Döntések
+
+- A november: **biciklitúra** (a felhasználó választása, 2026. 12. 08.), a csempe képe szerint a család hármasban biciklizik.
+- A novemberi rész **csillag nélkül** nyílik (`free: true`), mint az októberi.
+
+## Javítandók (felvéve: 2026. 12. 08.)
+
+- [ ] (még nincs)

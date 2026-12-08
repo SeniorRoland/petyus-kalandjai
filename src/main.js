@@ -78,7 +78,11 @@ const startEp2 = () => loadEp2().then((m) => m.startEp2()).then(() => true).catc
 let EP3 = null;
 const loadEp3 = () => (EP3 ? Promise.resolve(EP3) : import('./ep3/ep3.js').then((m) => (EP3 = m)));
 const startEp3 = () => loadEp3().then((m) => m.startEp3()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 3. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
-const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : step);
+// part 4 (November, the bike tour): the same – its own file
+let EP4 = null;
+const loadEp4 = () => (EP4 ? Promise.resolve(EP4) : import('./ep4/ep4.js').then((m) => (EP4 = m)));
+const startEp4 = () => loadEp4().then((m) => m.startEp4()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 4. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
+const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : G.episode === 4 ? EP4.stepEp4 : step);
 import { setupBackToMenu, updateBackButton } from './backmenu.js';
 import { setupTurnButtons, updateViewTurn } from './viewturn.js';
 
@@ -97,7 +101,7 @@ function frame(now) {
     updateClouds(dt0 * TIME_SCALE);   // the clouds drift (the park; part 2: the school)
   }
   updateBackButton();
-  if (parkBuilt || G.episode === 2 || G.episode === 3) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
+  if (parkBuilt || G.episode >= 2) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
   requestAnimationFrame(frame);
 }
 // the fart gag (dadfart.js): dad is free on the bench, walking back, following the scooter; the suspects around him
@@ -214,6 +218,17 @@ async function boot() {
       startEp3().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b3.disabled = false; setStartLabel('Indítás ▶', b3); } });
     };
   }
+  // 4. rész: November – a biciklitúra (open without stars, as October)
+  const b4 = $('ep4Btn');
+  if (b4) {
+    b4.disabled = false; setStartLabel('Indítás ▶', b4);
+    b4.addEventListener('pointerenter', () => loadEp4().catch(() => {}), { once: true });
+    b4.onclick = () => {
+      initAudio(); if (MOBILE) goFullscreen(); b4.disabled = true; setStartLabel('Betöltés…', b4);
+      startEp4().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b4.disabled = false; setStartLabel('Indítás ▶', b4); } });
+    };
+  }
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '4') { initAudio(); startEp4().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=4
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place
   else if (direct2) {   // dev only: ?resz=2 – no click before it, so the sound starts with the first click / key
