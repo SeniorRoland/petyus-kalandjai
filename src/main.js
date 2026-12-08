@@ -27,7 +27,8 @@ import { updatePlayer } from './player.js';
 import { CFG, rigFromGLTF } from './rigs.js';
 import { rollerRide } from './roller.js';
 import { camTarget, camera, renderer, scene, updateProjection, view } from './scene.js';
-import { EPISODE, G, ROLLER_SCALE, SERIES, ball, rigs, roller } from './state.js';
+import { EPISODE, G, ROLLER_SCALE, SERIES, animals, ball, npcs, pigeons, rigs, roller } from './state.js';
+import { dadFartTick } from './dadfart.js';
 import { buildEpisodeMenu, setStartLabel, showVersion } from './menu.js';
 import { say, toast, updateBubbles } from './ui.js';
 import { $, V3 } from './util.js';
@@ -99,6 +100,16 @@ function frame(now) {
   if (parkBuilt || G.episode === 2 || G.episode === 3) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
   requestAnimationFrame(frame);
 }
+// the fart gag (dadfart.js): dad is free on the bench, walking back, following the scooter; the suspects around him
+const FART_MODES = ['bench', 'follow', 'return', 'seat', 'standing', 'leaving'];
+const parkFartOk = () => !cine.on && FART_MODES.includes(G.petyaMode);
+const parkSuspects = () => [
+  { kind: 'petyus', x: G.petike.pos.x, z: G.petike.pos.z, actor: G.petike },
+  { kind: 'angi', x: G.angi.pos.x, z: G.angi.pos.z, actor: G.angi },
+  ...animals.map((an) => ({ kind: an.type === 'cat' ? 'cat' : 'dog', x: an.pos.x, z: an.pos.z })),
+  ...pigeons.map((pg) => ({ kind: 'pigeon', x: pg.pos.x, z: pg.pos.z })),
+  ...npcs.map((n) => ({ kind: 'person', x: n.actor.pos.x, z: n.actor.pos.z, actor: n.actor })),
+];
 function step(dt) {
   G.clockT += dt;
   if (!parkBuilt) { if (G.toastT > 0 && (G.toastT -= dt) <= 0) $('toast').classList.remove('show'); return; }   // (the start screen: no park yet)
@@ -108,6 +119,7 @@ function step(dt) {
     if (G.mode === 'play') { updatePlayer(dt); if (IS_TOUCH) updateTouchUI(); } else G.petike.update(dt);
     if ((roller.rider || roller.path) && G.pstate !== 'riding') rollerRide(dt);
     if (G.mode === 'play') { updateDad(dt); if (['follow', 'return', 'ftnRun', 'ftnChase', 'catRun', 'catCarry', 'hideSeek', 'balloon'].includes(G.petyaMode)) { collide(G.petya.pos, 0.3, 0, null, true); G.petya.sync(); } }
+    if (G.mode === 'play') dadFartTick(dt, parkFartOk, parkSuspects, 'park');   // the fart gag (dadfart.js)
     updateBall(dt);
     G.usePressed = false; G.qPressed = false;
   }
