@@ -45,7 +45,18 @@ const face = (a, b) => { a.targetHeading = Math.atan2(b.pos.x - a.pos.x, b.pos.z
 const carNow = () => BIKE.car.root;
 function carWorld(lx, lz) { const r = carNow(), c = Math.cos(r.rotation.y), s = Math.sin(r.rotation.y); return [r.position.x + lx * c + lz * s, r.position.z - lx * s + lz * c]; }
 const SEATS = { petya: [0.4, 0.35], petike: [0.4, -0.85], angi: [-0.4, -0.85] };
-function seatAll() { for (const [who, [lx, lz]] of Object.entries(SEATS)) { const a = G[who], [x, z] = carWorld(lx, lz); a.path = null; a.pos.set(x, 0, z); a.heading = a.targetHeading = carNow().rotation.y; a.seatH = 0.38; a.seatBase = 0; a.sit = a.sitTarget = 1; a.sync(); a.rig.root.position.y = 0; } }
+// in the car: on the floor pan's top (CAR_FLOOR – their feet used to hang through it, below the car), the seat cushion just
+// above it: so the heads stay under the roof (1.8 m) too
+const CAR_FLOOR = 0.32, FLOOR_SEAT = 0.02;   // (the feet: inside the floor pan – 0.3…0.42 m – not below it)
+// getting out: still seated, they slide sideways out of the open door (standing up inside, dad's head went through the
+// roof), the seat sinking to the ground as they go – then they stand up outside
+async function slideOut(a, [x, z]) {
+  const x0 = a.pos.x, z0 = a.pos.z, b0 = a.seatBase || 0;
+  a.targetHeading = carNow().rotation.y + Math.PI / 2;   // (facing the door: the car's left, +x)
+  for (let k = 1; k <= 14; k++) { await W(0.05); const t = k / 14; a.pos.x = x0 + (x - x0) * t; a.pos.z = z0 + (z - z0) * t; a.seatBase = b0 * (1 - t) + 0.05 * t; }
+  a.sitTarget = 0; await W(0.55);
+}
+function seatAll() { for (const [who, [lx, lz]] of Object.entries(SEATS)) { const a = G[who], [x, z] = carWorld(lx, lz); a.path = null; a.pos.set(x, 0, z); a.heading = a.targetHeading = carNow().rotation.y; a.seatH = FLOOR_SEAT; a.seatBase = CAR_FLOOR; a.sit = a.sitTarget = 1; a.sync(); } }
 // the drive: the dirt lane from the east, left into the car park, up the aisle, then backing into the bay (a curve)
 function bez(p0, p1, p2, p3, u) { const v = 1 - u; return [v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0], v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]]; }
 function driveLegs() {
@@ -139,11 +150,11 @@ async function run() {
   say(P, 'Megérkeztünk! Mindenki ki!', 2); await W(1.4);
   // out: dad at the driver's door, Petyus and mum out of the back
   car.doors[0].target = 1; soundAt(car.x, car.z, () => sfx.doorOpen(), 1); await W(0.4);
-  P.sitTarget = 0; await W(0.3); await walk(P, [car.out.driver], 1.3);
+  await slideOut(P, car.out.driver);
   car.doors[1].target = 1; soundAt(car.x, car.z, () => sfx.doorOpen(), 1); await W(0.3);
-  K.sitTarget = 0; await W(0.3); await walk(K, [car.out.rear, carWorld(2.4, -2.6)], 2.2);
-  { const [ax, az] = carWorld(0.4, -0.85); A.pos.set(ax, 0, az); } A.sitTarget = 0; await W(0.3);   // (she slides over to the left door)
-   await walk(A, [car.out.rear, carWorld(2.6, -1.4)], 1.4);
+  await slideOut(K, car.out.rear); await walk(K, [carWorld(2.4, -2.6)], 2.2);
+  { const [ax, az] = carWorld(0.4, -0.85); for (let k = 1; k <= 8; k++) { await W(0.05); A.pos.x += (ax - A.pos.x) * 0.4; A.pos.z += (az - A.pos.z) * 0.4; } A.pos.x = ax; A.pos.z = az; }   // (she slides over to the left door)
+  await slideOut(A, car.out.rear); await walk(A, [carWorld(2.6, -1.4)], 1.4);
   car.doors[0].target = 0; car.doors[1].target = 0; await W(0.3); soundAt(car.x, car.z, () => { sfx.doorClose(); setTimeout(() => sfx.doorClose(), 180); }, 1);
   K.targetHeading = A.targetHeading = Math.atan2(car.x - K.pos.x, car.z - K.pos.z);
   say(K, 'Leszedjük a bicikliket? Leszedjük? Leszedjük?', 2.2); await W(2);

@@ -16,6 +16,7 @@ import { soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
 import { heightAt } from '../ep3/terrain.js';
 import * as L from './layout.js';
+import { fishModel } from './river4.js';
 import { BIKE } from './world4.js';
 import { LIFE } from './life4.js';
 
@@ -46,9 +47,8 @@ function makeFryMan() {
   return rig;
 }
 // a fish (a little body with a tail): the tub's, the grill's, the one carried
-export function fishMesh(c = 0x8f9c94) {
-  return partMesh((b) => { b.bx(0, -0.035, 0, 0.06, 0.07, 0.24, c, 0, 0); b.bx(0, -0.045, -0.15, 0.02, 0.09, 0.07, 0x6f7c74, 0, 0); b.bx(0, 0.03, 0.02, 0.012, 0.03, 0.08, 0x6f7c74, 0, 0); });
-}
+// the fish: the detailed model of river4.js (raw: a carp, a bream, a hake…; on the hot plate: breaded, golden brown)
+export function fishMesh(kind = 'hake', len = 0.26) { return fishModel(kind, len); }
 
 // ---------------------------------------------------------------- build: the man, the fryer and the hot plate inside, the tub
 export function buildFryer4() {
@@ -72,7 +72,7 @@ export function buildFryer4() {
   const [fx, fz] = SW(-0.42, 0.48);
   FRY.basket = partMesh((b) => { b.bx(0, 0, 0, 0.3, 0.14, 0.2, 0x8a8f96, 0, 0); b.bx(0, 0.1, -0.18, 0.04, 0.04, 0.22, 0x1a1a1a, 0, 0); b.bx(0, 0.12, 0, 0.26, 0.04, 0.16, 0xe6c35c, 0, 0.03); });
   FRY.basket.position.set(fx, y + 1.0, fz); FRY.basket.rotation.y = Math.PI; scene.add(FRY.basket);
-  for (let i = 0; i < 3; i++) { const [gx, gz] = SW(0.16 + i * 0.22, 0.48), f = fishMesh(0xc98a3a); f.position.set(gx, y + 0.98, gz); f.rotation.set(0, Math.PI / 2, Math.PI / 2); scene.add(f); FRY.grill.push(f); }
+  for (let i = 0; i < 3; i++) { const [gx, gz] = SW(0.16 + i * 0.22, 0.48), f = fishMesh('fried', 0.24); f.position.set(gx, y + 0.98, gz); f.rotation.set(0, Math.PI / 2, Math.PI / 2); scene.add(f); FRY.grill.push(f); }
   // the man: behind his table, facing north (the counter's side)
   const man = new Actor(makeFryMan(), 'Halsütő bácsi'); man.stride = 3.8;
   const [mx, mz] = SW(0, 0); man.place(mx, mz, Math.PI); scene.add(man.rig.root); FRY.man = man;
@@ -97,7 +97,7 @@ export function buildFryer4() {
 }
 function addTubFish() {
   if (FRY.fish.length >= 9) { const old = FRY.fish.shift(); old.m.removeFromParent(); }   // (the oldest went to the hot plate)
-  const m = fishMesh(pick([0x8f9c94, 0x9a8f6a, 0x7f8f88, 0xa8a48a])); scene.add(m);
+  const m = fishMesh(pick(['carp', 'bream', 'hake', 'carp', 'pike']), R(0.22, 0.32)); scene.add(m);
   const f = { m, x: R(-0.6, 0.6), z: R(-0.3, 0.3), h: R(0, 6.28), sp: R(0.15, 0.3), turn: 0, jump: null };
   FRY.fish.push(f); return f;
 }
@@ -175,7 +175,7 @@ export function requestDelivery(h) {
   if (FRY.deliver || !FRY.man) return false;
   const a = h.a; a.sitTarget = 0; a.sit = 0;
   h.deliver = { st: 'go', t: 0, route: routeTo(h) };
-  h.carry = fishMesh(); a.rig.sh[0].add(h.carry); h.carry.position.set(0, -0.62, 0.08); h.carry.rotation.set(Math.PI / 2, 0, 0);
+  h.carry = fishMesh(pick(['carp', 'bream', 'pike']), 0.3); a.rig.sh[0].add(h.carry); h.carry.position.set(0, -0.62, 0.08); h.carry.rotation.set(Math.PI / 2, 0, 0);
   FRY.deliver = h;
   setTimeout(() => a.walkTo(h.deliver.route, 1.25), 600);
   return true;
