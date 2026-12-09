@@ -22,6 +22,8 @@ import { waterTime } from '../ep3/terrainMesh.js';
 import { dressHike } from '../ep3/outfit.js';
 import { fp, initFps3, setFpsSource, toggleFps3, updateFpsCam3 } from '../ep3/fps3.js';
 import { LIFE, buildLife4, lifeBodies, updateLife4 } from './life4.js';
+import { FRY, buildFryer4, updateFryer4 } from './fryer4.js';
+import { BIKES, finish4, introTick4, it4, pushPose, startIntro4 } from './intro4.js';
 import * as L from './layout.js';
 import { BIKE, buildBike, buildFogBanks, trailDist } from './world4.js';
 
@@ -50,7 +52,7 @@ export async function startEp4() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildLife4();
+  buildLife4(); buildFryer4();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(BIKE.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -69,10 +71,10 @@ export async function startEp4() {
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
-  setTimeout(() => say(G.petya, 'Na, megjöttünk! Fel a gátra, onnan indul a bicikliút.', 3.2), 900);
-  setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 4400);
-  me.place = '';
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE };   // (debugging, tests)
+  me.place = ''; me.y = 0;
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4 };   // (debugging, tests)
+  // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
+  startIntro4(() => { crumbs.length = 0; crumbs.push([S.x, S.z]); me.y = heightAt(BIKE.T, S.x, S.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
 }
 
@@ -121,7 +123,7 @@ function movePetyus4(dt) {
   if (moving) a.targetHeading = Math.atan2(me.vx, me.vz); a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
   if (fp.on) a.heading = a.targetHeading = fp.yaw;   // (first person: he faces where he looks)
   me.y = damp(me.y, heightAt(T, a.pos.x, a.pos.z), 14, dt);
-  a.animate(dt, moving, spd); a.sync(); a.rig.root.position.y = me.y;
+  a.animate(dt, moving, spd); a.sync(); pushPose(a, spd * dt); a.rig.root.position.y = me.y;   // (walking his bike: intro4.js)
   // footsteps by the ground
   if (moving) {
     const k = Math.floor(a.phase / Math.PI);
@@ -152,7 +154,7 @@ function followParents(dt) {
     else if (a.path && dist < F.gap) a.path = null;
     if (a.path) a.speed = called || dist > F.gap + 6 ? 4.2 : dist > F.gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry)
     if (!a.path) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
-    a.update(dt);
+    const x0 = a.pos.x, z0 = a.pos.z; a.update(dt); pushPose(a, Math.hypot(a.pos.x - x0, a.pos.z - z0));
   }
   // they keep out of each other's way
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
@@ -167,7 +169,7 @@ function followParents(dt) {
       'Az ártéri erdő': ['Ne menj be nagyon az erdőbe!', 'Itt minden csupa sár…'],
       'A Duna-part': ['Ne menj közel a vízhez!', 'Hideg most a Duna, Petyus!'],
       'A horgászstég': ['Csendben, a bácsi horgászik!', 'Ne hajolj ki!'],
-      'A halsütő': ['Iszunk egy forró teát?', 'Sült gesztenye! Kérsz?'],
+      'A halsütő': ['Iszunk egy forró teát?', 'Kérsz egy kis sült krumplit?', 'Nézd, hogy úszkálnak a halak a teknőben!'],
       'A komp': ['Ez a komp kézzel megy, kötélen.', 'Majd átmegyünk, ha kijön a révész.'],
       'A kilátó': ['Fentről messzire ellátni, ha felszáll a köd.'],
       'A pumpapálya': ['Ez a pumpapálya! Bicajjal kell rajta menni.'],
@@ -183,11 +185,12 @@ export function stepEp4(dt) {
   waterTime.value += dt;
   if (BIKE.fogBanks) BIKE.fogBanks.forEach((m, i) => { m.material.opacity = (i % 2 ? 1 : 0.75) * (0.85 + 0.15 * Math.sin(G.clockT * 0.25 + i)); });   // (the fog breathes)
   if (BIKE.raft) BIKE.raft.position.y = L.RIVER.level + Math.sin(G.clockT * 1.3) * 0.03;   // (bobbing on the river)
+  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus4(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
-    updateLife4(dt, me.spd || 0);
+    updateLife4(dt, me.spd || 0); updateFryer4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e4Place'); if (el) el.textContent = pl; }
     G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;

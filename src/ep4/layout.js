@@ -33,7 +33,12 @@ export const PUDDLES = [[-19, -18.2, 1.3], [4, -18.6, 1.1], [28, -19.8, 1.4], [4
 // the fish fryer kiosk at the dike's north foot, a path down to it from the crest
 export const KIOSK = { x: 8, z: -15.4, rot: Math.PI, pathX: 11.4 };   // (its counter to the north: the river; the path down from the dike beside it, at pathX)
 // the kiosk's yard: flat gravel (its counter faces south), log tables with log benches on both sides of it
-export const KIOSK_YARD = { x0: -1, x1: 19.5, z0: -17.4, z1: -13 };
+export const KIOSK_YARD = { x0: -1, x1: 19.5, z0: -18.4, z1: -13 };
+// the fish tub beside the kiosk (east, in front of its side door) and the anglers' path from the bank up to it [x, z0, z1]
+export const FISH_TUB = [12.7, -17.3];
+// the frying stand in the open, west of the kiosk (the man stands here, his table north of him) [x, z]
+export const FRY_STAND = [4.6, -16.5];
+export const ANGLER_PATH = [9, -26.4, -19.2];
 export const LOG_TABLES = [[1.6, -15.3], [14.2, -15.3], [17.6, -15.1]];
 // the fishing piers [x0, x1, z0, z1] (planks over the water) and the ferry's landing
 export const PIERS = [[-63, -61.4, -34, -26], [-51, -49.4, -33, -26]];
@@ -43,7 +48,7 @@ export const FERRY = { x0: 66, x1: 70, z0: -31, z1: -26, raft: { x: 68, z: -34.5
 // the lookout on the forest's edge (its stairs come down southwards)
 export const LOOKOUT = { x: 84, z: -21 };
 // the forest's side paths: straight from the dike's foot to the ferry's landing and to the lookout's stairs [x, z from, z to]
-export const SIDE_PATHS = [[68, -26, -13], [84, -13.4, -13]];
+export const SIDE_PATHS = [[68, -26, -13], [84, -13.4, -13], [9, -26.4, -19.2]];   // (the last: the anglers' path, ANGLER_PATH)
 
 // the pump track: an oval ring of mounds (centre, radii, the ring's half width); the big jump at the east end
 export const PUMP = { x: 77, z: 7.5, rx: 13, rz: 3.6, w: 1.2 };
