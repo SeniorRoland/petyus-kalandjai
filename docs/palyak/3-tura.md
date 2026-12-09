@@ -39,6 +39,8 @@ morog miatta. A sárban lassabban lehet menni.
 - **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó: egyszerűen sétálj fel a lépcsőjén (két
   lépcsőszakasz, köztük egy pihenő). Fent padon üldögélhetsz, van távcső és panorámatábla, és belátni az egész völgyet; amíg
   fent vagy, a tető áttetsző, hogy lásd magad. Le ugyanígy, a lépcsőn.
+- **A távcső** – a kilátó tetején, a távcső mellett **E**: belenézhetsz! Messze lent ott a tisztás fa budija… és mögötte,
+  a bokornál, valaki épp nagyon elfoglalt. Psszt, nehogy észrevegyen! A–D / W–S kicsit fordítja a távcsövet, E – vissza.
 
 ## Az erdő lakói
 
@@ -177,7 +179,7 @@ lemegy. Ha felér, úgy tesz, mintha semmiség lett volna – pedig remeg a láb
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **Szóköz** – ugrás (kb. 1 m előre: kőről kőre, kis peremre fel)
-- **E** – használat: mászás, leülés, büfé, béka elkapása, kő felvétele, elbújás az avarban, a túratábla nyilának elforgatása · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
+- **E** – használat: mászás, leülés, büfé, belenézés a kilátó távcsövébe, béka elkapása, kő felvétele, elbújás az avarban, a túratábla nyilának elforgatása · **F** – a kézben lévő dolog elengedése, lerakása (béka, kő; a pogácsát megeszed)
 - **Szóköz** az avarkupacban – kiugrás · a büfé pultjánál – pogácsa elcsenése · a kilátó tetején – kiáltás (ha apa telefonál: integetés)
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul

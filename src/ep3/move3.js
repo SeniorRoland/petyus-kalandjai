@@ -36,6 +36,7 @@ import { booStep, leafAction, leafDadTick } from './leaves3.js';
 import { echoAction, echoKidTick, resetEcho3 } from './echo3.js';
 import { ferrataAction, ferrataDadTick, ferrataKidTick, ferrataOn, resetFerrata3 } from './ferrata3.js';
 import { phoneAction, phoneDadTick, phoneKidTick, phoneOn, resetPhone3 } from './phone3.js';
+import { scopeAction, scopeKidTick } from './telescope3.js';
 
 export const me = { carry: null, y: 0, vx: 0, vz: 0, jump: null, rail: null, sit: null, stepN: 0, wet: 0, lineT: 4, place: '', hide: null };   // (hide: in a leaf pile – leaves3.js)
 const STONE_R = 0.36;
@@ -84,6 +85,7 @@ export function action3() {
   const top = F.at(-1); if (Math.hypot(p.x - top[0], p.z - top[2]) < 1.1 && Math.abs(me.y - top[1]) < 0.6) return { txt: 'E – le a via ferratán' + (fa ? ' · ' + fa.txt : ''), use: () => { if (!ferrataOn()) startRail('ferrata', F, true); }, ...(fa ? { kick: fa.kick, kickLabel: fa.kickLabel } : {}) };
   if (fa) return fa;
   const lookTop = HIKE.lookoutY != null && me.y > HIKE.lookoutY + 3.2 && deckAt(p.x, p.z, me.y) !== null;
+  const sc = scopeAction(lookTop, p), ec0 = sc && echoAction(lookTop); if (sc) return ec0 ? { ...sc, txt: sc.txt + ' · ' + ec0.txt, kick: ec0.kick, kickLabel: ec0.kickLabel } : sc;   // the telescope (telescope3.js) – the shout still works beside it
   const pa = phoneAction(lookTop); if (pa) return pa;   // dad on the phone: a wave from the lookout (phone3.js)
   const ec = echoAction(lookTop); if (ec) return ec;   // the lookout's top: a shout into the gorge (echo3.js)
   for (const b of HIKE.benches) if (!b.taken && Math.hypot(p.x - b.x, p.z - b.z) < 0.9) return { txt: 'E – leülés a rönkpadra', use: () => sitDown(b) };
@@ -126,6 +128,7 @@ export function movePetyus3(dt) {
   if (pee.on) { setPrompt(isTouch ? 'Célozz a botkormánnyal!' : 'A / D – célzás · Szóköz – kész'); peeTick(dt); me.y = a.rig.root.position.y; return; }   // (at the outhouse: pee.js)
   if (echoKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (shouting: hands round his mouth)
   if (ferrataKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (cheering dad on: the beats – ferrata3.js)
+  if (scopeKidTick(dt)) { setPrompt(isTouch ? 'HASZNÁL – vissza · húzás: a távcső fordítása' : 'E – vissza · A / D, W / S – a távcső fordítása'); return; }   // (looking through the lookout's telescope)
   if (phoneKidTick(dt)) { setPrompt(''); G.kickPressed = false; G.usePressed = false; return; }   // (waving to dad from the lookout – phone3.js)
   const act = action3();
   // telefon: there is no F – the HASZNÁL button lets go of what he carries (the frog, the pogácsa) where F would
