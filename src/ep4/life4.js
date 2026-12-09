@@ -4,6 +4,7 @@
 // pisszegnek, ha Petyus szaladgál mellettük; a büfé rönkasztalainál falatozók. A bicikli (makeBicycle) a család biciklijeinek
 // is alapja lesz.
 import * as THREE from 'three';
+import { reachArm, reachLeg } from '../ik.js';
 import { Actor } from '../actors.js';
 import { makePerson } from '../rigs.js';
 import { G } from '../state.js';
@@ -47,16 +48,19 @@ export function makeBicycle(color, k = 1, opts = {}) {
   tube(g, 0, saddle, head, T, color);                        // the top tube
   tube(g, 0, crank, [head[0] - 0.12 * k, head[1]], T, color);   // the down tube
   for (const s of [-1, 1]) { tube(g, s * 0.05, crank, [r, -wb], T * 0.7, color); tube(g, s * 0.05, [saddle[0] - 0.05, saddle[1]], [r, -wb], T * 0.7, color); tube(g, s * 0.05, head, [r, wb], T * 0.7, color); }   // the stays, the fork
-  tube(g, 0, head, [head[0] + 0.18 * k, head[1] - 0.04 * k], T, 0x2b2b2b);   // the stem
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.55 * k, 0.035, 0.035), mat(0x2b2b2b)); bar.position.set(0, head[0] + 0.18 * k, head[1] - 0.04 * k); g.add(bar);
-  for (const s of [-1, 1]) { const grip = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 0.045), mat(0x1a1a1a)); grip.position.set(s * 0.26 * k, head[0] + 0.18 * k, head[1] - 0.04 * k); g.add(grip); }
+  const barY = head[0] + 0.25 * k, barZ = head[1] - 0.06 * k;   // (a tall, wide bar: the riders' hands reach it – ik.js)
+  tube(g, 0, head, [barY, barZ], T, 0x2b2b2b);   // the stem
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.64 * k, 0.035, 0.035), mat(0x2b2b2b)); bar.position.set(0, barY, barZ); g.add(bar);
+  const grips = [];
+  for (const s of [-1, 1]) { const grip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.045, 0.045), mat(0x1a1a1a)); grip.position.set(s * 0.29 * k, barY, barZ); g.add(grip); grips.push(grip); }
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.13 * k, 0.05, 0.24 * k), mat(0x1a1a1a)); seat.position.set(0, saddle[0] + 0.03, saddle[1] - 0.02); seat.castShadow = true; g.add(seat);
   const crankArm = new THREE.Group(); crankArm.position.set(0, crank[0], crank[1]); g.add(crankArm);
-  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16 * k, 0.03), mat(0x8a8f96)); a.position.set(s * 0.08, s * 0.08 * k, 0); crankArm.add(a); const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, 0.05), mat(0x1a1a1a)); p.position.set(s * 0.11, s * 0.16 * k, 0); crankArm.add(p); }
+  const pedals = [];   // ([0]: the right one, −x – as the rigs' limbs)
+  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16 * k, 0.03), mat(0x8a8f96)); a.position.set(s * 0.08, s * 0.08 * k, 0); crankArm.add(a); const p = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.02, 0.05), mat(0x1a1a1a)); p.position.set(s * 0.11, s * 0.16 * k, 0); crankArm.add(p); pedals.push(p); }
   for (const z of [wb, -wb]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, r * 1.2), mat(0x2b2b2b)); f.position.set(0, r * 2 + 0.04, z); g.add(f); }   // the mudguards
   if (opts.basket) { const b = partMesh((q) => { q.bx(0, 0, 0, 0.36, 0.22, 0.28, 0xb08850, 0, 0.04); }); b.position.set(0, head[0] + 0.05, head[1] + 0.2 * k); g.add(b); }
   if (opts.rack) { const b = partMesh((q) => { q.bx(0, 0, 0, 0.16, 0.03, 0.4, 0x2b2b2b, 0, 0); q.bx(0, 0.03, 0, 0.3, 0.22, 0.34, opts.rack, 0, 0.03); }); b.position.set(0, r * 2 + 0.1, -wb + 0.05); g.add(b); }
-  g.userData = { wf, wr, crankArm, r, saddleY: saddle[0] + 0.06, saddleZ: saddle[1], barY: head[0] + 0.18 * k, barZ: head[1] - 0.04 * k };
+  g.userData = { wf, wr, crankArm, r, pedals, grips, saddleY: saddle[0] + 0.06, saddleZ: saddle[1], barY, barZ };
   return g;
 }
 // d metres rolled: the wheels and the cranks turn
@@ -123,15 +127,26 @@ function riderTick(r, dt) {
 // sitting on the saddle, the hands on the bar, the legs pedalling (the crank's angle)
 function poseRider(a, sp, dt) {
   a.animate(dt, false, 0);
-  const rg = a.rig, ph = a.rig.root.children.find((c) => c.userData && c.userData.crankArm)?.userData.crankArm.rotation.x || 0, s = rg.S.scale.y || 1;
-  for (let i = 0; i < 2; i++) {
-    const p = ph + i * Math.PI;
-    rg.hip[i].rotation.x = -1.05 + Math.sin(p) * 0.38; rg.knee[i].rotation.x = 0.95 - Math.sin(p) * 0.45;
-    rg.sh[i].rotation.x = -1.15; rg.sh[i].rotation.z = i ? 0.12 : -0.12;
-  }
+  const rg = a.rig, s = rg.S.scale.y || 1, bike = a.rig.root.children.find((c) => c.userData && c.userData.crankArm);
   rg.inner.rotation.x = 0.18;   // (leaning over the bar)
   rg.inner.position.z = -0.16 * s;   // (back over the saddle)
   a.sync();
+  if (bike) onTheBike(a, bike);   // the hands on the grips, the feet on the pedals (ik.js)
+}
+// the hands on the bar's grips, the feet on the pedals – the limbs reach them (ik.js); after the pose is set and synced
+const _t = new THREE.Vector3(), _f = new THREE.Vector3();
+export function onTheBike(a, bike) {
+  const r = a.rig, u = bike.userData; if (!u.pedals) return;
+  r.root.updateMatrixWorld(true);
+  const st = a.ik || (a.ik = { leg: [null, null], arm: [null, null] });
+  bike.getWorldDirection(_f);   // (its forward)
+  for (let i = 0; i < 2; i++) {
+    u.pedals[i].getWorldPosition(_t); _t.y += r.handBones ? 0.07 : 0.05; _t.addScaledVector(_f, -0.02);
+    st.leg[i] = reachLeg(r, i, _t, st.leg[i]);
+    u.grips[i].getWorldPosition(_t); _t.y += 0.03; _t.addScaledVector(_f, -0.05);
+    st.arm[i] = reachArm(r, i, _t, st.arm[i]);
+  }
+  if (r.apply) r.apply();
 }
 
 // ---------------------------------------------------------------- hikers on the forest trail (there and back)
