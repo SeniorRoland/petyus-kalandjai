@@ -32,7 +32,7 @@ const R = (a, b) => a + Math.random() * (b - a);
 const NEAR = 7;   // (closer than this: he shouts)
 const PP = [];    // the men behind the bushes
 const B = { t: R(50, 90), st: null, bird: null, drop: null, who: null, dad: null, kid: null, splats: new Map(), runs: [] };
-// the telescope (telescope3.js): the man behind the outhouse squats there now (→ him), and leaves a while after
+// the telescope (telescope3.js): the man at the clearing's edge squats there now (→ him), and leaves a while after
 export function wcManOn() { const p = PP.find((q) => q.wc); if (!p) return null; if (p.st === 'gone') placeAt(p, p.wcSpot); p.byeT = undefined; return p.st === 'squat' || p.st === 'shout' ? p.a : null; }
 export function wcManTurn(h) { const p = PP.find((q) => q.wc); if (p) p.look = h; }
 export function wcManOff(t = 30) { const p = PP.find((q) => q.wc); if (p && p.st !== 'gone') p.byeT = t; }
@@ -44,7 +44,7 @@ const LOOKS = [
   [{ shirt: 0xc8553a, pants: 0x2b2f38, shoe: 0x222222, hair: 0x1a1a1a, skin: 0xf0c8a8 }, 'Túrázó'],
   [{ shirt: 0x3a6a9a, pants: 0x4a4f57, shoe: 0x5a3a22, hair: 0xb0b0b0, skin: 0xe0a880, glasses: true }, 'Túrázó bácsi'],
 ];
-const WC_LOOK = { shirt: 0xd8c040, pants: 0x3a4a6a, shoe: 0x3a2a1a, hair: 0x8a8a8a, skin: 0xeab896, hat: true, hatColor: 0x8a2a2a };   // (the one behind the outhouse)
+const WC_LOOK = { shirt: 0xd8c040, pants: 0x3a4a6a, shoe: 0x3a2a1a, hair: 0x8a8a8a, skin: 0xeab896, hat: true, hatColor: 0x8a2a2a };   // (the one the telescope sees)
 const SHOUT = ['HÉ! FOGLALT!!', 'Menjetek innen! Hadd végezzem a dolgom nyugodtan!', 'Ne nézz ide, kölyök! Tovább, tovább!', 'Mit bámultok?! Nincs itt semmi látnivaló!!', 'MENJETEK MÁR!!'];
 
 // the nearest point of the trail (for which side of the bush is "behind")
@@ -97,10 +97,10 @@ export function buildGags() {
     const p = { a, sc: o.scale || 1, pants: trousers(a.rig, o) };
     PP.push(p); placeAt(p, sp);
   });
-  // the one behind the outhouse (telescope3.js): only while Petyus looks through the lookout's telescope (and a while after)
+  // the one at the clearing's edge (telescope3.js): only while Petyus looks through the lookout's telescope (and a while after)
   { const o = WC_LOOK, a = person({ ...o, pack: false, dress: false, longHair: false }, 'Túrázó bácsi');
     a.stride = 11; a.swing = 0.28;
-    const p = { a, sc: 1, pants: trousers(a.rig, o), wc: true, wcSpot: L.WC_SPOT };   // (beside the bush, his back to the lookout: the telescope sees all)
+    const p = { a, sc: 1, pants: trousers(a.rig, o), wc: true, wcSpot: L.POOP_SPOT };   // (before the bush, his back to the lookout: the telescope sees all)
     PP.push(p); placeAt(p, p.wcSpot); hide(p); }
   Object.assign(B, { t: R(50, 90), st: null, dad: null, kid: null, force: null });
   if (B.bird) B.bird.root.visible = false;
@@ -122,12 +122,12 @@ function poopTick(p, dt) {
   p.t += dt;
   if (p.wc && p.byeT !== undefined && p.st === 'squat' && (p.byeT -= dt) <= 0 && dk > 25) { p.byeT = undefined; hide(p); return; }   // (done: off, while nobody is near)
   if (p.st === 'gone') {   // back behind another bush – far from them, when nobody looks
-    if (p.wc) return;   // (the one behind the outhouse: only the telescope brings him back)
+    if (p.wc) return;   // (the telescope's man: only the telescope brings him back)
     if (p.t > p.back) { const sp = HIKE.bushes.map(spotAt).filter((s) => s && Math.hypot(s[0] - G.petike.pos.x, s[1] - G.petike.pos.z) > 35 && PP.every((o) => o === p || o.st === 'gone' || Math.hypot(o.home[0] - s[0], o.home[1] - s[1]) > 25)); if (sp.length) placeAt(p, pick(sp)); else p.t = p.back - 10; }
     return;
   }
   if (p.st === 'squat') {
-    a.targetHeading = p.look ?? p.home[2];   // (the one behind the outhouse may look round: wcManTurn)
+    a.targetHeading = p.look ?? p.home[2];   // (the one the telescope sees may look round: wcManTurn)
     if ((p.strainT -= dt) <= 0) { p.strainT = R(4, 8); if (dk < 16) soundAt(a.pos.x, a.pos.z, () => { sfx.strain(); if (Math.random() < 0.3) setTimeout(() => sFart(0.5, 0.9, 0.6), 500); }, 0.7); }
     if (play && dmin < NEAR) { p.st = 'shout'; p.t = 0; p.lineT = 0; p.line = 0; p.annoy = 0; p.calm = 0; }
     pose(p, dt); return;
