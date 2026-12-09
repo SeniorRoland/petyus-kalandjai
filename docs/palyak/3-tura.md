@@ -39,8 +39,8 @@ morog miatta. A sárban lassabban lehet menni.
 - **A sziklás fennsík és a kilátó** – fent, a fennsík túlsó végén áll a kilátó: egyszerűen sétálj fel a lépcsőjén (két
   lépcsőszakasz, köztük egy pihenő). Fent padon üldögélhetsz, van távcső és panorámatábla, és belátni az egész völgyet; amíg
   fent vagy, a tető áttetsző, hogy lásd magad. Le ugyanígy, a lépcsőn.
-- **A távcső** – a kilátó tetején, a távcső mellett **E**: belenézhetsz! Messze lent ott a tisztás fa budija… és mögötte,
-  a bokornál, valaki épp nagyon elfoglalt. Psszt, nehogy észrevegyen! A–D / W–S kicsit fordítja a távcsövet, E – vissza.
+- **A távcső** – a kilátó tetején, a távcső mellett **E**: belenézhetsz! Messze lent ott a tisztás… és a bal szélén,
+  egy bokor előtt valaki épp nagyon elfoglalt. Psszt, nehogy észrevegyen! A–D / W–S kicsit fordítja a távcsövet, E – vissza.
 
 ## Az erdő lakói
 

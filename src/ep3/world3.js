@@ -107,7 +107,7 @@ export function buildHike() {
   for (const m of buildTerrainMeshes(T)) scene.add(m);
   scene.add(buildWater(T)); scene.add(buildRim(T));
   buildForest(T); buildRimForest(T); buildCrossings(T); buildClearing(T); buildOuthouse(T); buildParking(T); buildTrailhead(T); buildFerrata(T); buildLookout(T);
-  { const [bx, bz, bs] = L.WC_BUSH; put3('autumn_bush', bx, bz, 0.7, 1, { s: bs }); }   // (behind the outhouse: the telescope's view – telescope3.js)
+  { const [bx, bz, bs] = L.POOP_BUSH; put3('autumn_bush', bx, bz, 0.7, 1, { s: bs }); }   // (the telescope's view – telescope3.js)
   flush3();
   return HIKE;
 }

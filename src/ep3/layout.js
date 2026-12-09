@@ -22,10 +22,10 @@ export const LOOKOUT = { x: 42, z: -33 };   // (the tower's centre; its stairs c
 export const KIOSK = { x: -35, z: -11.5, rot: 0 };
 // the wooden outhouse: on the clearing's west side, near the kiosk; its door faces south (the camera)
 export const OUTHOUSE = { x: -41, z: -5 };   // (on the clearing's north-west edge: the counter faces the tables)
-// a bush behind the outhouse (west of it: the outhouse hides him from the clearing – only the lookout's telescope sees him,
-// telescope3.js) [x, z, scale]; the man squats east of it, his back to the lookout [x, z, heading] (no tree there)
-export const WC_BUSH = [-46.4, -5.2, 1.3];
-export const WC_SPOT = [-45.3, -5.6, -1.29];
+// the man the lookout's telescope sees (telescope3.js): on the clearing's south-west (left) edge, nothing between him and
+// the telescope; a bush behind him [x, z, scale], his spot [x, z, heading] – his back to the lookout
+export const POOP_BUSH = [-37.7, 5.8, 1.3];
+export const POOP_SPOT = [-36.8, 5.4, -1.14];
 
 // the via ferrata on the plateau's south-west face (the edge (18, −26) → (28, −18)): a ladder up, a rising traverse along the
 // wall (rungs, the cable), a resting ledge (an iron grate), a second rising traverse, a ladder to the top, over the edge.

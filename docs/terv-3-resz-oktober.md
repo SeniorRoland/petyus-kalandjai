@@ -339,11 +339,12 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   múlva egy másik bokor mögött bukkan fel, Petyustól messze (35 m+).
 - **A kilátó távcsöve:** a kilátó tetején, a távcső mellett **E** – belenézés (`telescope3.js`). Kerek távcsőkép (szűk,
   4,5°-os perspektív kamera a távcső fejéből – `view.cam` –, 3 m-es közeli vágósík, hogy a korlát ne takarjon), lent a
-  tisztás fa WC-je, és mögötte, a budi nyugati oldalán egy bokor (`WC_BUSH` a `layout.js`-ben) előtt egy bácsi guggol letolt
-  nadrággal, háttal a kilátónak (`WC_SPOT`; a bokros geg negyedik embere – `wcManOn` / `wcManOff` a `gags3.js`-ben –, csak a
-  távcsőtől bukkan fel, utána 30 mp-ig ott marad, aztán eltűnik, ha senki sincs a közelében; ha Petyus lemegy hozzá, a
-  szokásos módon kiabál, elszalad). Nézés közben a távcső és a bácsi közötti fák, bokrok eltűnnek (a példányok mátrixa
-  nullára, kilépéskor vissza), a messzi túrázók is kirajzolódnak (`HIKE.viewAt` a `hikers3.js` takarékos rajzolásában).
+  tisztás bal (délnyugati) széle, ahol egy bokor (`POOP_BUSH` a `layout.js`-ben) előtt egy bácsi guggol letolt nadrággal,
+  háttal a kilátónak (`POOP_SPOT`; a bokros geg negyedik embere – `wcManOn` / `wcManOff` / `wcManTurn` a `gags3.js`-ben –,
+  csak a távcsőtől bukkan fel, utána 30 mp-ig ott marad, aztán eltűnik, ha senki sincs a közelében; ha Petyus lemegy hozzá,
+  a szokásos módon kiabál, elszalad). A helyét úgy választottuk, hogy semmi ne legyen a távcső és közte – nem kell semmit
+  eltüntetni (az első változat a büfé mögé tette, ott a köztes fákat el kellett rejteni). A messzi túrázók nézés közben
+  kirajzolódnak (`HIKE.viewAt` a `hikers3.js` takarékos rajzolásában).
   Kis történet: nyögés („Hmmm… mmmh…”), Petyus kuncog („Hihi… az a bácsi a bokorban kakil!”), „Foglalt volt a budi…”, a
   bácsi hátrafordul („Valaki figyel?…”), Petyus: „Nem lát… Hihihi!”, majd vissza; ha apa a közelben van, megkérdezi, mit
   kuncog. A–D / W–S (érintőn húzás) kicsit fordítja a távcsövet; **E** vagy Szóköz – vissza. A kilátó tetején a felirat
@@ -383,7 +384,7 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
 16. ✅ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 7. Visszhang, ✅ 8. Amíg apa telefonál, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán
-17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`); a kilátó távcsöve a budi mögötti bácsival (`telescope3.js`)
+17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`); a kilátó távcsöve a tisztás szélén guggoló bácsival (`telescope3.js`)
 
 ## Döntések
 
@@ -463,4 +464,4 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 - [x] **Apa pukizik, és másra keni** (minden részben – csillag nélküli geg). ✅ `src/dadfart.js` (`dadFartTick(dt, ok, suspects, env)`): 45–90 mp után, majd 70–160 mp-enként, ha apa épp nincs jelenetben: puki-hang (`sFart`), felirat („PRRRT!”, „BRÖTTYH!” …), zöld szagfelhő a csípője mögül (ülve is); 1,3 mp múlva a legközelebbi (6,5 m-en belüli) gyanúsítottra keni – Petyusra, túrázóra, mókusra, békára –, aki tud, tiltakozik; ha senki sincs a közelben, a mocsár szagát hibáztatja. A `followDad`-ben, a jelenetek (via ferrata, telefon, sár, mókus, varjú, avarszörny) után – ezek közben nem.
 - [x] A telefont furán tartotta apa a füléhez, a könyöke fordítva hajlott ✅ – a felkar a feje fölé lendült, és az alkar onnan hajlott vissza (a könyök a test mögött, befelé). Új illesztés (`posePhone`): a kéz a fülnél, a felkar előre-fel áll, a könyök a váll előtt és a kéz alatt, az alkar a természetes irányba hajlik vissza a fülhöz (apa felkarja rövid, ezért a könyök kb. vállmagasságban van); a hívás végén a felkar csavarása is visszaáll (`endCall`).
 - [x] Az avarkupac legyen nagyobb; ha Petyus benne van, a kamera alacsonyabbról nézzen ✅ – nagyobb kupacok (az erdőben 1,4×, az ösvény mellett 1,7×) és nagyobb rejtekdomb, 1,3 m-ről lehet belebújni. Felülnézetben bújás közben a kamera simán leereszkedik (~31° → ~25°), közelebb jön (a mögötte maradó fák nem rajzolódnak) és kicsit ránagyít; a kupac és a kamera közti fák szinte teljesen eltűnnek (`occlude.js`: `G.camDir` – a valódi nézési irány, kétszer akkora körzet; a koronák teteje +0,35 m ráhagyással). Belső nézetben a szem a kupac szélén, ~60 cm magasan. Kibújáskor minden visszaáll.
-- [x] **Távcső a kilátóban** (felvéve: 2026. 12. 08.): a kilátó tetején lévő távcső használható legyen (E); belenézve a kép a tisztás WC-je felé fordul, ahol egy ember épp egy bokorban kakil. ✅ `telescope3.js`: a távcső mellett E – kerek távcsőkép a budi felé, a budi mögötti bokornál guggoló bácsi (`WC_BUSH`, `WC_SPOT`, `wcManOn` a `gags3.js`-ben), a köztes fák nézés közben eltűnnek; A–D / W–S fordít, E / Szóköz vissza (lásd: Erdei gegek).
+- [x] **Távcső a kilátóban** (felvéve: 2026. 12. 08.): a kilátó tetején lévő távcső használható legyen (E); belenézve a kép a tisztás WC-je felé fordul, ahol egy ember épp egy bokorban kakil. ✅ `telescope3.js`: a távcső mellett E – kerek távcsőkép, a tisztás bal (délnyugati) szélén egy bokor előtt guggoló bácsi (`POOP_BUSH`, `POOP_SPOT`, `wcManOn` a `gags3.js`-ben); a helye szabad rálátású, semmit nem kell eltüntetni (javítva: 2026. 12. 09. – először a büfé mögött volt); A–D / W–S fordít, E / Szóköz vissza (lásd: Erdei gegek).
