@@ -6,8 +6,9 @@ egy pumpapálya a faluszélen.
 
 **Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában;
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
-teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről) · ◐ a biciklizés (egyelőre tolják a bicikliket)
-· ⬜ a biciklizés · ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
+teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről, mindenki a helyére tolja a sajátját) · ✅ a biciklizés (fel- és
+leszállás, tekerés, a szülők is biciklin követik)
+· ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
 
 ## Röviden
 
@@ -142,23 +143,29 @@ csillag (`free: true`).
 | Faluszél (`VILLAGE`, `HOUSES`) | 64…100, 20…40 | alacsony házak, sövény (a kamera felőli oldalon, ezért alacsonyak) |
 | Tarló, szántó | −60…60, 0…40 | barázdák, kukoricacsutka, köd |
 
-## A biciklizés  ⬜
+## A biciklizés  ✅
 
-- **Megvalósítás (terv):** a roller mozgására épül (`rideStep` a `scooter.js`-ben): kormányzás a kamera-relatív irány felé,
-  Shift – gyorsítás (tekerés), Szóköz – fék, E – leszállás / felszállás. Új: pedálozó láb-animáció (a `hip` / `knee` a
-  hajtókar szögéből), csengő, a felület szerinti gurulás (aszfalt gyors, murva közepes, sár lassú és csúszik), lejtőn
-  gyorsul. A bicikli voxel-modell (`voxels-bike.js`): gyerekbicikli, apa és anya biciklije (anyáé rózsaszín csomagtartós).
-- **A szülők:** saját biciklin követik Petyust (a 3. rész nyomkövetése, `dadRoute`, biciklis sebességgel); ha Petyus leszáll,
-  ők is megállnak és leszállnak.
+- **Megvalósítás:** `ride4.js` – aki tolja a biciklijét, E-re felül (és E-re leszáll): `mountBike` / `dismountBike`, a
+  nyeregben ülő póz a hajtókar szögéből (`poseRide`: a comb és a térd a pedállal jár, a kéz a kormányon). Petyus irányítása
+  (`ridePetyus`, a `movePetyus4` helyett): a kamera-relatív irány felé kanyarodik (legfeljebb ~2,6 rad/s, megfordulni csak
+  lassan, ívben), Shift – gyorsabban (5,2 → 7,5 m/s), Szóköz – csengő; a felület szerinti gurulás (`ROLL`: aszfalt 1, deszka
+  0,9, murva 0,85, ösvény 0,8, fű 0,7, avar 0,65, homok 0,55, sár 0,45, szántás 0,4, víz 0,3 – csobban, a sáron cuppan);
+  akadálynak, járókelőnek ütközve lefékez („Hoppá!”). Belső nézetben A / D kormányoz (a kép vele fordul), W teker, S fékez.
+  A biciklik a `makeBicycle` modelljei (`life4.js`), a családé az `intro4.js` `BIKES`-ában.
+- **A szülők:** ha Petyus felül, apa és anya is felülnek, és biciklin követik a nyomain (nagyobb távolságból, a sebességük
+  Petyusé + a lemaradás); ha leszáll, ők is leszállnak, amint utolérték (`followParents` az `ep4.js`-ben).
+- **Belső nézet:** Petyus teste és a bicikli látszik (`setFpsSource({ body: true })` – az `fps3.js`-ben ilyenkor a fejcsont
+  összezsugorodik, a szem az arc elé kerül): lefelé nézve a karja, a kormány, a bicikli, illetve gyalog a tolt bicikli.
+- ⬜ Hátravan: lejtőn gyorsulás, pumpapálya-ugratás, fékcsikorgás.
 
 ## Fejlesztési lépések
 
 1. ✅ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
    erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; `startEp4`, `loadEp4` a `main.js`-ben, dev `?resz=4`; a novemberi
    csempe megnyitása (`free: true`, `sub: 'Biciklitúra a Duna-parton'`).
-2. ◐ A biciklizés: ✅ bicikli-modell (`makeBicycle`, `spinBike` a `life4.js`-ben), sisak (`setHelmet`) · ⬜ a család
-   biciklijei, pedálozás, felületek, csengő.
-3. ⬜ A szülők biciklin követik Petyust.
+2. ✅ A biciklizés: bicikli-modell (`makeBicycle`, `spinBike` a `life4.js`-ben), sisak (`setHelmet`), a család biciklijei
+   (`intro4.js`), fel- / leszállás, pedálozás, felületek, csengő (`ride4.js`).
+3. ✅ A szülők biciklin követik Petyust (`followParents`).
 4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: kacsák,
    hattyúk, varjak.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
@@ -203,3 +210,11 @@ csillag (`free: true`).
   állására; kiszállnak, apa egyenként leszedi a bicikliket (Angié a málnaszínű kosaras, Petyusé a kis sárga, apáé a kék), mindenki
   megkapja a sajátját, sisakot vesznek; Enter / Kihagyás → a végállapot. Utána a játékban tolják a biciklit (`holdBike`,
   `pushPose`) – a felülés és a tekerés a 2. fejlesztési lépés.
+- [x] **A nyitójelenet végén nincs ugrás** ✅ – a jelenet végén mindenki a saját biciklijét tolja a játék kezdőhelyére (Petyus
+  elöl, apa és anya mögötte), és onnan folytatódik a játék; csak átugráskor (Enter / Kihagyás) kerülnek oda egyből.
+- [x] **A büfé pultján nem lehet átmenni** ✅ – a büfé modelljének ütközője csak a bódé volt; a kiálló pult is ütközőt kapott
+  (`buildKiosk` a `world4.js`-ben).
+- [x] **Fel lehet szállni a biciklire** ✅ – E: fel / le, tekerés, kanyarodás, csengő, a felület szerinti gurulás; a szülők is
+  felülnek és biciklin követik (`ride4.js`, lásd „A biciklizés”).
+- [x] **Belső nézetben látszik a test és a bicikli** ✅ – a 4. részben belső nézetben Petyus teste látható marad, a feje (és a
+  sisak) eltűnik, a szem az arca elé kerül: lefelé nézve a karja, a kormány, a bicikli.

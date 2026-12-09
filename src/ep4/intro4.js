@@ -36,6 +36,9 @@ async function titleCard(big, small, dur) {
   el.classList.add('show'); await W(dur); el.classList.remove('show');
 }
 const walk = (a, pts, sp) => { a.walkTo(pts, sp); return until(() => !a.path); };
+const later = (t, fn) => { it4.lateN = (it4.lateN || 0) + 1; W(t).then(() => { it4.lateN--; if (it4.on) fn(); }).catch(() => {}); };
+// where the game starts: Petyus at START, dad and mum just behind him (the skip puts them there too)
+const startSpots = () => { const S = L.START; return { petike: [S.x, S.z], petya: [S.x - 1.4, S.z + 1.6], angi: [S.x + 0.6, S.z + 2.6] }; };
 const face = (a, b) => { a.targetHeading = Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z); };
 
 // ---------- the car: where a point of it is now (it moves while it drives in)
@@ -107,7 +110,7 @@ function flightTick(dt) {
 
 // ---------- start
 export function startIntro4(done) {
-  Object.assign(it4, { on: true, skip: false, done, drive: null }); it4.waits.length = 0; it4.flights.length = 0;
+  Object.assign(it4, { on: true, skip: false, done, drive: null, lateN: 0 }); it4.waits.length = 0; it4.flights.length = 0;
   G.mode = 'intro'; G.occludeAt = it4.occ;
   G.skipHook = () => { it4.skip = true; finish4(); };
   $('skipBtn').style.display = 'block'; $('prompt').style.display = 'none';
@@ -167,7 +170,14 @@ async function run() {
   say(A, 'Sisakot fel, mindenki! Te is, Petya!', 2.4); await W(1.2);
   for (const a of [K, A, P]) { setHelmet(a.rig, true); soundAt(a.pos.x, a.pos.z, () => sfx.click(), 0.5); await W(0.45); }
   say(P, 'Na, fel a gátra! A feljáró ott van, a parkoló végén.', 2.8); await W(2.6);
-  say(K, 'Indulááás!', 1.6); await W(1.4);
+  // they walk their bikes over to the start of the game (no cut: the game goes on from where they stop)
+  cineFocus(onFam, 6.4);
+  const sp = startSpots();
+  K.walkTo([sp.petike], 1.5); later(0.4, () => P.walkTo([sp.petya], 1.4)); later(0.8, () => A.walkTo([sp.angi], 1.4));
+  say(K, 'Indulááás!', 1.6);
+  await until(() => !K.path && !P.path && !A.path && it4.lateN === 0);
+  for (const a of [K, P, A]) a.targetHeading = L.START.h;
+  await W(0.6);
   finish4();
 }
 
@@ -196,18 +206,18 @@ export function finish4() {
   it4.drive = null;
   const car = BIKE.car, C = L.CAR; car.root.position.set(C.x, 0, C.z); car.root.rotation.y = C.h;
   for (const d of car.doors) { d.target = d.open = 0; d.pivot.rotation.y = 0; }
-  const S = L.START;
-  const spots = { petike: [S.x, S.z], petya: [S.x - 1.4, S.z + 1.6], angi: [S.x + 0.6, S.z + 2.6] };
+  const S = L.START, spots = startSpots(), skipped = it4.skip;   // (played to the end: they are already there – no jump)
   for (const who of ['petike', 'petya', 'angi']) {
     const a = G[who]; a.path = null; a.sit = a.sitTarget = 0; a.liftT = 0;
-    a.place(spots[who][0], spots[who][1], S.h); a.rig.inner.rotation.set(0, 0, 0); a.rig.inner.position.set(0, 0, 0);
+    if (skipped) a.place(spots[who][0], spots[who][1], S.h); else a.sync();
+    a.rig.inner.rotation.set(0, 0, 0); a.rig.inner.position.set(0, 0, 0);
     if (a.bike !== BIKES[who]) holdBike(a, BIKES[who]);
     setHelmet(a.rig, true); a.rig.root.position.y = 0;
   }
   document.body.classList.remove('film'); $('filmTitle').classList.remove('show'); $('filmDip').classList.remove('on'); $('big').classList.remove('show');
   if (cine.on) cineEnd(10);
   $('skipBtn').style.display = 'none'; G.skipHook = null; G.occludeAt = null;
-  camTarget.set(S.x, 0, S.z);
+  if (skipped) camTarget.set(S.x, 0, S.z);
   G.mode = 'play';
   if (it4.done) it4.done();
 }
