@@ -12,7 +12,7 @@ import { EPISODES, G, SERIES, ball, rigs, roller } from '../state.js';
 import { SUN_OFF, camTarget, camera, renderer, scene, sun } from '../scene.js';
 import { say, updateBubbles } from '../ui.js';
 import { setPrompt } from '../activities/drinking.js';
-import { $, damp, dampAngle, pick } from '../util.js';
+import { $, clamp, damp, dampAngle, pick } from '../util.js';
 import { INSTANCES, collide, colliders } from '../world.js';
 import { sStep, setMasterVol, setOutdoor, setSpace, soundAt } from '../audio.js';
 import { setBaseMusic, setMusicCue } from '../music.js';
@@ -24,6 +24,7 @@ import { fp, initFps3, setFpsSource, toggleFps3, updateFpsCam3 } from '../ep3/fp
 import { LIFE, buildLife4, lifeBodies, updateLife4 } from './life4.js';
 import { FRY, buildFryer4, updateFryer4 } from './fryer4.js';
 import { BIKES, finish4, introTick4, it4, pushPose, startIntro4 } from './intro4.js';
+import { dismountBike, mountBike, poseRide, ridePetyus } from './ride4.js';
 import * as L from './layout.js';
 import { BIKE, buildBike, buildFogBanks, trailDist } from './world4.js';
 
@@ -42,7 +43,7 @@ export async function startEp4() {
   const BG = 0xc4c9cc;
   // the fog: the map's edge sinks into it from 4 m inside to 12 m out (the land and the river go on under it); in the top view a
   // faint haze far off, in the first-person view a real November fog (fps3.js – the same as in part 3, only thicker)
-  setFpsSource({ y: () => me.y, hide: () => null, T: () => BIKE.T });
+  setFpsSource({ y: () => me.y, hide: () => null, T: () => BIKE.T, body: true, eye: () => me.y + (G.petike.onBike ? 1.5 : 1.4) });   // (first person: his body and his bike stay seen – looking down)
   scene.background.set(BG); initFps3(BG, L.BOUNDS, { from: 4, to: 12, far: [90, 220], near: [18, 75] });
   SUN_OFF.set(22, 26, 30); sun.color.set(0xf3e6d2); sun.intensity = 1.7;
   scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 1.05; o.color.set(0xdfe4e8); o.groundColor.set(0x7a6a52); } });
@@ -65,7 +66,7 @@ export async function startEp4() {
   const ep = EPISODES[3];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">🚲 November · biciklitúra</span> <span class="chip">📍 <span id="e4Place"></span></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás · biciklin: gyorsabban</dd><dt>E</dt><dd>fel a biciklire / le róla</dd><dt>Szóköz</dt><dd>csengő (biciklin)</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'fpsBtn4'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // (V: fps3.js)
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
@@ -74,7 +75,7 @@ export async function startEp4() {
   me.place = ''; me.y = 0;
   if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4 };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
-  startIntro4(() => { crumbs.length = 0; crumbs.push([S.x, S.z]); me.y = heightAt(BIKE.T, S.x, S.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
+  startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
 }
 
@@ -110,6 +111,20 @@ function movePetyus4(dt) {
     const fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw); wx = fx * iy - fz * ix; wz = fz * iy + fx * ix;
   }
   const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
+  // the bike: E – on / off (ride4.js); riding: steering, pedalling, Space – the bell
+  if (a.bike) setPrompt(a.onBike ? 'E – leszállás · Szóköz – csengő' : 'E – felszállás a biciklire');
+  if (a.bike && G.usePressed) {
+    G.usePressed = false;
+    if (a.onBike) { dismountBike(a); me.vx = me.vz = 0; }
+    else if (mountBike(a)) { say(a, pick(['Hajrá!', 'Indulás!', 'Tekerjünk!']), 1.2); for (const [o, t] of [[G.petya, 700], [G.angi, 1300]]) setTimeout(() => { if (a.onBike && o.bike) mountBike(o); }, t); }
+  }
+  if (a.onBike) {
+    const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
+    ridePetyus(dt, T, { wx, wz, len: il, ix, iy, run, fps: fp.on ? fp : null, collide: (p) => { collide(p, 0.35, 0, null); for (const o of lifeBodies()) { const dx = p.x - o.pos.x, dz = p.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.7 && d > 1e-4) { p.x = o.pos.x + dx / d * 0.7; p.z = o.pos.z + dz / d * 0.7; a.rideSp *= 0.5; } } } }, me);
+    me.y = damp(me.y, heightAt(T, a.pos.x, a.pos.z), 14, dt); a.rig.root.position.y = me.y;
+    const last = crumbs.at(-1); if (!last || Math.hypot(a.pos.x - last[0], a.pos.z - last[1]) > 0.5) { crumbs.push([a.pos.x, a.pos.z]); if (crumbs.length > 600) crumbs.shift(); }
+    return;
+  }
   const m = matAt(T, a.pos.x, a.pos.z), wading = waterAt(T, a.pos.x, a.pos.z) > heightAt(T, a.pos.x, a.pos.z) + 0.1;
   const maxSp = (keys.ShiftLeft || keys.ShiftRight || touch.run ? 4.2 : 2.5) * (wading ? 0.5 : m === MAT.MUD ? 0.75 : m === MAT.FIELD || m === MAT.FIELD2 ? 0.85 : 1);
   me.vx = damp(me.vx, wx * maxSp, 10, dt); me.vz = damp(me.vz, wz * maxSp, 10, dt);
@@ -133,7 +148,7 @@ function movePetyus4(dt) {
 }
 
 // ---------------------------------------------------------------- mum and dad: on his trail (dad 2.2 m behind, mum 3.8 m)
-const FOLLOW = [{ who: 'petya', gap: 2.2 }, { who: 'angi', gap: 3.8 }];
+const FOLLOW = [{ who: 'petya', gap: 2.2, bikeGap: 3.4 }, { who: 'angi', gap: 3.8, bikeGap: 6 }];
 let called = 0;
 function callParents() { called = 6; say(G.petike, pick(['Apa, anya, gyertek!', 'Gyertek már!', 'Ide nézzetek!']), 1.8); }
 function routeFor(a, gap) {
@@ -145,16 +160,18 @@ function routeFor(a, gap) {
 }
 function followParents(dt) {
   const p = G.petike.pos; called = Math.max(0, called - dt);
+  const kidSp = G.petike.onBike ? G.petike.rideSp || 0 : 0;
   for (const F of FOLLOW) {
-    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z);
+    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = a.onBike ? F.bikeGap : F.gap;
+    if (a.onBike && !G.petike.onBike && !a.path) dismountBike(a);   // (he got off: they too, once they have stopped)
     if (dist > 40) {   // left far behind (a jump down the dike's side…): catch up off-screen
       const c = crumbs[Math.max(0, crumbs.length - 12)]; a.place(c[0], c[1]); a.path = null;
     }
-    if (dist > F.gap + 0.9 && !a.path) { const r = routeFor(a, F.gap); if (r.length) a.walkTo(r, 2.4); }
-    else if (a.path && dist < F.gap) a.path = null;
-    if (a.path) a.speed = called || dist > F.gap + 6 ? 4.2 : dist > F.gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry)
+    if (dist > gap + 0.9 && !a.path) { const r = routeFor(a, gap); if (r.length) a.walkTo(r, 2.4); }
+    else if (a.path && dist < gap) a.path = null;
+    if (a.path) a.speed = a.onBike ? clamp(kidSp + (dist - gap) * 0.8, 2.5, 8.5) : called || dist > gap + 6 ? 4.2 : dist > gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry; on the bike: his pace)
     if (!a.path) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
-    const x0 = a.pos.x, z0 = a.pos.z; a.update(dt); pushPose(a, Math.hypot(a.pos.x - x0, a.pos.z - z0));
+    const x0 = a.pos.x, z0 = a.pos.z; a.update(dt); const mv = Math.hypot(a.pos.x - x0, a.pos.z - z0); if (a.onBike) poseRide(a, mv); else pushPose(a, mv);
   }
   // they keep out of each other's way
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);

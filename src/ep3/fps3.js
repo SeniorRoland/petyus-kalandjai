@@ -11,7 +11,7 @@ import { toast } from '../ui.js';
 import { $, clamp } from '../util.js';
 
 // whose eyes: the part sets them (3. rész: ep3.js – move3.js me, world3.js HIKE; 4. rész: ep4.js) – so this file needs neither
-const src = { y: () => 0, hide: () => null, T: () => null };
+const src = { y: () => 0, hide: () => null, T: () => null };   // (+ body: true – his body seen in first person; eye(): the eyes' height)
 export function setFpsSource(o) { Object.assign(src, o); }
 
 const fpsCam = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 130);   // (beyond the fog: not drawn)
@@ -52,7 +52,8 @@ export function toggleFps3(on = !fp.on, quiet = false) {
   fp.on = on; G.fps = on;
   let xh = $('xhair'); if (!xh) { xh = document.createElement('div'); xh.id = 'xhair'; xh.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65);z-index:14;pointer-events:none;'; document.body.appendChild(xh); }
   xh.style.display = on ? 'block' : 'none';
-  G.petike.rig.root.visible = !on && !src.hide();   // (in a leaf pile: hidden either way – leaves3.js)
+  G.petike.rig.root.visible = (!on || !!src.body) && !src.hide();
+  { const hb = G.petike.rig.headBone; if (hb) hb.scale.setScalar(on && src.body ? 0.001 : 1); }   // (his body seen: the head – and the helmet on it – shrunk away, else its inside fills the view)   // (in a leaf pile: hidden either way – leaves3.js; part 4: his own body stays – the eyes are inside his head, its faces turn away from them)
   if (scene.fog) [scene.fog.near, scene.fog.far] = on ? FOG_NEAR : FOG_FAR;
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.08;
@@ -102,7 +103,7 @@ export function updateFpsCam3() {
   if (!fp.on) return;
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
   // (his eyes: the model is 1.5 m tall, the big voxel head from 1.1 m; in the leaf pile: low, at the mound's edge, looking out between the leaves)
-  const hid = src.hide(), y = src.y(), eye = hid ? y + 0.6 : y + 1.4 - (a.sit || 0) * 0.42, ex = hid ? 0.62 : 0.1;
+  const hid = src.hide(), y = src.y(), eye = hid ? y + 0.6 : src.eye ? src.eye() : y + 1.4 - (a.sit || 0) * 0.42, ex = hid ? 0.62 : src.body ? 0.34 : 0.1;   // (his body seen: the eyes at his face's front, past the chest – looking down: his knees, the bike)
   fpsCam.position.set(a.pos.x + fx * ex, eye, a.pos.z + fz * ex);
   keepOutOfRock(fpsCam.position);
   fpsCam.lookAt(fpsCam.position.x + fx * cp, eye + Math.sin(fp.pitch), fpsCam.position.z + fz * cp);

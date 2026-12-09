@@ -6,18 +6,21 @@ egy murvás feljáró visz fel a gátra, a tetején aszfaltos kerékpárút fut.
 egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alacsony házak és egy pumpapálya.
 
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
-sajátját. (Enterrel vagy a Kihagyás gombbal átugorható.)
+sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható; a biciklit egyelőre tolják, a tekerés és a csibészségek a következő lépések (docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; a csibészségek a következő lépés (docs/terv-4-resz-november.md).
 
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
+- **E** – fel a biciklire / le róla. Biciklin: **WASD** – kormányzás arra, amerre menni akarsz, **Shift** – gyorsabban,
+  **Szóköz** – csengő. Az aszfalton gurul a legjobban; a fűben, a sárban és a szántáson nehezen megy.
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
-- **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
+- **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés; lefelé nézve látod a kezed és a biciklit).
+  Biciklin: **A / D** – kormányzás, **W** – tekerés, **S** – fék
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **egérrel húzva** – körülnézés
 
-Apa és anya a nyomodban jön. A sárban és a szántáson lassabban lehet haladni, a vízben gázolni is.
+Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a szántáson lassabban lehet haladni, a vízben gázolni is.
 
 ## Helyek
 

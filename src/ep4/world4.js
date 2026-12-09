@@ -145,6 +145,8 @@ function buildDike(T) {
 // where people sit – life4.js), a bike rack, a bin
 function buildKiosk(T) {
   const K = L.KIOSK, y = heightAt(T, K.x, K.z); put4('kiosk', K.x, K.z, K.rot, 0);
+  // the counter out in front of the hut (the model's collider is the hut only): solid too, up to its top board
+  { const c = Math.cos(K.rot), z0 = K.z + c * 1.5, z1 = K.z + c * 2.25; addBoxCol(K.x - 1.85, Math.min(z0, z1), K.x + 1.85, Math.max(z0, z1), 1.0); }
   const c = Math.cos(K.rot), sn = Math.sin(K.rot); BIKE.chimney = [K.x - 1.2 * c - 0.9 * sn, y + 3.6, K.z + 1.2 * sn - 0.9 * c];   // (the model's (-1.2, -0.9), turned with it)
   BIKE.seats = [];
   for (const [tx, tz] of L.LOG_TABLES) {
