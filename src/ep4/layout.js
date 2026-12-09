@@ -8,8 +8,9 @@ export const BOUNDS = { x0: -100, x1: 100, z0: -40, z1: 40 };
 
 // the river: below WATER_Z the bank goes down to the bed; the water's surface
 export const RIVER = { bankZ: -26.5, bedZ: -30, bedH: -1.5, level: -0.6 };
-// the dike: the crest (asphalt) from z0 to z1 at h; the slopes: 5 m wide each (0.25 m per 0.5 m cell – walkable, rideable)
-export const DIKE = { z0: -6.5, z1: -3.5, h: 2.5, slope: 5 };
+// the dike: the crest from z0 to z1 at h – on it the asphalt bike path (path0…path1, 3 m), a grass verge on the river side
+// with the benches (off the path); the slopes: 5 m wide each (0.25 m per 0.5 m cell – walkable, rideable)
+export const DIKE = { z0: -8, z1: -3.5, h: 2.5, slope: 5, path0: -6.8, path1: -3.8 };
 // the farm track at the dike's foot (south side), from the car park to the village
 export const TRACK = { x0: -80, x1: 64, z0: 2, z1: 3.6 };
 
@@ -27,13 +28,18 @@ export const PUDDLES = [[-19, -18.2, 1.3], [4, -18.6, 1.1], [28, -19.8, 1.4], [4
 
 // the fish fryer kiosk at the dike's north foot, a path down to it from the crest
 export const KIOSK = { x: 8, z: -15.4, rot: 0 };
+// the kiosk's yard: flat gravel (its counter faces south), log tables with log benches on both sides of it
+export const KIOSK_YARD = { x0: -1, x1: 19.5, z0: -17.4, z1: -13 };
+export const LOG_TABLES = [[1.6, -15.3], [14.2, -15.3], [17.6, -15.1]];
 // the fishing piers [x0, x1, z0, z1] (planks over the water) and the ferry's landing
 export const PIERS = [[-63, -61.4, -34, -26], [-51, -49.4, -33, -26]];
+// the angler on the bank (life4.js; the reeds leave a gap for him) [x, out from the bank]
+export const BANK_ANGLER = [30, 0.6];
 export const FERRY = { x0: 66, x1: 70, z0: -31, z1: -26, raft: { x: 68, z: -34.5 } };
 // the lookout on the forest's edge (its stairs come down southwards)
 export const LOOKOUT = { x: 84, z: -21 };
 // the forest's side paths: straight from the dike's foot to the ferry's landing and to the lookout's stairs [x, z from, z to]
-export const SIDE_PATHS = [[68, -26, -11.5], [84, -13.4, -11.5]];
+export const SIDE_PATHS = [[68, -26, -13], [84, -13.4, -13]];
 
 // the pump track: an oval ring of mounds (centre, radii, the ring's half width); the big jump at the east end
 export const PUMP = { x: 77, z: 7.5, rx: 13, rz: 3.6, w: 1.2 };

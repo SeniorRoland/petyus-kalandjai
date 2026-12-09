@@ -4,7 +4,8 @@ A család – Petya, Angi és Petyus – egy ködös novemberi szombat délelőt
 aszfaltos kerékpárút a gát tetején, alatta ártéri erdő sáros ösvénnyel, horgászstégek, halsütő büfé, kis kézi komp, kilátó és
 egy pumpapálya a faluszélen.
 
-**Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában)
+**Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában;
+ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók)
 · ⬜ a biciklizés · ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
 
 ## Röviden
@@ -154,9 +155,11 @@ csillag (`free: true`).
 1. ✅ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
    erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; `startEp4`, `loadEp4` a `main.js`-ben, dev `?resz=4`; a novemberi
    csempe megnyitása (`free: true`, `sub: 'Biciklitúra a Duna-parton'`).
-2. ⬜ A biciklizés: bicikli-modellek, pedálozás, felületek, csengő.
+2. ◐ A biciklizés: ✅ bicikli-modell (`makeBicycle`, `spinBike` a `life4.js`-ben), sisak (`setHelmet`) · ⬜ a család
+   biciklijei, pedálozás, felületek, csengő.
 3. ⬜ A szülők biciklin követik Petyust.
-4. ⬜ Járókelők: kocogók, kerékpárosok, horgászok, kutyások; állatok: kacsák, hattyúk, varjak.
+4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: kacsák,
+   hattyúk, varjak.
 5. ⬜ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás.
 6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
@@ -168,9 +171,17 @@ csillag (`free: true`).
 
 ## Javítandók (felvéve: 2026. 12. 08.)
 
-- [ ] **Köd határolja a pályát** itt is, látványosan, mint a 3. részben (a pálya széle ne látsszon).
-- [ ] **Belső nézet (FPS)**: V / 👁, mint a 3. részben.
-- [ ] **Angin is túraruha** legyen (mint Petyán és Petyuson).
-- [ ] **Biciklis sisak**: amikor biciklin ülnek, mindhármukon legyen biciklis sisak.
-- [ ] **Szélesebb töltés**, a padok ne az úton álljanak (a kerékpárút mellett, a gát tetején legyen hely nekik).
-- [ ] **Élet a pályán**: biciklisták, túrázók, horgászok; a büfé mellett rönkpadok asztalokkal.
+- [x] **Köd határolja a pályát** ✅ – a 3. rész `fps3.js` köde most közös (`setFpsSource`, `initFps3(…, { from, to, far, near })`):
+  a pálya szélén a köd 4 m-rel belül kezd sűrűsödni; felülnézetben ezen felül lágy ködfalak a pálya négy szélén (`buildFogBanks` a
+  `world4.js`-ben – két réteg, alul-fölül áttetsző, lassan „lélegzik”; a kamera felőli déli / keleti oldalon alacsonyak).
+- [x] **Belső nézet (FPS)** ✅ – V / 👁, a 3. rész kódjával (`fps3.js`: `G.episode >= 3`); ← → fordul, a mozgás a nézés irányába.
+- [x] **Angin is túraruha** ✅ – `dressHike(rigs.angi, 'angi')`: lila kabát, mustársárga sapka (`HIKE_WEAR.angi` az `outfit.js`-ben;
+  vékonyabb karjához keskenyebb kézfej-határ: `hand`).
+- [ ] **Biciklis sisak** ◐ – kész a sisak mindhármuknak (`setHelmet(rig, on)` az `outfit.js`-ben: a sapka helyett; Petya sötétszürke,
+  Angi rózsaszín, Petyus sárga); a bicikliző járókelőkön már rajta van. Amint a család biciklire ül (2. fejlesztési lépés), bekapcsoljuk.
+- [x] **Szélesebb töltés** ✅ – a gát teteje 4,5 m (`DIKE.z0…z1`), az aszfalt csak `path0…path1`, mellette füves padka; a padok a
+  folyó felőli padkán állnak, a folyó felé nézve.
+- [x] **Élet a pályán** ✅ – `life4.js`: 5 biciklista a gáton (sisakban, jobbra tartanak, csengetnek, lassítanak, kikerülik, aki
+  útban van, köszönnek; a pálya szélén a ködben megfordulnak), 2 túrázópár az erdei ösvényen oda-vissza (köszönnek, Petyus előtt
+  megállnak), 3 horgász (a két stég végén és a parton: úszó, kapás, kirántott hal; ha Petyus szaladgál, pisszegnek), 3 falatozó a
+  büfé rönkasztalainál; a büfé mellett udvar 3 rönkasztallal és padokkal (`KIOSK_YARD`, `LOG_TABLES`), biciklitároló, szemetes.
