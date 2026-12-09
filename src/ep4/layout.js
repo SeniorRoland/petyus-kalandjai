@@ -16,7 +16,11 @@ export const TRACK = { x0: -80, x1: 64, z0: 2, z1: 3.6 };
 
 // the car park (south-west): the family's black estate car, the bikes on its rack; START: beside it
 export const PARKING = { x0: -97, x1: -80, z0: 8, z1: 24 };
-export const CAR = { x: -90, z: 17.5, h: Math.PI / 2 };   // (nose to the east)
+// the parking bays: painted lines across a 5.2 m wide row along the west edge (x0 + 1 … x0 + 6.2), 2.6 m apart; the cars stand in
+// the middle of a bay (BAYS: the bays' centres, z), nose to the east
+export const BAY = { x: PARKING.x0 + 3.6, len: 5.2, w: 2.6, line0: PARKING.z0 + 1.5 };
+export const BAYS = Array.from({ length: Math.floor((PARKING.z1 - 1.5 - BAY.line0) / BAY.w) }, (_, i) => BAY.line0 + (i + 0.5) * BAY.w);
+export const CAR = { x: BAY.x, z: BAYS[2], h: Math.PI / 2 };   // (the family's car, in the third bay)
 export const START = { x: -86.5, z: 15.2, h: Math.PI * 0.75 };
 // the gravel ramp up the dike from the car park
 export const RAMP = { x0: -86, x1: -82.5 };
@@ -27,7 +31,7 @@ export const TRAIL = [[-32, -5], [-31, -11], [-25, -16], [-14, -19], [-2, -17.5]
 export const PUDDLES = [[-19, -18.2, 1.3], [4, -18.6, 1.1], [28, -19.8, 1.4], [46, -15, 1.0]];
 
 // the fish fryer kiosk at the dike's north foot, a path down to it from the crest
-export const KIOSK = { x: 8, z: -15.4, rot: 0 };
+export const KIOSK = { x: 8, z: -15.4, rot: Math.PI, pathX: 11.4 };   // (its counter to the north: the river; the path down from the dike beside it, at pathX)
 // the kiosk's yard: flat gravel (its counter faces south), log tables with log benches on both sides of it
 export const KIOSK_YARD = { x0: -1, x1: 19.5, z0: -17.4, z1: -13 };
 export const LOG_TABLES = [[1.6, -15.3], [14.2, -15.3], [17.6, -15.1]];

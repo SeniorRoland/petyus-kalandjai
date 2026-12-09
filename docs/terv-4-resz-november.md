@@ -185,3 +185,7 @@ csillag (`free: true`).
   útban van, köszönnek; a pálya szélén a ködben megfordulnak), 2 túrázópár az erdei ösvényen oda-vissza (köszönnek, Petyus előtt
   megállnak), 3 horgász (a két stég végén és a parton: úszó, kapás, kirántott hal; ha Petyus szaladgál, pisszegnek), 3 falatozó a
   büfé rönkasztalainál; a büfé mellett udvar 3 rönkasztallal és padokkal (`KIOSK_YARD`, `LOG_TABLES`), biciklitároló, szemetes.
+- [x] **Az autók a parkolóhelyeken** ✅ – a felfestés és az autók egy helyről számolnak (`BAY`, `BAYS` a `layout.js`-ben): minden
+  autó egy állás közepén áll (a családi kombi a harmadikban), nem a vonalon.
+- [x] **A büfé a folyó felé néz** ✅ – `KIOSK.rot = π`: a pult és a ponyva északra, az ösvény és a Duna felé; a murvás tér a pult
+  előtt, a gátról lejövő ösvény a büfé mellett (`KIOSK.pathX`), a kémény füstje és a szemetes is a forgatással együtt került helyre.
