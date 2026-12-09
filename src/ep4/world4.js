@@ -17,7 +17,7 @@ import { buildRim, buildTerrainMeshes, buildWater } from '../ep3/terrainMesh.js'
 import { buildCar } from '../ep3/car3.js';
 import { buildTerrain4, distToPolyline } from './terrain4.js';
 
-export const BIKE = { T: null, car: null, raft: null, benches: [] };
+export const BIKE = { T: null, car: null, raft: null, benches: [], seats: [] };
 
 let seed = 4242;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -79,6 +79,32 @@ export function buildBike() {
   return BIKE;
 }
 
+// the fog banks along the map's edge: soft, see-through walls of fog (the background's colour, thick at the bottom, fading
+// upwards and towards their ends), two layers on each side – high over the river and in the west, low on the camera's side
+// (south, east: they must not hide the play); see-through at their foot as well, so they melt into the ground; with the edge fog (fps3.js edgeFog) the map's end is never seen
+function fogTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.5)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.8)'); gr.addColorStop(0.9, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');   // (thin at the foot too: where it cuts into the ground there is no hard line)
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export function buildFogBanks(color) {
+  const B = L.BOUNDS, tex = fogTexture(), banks = [];
+  // [the side's line: x0, z0 → x1, z1], how far out, the height, the facing (towards the map)
+  const SIDES = [[[B.x0 - 30, B.z0], [B.x1 + 30, B.z0], -1, 16], [[B.x0, B.z0 - 30], [B.x0, B.z1 + 30], -1, 13], [[B.x1, B.z0 - 30], [B.x1, B.z1 + 30], 1, 5], [[B.x0 - 30, B.z1], [B.x1 + 30, B.z1], 1, 3.2]];
+  for (const [[ax, az], [bx, bz], out, H] of SIDES) {
+    const len = Math.hypot(bx - ax, bz - az), along = ax === bx ? 'z' : 'x';
+    for (const [k, d, op] of [[1, 1.5, 0.75], [1.5, 6, 1]]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, H * k), new THREE.MeshBasicMaterial({ color, map: tex, transparent: true, opacity: op, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      const off = out * d;
+      m.position.set((ax + bx) / 2 + (along === 'z' ? off : 0), H * k / 2 - 2, (az + bz) / 2 + (along === 'x' ? off : 0));
+      if (along === 'z') m.rotation.y = Math.PI / 2;
+      m.renderOrder = 5; scene.add(m); banks.push(m);
+    }
+  }
+  BIKE.fogBanks = banks;
+}
+
 // the floodplain forest: autumn trees, birches, bushes, fallen logs, leaf piles – not on the trail, not by the kiosk; a tall tree
 // between the (default, south-east) camera and the trail would hide Petyus: none in that strip
 const hidesTrail = (x, z) => [1.5, 3, 4.5, 6].some((k) => trailDist(x - k * 0.707, z - k * 0.707) < 2.0);
@@ -87,7 +113,8 @@ function buildForest(T) {
   const n = Math.round(260 * dense);
   for (let k = 0; k < n; k++) {
     const x = R(L.BOUNDS.x0 + 1, L.BOUNDS.x1 - 1), z = R(z0, z1), dt = trailDist(x, z);
-    if (dt < 2.2 || L.SIDE_PATHS.some(([px, a, b]) => Math.abs(x - px) < 2.6 && z >= a - 2 && z <= b + 1) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 5) continue;
+    const Y = L.KIOSK_YARD;
+    if (dt < 2.2 || L.SIDE_PATHS.some(([px, a, b]) => Math.abs(x - px) < 2.6 && z >= a - 2 && z <= b + 1) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || (x > Y.x0 - 2 && x < Y.x1 + 2 && z > Y.z0 - 2) || Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 5) continue;
     if (L.PIERS.some(([a, b]) => x > a - 3 && x < b + 3) || (x > L.FERRY.x0 - 3 && x < L.FERRY.x1 + 3)) continue;   // (the piers, the landing: open to the river)
     const r = rnd();
     if (r < 0.5) { if (hidesTrail(x, z)) continue; put4(r < 0.12 ? 'birch' : 'autumn_tree', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.85, 1.2) }); }
@@ -100,27 +127,32 @@ function buildForest(T) {
 // the reeds along the bank: tall tufts (the grass, scaled up), thinner by the piers
 function buildReeds(T) {
   for (let x = L.BOUNDS.x0 + 0.5; x < L.BOUNDS.x1; x += R(0.5, 1.4)) {
-    if (L.PIERS.some(([a, b]) => x > a - 1 && x < b + 1) || (x > L.FERRY.x0 - 1 && x < L.FERRY.x1 + 1)) continue;
+    if (L.PIERS.some(([a, b]) => x > a - 1 && x < b + 1) || (x > L.FERRY.x0 - 1 && x < L.FERRY.x1 + 1) || Math.abs(x - L.BANK_ANGLER[0]) < 1.6) continue;   // (the piers, the landing, the angler on the bank: life4.js)
     const z = L.RIVER.bankZ - R(0.2, 2.4);
     put4('grass', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(2.2, 3.2), noCol: true, noOcc: true });
   }
 }
 // the dike: the bike path's dashed centre line, the kilometre posts, a bench up top looking at the river
 function buildDike(T) {
-  const D = L.DIKE, zc = (D.z0 + D.z1) / 2, y = D.h;
+  const D = L.DIKE, zc = (D.path0 + D.path1) / 2, y = D.h;
   const line = partMesh((b) => { for (let x = L.BOUNDS.x0 + 1; x < L.BOUNDS.x1 - 1; x += 3) b.bx(x, y, zc, 1.5, 0.012, 0.1, 0xe8e4d8, 0, 0.02); });
   line.receiveShadow = true; scene.add(line);
   const posts = partMesh((b) => { for (let x = -70; x <= 70; x += 35) { b.bx(x, y, D.z1 + 0.3, 0.12, 0.7, 0.12, 0xf2f0ea, 0, 0); b.bx(x, y + 0.5, D.z1 + 0.3, 0.13, 0.12, 0.13, 0xc0392b, 0, 0); } });
   scene.add(posts);
-  for (const x of [-40, 20, 60]) { put4('bench', x, D.z0 + 0.4, Math.PI, 0); BIKE.benches.push({ x, z: D.z0 + 0.4, h: Math.PI }); }   // (facing north: the river)
+  for (const x of [-40, -8, 20, 44, 60]) { put4('bench', x, D.z0 + 0.45, Math.PI, 0); BIKE.benches.push({ x, z: D.z0 + 0.45, h: Math.PI }); }   // (on the verge, off the path, facing north: the river)
 }
-// the fish fryer: the kiosk (its counter faces south, the dike), benches and tables in front, a bike rack
+// the fish fryer: the kiosk (its counter faces south, the dike); log tables with log benches on both sides of it (BIKE.benches:
+// where people sit – life4.js), a bike rack, a bin
 function buildKiosk(T) {
-  const K = L.KIOSK; put4('kiosk', K.x, K.z, K.rot, 0);
-  BIKE.chimney = [K.x - 1.2, heightAt(T, K.x, K.z) + 3.6, K.z - 0.9];
-  for (const [dx, dz, id] of [[-3.2, 2.6, 'picnic'], [3.4, 2.6, 'picnic']]) put4(id, K.x + dx, K.z + dz, 0, 0);
-  put4('bikerack', K.x - 4.6, K.z + 1.0, Math.PI / 2, 0);
-  put4('bin', K.x + 2.6, K.z + 1.4, 0, 0);
+  const K = L.KIOSK, y = heightAt(T, K.x, K.z); put4('kiosk', K.x, K.z, K.rot, 0);
+  BIKE.chimney = [K.x - 1.2, y + 3.6, K.z - 0.9];
+  BIKE.seats = [];
+  for (const [tx, tz] of L.LOG_TABLES) {
+    put4('log_table', tx, tz, 0, 0, { y });
+    for (const s of [-1, 1]) { put4('log_bench', tx, tz + s * 0.95, 0, 0, { y }); for (const dx of [-0.45, 0.45]) BIKE.seats.push({ x: tx + dx, z: tz + s * 1.0, h: s > 0 ? Math.PI : 0, base: y, table: [tx, tz] }); }
+  }
+  put4('bikerack', 4.4, -14.4, Math.PI / 2, 0);
+  put4('bin', K.x + 2.8, K.z + 1.6, 0, 0);
 }
 // the piers: posts at the corners and along the sides (the deck is the terrain's planks), a railing on the river end
 function buildPiers(T) {

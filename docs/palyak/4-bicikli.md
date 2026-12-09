@@ -11,6 +11,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
+- **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **egérrel húzva** – körülnézés
 
 Apa és anya a nyomodban jön. A sárban és a szántáson lassabban lehet haladni, a vízben gázolni is.
@@ -18,10 +19,11 @@ Apa és anya a nyomodban jön. A sárban és a szántáson lassabban lehet halad
 ## Helyek
 
 - **A parkoló** – itt áll a családi autó, innen indultok.
-- **A gát** – a tetején aszfaltos kerékpárút, padokkal a folyó felé.
-- **Az ártéri erdő** – kanyargó, sáros ösvény, tócsák, avar, kidőlt fák.
-- **A horgászstégek** – a nádas között, be a vízbe.
-- **A halsütő** – büfé a gát lábánál, padok, asztalok.
+- **A gát** – a tetején aszfaltos kerékpárút, mellette füves padka, padokkal a folyó felé. Vigyázz, biciklisták járnak
+  rajta! Ha útban vagy, csengetnek.
+- **Az ártéri erdő** – kanyargó, sáros ösvény, tócsák, avar, kidőlt fák. Túrázók járnak rajta.
+- **A horgászstégek** – a nádas között, be a vízbe. A végükön horgászok ülnek – csak csendben, különben elriasztod a halakat!
+- **A halsütő** – büfé a gát lábánál; mellette rönkasztalok, ahol vendégek falatoznak, és biciklitároló.
 - **A komp** – kis tutaj egy kifeszített kötélen, a ködbe vesző túlpart felé.
 - **A kilátó** – az erdő szélén, a keleti végen.
 - **A pumpapálya** – földhalmok körben, egy nagy ugratóval.
