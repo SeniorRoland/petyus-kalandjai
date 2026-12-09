@@ -241,3 +241,6 @@ csillag (`free: true`).
 - [x] **Csónak és kis hajó** ✅ – egy zöld csónak a csónakos bácsival (evez, megáll, pecázik), és egy kis fehér-kék sétahajó
   kabinnal, utasokkal, zászlóval, habzó nyommal és kürttel – fel-alá jár (a komp kötele előtt megfordul). Hangok: `shipHorn`,
   `shipEngine`.
+- [x] **Még mindig kilógtak a fejek a kocsiból** ✅ – menet közben a jelenet nem animálta a szereplőket, így az ülő póz sosem
+  állt be: az autóban álltak (apa sapkája 2,36 m-en, a tető 1,8 m-en). Most a `seatAll` minden képkockán beállítja az ülő
+  pózt; apa 8 cm-rel lejjebb ül (magas, sapkában). A fejek teteje: apa 1,73, Angi 1,64, Petyus 1,55 m.
