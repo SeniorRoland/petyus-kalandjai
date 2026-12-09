@@ -47,7 +47,7 @@ function carWorld(lx, lz) { const r = carNow(), c = Math.cos(r.rotation.y), s = 
 const SEATS = { petya: [0.4, 0.35], petike: [0.4, -0.85], angi: [-0.4, -0.85] };
 // in the car: on the floor pan's top (CAR_FLOOR – their feet used to hang through it, below the car), the seat cushion just
 // above it: so the heads stay under the roof (1.8 m) too
-const CAR_FLOOR = 0.32, FLOOR_SEAT = 0.02;   // (the feet: inside the floor pan – 0.3…0.42 m – not below it)
+const CAR_FLOOR = 0.32, FLOOR_SEAT = 0.02;   // (dad – tall, in his beanie – sits 8 cm lower still)   // (the feet: inside the floor pan – 0.3…0.42 m – not below it)
 // getting out: still seated, they slide sideways out of the open door (standing up inside, dad's head went through the
 // roof), the seat sinking to the ground as they go – then they stand up outside
 async function slideOut(a, [x, z]) {
@@ -56,7 +56,7 @@ async function slideOut(a, [x, z]) {
   for (let k = 1; k <= 14; k++) { await W(0.05); const t = k / 14; a.pos.x = x0 + (x - x0) * t; a.pos.z = z0 + (z - z0) * t; a.seatBase = b0 * (1 - t) + 0.05 * t; }
   a.sitTarget = 0; await W(0.55);
 }
-function seatAll() { for (const [who, [lx, lz]] of Object.entries(SEATS)) { const a = G[who], [x, z] = carWorld(lx, lz); a.path = null; a.pos.set(x, 0, z); a.heading = a.targetHeading = carNow().rotation.y; a.seatH = FLOOR_SEAT; a.seatBase = CAR_FLOOR; a.sit = a.sitTarget = 1; a.sync(); } }
+function seatAll() { for (const [who, [lx, lz]] of Object.entries(SEATS)) { const a = G[who], [x, z] = carWorld(lx, lz); a.path = null; a.pos.set(x, 0, z); a.heading = a.targetHeading = carNow().rotation.y; a.seatH = FLOOR_SEAT; a.seatBase = CAR_FLOOR - (who === 'petya' ? 0.08 : 0); a.sit = a.sitTarget = 1; a.animate(0.016, false, 0); a.sync(); } }   // (the seated pose: while driving nothing else animates them – they stood, heads through the roof)
 // the drive: the dirt lane from the east, left into the car park, up the aisle, then backing into the bay (a curve)
 function bez(p0, p1, p2, p3, u) { const v = 1 - u; return [v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0], v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]]; }
 function driveLegs() {
