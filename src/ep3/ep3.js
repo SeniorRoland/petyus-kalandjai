@@ -24,7 +24,7 @@ import { FAUNA, buildFauna, updateFauna } from './fauna3.js';
 import { HIKERS, buildHikers, updateHikers } from './hikers3.js';
 import { GAGS, buildGags, gagsTick } from './gags3.js';
 import { DAM, buildDam, damTick } from './dam3.js';
-import { LEAVES, buildLeaves, leavesTick } from './leaves3.js';
+import { LEAVES, buildLeaves, leafCam, leavesTick } from './leaves3.js';
 import { KIOSK, buildKiosk3, kioskTick } from './kiosk3.js';
 import { SIGN, buildSigns, signsTick } from './signs3.js';
 import { FERRATA3 } from './ferrata3.js';
@@ -35,7 +35,8 @@ import { updateCar } from './car3.js';
 import { OUT, updateOuthouse } from './outhouse3.js';
 import { initFrogWc, updateFrogWc, vendorBusy } from './frogwc.js';
 import { episodeStars } from '../mischief.js';
-import { initFps3, toggleFps3, updateFpsCam3 } from './fps3.js';
+import { initFps3, setFpsSource, toggleFps3, updateFpsCam3 } from './fps3.js';
+import { SCOPE, updateScopeCam } from './telescope3.js';
 import * as THREE from 'three';
 
 const ep3 = { place: '', babbleT: 0 };
@@ -49,7 +50,7 @@ export async function startEp3() {
   colliders.length = 0; INSTANCES.length = 0;
   ball.active = false; roller.rider = null; roller.path = null;
   // a clear October afternoon: the sun lower in the south-west, warm; the sky light's ground colour: the leaf litter
-  scene.background.set(0xbcd9ee); initFps3(0xbcd9ee, L.BOUNDS); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
+  scene.background.set(0xbcd9ee); setFpsSource({ y: () => me.y, hide: () => me.hide, T: () => HIKE.T }); initFps3(0xbcd9ee, L.BOUNDS); SUN_OFF.set(-26, 34, 22); sun.color.set(0xffe7c4); sun.intensity = 2.3;
   scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 0.9; o.color.set(0xdfe8f2); o.groundColor.set(0x9c7a4e); } });
   sun.shadow.camera.layers.enableAll();   // (the trees' light shadow stand-ins are on layer 1: world3.js)
   buildHike();   // the terrain (setGround), the water, the forest, the clearing, the via ferrata, the lookout
@@ -82,7 +83,7 @@ export async function startEp3() {
   // the opening film: out of the car in the car park, along the trail, into the stream, on to the clearing (intro3.js)
   startIntro(() => setTimeout(() => say(G.petike, 'Most már mehetünk tovább? A kilátóba!', 2.6), 900));
   ep3.place = '';
-  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS, DAM, LEAVES, KIOSK, SIGN, FERRATA3, ECHO, PHONE3 };   // (debugging, tests)
+  if (window.__game) window.__game.ep3 = { me, dadSt, HIKE, L, FAUNA, HIKERS, OUT, GAGS, DAM, LEAVES, KIOSK, SIGN, FERRATA3, ECHO, PHONE3, SCOPE };   // (debugging, tests)
   return true;
 }
 
@@ -135,7 +136,7 @@ export function stepEp3(dt) {
   camTarget.y = damp(camTarget.y, me.y, 3, dt);
   updateViewTurn(dt);
   smokeTick(dt);
-  updateFx(dt); updateCamera(dt); updateFpsCam3(); updateOcclusion(dt); updateBubbles(dt);
+  updateFx(dt); updateCamera(dt); leafCam(dt); updateFpsCam3(); updateScopeCam(); updateOcclusion(dt); updateBubbles(dt);
   if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
   if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
 }

@@ -3,7 +3,7 @@
 Petyus és apa (Petya) túrázik egy szurdokvölgyben, a Rám-szakadék hangulatára: patakparti ösvény, lépőkövek, erdei tisztás a
 büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefonon lesz hallható.
 
-**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 8. Amíg apa telefonál, 9. Fordított túratábla, 10. Apa a via ferratán (mind a 10); Angi első telefonhívása; a napló és a csillagok működnek · ⬜ a megnyitási feltétel (most csillag nélkül indítható).
+**Állapot:** ✅ a helyszín (bejárható pálya, mozgás, apa követése, hangok, zene, túraruha, állatok, túrázók, parkoló a fekete kombival, filmes nyitány, büfé, fa WC, erdei gegek: kakiló túrázók, lekakiló varjú, a kilátó távcsöve) · ◐ a 10 csibészség megtervezve, kész: 1. Béka a budiban, 2. Mókus a hátizsákban, 3. Apa a sárban, 4. Patakgát, 5. Avarszörny, 6. Pogácsatolvaj, 7. Visszhang, 8. Amíg apa telefonál, 9. Fordított túratábla, 10. Apa a via ferratán (mind a 10); Angi első telefonhívása; a napló és a csillagok működnek · ✅ megnyitás: csillag nélkül, a végleges változatban is (nincs csibészségpont-feltétel).
 
 ## Röviden
 
@@ -20,7 +20,7 @@ büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefon
 Mint az 1. és a 2. részben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
 számít), összesen ⭐ 30. Saját lista (`MISCHIEFS3` a `mischief.js`-ben) és mentés (`petyus.r3.csibeszsegek`); a napló (📒 / N)
 a 3. részben is megnyílik, az elvégzettek csillagokkal, a hátralévők „???” + tipp. ⭐ x/30 a HUD-on és az októberi csempén.
-A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül indítható).
+A megnyitáshoz nem kell csillag – a végleges változatban sem: az októberi rész mindig indítható (`free: true`).
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
@@ -114,8 +114,11 @@ A megnyitás később a 2. rész csillagaihoz kötődik (most csillag nélkül i
 ## 5. Avarszörny  ✅ kész
 
 - **Megvalósítás:** `leaves3.js` – az avarkupacok helye `HIKE.leafPiles` (az erdőiek, és még legfeljebb 16 nagyobb kupac
-  közvetlenül az ösvény mellett, 1,7–2,6 m-re – `world3.js`); E (1 m-en belül) – Petyus eltűnik, helyette nagyobb levélkupac
-  két pislogó szemmel a kamera felé (`me.hide`); mozgás / E – kibújás; Szóköz – kiugrás (`burst`): „BÚÚÚ!”, repülő levelek,
+  közvetlenül az ösvény mellett, 1,7–2,6 m-re – `world3.js`; méretük 1,4×, ill. 1,7×: kb. 1,7–2 m széles); E (1,3 m-en belül) –
+  Petyus eltűnik, helyette nagyobb levélkupac (1,8 m széles, ~1 m magas) két pislogó szemmel a kamera felé (`me.hide`); amíg
+  bent van, a kamera alacsonyabbról néz: felülnézetben laposabb szögből (~31° → ~25°), közelebbről és kicsit ránagyítva
+  (`leafCam`; az előtte álló fák szinte eltűnnek – `G.camDir` az `occlude.js`-ben), belső nézetben a szem a kupac szélén,
+  ~60 cm magasan (`fps3.js`); mozgás / E – kibújás; Szóköz – kiugrás (`burst`): „BÚÚÚ!”, repülő levelek,
   3 m-en belül mindenki megijed – a túrázók (`scareHiker` a `hikers3.js`-ben: a csoport megáll, hátraugrás, kéz fel, sikítás,
   a botos bácsi/néni elejti a botját, aztán felveszi; a gyerekek nevetnek: „Még egyszer!”). Elbújva a túrázók nem térnek ki
   előle és nem köszönnek; apa keresi („Petyus? Hová tűntél?”). Apa ijedtsége: `leafDadTick` (a `followDad`-ben) – felugrik,
@@ -334,6 +337,18 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   odamegy, felpattan, és letolt nadrággal, apró lépésekkel, totyogva elszalad – az ösvénytől és Petyustól el, a fák, kövek
   között (`keepOut` a fákra is: `maxH`), szakadék nélküli irányba (`startFlee`). Petyus nevet, apa szégyenkezik. 1–2 perc
   múlva egy másik bokor mögött bukkan fel, Petyustól messze (35 m+).
+- **A kilátó távcsöve:** a kilátó tetején, a távcső mellett **E** – belenézés (`telescope3.js`). Kerek távcsőkép (szűk,
+  4,5°-os perspektív kamera a távcső fejéből – `view.cam` –, 3 m-es közeli vágósík, hogy a korlát ne takarjon), lent a
+  tisztás bal (délnyugati) széle, ahol egy bokor (`POOP_BUSH` a `layout.js`-ben) előtt egy bácsi guggol letolt nadrággal,
+  háttal a kilátónak (`POOP_SPOT`; a bokros geg negyedik embere – `wcManOn` / `wcManOff` / `wcManTurn` a `gags3.js`-ben –,
+  csak a távcsőtől bukkan fel, utána 30 mp-ig ott marad, aztán eltűnik, ha senki sincs a közelében; ha Petyus lemegy hozzá,
+  a szokásos módon kiabál, elszalad). A helyét úgy választottuk, hogy semmi ne legyen a távcső és közte – nem kell semmit
+  eltüntetni (az első változat a büfé mögé tette, ott a köztes fákat el kellett rejteni). A messzi túrázók nézés közben
+  kirajzolódnak (`HIKE.viewAt` a `hikers3.js` takarékos rajzolásában).
+  Kis történet: nyögés („Hmmm… mmmh…”), Petyus kuncog („Hihi… az a bácsi a bokorban kakil!”), „Foglalt volt a budi…”, a
+  bácsi hátrafordul („Valaki figyel?…”), Petyus: „Nem lát… Hihihi!”, majd vissza; ha apa a közelben van, megkérdezi, mit
+  kuncog. A–D / W–S (érintőn húzás) kicsit fordítja a távcsövet; **E** vagy Szóköz – vissza. A kilátó tetején a felirat
+  egyszerre kínálja a távcsövet (E) és a kiáltást (Szóköz).
 - **A madár:** 50–90 mp után, majd 80–150 mp-enként egy varjú repül át 7 m magasan (károg), és lekakálja apát vagy
   Petyust (véletlen; apát csak ha a közelben áll, nem ül, és épp nincs más jelenetben). A piszok a jobb vállára esik, a
   gallérja mellé (`onShoulder` az `outfit.js`-ben – ide ér el a jobb keze): nagy, rétegzett fehér kupac szürkészöld
@@ -349,6 +364,7 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   a másik keze a csípőjén; ránéz, és háborog – nem veszi fel („Már megint anyád…” – „Most nem veszem fel. Úgyis csak azt
   kérdezi, rajtad van-e a sapka.”, hat változat, sorban). Néha Petyus is beszól („Apa, nem veszed fel?”). ~6 mp múlva elteszi.
   Utána legalább 12 mp-ig a valódi hívás sem jön.
+- **Apa pukizik, és másra keni:** a közös `src/dadfart.js` (minden részben ugyanaz) – lásd a 2026. 12. 08-i javítandókat.
 
 ## Fejlesztési lépések
 
@@ -361,14 +377,14 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 7. ✅ Túraruha, az erdő állatai, túrázók
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
 9. ◐ A történet: ✅ Angi első telefonhívása (8. csibészség), ✅ a csibészségek; ⬜ további hívások
-10. ◐ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel ⬜
+10. ✅ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel: nincs – csillag nélkül nyitva ✅
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
 13. ✅ A 10 csibészség terve (ez a dokumentum) és a megvalósításuk (10/10)
 14. ◐ Közös hozzávalók: ✅ a túrázók WC-használata, a büfé ajtaja, kívülről zárható WC-ajtó, napló és csillagok (`MISCHIEFS3`); ◐ egy tárgy a kézben (a béka és a pogácsa kész; kő ⬜)
 15. ✅ 1. Béka a budiban (a felhasználó ötlete – elsőként)
 16. ✅ 2–10. a többi csibészség: ✅ 2. Mókus a hátizsákban, ✅ 3. Apa a sárban, ✅ 4. Patakgát, ✅ 5. Avarszörny, ✅ 6. Pogácsatolvaj, ✅ 7. Visszhang, ✅ 8. Amíg apa telefonál, ✅ 9. Fordított túratábla, ✅ 10. Apa a via ferratán
-17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`)
+17. ✅ Erdei gegek: kakiló túrázók a bokrok mögött, a lekakiló varjú (`gags3.js`); a kilátó távcsöve a tisztás szélén guggoló bácsival (`telescope3.js`)
 
 ## Döntések
 
@@ -376,7 +392,8 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   béka a WC-ben, ráreteszelt ajtó, brekegés, sikítás, összedőlő budi, elfutó túrázó, a büfés néni kalapáccsal megjavítja –
   ehhez a büfének ajtó kell). A többit Claude tervezte (2026. 12. 03.).
 - A túrán Petya és Petyus vesz részt; Angi csak telefonon hallható.
-- Egyelőre csak a környezet készül; a megnyitáshoz most nem kell csillag (később fog számítani).
+- Egyelőre csak a környezet készül; a megnyitáshoz most nem kell csillag (később fog számítani – felülírva, lásd a következő pontot).
+- **A megnyitáshoz nem kell csillag, a végleges változatban sem** (2026. 12. 08.): az októberi rész mindig indítható, nincs csibészségpont-feltétel.
 - A domborzat lépcsős voxel-magasságtérkép (nem sima felület).
 
 ## Javítandók (felvéve: 2026. 12. 02.)
@@ -444,3 +461,8 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 - [x] Belső nézetben a via ferratán / a sziklafal mellett át lehetett látni a falon ✅ – a szem 0,1 m-rel a fej előtt van, a lépcsős sziklacellák ennél közelebb jöttek; a kamerát a magasabb cellákból 0,24 m-re kitoljuk (`keepOutOfRock` az `fps3.js`-ben)
 - [x] A visszhang alig látszott, nem volt saját hangja ✅ – lebegő, hullámzó felirat a kép mélyén, hanghullám-gyűrűk, zengő hangeffekt (`sfx.echoCall`, `sfx.echoBack`)
 - [x] Nem látszott a telefon apa kezében ✅ – nagyobb, piros tokos, világító kijelzős telefon, kilóg a markából; mindig a kamera felőli fülénél tartja (`earSide` a `phone3.js`-ben)
+- [x] **Apa pukizik, és másra keni** (minden részben – csillag nélküli geg). ✅ `src/dadfart.js` (`dadFartTick(dt, ok, suspects, env)`): 45–90 mp után, majd 70–160 mp-enként, ha apa épp nincs jelenetben: puki-hang (`sFart`), felirat („PRRRT!”, „BRÖTTYH!” …), zöld szagfelhő a csípője mögül (ülve is); 1,3 mp múlva a legközelebbi (6,5 m-en belüli) gyanúsítottra keni – Petyusra, túrázóra, mókusra, békára –, aki tud, tiltakozik; ha senki sincs a közelben, a mocsár szagát hibáztatja. A `followDad`-ben, a jelenetek (via ferrata, telefon, sár, mókus, varjú, avarszörny) után – ezek közben nem.
+- [x] A telefont furán tartotta apa a füléhez, a könyöke fordítva hajlott ✅ – a felkar a feje fölé lendült, és az alkar onnan hajlott vissza (a könyök a test mögött, befelé). Új illesztés (`posePhone`): a kéz a fülnél, a felkar előre-fel áll, a könyök a váll előtt és a kéz alatt, az alkar a természetes irányba hajlik vissza a fülhöz (apa felkarja rövid, ezért a könyök kb. vállmagasságban van); a hívás végén a felkar csavarása is visszaáll (`endCall`).
+- [x] Az avarkupac legyen nagyobb; ha Petyus benne van, a kamera alacsonyabbról nézzen ✅ – nagyobb kupacok (az erdőben 1,4×, az ösvény mellett 1,7×) és nagyobb rejtekdomb, 1,3 m-ről lehet belebújni. Felülnézetben bújás közben a kamera simán leereszkedik (~31° → ~25°), közelebb jön (a mögötte maradó fák nem rajzolódnak) és kicsit ránagyít; a kupac és a kamera közti fák szinte teljesen eltűnnek (`occlude.js`: `G.camDir` – a valódi nézési irány, kétszer akkora körzet; a koronák teteje +0,35 m ráhagyással). Belső nézetben a szem a kupac szélén, ~60 cm magasan. Kibújáskor minden visszaáll.
+- [x] **Távcső a kilátóban** (felvéve: 2026. 12. 08.): a kilátó tetején lévő távcső használható legyen (E); belenézve a kép a tisztás WC-je felé fordul, ahol egy ember épp egy bokorban kakil. ✅ `telescope3.js`: a távcső mellett E – kerek távcsőkép, a tisztás bal (délnyugati) szélén egy bokor előtt guggoló bácsi (`POOP_BUSH`, `POOP_SPOT`, `wcManOn` a `gags3.js`-ben); a helye szabad rálátású, semmit nem kell eltüntetni (javítva: 2026. 12. 09. – először a büfé mögött volt); A–D / W–S fordít, E / Szóköz vissza (lásd: Erdei gegek).
+- [x] **A via ferrata jobb oldali (felső) létrája belelógott a sziklába** (felvéve: 2026. 12. 09.) ✅ – a fal a 0,5 m-es oszlopok miatt átlósan lépcsős, a felső létránál 0,3–0,4 m-rel kijjebb áll, mint az él vonala, így a létra (0,18 m-en) belecsúszott. A `terrain.js` `buildFerrata` most mindkét létránál megméri a valódi sziklafalat (a létra szélességében), és elé teszi: a mászó 0,47 m-re a faltól (a létra 0,15 m-re), legalább 0,5 m-re az éltől; a traverzek a létráktól a pihenőig átmenetesen jönnek vissza (`L.FERRATA.out`).

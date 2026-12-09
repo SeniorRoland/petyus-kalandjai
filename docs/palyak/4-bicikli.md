@@ -1,0 +1,45 @@
+# 4. rész: November – Biciklitúra a Duna-parton
+
+Ködös novemberi szombat délelőtt. Petyus, apa és anya a Duna-parti gáthoz jön kirándulni, Tököl mellé. A parkolóból
+egy murvás feljáró visz fel a gátra, a tetején aszfaltos kerékpárút fut. Északra, a gát alatt ártéri erdő van, sáros
+ösvénnyel és tócsákkal, a parton horgászstégekkel és nádassal. A gát lábánál egy halsütő büfé áll padokkal, a keleti végen
+egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alacsony házak és egy pumpapálya.
+
+A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
+sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
+
+> Állapot: a helyszín bejárható, biciklizni lehet; a csibészségek a következő lépés (docs/terv-4-resz-november.md).
+
+## Irányítás
+
+- **WASD / nyilak** – mozgás · **Shift** – futás
+- **E** – fel a biciklire / le róla. Biciklin: **WASD** – kormányzás arra, amerre menni akarsz, **Shift** – gyorsabban,
+  **Szóköz** – csengő. Az aszfalton gurul a legjobban; a fűben, a sárban és a szántáson nehezen megy.
+- **B** – „Apa, anya, gyertek!”: a szülők odasietnek
+- **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés; lefelé nézve látod a kezed és a biciklit).
+  Biciklin: **A / D** – kormányzás, **W** – tekerés, **S** – fék
+- **Q / R** – a nézet forgatása · **görgő** – zoom · **egérrel húzva** – körülnézés
+
+Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a szántáson lassabban lehet haladni, a vízben gázolni is.
+
+## Helyek
+
+- **A parkoló** – itt áll a családi autó, innen indultok.
+- **A gát** – a tetején aszfaltos kerékpárút, mellette füves padka, padokkal a folyó felé. Vigyázz, biciklisták járnak
+  rajta! Ha útban vagy, csengetnek.
+- **Az ártéri erdő** – kanyargó, sáros ösvény, tócsák, avar, kidőlt fák. Túrázók járnak rajta.
+- **A horgászstégek** – a nádas között, be a vízbe. A végükön horgászok ülnek – csak csendben, különben elriasztod a halakat!
+  Ha fognak valamit, néha elviszik a halsütő bácsinak.
+- **A halsütő** – büfé a gát lábánál. Mellette a pocakos, szakállas halsütő bácsi süti a halat és a sült krumplit; a nagy
+  teknőben a horgászok fogta halak úszkálnak, néha kiugranak. Rönkasztalok, ahol vendégek falatoznak, és biciklitároló.
+- **A komp** – kis tutaj egy kifeszített kötélen, a ködbe vesző túlpart felé.
+- **A Duna** – sűrű nádasok a parton, vadkacsák, a víz fölött sirályok köröznek. A vízben halak úsznak, néha egy nagy hal
+  kiugrik. Egy csónakban egy bácsi evez és horgászik, és egy kis sétahajó is jár fel-alá – kürtöl is!
+- **A kilátó** – az erdő szélén, a keleti végen. Fel lehet menni rá a lépcsőn (a biciklit lent hagyod); fentről látni a Dunát.
+- **A szántóföld** – fasorok és sövények veszik körül, a közepén magányos tölgyek. Gólyák lépkednek rajta – ha közel mész,
+  felszállnak. A faluszélen egy villanyoszlop tetején gólyafészek van.
+- **A pumpapálya** – földhalmok körben, egy nagy ugratóval.
+
+## A csibészségek
+
+Hamarosan!

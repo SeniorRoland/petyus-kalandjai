@@ -3,7 +3,7 @@
 // belül lejtő partok, a mederben 20 cm víz), a sík tisztás, az ösvény (földút), a sziklás fennsík függőleges peremmel.
 // Járni csak legfeljebb 0,5 m-es lépcsőn lehet (canStep); ugrani 1 m-t előre, 0,6 m-t fel (jumpTarget).
 
-export const MAT = { GRASS: 0, PATH: 1, ROCK: 2, BED: 3, LEAVES: 4, MUD: 5, GRAVEL: 6 };
+export const MAT = { GRASS: 0, PATH: 1, ROCK: 2, BED: 3, LEAVES: 4, MUD: 5, GRAVEL: 6, ASPHALT: 7, FIELD: 8, FIELD2: 9, WOOD: 10, SAND: 11 };   // (7–11: part 4 – ep4/terrain4.js)
 const CELL = 0.5, STEP = 0.5, JUMP_UP = 0.6, JUMP_DOWN = 1.5;
 const q = (h) => Math.round(h * 4) / 4;
 const smooth = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
@@ -60,19 +60,27 @@ export function buildTerrain(L) {
 function buildFerrata(T, L, top) {
   const W = L.FERRATA_WALL, P = L.FERRATA.pts; P.length = 0;
   const [bx, bz] = W.edgePt(W.t0, 0.5), gb = heightAt(T, bx, bz), y1 = gb + 3.0, y2 = top - 2.0, ym = (y1 + y2) / 2;
-  for (let y = gb; y < y1; y += 0.5) P.push([bx, y, bz]);
-  const along = (ta, tb, ya, yb, first) => {   // along the wall from ta to tb, the feet from ya to yb (0.4 m apart)
-    const [ax, az] = W.edgePt(ta, 0.5), [cx, cz] = W.edgePt(tb, 0.5), n = Math.ceil(Math.hypot(cx - ax, cz - az) / 0.4);
-    for (let k = first ? 0 : 1; k <= n; k++) { const t = ta + (tb - ta) * k / n, [x, z] = W.edgePt(t, 0.5); P.push([x, ya + (yb - ya) * k / n, z]); }
+  // the ladders stand out from the real rock face: the 0.5 m columns make the diagonal wall a staircase, so the face is
+  // 0–0.4 m off the edge line; measured over the ladder's width (±0.3 m), the climber 0.47 m in front of it (the ladder
+  // 0.15 m: world3.js puts it 0.32 m behind his feet) – at least 0.5 m out, as on the traverses
+  const ed = Math.hypot(...W.edgePt(1, 0).map((v, i) => v - W.edgePt(0, 0)[i]));
+  const ladderOut = (t) => { let f = -1; for (const du of [-0.3, 0, 0.3]) for (let o = -0.6; o <= 1.2; o += 0.05) { const [x, z] = W.edgePt(t + du / ed, o); if (heightAt(T, x, z) > gb + 3) f = Math.max(f, o); } return Math.max(0.5, f + 0.05 + 0.47); };
+  const o0 = ladderOut(W.t0), o1 = ladderOut(W.t1);
+  const [lx, lz] = W.edgePt(W.t0, o0);
+  for (let y = gb; y < y1; y += 0.5) P.push([lx, y, lz]);
+  const along = (ta, tb, ya, yb, oa, ob, first) => {   // along the wall from ta to tb, the feet from ya to yb (0.4 m apart), oa → ob out from the edge
+    const [ax, az] = W.edgePt(ta, oa), [cx, cz] = W.edgePt(tb, ob), n = Math.ceil(Math.hypot(cx - ax, cz - az) / 0.4);
+    for (let k = first ? 0 : 1; k <= n; k++) { const u = k / n, t = ta + (tb - ta) * u, [x, z] = W.edgePt(t, oa + (ob - oa) * u); P.push([x, ya + (yb - ya) * u, z]); }
   };
-  along(W.t0, W.ta, y1, ym, true);
-  along(W.ta, W.tb, ym, ym, false);   // the ledge: a rest on the iron grate
-  along(W.tb, W.t1, ym, y2, false);
+  along(W.t0, W.ta, y1, ym, o0, 0.5, true);
+  along(W.ta, W.tb, ym, ym, 0.5, 0.5, false);   // the ledge: a rest on the iron grate
+  along(W.tb, W.t1, ym, y2, 0.5, o1, false);
   L.FERRATA.ledge = { a: [...W.edgePt(W.ta, 0.5)], b: [...W.edgePt(W.tb, 0.5)], y: ym };
-  const [tx, tz] = W.edgePt(W.t1, 0.5);
+  const [tx, tz] = W.edgePt(W.t1, o1);
   for (let y = y2 + 0.5; y < top; y += 0.5) P.push([tx, y, tz]);
-  for (let out = 0.5; out >= -1.2 - 1e-6; out -= 0.4) { const [x, z] = W.edgePt(W.t1, out); P.push([x, top, z]); }
+  for (let out = o1; out >= -1.2 - 1e-6; out -= 0.4) { const [x, z] = W.edgePt(W.t1, out); P.push([x, top, z]); }
   const [ex, ez] = W.edgePt(W.t1, -1.2); if (Math.hypot(P.at(-1)[0] - ex, P.at(-1)[2] - ez) > 1e-3) P.push([ex, top, ez]);
+  L.FERRATA.out = [o0, o1];   // (the two ladders' distance from the edge line)
 }
 
 const idx = (T, x, z) => { const i = Math.max(0, Math.min(T.cols - 1, Math.floor((x - T.x0) / T.cell))), j = Math.max(0, Math.min(T.rows - 1, Math.floor((z - T.z0) / T.cell))); return j * T.cols + i; };

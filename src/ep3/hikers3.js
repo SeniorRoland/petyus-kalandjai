@@ -166,7 +166,7 @@ export function updateHikers(dt) {
   const P = G.petike.pos;
   if (G.mode === 'play') wcSchedule(dt);
   // far from the view: not drawn (they walk on all the same) – each one is a dozen meshes, twice with the shadow
-  if ((cullT -= dt) <= 0) { cullT = 0.3; const far = 30 * Math.max(1, G.zoom || 1); for (const a of HIKE.people) a.rig.root.visible = Math.abs(a.pos.x - camTarget.x) < far && Math.abs(a.pos.z - camTarget.z) < far; }
+  if ((cullT -= dt) <= 0) { cullT = 0.3; const far = 30 * Math.max(1, G.zoom || 1), c = HIKE.viewAt || camTarget; for (const a of HIKE.people) a.rig.root.visible = Math.abs(a.pos.x - c.x) < far && Math.abs(a.pos.z - c.z) < far && !(HIKE.viewAt && a === G.petike); }   // (HIKE.viewAt: what the lookout's telescope looks at – telescope3.js)
   for (const g of groups) {
     const lead = g.members[0];
     // resting on the clearing / looking up at the rock face: standing (or sitting) for a while

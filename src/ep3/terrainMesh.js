@@ -15,6 +15,11 @@ const COLORS = {
   [MAT.LEAVES]: [0xc8782c, 0xb5642a, 0xd29a3a, 0x9c4f24],   // fallen leaves
   [MAT.MUD]: [0x4a3222, 0x553a27, 0x45301f],   // mud (wet, dark)
   [MAT.GRAVEL]: [0x9a958c, 0xa39e94, 0x8f8a82, 0x96918a],   // the car park's gravel
+  [MAT.ASPHALT]: [0x55575a, 0x5a5c5f, 0x515356],   // part 4: the bike path on the dike
+  [MAT.FIELD]: [0x7a5a3a, 0x80603e, 0x765637],   // a ploughed field: the furrows' ridges
+  [MAT.FIELD2]: [0x5f452c, 0x654a30, 0x5a4129],   // … and their bottoms
+  [MAT.WOOD]: [0x8a6a44, 0x94734b, 0x7f603d],   // planks: the piers, the ferry's landing
+  [MAT.SAND]: [0xb9a780, 0xc2b089, 0xae9d77],   // the river bank
 };
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const colorOf = (mat, i, j) => { const list = COLORS[mat] || COLORS[MAT.GRASS]; return list[Math.floor(hash(Math.floor(i / 4), Math.floor(j / 4)) * list.length)]; };
@@ -83,7 +88,7 @@ export function buildTerrainMeshes(T) {
 
 // beyond the map's edge: the edge cells' ground goes on outwards (W m) – flat strips at their heights, steps between them – and
 // the fog swallows it (fps3.js edgeFog); not walkable, no collider: only the edge is not a cut-off any more
-const RIM_COLOR = { [MAT.GRASS]: 0x86a042, [MAT.ROCK]: 0x8a8580, [MAT.BED]: 0x7b746a, [MAT.GRAVEL]: 0x9a958c };
+const RIM_COLOR = { [MAT.GRASS]: 0x86a042, [MAT.ROCK]: 0x8a8580, [MAT.BED]: 0x7b746a, [MAT.GRAVEL]: 0x9a958c, [MAT.ASPHALT]: 0x55575a, [MAT.FIELD]: 0x6c5035, [MAT.FIELD2]: 0x6c5035, [MAT.SAND]: 0xb9a780, [MAT.PATH]: 0x9c7a52 };
 export function buildRim(T, W = 24) {
   const P = [], N = [], C = [], col = new THREE.Color(), c = T.cell;
   const X0 = T.x0, Z0 = T.z0, X1 = T.x0 + T.cols * c, Z1 = T.z0 + T.rows * c;

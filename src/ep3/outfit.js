@@ -5,8 +5,9 @@ import * as THREE from 'three';
 import { partMesh } from '../world.js';
 
 export const HIKE_WEAR = {
-  petya: { neck: 1.53, jacket: 0x2f5f4c, yoke: 0x1f3b31, pants: 0x4a4f57, boot: 0x5a3a22, sole: 0x2a2420, hat: 0xa83232, pom: 0xf1e9dc, pack: 0x2f4f7a, pack2: 0x22395a, mat: 0x6fae3c },
-  petyus: { neck: 1.29, jacket: 0xe0782a, yoke: 0x2a5a8a, pants: 0x3c4a5e, boot: 0x6b4226, sole: 0x2a2420, hat: 0x3a7bd5, pom: 0xffffff, pack: 0xc0392b, pack2: 0x8e2a20, mat: 0xf2c14e },
+  petya: { neck: 1.53, jacket: 0x2f5f4c, yoke: 0x1f3b31, pants: 0x4a4f57, boot: 0x5a3a22, sole: 0x2a2420, hat: 0xa83232, pom: 0xf1e9dc, pack: 0x2f4f7a, pack2: 0x22395a, mat: 0x6fae3c, helmet: 0x30343a },
+  angi: { neck: 1.52, hand: 0.07, jacket: 0x7c3f6e, yoke: 0x4a2a4a, pants: 0x3a3f4a, boot: 0x6b4226, sole: 0x2a2420, hat: 0xe0a82e, pom: 0xfff4e0, pack: 0x3f6f5a, pack2: 0x2a4a3c, mat: 0xd96a8a, helmet: 0xd94f70 },   // (4. rész)
+  petyus: { neck: 1.29, jacket: 0xe0782a, yoke: 0x2a5a8a, pants: 0x3c4a5e, boot: 0x6b4226, sole: 0x2a2420, hat: 0x3a7bd5, pom: 0xffffff, pack: 0xc0392b, pack2: 0x8e2a20, mat: 0xf2c14e, helmet: 0xf2c14e },
 };
 
 const skinnedOf = (rig) => { let sm = null; rig.root.traverse((o) => { if (o.isSkinnedMesh) sm = o; }); return sm; };
@@ -27,7 +28,7 @@ export function dressHike(rig, who) {
     if (!g.userData.origColor) g.userData.origColor = col.array.slice();
     const bv = { col, idx: [], base: [] }; rig.boots.push(bv); const lv = { col, idx: [], base: [], y: [] }; rig.legs.push(lv);
     let maxX = 0; for (let i = 0; i < pos.count; i++) maxX = Math.max(maxX, Math.abs(pos.getX(i)));
-    const handX = maxX - 0.12;
+    const handX = maxX - (w.hand ?? 0.12);   // (Angi's arms are thin: her hands are narrower)
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
       if (y > w.neck + 0.02 || Math.abs(x) > handX) continue;   // the head, the hands: their own
@@ -78,7 +79,17 @@ function addGear(rig, sm, w) {
       b.bx(0, H, 0, W * 0.7, 0.03, D * 0.7, w.hat, 0, 0.04);
       b.bx(0, H + 0.03, 0, W * 0.32, W * 0.3, W * 0.32, w.pom, 0, 0.03);   // the pom-pom
     });
-    m.position.set(cx, y, cz); hang(rig, head, m);
+    m.position.set(cx, y, cz); hang(rig, head, m); rig.beanie = m;
+    // the bike helmet (4. rész, on the bike: setHelmet): a rounded shell over the top of the head, vents, a visor, the strap
+    const hc = w.helmet ?? 0x2a7bd5, HW = W + 0.06, HD = D + 0.06, HH = (hb.max.y - hb.min.y) * 0.36;
+    const hm = partMesh((b) => {
+      b.bx(0, 0, 0, HW, HH, HD, hc, 0, 0.05);
+      b.bx(0, HH, 0, HW * 0.8, 0.05, HD * 0.86, hc, 0, 0.04);                       // (rounded: a smaller top)
+      for (const dx of [-0.3, 0, 0.3]) b.bx(dx * HW, HH + 0.012, 0, HW * 0.1, 0.045, HD * 0.7, 0x1d1d1d, 0, 0);   // the vents
+      b.bx(0, HH * 0.15, HD / 2 + 0.02, HW * 0.8, 0.03, 0.06, 0x1d1d1d, 0, 0);     // the visor
+      for (const sx of [-1, 1]) b.bx(sx * (HW / 2 + 0.005), -HH * 0.9, 0.02, 0.015, HH * 0.95, 0.03, 0x1d1d1d, 0, 0);   // the strap
+    });
+    hm.position.set(cx, hb.max.y - HH + 0.03, cz); hang(rig, head, hm); hm.visible = false; rig.helmet = hm;
   }
   // the backpack: on the back of the chest, straps over the shoulders, a sleeping mat rolled on top
   const spine = boneOf(sm, 'Spine2') || boneOf(sm, 'Spine1') || boneOf(sm, 'Spine');
@@ -102,6 +113,9 @@ function addGear(rig, sm, w) {
     rig.pack = { mesh: m, bone: spine, pos: m.position.clone(), quat: m.quaternion.clone(), scale: m.scale.clone() };   // (the squirrel prank takes it off and puts it back)
   }
 }
+
+// on the bike (4. rész): the helmet on, the beanie off – and back
+export function setHelmet(rig, on) { if (rig.helmet) rig.helmet.visible = on; if (rig.beanie) rig.beanie.visible = !on; }
 
 // wet boots (k 0…1): darker, a little blue – soaked through
 export function setWet(rig, k) {

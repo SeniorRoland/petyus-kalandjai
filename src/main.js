@@ -27,7 +27,8 @@ import { updatePlayer } from './player.js';
 import { CFG, rigFromGLTF } from './rigs.js';
 import { rollerRide } from './roller.js';
 import { camTarget, camera, renderer, scene, updateProjection, view } from './scene.js';
-import { EPISODE, G, ROLLER_SCALE, SERIES, ball, rigs, roller } from './state.js';
+import { EPISODE, G, ROLLER_SCALE, SERIES, animals, ball, npcs, pigeons, rigs, roller } from './state.js';
+import { dadFartTick } from './dadfart.js';
 import { buildEpisodeMenu, setStartLabel, showVersion } from './menu.js';
 import { say, toast, updateBubbles } from './ui.js';
 import { $, V3 } from './util.js';
@@ -77,7 +78,11 @@ const startEp2 = () => loadEp2().then((m) => m.startEp2()).then(() => true).catc
 let EP3 = null;
 const loadEp3 = () => (EP3 ? Promise.resolve(EP3) : import('./ep3/ep3.js').then((m) => (EP3 = m)));
 const startEp3 = () => loadEp3().then((m) => m.startEp3()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 3. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
-const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : step);
+// part 4 (November, the bike tour): the same – its own file
+let EP4 = null;
+const loadEp4 = () => (EP4 ? Promise.resolve(EP4) : import('./ep4/ep4.js').then((m) => (EP4 = m)));
+const startEp4 = () => loadEp4().then((m) => m.startEp4()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 4. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
+const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : G.episode === 4 ? EP4.stepEp4 : step);
 import { setupBackToMenu, updateBackButton } from './backmenu.js';
 import { setupTurnButtons, updateViewTurn } from './viewturn.js';
 
@@ -96,9 +101,19 @@ function frame(now) {
     updateClouds(dt0 * TIME_SCALE);   // the clouds drift (the park; part 2: the school)
   }
   updateBackButton();
-  if (parkBuilt || G.episode === 2 || G.episode === 3) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
+  if (parkBuilt || G.episode >= 2) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
   requestAnimationFrame(frame);
 }
+// the fart gag (dadfart.js): dad is free on the bench, walking back, following the scooter; the suspects around him
+const FART_MODES = ['bench', 'follow', 'return', 'seat', 'standing', 'leaving'];
+const parkFartOk = () => !cine.on && FART_MODES.includes(G.petyaMode);
+const parkSuspects = () => [
+  { kind: 'petyus', x: G.petike.pos.x, z: G.petike.pos.z, actor: G.petike },
+  { kind: 'angi', x: G.angi.pos.x, z: G.angi.pos.z, actor: G.angi },
+  ...animals.map((an) => ({ kind: an.type === 'cat' ? 'cat' : 'dog', x: an.pos.x, z: an.pos.z })),
+  ...pigeons.map((pg) => ({ kind: 'pigeon', x: pg.pos.x, z: pg.pos.z })),
+  ...npcs.map((n) => ({ kind: 'person', x: n.actor.pos.x, z: n.actor.pos.z, actor: n.actor })),
+];
 function step(dt) {
   G.clockT += dt;
   if (!parkBuilt) { if (G.toastT > 0 && (G.toastT -= dt) <= 0) $('toast').classList.remove('show'); return; }   // (the start screen: no park yet)
@@ -108,6 +123,7 @@ function step(dt) {
     if (G.mode === 'play') { updatePlayer(dt); if (IS_TOUCH) updateTouchUI(); } else G.petike.update(dt);
     if ((roller.rider || roller.path) && G.pstate !== 'riding') rollerRide(dt);
     if (G.mode === 'play') { updateDad(dt); if (['follow', 'return', 'ftnRun', 'ftnChase', 'catRun', 'catCarry', 'hideSeek', 'balloon'].includes(G.petyaMode)) { collide(G.petya.pos, 0.3, 0, null, true); G.petya.sync(); } }
+    if (G.mode === 'play') dadFartTick(dt, parkFartOk, parkSuspects, 'park');   // the fart gag (dadfart.js)
     updateBall(dt);
     G.usePressed = false; G.qPressed = false;
   }
@@ -202,6 +218,17 @@ async function boot() {
       startEp3().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b3.disabled = false; setStartLabel('Indítás ▶', b3); } });
     };
   }
+  // 4. rész: November – a biciklitúra (open without stars, as October)
+  const b4 = $('ep4Btn');
+  if (b4) {
+    b4.disabled = false; setStartLabel('Indítás ▶', b4);
+    b4.addEventListener('pointerenter', () => loadEp4().catch(() => {}), { once: true });
+    b4.onclick = () => {
+      initAudio(); if (MOBILE) goFullscreen(); b4.disabled = true; setStartLabel('Betöltés…', b4);
+      startEp4().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b4.disabled = false; setStartLabel('Indítás ▶', b4); } });
+    };
+  }
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '4') { initAudio(); startEp4().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=4
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place
   else if (direct2) {   // dev only: ?resz=2 – no click before it, so the sound starts with the first click / key

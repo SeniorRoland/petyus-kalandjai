@@ -39,11 +39,13 @@ const toWorld = (grp, x, y, z) => grp.localToWorld(new V3(x, y, z));   // a poin
 // the point to look at in the first-person view (the flat's frame: y from its floor) – an interaction there needs it aimed at
 const loc = (grp, x, y, z) => { grp.updateMatrixWorld(true); const v = toWorld(grp, x, y, z); v.y -= FY; return v; };
 const glow = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+// animated screens (TV, computer, displays): a software canvas – uploading a GPU-accelerated 2D canvas to WebGL
+// every frame stalls the GPU (the TV made FPS view stutter); this way the upload is a plain copy
 function canvasScreen(w, h, pw, ph) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex }));
-  return { c, ctx: c.getContext('2d'), tex, m };
+  return { c, ctx: c.getContext('2d', { willReadFrequently: true }), tex, m };
 }
 function stream(len, r = 0.012) {   // a falling water jet (top at y 0)
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.3, len, 8, 1, true), glow(0x9fd8f5, 0.7));
