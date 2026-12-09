@@ -47,14 +47,14 @@ export function buildTerrain4(L) {
     if (z < footN) {   // the floodplain forest
       h = forestH(x, z); const fade = smooth((z - (R.bankZ)) / 2);   // (flat into the bank)
       h = lerp(FOREST_H, h, fade);
-      const dt = distToPolyline(L.TRAIL, x, z), dk = Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z - 1.5);
+      const dt = distToPolyline(L.TRAIL, x, z), dk = Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z + 1.5);   // (the gravel in front of the counter: north)
       const Y = L.KIOSK_YARD, yd = Math.max(Y.x0 - x, x - Y.x1, Y.z0 - z, z - Y.z1, 0), inYard = yd === 0;
       h = lerp(FOREST_H, h, smooth(yd / 2));   // the kiosk's yard: flat (and 2 m round it, easing into the forest)
       if (dt < 1.4) h = lerp(h, FOREST_H, smooth((1.4 - dt) / 0.6));   // the trail: level
       T.h[k] = q(h);
       const pud = L.PUDDLES.find(([px, pz, pr]) => Math.hypot(x - px, z - pz) < pr);
       if (pud) { T.mat[k] = MAT.MUD; T.water[k] = T.h[k] + 0.06; }
-      else T.mat[k] = dt < 0.9 || L.SIDE_PATHS.some(([px, a, b]) => Math.abs(x - px) < 0.75 && z >= a && z <= b) || (Math.abs(x - L.KIOSK.x) < 1 && z > L.KIOSK.z + 1.5) ? MAT.PATH : inYard || dk < 4.5 ? MAT.GRAVEL : hash(Math.floor(x / 2), Math.floor(z / 2)) > 0.45 ? MAT.LEAVES : MAT.GRASS;
+      else T.mat[k] = dt < 0.9 || L.SIDE_PATHS.some(([px, a, b]) => Math.abs(x - px) < 0.75 && z >= a && z <= b) || (Math.abs(x - L.KIOSK.pathX) < 0.75 && z > L.KIOSK.z - 1) ? MAT.PATH : inYard || dk < 4.5 ? MAT.GRAVEL : hash(Math.floor(x / 2), Math.floor(z / 2)) > 0.45 ? MAT.LEAVES : MAT.GRASS;
       continue;
     }
     if (z <= footS) {   // the dike: the slopes and the crest
@@ -62,7 +62,7 @@ export function buildTerrain4(L) {
       else if (z <= D.z1) h = D.h;
       else h = lerp(D.h, 0, (z - D.z1) / D.slope);
       T.h[k] = q(h);
-      const onTrail = distToPolyline(L.TRAIL, x, z) < 0.9, ramp = x >= L.RAMP.x0 && x <= L.RAMP.x1 && z > D.z1, toKiosk = Math.abs(x - L.KIOSK.x) < 1 && z < D.z0;
+      const onTrail = distToPolyline(L.TRAIL, x, z) < 0.9, ramp = x >= L.RAMP.x0 && x <= L.RAMP.x1 && z > D.z1, toKiosk = Math.abs(x - L.KIOSK.pathX) < 0.75 && z < D.z0;
       T.mat[k] = z >= D.path0 && z <= D.path1 ? MAT.ASPHALT : z >= D.z0 && z <= D.z1 ? MAT.GRASS : ramp ? MAT.GRAVEL : onTrail || toKiosk ? MAT.PATH : MAT.GRASS;
       continue;
     }

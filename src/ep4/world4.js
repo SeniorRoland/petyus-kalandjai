@@ -145,14 +145,14 @@ function buildDike(T) {
 // where people sit – life4.js), a bike rack, a bin
 function buildKiosk(T) {
   const K = L.KIOSK, y = heightAt(T, K.x, K.z); put4('kiosk', K.x, K.z, K.rot, 0);
-  BIKE.chimney = [K.x - 1.2, y + 3.6, K.z - 0.9];
+  const c = Math.cos(K.rot), sn = Math.sin(K.rot); BIKE.chimney = [K.x - 1.2 * c - 0.9 * sn, y + 3.6, K.z + 1.2 * sn - 0.9 * c];   // (the model's (-1.2, -0.9), turned with it)
   BIKE.seats = [];
   for (const [tx, tz] of L.LOG_TABLES) {
     put4('log_table', tx, tz, 0, 0, { y });
     for (const s of [-1, 1]) { put4('log_bench', tx, tz + s * 0.95, 0, 0, { y }); for (const dx of [-0.45, 0.45]) BIKE.seats.push({ x: tx + dx, z: tz + s * 1.0, h: s > 0 ? Math.PI : 0, base: y, table: [tx, tz] }); }
   }
   put4('bikerack', 4.4, -14.4, Math.PI / 2, 0);
-  put4('bin', K.x + 2.8, K.z + 1.6, 0, 0);
+  put4('bin', K.x - 2.8, K.z - 1.6, 0, 0);   // (by the counter, on the river side)
 }
 // the piers: posts at the corners and along the sides (the deck is the terrain's planks), a railing on the river end
 function buildPiers(T) {
@@ -193,13 +193,13 @@ function buildLookout(T) {
 function buildParking(T) {
   const P = L.PARKING, y = 0;
   scene.add(partMesh((b) => {
-    for (let z = P.z0 + 1.5; z <= P.z1 - 1.5; z += 2.6) b.bx(P.x0 + 3.6, y, z, 5.2, 0.012, 0.08, 0xf2f2ee, 0, 0);
+    for (let i = 0; i <= L.BAYS.length; i++) b.bx(L.BAY.x, y, L.BAY.line0 + i * L.BAY.w, L.BAY.len, 0.012, 0.08, 0xf2f2ee, 0, 0);
     b.bx(P.x0 + 0.2, y, (P.z0 + P.z1) / 2, 0.22, 0.16, P.z1 - P.z0, 0x8a6440, 0, 0.04);
     b.bx((P.x0 + P.x1) / 2, y, P.z1 - 0.2, P.x1 - P.x0, 0.16, 0.22, 0x8a6440, 0, 0.04);
   }));
   const C = L.CAR; BIKE.car = buildCar(C.x, C.z, C.h, y);
   addBoxCol(C.x - 2.45, C.z - 1.0, C.x + 2.45, C.z + 1.0, 1.6);
-  for (const [cz, v] of [[P.z0 + 2.8, 2], [P.z1 - 3.4, 5]]) { put4('car', P.x0 + 3.6, cz, Math.PI / 2, v, { y }); addBoxCol(P.x0 + 1.4, cz - 1.0, P.x0 + 5.8, cz + 1.0, 1.5); }
+  for (const [bi, v] of [[0, 2], [4, 5]]) { const cz = L.BAYS[bi]; put4('car', L.BAY.x, cz, Math.PI / 2, v, { y }); addBoxCol(L.BAY.x - 2.2, cz - 1.0, L.BAY.x + 2.2, cz + 1.0, 1.5); }   // (in the middle of their bays)
   put4('trail_sign', L.RAMP.x1 + 1.4, P.z0 - 1.2, Math.PI * 0.75, 0);
 }
 // the village edge: low houses (walls, a pitched tiled roof, a door, windows), gardens with hedges, a few fruit trees on the far side

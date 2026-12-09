@@ -82,7 +82,7 @@ function placeName(x, z) {
   if (L.PIERS.some(([a, b, c, d]) => x >= a - 0.3 && x <= b + 0.3 && z >= c && z <= d + 0.5)) return 'A horgászstég';
   if (x >= L.FERRY.x0 - 1 && x <= L.FERRY.x1 + 1 && z < L.FERRY.z1 + 2 && z > L.FERRY.z0 - 1) return 'A komp';
   if (Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z - 2) < 7) return 'A kilátó';
-  if (Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z - 1) < 6) return 'A halsütő';
+  if (Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z + 1) < 6) return 'A halsütő';
   if (z < L.RIVER.bankZ + 0.5) return 'A Duna-part';
   if (z >= D.z0 - 1 && z <= D.z1 + 1) return 'A gát – kerékpárút';
   if (z < D.z0 - D.slope) return trailDist(x, z) < 2 ? 'Az erdei ösvény' : 'Az ártéri erdő';
