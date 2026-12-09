@@ -98,7 +98,7 @@ function makeCrow() {
 // ---------------------------------------------------------------- where they are
 const WATER_Y = () => L.RIVER.level;
 const riverZ = () => R(L.RIVER.bankZ - 9, L.RIVER.bankZ - 2.5);
-const fieldSpot = () => { for (let i = 0; i < 30; i++) { const x = R(-70, 55), z = R(8, 34); if (Math.abs(x + 16) > 2 && Math.hypot(x - L.PUMP.x, z - L.PUMP.z) > 16) return [x, z]; } return [0, 20]; };
+const fieldSpot = () => { for (let i = 0; i < 30; i++) { const x = R(-70, 55), z = R(8, 34); if (Math.abs(x + 16) > 2 && Math.hypot(x - L.PUMP.x, z - L.PUMP.z) > 16 && !(x > -2 && x < 53 && z > 8 && z < 32)) return [x, z]; } return [-40, 20]; };   // (not in the corn: farm4.js)
 const piersTop = () => L.PIERS.map(([a, b, c, d]) => [[a, c + 0.2], [b, c + 0.2], [a, (c + d) / 2], [b, (c + d) / 2]]).flat();
 const near = (x, z, r) => { for (const a of [G.petike, G.petya, G.angi]) if (a && Math.hypot(a.pos.x - x, a.pos.z - z) < r) return a; return null; };
 
@@ -120,6 +120,12 @@ export function buildFauna4() {
     const m = makeStork(); scene.add(m.root);
     const [x, z] = fieldSpot();
     BIRDS.push({ kind: 'stork', m, x, z, y: 0, h: R(0, 6.28), st: 'walk', t: R(2, 6), tx: x, tz: z, ph: R(0, 6), peck: 0, alt: 0, clatT: R(10, 40) });
+  }
+  // …and on the river's edge: wading in the shallows, fishing for frogs and little fish
+  for (let i = 0; i < 4; i++) {
+    const m = makeStork(); scene.add(m.root);
+    const [x, z] = shoreSpot();
+    BIRDS.push({ kind: 'stork', shore: true, m, x, z, y: 0, h: R(0, 6.28), st: 'walk', t: R(2, 6), tx: x, tz: z, ph: R(0, 6), peck: 0, alt: 0, clatT: R(10, 40) });
   }
   const N = L.STORK_NEST;
   for (let i = 0; i < 2; i++) {
@@ -176,6 +182,11 @@ function takeOff(g) {
   g.cx = g.x - Math.cos(g.ph) * g.r; g.cz = clamp(g.z - Math.sin(g.ph) * g.r * 0.6, L.RIVER.bankZ - 11, L.RIVER.bankZ - 2);
   soundAt(g.x, g.z, () => { sfx.gullCry(); }, 0.6);
 }
+// the river's edge: from the shallows (legs in the water) up onto the bank's mud – not on the piers
+const shoreZ = () => L.RIVER.bankZ + R(-1.4, 1.6);
+function shoreSpot() {
+  for (;;) { const x = R(-92, 62); if (L.PIERS.some(([a, b]) => x > a - 3 && x < b + 3) || Math.abs(x - L.BANK_ANGLER[0]) < 5) continue; return [x, shoreZ()]; }
+}
 function storkTick(s, dt) {
   const m = s.m; s.t -= dt;
   const ground = (x, z) => heightAt(BIKE.T, x, z);
@@ -186,10 +197,10 @@ function storkTick(s, dt) {
     for (let i = 0; i < 2; i++) m.legs[i].rotation.x = moving ? Math.sin(s.ph + i * Math.PI) * 0.45 : 0;
     m.body.position.y = 0.62 + (moving ? Math.abs(Math.sin(s.ph)) * 0.02 : 0);
     s.peck -= dt; m.neck.rotation.x = s.peck > 0 ? clamp(Math.sin((1.2 - s.peck) * 4) * 1.9, 0, 1.6) : damp(m.neck.rotation.x, 0, 6, dt);
-    if (s.t < 0) { if (Math.random() < 0.6) s.peck = 1.2; else { s.tx = clamp(s.x + R(-5, 5), -76, 58); s.tz = clamp(s.z + R(-4, 4), 7, 36); } s.t = R(2, 6); }
+    if (s.t < 0) { if (Math.random() < 0.6) s.peck = 1.2; else if (s.shore) { s.tx = clamp(s.x + R(-5, 5), -92, 62); s.tz = shoreZ(); } else { [s.tx, s.tz] = fieldSpot(); if (Math.hypot(s.tx - s.x, s.tz - s.z) > 8) { s.tx = s.x + (s.tx - s.x) * 0.25; s.tz = s.z + (s.tz - s.z) * 0.25; } } s.t = R(2, 6); }   // (a short walk, towards somewhere open – not into the corn)
     s.y = ground(s.x, s.z);
     const who = near(s.x, s.z, G.petike.onBike ? 9 : 6);
-    if (who) { s.st = 'up'; s.t = 0; s.alt = R(7, 12); const [x, z] = fieldSpot(); s.tx = x; s.tz = z; soundAt(s.x, s.z, () => sFlap(), 0.8); }
+    if (who) { s.st = 'up'; s.t = 0; s.alt = R(7, 12); const [x, z] = s.shore ? shoreSpot() : fieldSpot(); s.tx = x; s.tz = z; soundAt(s.x, s.z, () => sFlap(), 0.8); }
     m.wings[0].visible = m.wings[1].visible = false;
   } else if (s.st === 'up' || s.st === 'glide') {
     // up: a run-up, big slow flaps; then a wide glide to the new spot, legs trailing, the neck stretched; down again

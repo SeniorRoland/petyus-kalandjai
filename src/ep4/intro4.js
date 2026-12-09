@@ -3,6 +3,7 @@
 // málnaszínűt kosárral, Petyus a kis sárgát, apa a kéket). Sisakot fel – indulás a gátra. Enter / Kihagyás: azonnal a végállapot
 // (finish): a kocsi az állásán, mindenki a saját biciklijét tolja, sisakban. Utána indul a játék (egyelőre tolják a bicikliket).
 import * as THREE from 'three';
+import { reachArm } from '../ik.js';
 import { atHeight, cine, cineEnd, cineFocus, cineStart } from '../cine.js';
 import { camTarget } from '../scene.js';
 import { G, SERIES } from '../state.js';
@@ -98,10 +99,14 @@ export function holdBike(a, b) {
   a.bike = b;
 }
 // every frame, after the walk animation: the left hand on the bar, the wheels rolling with his steps
+const _g = new THREE.Vector3();
 export function pushPose(a, dist) {
   if (!a.bike) return;
   a.rig.sh[1].rotation.x = -0.55; a.rig.sh[1].rotation.z = 0.12; a.sync();
   if (dist) spinBike(a.bike, dist);
+  const g = a.bike.userData.grips; if (!g) return;   // his left hand on the bar's near grip (ik.js)
+  a.rig.root.updateMatrixWorld(true); g[0].getWorldPosition(_g); _g.y += 0.03;
+  a.pushIk = reachArm(a.rig, 1, _g, a.pushIk); if (a.rig.apply) a.rig.apply();
 }
 function liftDown(who, to, dur = 1.1) {
   const b = BIKES[who], from = new V3(); b.getWorldPosition(from);

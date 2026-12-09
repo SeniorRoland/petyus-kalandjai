@@ -4,6 +4,7 @@
 // lent, időnként egy nagy hal kiugrik (csobbanás, gyűrűző víz); egy csónak a horgászó bácsival (evez, megáll, pecázik, evez
 // tovább) és egy kis sétahajó, a „Csepel” (fehér, kék csíkos, kabinnal, zászlóval, nyomában hab), lassan fel-alá jár.
 import * as THREE from 'three';
+import { handEnd, reachArm } from '../ik.js';
 import { G } from '../state.js';
 import { camTarget, scene } from '../scene.js';
 import { Actor, spawnFx } from '../actors.js';
@@ -152,10 +153,13 @@ function makeRowingBoat() {
   for (const s of [-1, 1]) {   // the oars: pivots on the gunwale (rowlocks)
     const p = new THREE.Group(); p.position.set(s * 0.56, 0.32, 0.1); g.add(p);
     p.add(partMesh((b) => { b.bx(s * 0.75, -0.02, 0, 1.6, 0.04, 0.04, 0xb89a6a, 0, 0); b.bx(s * 1.5, -0.04, 0, 0.36, 0.02, 0.14, 0xa08050, 0, 0); b.bx(-s * 0.2, -0.02, 0, 0.3, 0.05, 0.05, 0x8a6a44, 0, 0); }));
+    const grip = new THREE.Object3D(); grip.position.set(-s * 0.28, 0, 0); p.add(grip); p.userData.grip = grip;   // (where his hand holds it: ik.js)
     oars.push(p);
   }
   // the fishing rod (when he stops): from his hands out over the side
-  const rod = partMesh((b) => { b.bx(0, 0, 0, 0.025, 0.025, 2.2, 0x2a2a2a, 0, 0); }); rod.position.set(0.3, 0.7, 0.9); rod.rotation.set(-0.5, 0.9, 0); rod.visible = false; g.add(rod);
+  const rod = new THREE.Group(); rod.add(partMesh((b) => { b.bx(0, 0, 1.1, 0.025, 0.025, 2.2, 0x2a2a2a, 0, 0); b.bx(0, -0.01, 0.12, 0.04, 0.04, 0.24, 0x6a4a2a, 0, 0); b.bx(0.03, -0.03, 0.3, 0.05, 0.06, 0.06, 0x8a8f96, 0, 0); }));   // (the butt at the origin: in his hands)
+  rod.position.set(0.12, 0.52, -0.32); rod.rotation.set(-0.45, Math.PI * 0.62, 0, 'YXZ'); rod.visible = false; g.add(rod);
+  rod.userData.hands = [new THREE.Object3D(), new THREE.Object3D()]; rod.userData.hands[0].position.set(0, 0, 0.08); rod.userData.hands[1].position.set(0, 0, 0.2); rod.add(...rod.userData.hands);
   return { g, oars, rod };
 }
 function makeShip() {
@@ -194,6 +198,21 @@ function buildBoats() {
   const S = makeShip(); scene.add(S.g);
   RIVER4.ship = { ...S, x: -120, z: L.RIVER.bankZ - 10.5, h: Math.PI / 2, dir: 1, st: 'go', t: 0, hornT: R(10, 30), wakeT: 0 };
 }
+// the rower's hands: on the oars' handles (or what else is given – the rod)
+const _h = new V3();
+// (his arms are straight – a boxy figure has no elbows: the body leans to and fro until the hands reach)
+const _e = new V3();
+function holdOars(B, ends) {
+  const m = B.man, r = m.rig, at = (i) => (ends ? ends[i] : B.oars[1 - i].userData.grip);
+  m.ik = m.ik || [null, null];
+  const fit = () => { B.g.updateMatrixWorld(true); let e = 0; for (let i = 0; i < 2; i++) { at(i).getWorldPosition(_h); m.ik[i] = reachArm(r, i, _h, m.ik[i]); handEnd(r, i).getWorldPosition(_e); e += _e.distanceTo(_h); } return e; };
+  let lean = m.lean ?? r.inner.rotation.x; r.inner.rotation.x = lean; let best = fit();   // (from the last frame's lean: no jumps)
+  for (const step of [0.16, 0.08, 0.04]) for (const s of [-1, 1]) {
+    const l0 = lean; r.inner.rotation.x = clamp(lean + s * step, -0.7, 0.6); const e = fit();
+    if (e < best) { best = e; lean = r.inner.rotation.x; } else r.inner.rotation.x = l0;
+  }
+  r.inner.rotation.x = m.lean = lean; fit();
+}
 function boatTick(dt) {
   const B = RIVER4.boat; if (!B) return;
   B.t -= dt;
@@ -201,14 +220,17 @@ function boatTick(dt) {
     B.ph += dt * 2.2; const stroke = Math.sin(B.ph), pull = Math.max(0, stroke);
     B.x += B.dir * (0.4 + pull * 0.9) * dt;
     for (let i = 0; i < 2; i++) { const o = B.oars[i]; o.rotation.y = (i ? -1 : 1) * stroke * 0.55; o.rotation.z = (i ? 1 : -1) * (Math.cos(B.ph) > 0 ? -0.12 : 0.18); }
-    B.man.animate(dt, false, 0); const r = B.man.rig; for (let i = 0; i < 2; i++) { r.sh[i].rotation.x = -1.2 + stroke * 0.5; r.sh[i].rotation.z = i ? 0.35 : -0.35; } r.inner.rotation.x = -stroke * 0.18; if (r.apply) r.apply();
+    // he leans forward reaching, pulls back leaning away – his hands on the oars' handles (ik.js; he faces the stern, so his
+    // right hand – the −x one – holds the oar on the boat's +x side)
+    B.man.animate(dt, false, 0); const r = B.man.rig; r.inner.rotation.x = -stroke * 0.32 + 0.05;
+    holdOars(B);
     if (Math.cos(B.ph) > 0.98 && Math.hypot(B.x - camTarget.x, B.z - camTarget.z) < 30) { soundAt(B.x, B.z, () => sfx.wade(), 0.5); for (const s of [-1, 1]) spawnFx(new V3(B.x + s * 1.2, LV() + 0.05, B.z + 0.1), new V3(R(-0.3, 0.3), 0.6, R(-0.3, 0.3)), 0xd8ebf2, 0.035, 0.5, 6); }
     if (B.x > 50 || B.x < -90) { B.dir = B.x > 50 ? -1 : 1; }
     if (B.t < 0) { B.st = 'fish'; B.t = R(20, 45); B.rod.visible = true; }
   } else {   // fishing: the oars in, the rod out, now and then a tug
     for (let i = 0; i < 2; i++) { B.oars[i].rotation.y = (i ? -1 : 1) * -0.9; B.oars[i].rotation.z = 0; }
-    B.man.animate(dt, false, 0); const r = B.man.rig; r.sh[0].rotation.x = -0.9; r.sh[1].rotation.x = -0.9; r.inner.rotation.x = 0; if (r.apply) r.apply();
-    B.rod.rotation.x = -0.5 + Math.sin(G.clockT * 0.8) * 0.03;
+    B.rod.rotation.x = -0.45 + Math.sin(G.clockT * 0.8) * 0.03;
+    B.man.animate(dt, false, 0); B.man.rig.inner.rotation.x = 0.1; holdOars(B, B.rod.userData.hands);   // (both hands on the rod's butt)
     if (B.t < 0) { B.st = 'row'; B.t = R(20, 40); B.rod.visible = false; }
   }
   B.h = dampAngle(B.h, B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0.6, dt);

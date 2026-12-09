@@ -167,7 +167,8 @@ csillag (`free: true`).
    (`intro4.js`), fel- / leszállás, pedálozás, felületek, csengő (`ride4.js`).
 3. ✅ A szülők biciklin követik Petyust (`followParents`).
 4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: ✅ sirályok,
-   gólyák (gólyafészek), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`) · ⬜ hattyúk.
+   gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
+   sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
 6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
@@ -244,3 +245,29 @@ csillag (`free: true`).
 - [x] **Még mindig kilógtak a fejek a kocsiból** ✅ – menet közben a jelenet nem animálta a szereplőket, így az ülő póz sosem
   állt be: az autóban álltak (apa sapkája 2,36 m-en, a tető 1,8 m-en). Most a `seatAll` minden képkockán beállítja az ülő
   pózt; apa 8 cm-rel lejjebb ül (magas, sapkában). A fejek teteje: apa 1,73, Angi 1,64, Petyus 1,55 m.
+
+### Felvéve: 2026. 12. 09.
+
+- [x] **A csónakos nem fogta az evezőt** ✅ – a keze most a lapátok nyelén van: egyszerű inverz kinematika (`src/ik.js` –
+  `reachArm`, `solveIK`: a kar szögeit a végpont valódi helyzetéből igazítja); a doboz-figurának nincs könyöke, ezért a
+  teste előre-hátra dől, amíg a keze eléri a nyelet (`holdOars` a `river4.js`-ben). Pecázáskor a bot végét fogja.
+- [x] **Bárhol le lehet támasztani a biciklit** ✅ – F (tolás közben): letámasztja ott, ahol áll (kitámasztva, megdöntve); E a
+  közelében – újra tolja. Ilyenkor apa és anya is letámasztja a magáét egy szabad, száraz helyre a közelében (`freeSpot`), és
+  gyalog jönnek; ha visszaveszi, ők is visszamennek a sajátjukért (`park4.js`: `parkBike`, `takeBike`, `parentPark`).
+- [x] **A biciklin a kormányt fogják** ✅ – a kezek a markolaton, IK-val (`onTheBike` a `life4.js`-ben – a család és a
+  biciklisták is); a kormány magasabb és szélesebb lett (`makeBicycle`: `barY`, `grips`). Toláskor a bal kéz a közeli markolaton.
+- [x] **A láb a pedállal együtt mozog** ✅ – a talp a pedálon (IK: `reachLeg` – a csípő és a térd szöge), a pedál a hajtókarral
+  körbejár; a boka is dolgozik.
+- [x] **Nem lehet a vízbe bemenni** ✅ – se gyalog (a part mentén csúszik, „Hű, de hideg a víz!”), se biciklivel (megáll):
+  `wetAt` a `park4.js`-ben, a `ridePetyus`-ban ugyanígy.
+- [x] **Felhők az égen** ✅ – a közös `clouds.js` (24 felhő a pálya fölött).
+- [x] **A belső nézetben látszik Petyus teste – minden pályán** ✅ – a 3. részben is (`setFpsSource({ body: true })`, az
+  avarkupacból kiugorva is), a 2. részben is (`fpsBody` az `ep2.js`-ben: a fej összezsugorodik, a szem az arc elé kerül).
+- [x] **Le lehet ülni a padokra** ✅ – gyalog E a gát padjai és a büfé szabad rönkpadjai mellett (`seatNear`, `sitOn`); a
+  biciklit a pad mellé támasztja, a szülők mellé ülnek, ha van hely; E – felállás.
+- [x] **Több ember a parton** ✅ – `shore4.js`: öt sétáló a víz és az erdő közti sávban (köszönnek, megvárják Petyust), egy
+  néni a kutyájával (ugat), egy pár plédon, nagypapa és unokája kavicsot dob (csobbanás, vízgyűrű), egy fotózó néni.
+- [x] **Traktor és kukoricatörők** ✅ – `farm4.js`: kukorica a szántó keleti felén (példányosított szárak, `CORN`), a déli
+  szélén letört sáv; piros traktor pótkocsival lassan halad benne, négy ember töri a csöveket és bedobja (repülő csövek, a
+  kupac nő), a sor végén a traktor visszamegy a kukorica északi szélén; ha Petyus elé áll, megáll és dudál. Hang: `tractor`.
+- [x] **Gólyák a parton is** ✅ – négy gólya gázol a sekély vízben / lépked a parton (`shore: true`, `shoreSpot`).

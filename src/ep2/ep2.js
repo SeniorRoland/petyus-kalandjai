@@ -291,7 +291,8 @@ export function toggleFps(on = !fp.on) {
   fp.on = on; G.fps = on;
   let xh = $('xhair'); if (!xh) { xh = document.createElement('div'); xh.id = 'xhair'; xh.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.65);z-index:14;pointer-events:none;'; document.body.appendChild(xh); }
   xh.style.display = on ? 'block' : 'none';
-  if (ceiling) ceiling.visible = on; if (SC) SC.setSchoolFps(on && ep2.phase === 'school'); G.petike.rig.root.visible = !on;
+  if (ceiling) ceiling.visible = on; if (SC) SC.setSchoolFps(on && ep2.phase === 'school');
+  fpsBody(on);   // (his own body stays seen – looking down: his pyjamas, his hands; the head shrunk away, the eyes in front of it)
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.1;
     fpsCam.aspect = window.innerWidth / window.innerHeight; fpsCam.updateProjectionMatrix(); screen.cam = fpsCam;
@@ -329,10 +330,13 @@ function lookAngle(w, size = 0.12) {
   const cone = Math.min(0.5, Math.max(0.06, Math.atan(size / dist)));   // the object's size seen from here (small things need exact aim)
   return a < cone ? a : Infinity;
 }
+// his body in first person: the head (its inside would fill the view) shrunk away – the rig may change (dressing), so every frame
+function fpsBody(on) { const a = G.petike; a.rig.root.visible = true; for (const r of Object.values(rigs)) if (r && r.headBone) r.headBone.scale.setScalar(on && r === a.rig ? 0.001 : 1); }
 function updateFpsCam() {
+  fpsBody(true);
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
   const eye = (ep2.phase === 'school' ? 0 : FY) + 1.4 - (a.sit || 0) * 0.42;   // lower when he sits (the armchair)
-  fpsCam.position.set(a.pos.x + fx * 0.1, eye, a.pos.z + fz * 0.1);
+  fpsCam.position.set(a.pos.x + fx * 0.22, eye, a.pos.z + fz * 0.22);   // (in front of his face: his chest below)
   fpsCam.lookAt(fpsCam.position.x + fx * cp, eye + Math.sin(fp.pitch), fpsCam.position.z + fz * cp);
 }
 
