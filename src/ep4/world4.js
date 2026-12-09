@@ -7,9 +7,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { scene } from '../scene.js';
+import { clamp } from '../util.js';
 import { INSTANCES, addBoxCol, addCircleCol, partMesh, setGround, vcMat } from '../world.js';
 import { CATALOG, getGeometry } from '../voxels.js';
-import '../voxels-hike.js';
+import { LOOKOUT_DIM } from '../voxels-hike.js';
 import { Q } from '../quality.js';
 import * as L from './layout.js';
 import { heightAt } from '../ep3/terrain.js';
@@ -17,7 +18,7 @@ import { buildRim, buildTerrainMeshes, buildWater } from '../ep3/terrainMesh.js'
 import { buildCar } from '../ep3/car3.js';
 import { buildTerrain4, distToPolyline } from './terrain4.js';
 
-export const BIKE = { T: null, car: null, raft: null, benches: [], seats: [] };
+export const BIKE = { T: null, car: null, raft: null, benches: [], seats: [], decks: [], deckBox: null, lookoutRoof: null, lookoutY: 0 };   // (decks: the lookout's walkable timber – ep4.js)
 
 let seed = 4242;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -74,7 +75,7 @@ export function buildBike() {
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
   scene.add(buildWater(T, 40)); scene.add(buildRim(T, 30));
-  buildForest(T); buildReeds(T); buildDike(T); buildKiosk(T); buildPiers(T); buildFerry(T); buildLookout(T); buildParking(T); buildVillage(T); buildPump(T); buildFieldEdge(T);
+  buildForest(T); buildReeds(T); buildReedBeds(T); buildDike(T); buildKiosk(T); buildPiers(T); buildFerry(T); buildLookout(T); buildParking(T); buildVillage(T); buildPump(T); buildFieldEdge(T); buildStorkNest(T);
   flush4();
   return BIKE;
 }
@@ -114,7 +115,7 @@ function buildForest(T) {
   for (let k = 0; k < n; k++) {
     const x = R(L.BOUNDS.x0 + 1, L.BOUNDS.x1 - 1), z = R(z0, z1), dt = trailDist(x, z);
     const Y = L.KIOSK_YARD;
-    if (dt < 2.2 || L.SIDE_PATHS.some(([px, a, b]) => Math.abs(x - px) < 2.6 && z >= a - 2 && z <= b + 1) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || (x > Y.x0 - 2 && x < Y.x1 + 2 && z > Y.z0 - 2) || Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 5) continue;
+    if (dt < 2.2 || L.SIDE_PATHS.some(([px, a, b]) => Math.abs(x - px) < 2.6 && z >= a - 2 && z <= b + 1) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || (x > Y.x0 - 2 && x < Y.x1 + 2 && z > Y.z0 - 2) || Math.hypot(x - L.LOOKOUT.x, z - L.LOOKOUT.z) < 5 || (Math.abs(x - L.LOOKOUT.x) < 2.6 && z > L.LOOKOUT.z && z < L.LOOKOUT.z + 9.5)) continue;   // (nor on its stairs)
     if (L.PIERS.some(([a, b]) => x > a - 3 && x < b + 3) || (x > L.FERRY.x0 - 3 && x < L.FERRY.x1 + 3)) continue;   // (the piers, the landing: open to the river)
     const r = rnd();
     if (r < 0.5) { if (hidesTrail(x, z)) continue; put4(r < 0.12 ? 'birch' : 'autumn_tree', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.85, 1.2) }); }
@@ -130,6 +131,27 @@ function buildReeds(T) {
     if (L.PIERS.some(([a, b]) => x > a - 1 && x < b + 1) || (x > L.FERRY.x0 - 1 && x < L.FERRY.x1 + 1) || Math.abs(x - L.BANK_ANGLER[0]) < 1.6) continue;   // (the piers, the landing, the angler on the bank: life4.js)
     const z = L.RIVER.bankZ - R(0.2, 2.4);
     put4('grass', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(2.2, 3.2), noCol: true, noOcc: true });
+  }
+}
+// the dense reed beds (REED_BEDS): thick stalks from the bank out into the shallows, taller towards the water, a feathery beige
+// plume on top, here and there a cattail's brown cob; ragged edges (thinner at the ends). One mesh a bed.
+function buildReedBeds(T) {
+  const GREEN = [0x6f7d3a, 0x7d8a44, 0x8a8a4a, 0x9a8f58, 0xa69a62], PLUME = [0xd8c8a0, 0xcbb88c, 0xe2d4b0, 0xb9a47c];
+  for (const [x0, x1, out] of L.REED_BEDS) {
+    scene.add(partMesh((b) => {
+      const len = x1 - x0, n = Math.round(len * out * 26);
+      for (let i = 0; i < n; i++) {
+        const x = x0 + Math.random() * len, e = Math.min(x - x0, x1 - x) / Math.min(3, len / 2);   // (0 at the ends → 1 inside)
+        const d = Math.random() * out * (0.45 + 0.55 * Math.min(1, e)), z = L.RIVER.bankZ + 0.3 - d;
+        if (Math.random() > 0.35 + 0.65 * Math.min(1, e)) continue;
+        const y = heightAt(T, x, z), top = Math.max(y, L.RIVER.level - 0.1), h = (top - y) + 1.4 + Math.random() * 1.0 + d * 0.15;
+        const c = GREEN[Math.floor(Math.random() * GREEN.length)], w = 0.035 + Math.random() * 0.02;
+        b.bx(x, y, z, w, h, w, c, 0, 0);
+        if (Math.random() < 0.5) b.bx(x + 0.04, y + h * 0.4, z, 0.12, 0.012, 0.03, c, 0, 0);          // a leaf
+        if (Math.random() < 0.72) b.bx(x, y + h, z, 0.09, 0.22, 0.07, PLUME[Math.floor(Math.random() * PLUME.length)], 0, 0.05);   // the plume
+        else if (Math.random() < 0.4) b.bx(x, y + h - 0.35, z, 0.06, 0.2, 0.06, 0x5a3a22, 0, 0.03);   // a cattail
+      }
+    }));
   }
 }
 // the dike: the bike path's dashed centre line, the kilometre posts, a bench up top looking at the river
@@ -184,12 +206,38 @@ function buildFerry(T) {
   }));
   addBoxCol(r.x - 1.3, r.z - 2.1, r.x + 1.3, r.z + 2.1, 1);
 }
-// the lookout (the part 3 model): its stone base and stairs block the way
+// the lookout (the part 3 model): only its four posts block the way – up it goes on its walkable timber (BIKE.decks: the two
+// flights, the landing, the platform – the model's sizes, LOOKOUT_DIM; the same as in part 3: move3.js), the roof on its own
+// (it fades while Petyus is up there: ep4.js)
 function buildLookout(T) {
-  const K = L.LOOKOUT, y = heightAt(T, K.x, K.z);
-  put4('lookout', K.x, K.z, 0, 0, { y }); put4('lookout_roof', K.x, K.z, 0, 0, { y, noOcc: false });
-  addBoxCol(K.x - 1.8, K.z - 1.8, K.x + 1.8, K.z + 1.8, 6);
-  addBoxCol(K.x - 0.6, K.z + 1.8, K.x + 0.6, K.z + 7.6, 1.2);
+  const K = L.LOOKOUT, y = heightAt(T, K.x, K.z), D = LOOKOUT_DIM;
+  put4('lookout', K.x, K.z, 0, 0, { y, noOcc: true, noCol: true });
+  const roofMat = vcMat.clone(); roofMat.transparent = true;
+  const roof = new THREE.Mesh(getGeometry('lookout_roof', 0), roofMat); roof.position.set(K.x, y, K.z); roof.castShadow = true; roof.receiveShadow = true; scene.add(roof);
+  BIKE.lookoutRoof = roof;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) addCircleCol(K.x + sx * 1.6, K.z + sz * 1.6, 0.16, 6);   // the posts
+  const steps = (zLow, y0) => (x, z) => y + y0 + clamp(Math.floor((zLow - z) / D.run) + 1, 0, 7) * D.rise;   // (a flight: its low end at zLow, climbing northwards)
+  BIKE.decks.length = 0;
+  BIKE.decks.push(
+    { x0: K.x - D.half, x1: K.x + D.half, z0: K.z + D.land1, z1: K.z + D.foot, h: steps(K.z + D.foot, 0) },
+    { x0: K.x - D.half - 0.05, x1: K.x + D.half + 0.05, z0: K.z + D.land0, z1: K.z + D.land1, h: () => y + 7 * D.rise },
+    { x0: K.x - D.half, x1: K.x + D.half, z0: K.z + D.R - 0.1, z1: K.z + D.land0, h: steps(K.z + D.land0, 7 * D.rise) },
+    { x0: K.x - D.R, x1: K.x + D.R, z0: K.z - D.R, z1: K.z + D.R, h: () => y + D.PL },
+  );
+  BIKE.deckBox = [K.x - D.R, K.x + D.R, K.z - D.R, K.z + D.foot];
+  BIKE.lookoutY = y;
+}
+// the storks' nest (fauna4.js): a tall wooden pole, a cart-wheel platform on top, the nest of sticks on it
+function buildStorkNest(T) {
+  const N = L.STORK_NEST, y = heightAt(T, N.x, N.z);
+  scene.add(partMesh((b) => {
+    b.bx(N.x, y, N.z, 0.26, N.h - 0.1, 0.26, 0x6a5038, 0, 0.04);                             // the pole
+    b.bx(N.x, y + N.h - 0.12, N.z, 1.3, 0.06, 1.3, 0x5a4430, 0, 0.03);                       // the platform
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4, r = 0.55; b.bx(N.x + Math.cos(a) * r, y + N.h - 0.08, N.z + Math.sin(a) * r, 0.5, 0.22, 0.5, i % 2 ? 0x7a6040 : 0x8a7050, 0, 0.12); }   // the nest's rim of sticks
+    b.bx(N.x, y + N.h - 0.08, N.z, 1.0, 0.14, 1.0, 0x6a5236, 0, 0.12);
+    b.bx(N.x - 0.6, y + N.h - 0.14, N.z + 0.3, 0.6, 0.04, 0.05, 0x7a6040, 0, 0); b.bx(N.x + 0.4, y + N.h - 0.12, N.z - 0.62, 0.05, 0.04, 0.5, 0x7a6040, 0, 0);   // sticks poking out
+  }));
+  addCircleCol(N.x, N.z, 0.2, N.h);
 }
 // the car park: the kerbs, the family's black estate car, two other cars, a trail board
 function buildParking(T) {

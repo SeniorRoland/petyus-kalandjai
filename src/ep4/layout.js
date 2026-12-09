@@ -55,3 +55,7 @@ export const PUMP = { x: 77, z: 7.5, rx: 13, rz: 3.6, w: 1.2 };
 // the village edge: low houses with gardens (x, z, w, d) – on the camera's side, so one storey only
 export const VILLAGE = { x0: 64, x1: 100, z0: 20, z1: 40 };
 export const HOUSES = [[70, 28, 7, 5.5], [82, 27.5, 6, 5.5], [94, 28.5, 6, 6], [76, 36.5, 6, 5], [89, 36.5, 7, 5]];
+// the storks' nest on a wooden pole at the village's edge (fauna4.js: a pair clattering in it) [x, z, the nest's height]
+export const STORK_NEST = { x: 65.5, z: 23.5, h: 7 };
+// dense reed beds along the bank, out into the shallows (world4.js buildReedBeds) [x from, x to, how far out (m)]
+export const REED_BEDS = [[-93, -80, 3.4], [-76, -66, 2.6], [-46, -33, 3.2], [-23, -11, 2.8], [14, 25, 3], [36, 50, 3.4], [53, 63, 2.4], [73, 92, 3]];

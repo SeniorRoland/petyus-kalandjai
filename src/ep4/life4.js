@@ -16,6 +16,7 @@ import * as sfx from '../sfx.js';
 import * as L from './layout.js';
 import { BIKE } from './world4.js';
 import { requestDelivery } from './fryer4.js';
+import { fishModel } from './river4.js';
 import { heightAt } from '../ep3/terrain.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
@@ -184,7 +185,7 @@ function buildAnglers() {
     const float = partMesh((b) => { b.bx(0, 0, 0, 0.07, 0.06, 0.07, 0xf2f2f2, 0, 0); b.bx(0, 0.06, 0, 0.06, 0.06, 0.06, 0xe63946, 0, 0); });
     const fz = s.z - 4.6; float.position.set(tip.x, lv - 0.03, fz); scene.add(float);
     const line = new THREE.Mesh(new THREE.BoxGeometry(0.008, 1, 0.008), mat(0xe8e8e8)); scene.add(line);
-    const fish = partMesh((b) => { b.bx(0, 0, 0, 0.06, 0.1, 0.26, 0x9aa8a0, 0, 0); b.bx(0, 0.01, -0.16, 0.02, 0.1, 0.08, 0x7a8a80, 0, 0); }); fish.visible = false; scene.add(fish);
+    const fish = fishModel(pick(['carp', 'bream', 'pike']), 0.3); fish.visible = false; scene.add(fish);
     LIFE.anglers.push({ a, s, tip, float, line, fish, fz, base, t: R(25, 60), st: 'wait', u: 0, hush: 0, said: 0 });
   }
 }

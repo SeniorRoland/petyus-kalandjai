@@ -166,8 +166,8 @@ csillag (`free: true`).
 2. ✅ A biciklizés: bicikli-modell (`makeBicycle`, `spinBike` a `life4.js`-ben), sisak (`setHelmet`), a család biciklijei
    (`intro4.js`), fel- / leszállás, pedálozás, felületek, csengő (`ride4.js`).
 3. ✅ A szülők biciklin követik Petyust (`followParents`).
-4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: kacsák,
-   hattyúk, varjak.
+4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: ✅ sirályok,
+   gólyák (gólyafészek), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
 6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
@@ -218,3 +218,26 @@ csillag (`free: true`).
   felülnek és biciklin követik (`ride4.js`, lásd „A biciklizés”).
 - [x] **Belső nézetben látszik a test és a bicikli** ✅ – a 4. részben belső nézetben Petyus teste látható marad, a feje (és a
   sisak) eltűnik, a szem az arca elé kerül: lefelé nézve a karja, a kormány, a bicikli.
+- [x] **A bicikli felülnézetben nehezen kormányozható** ✅ – hiba volt: a kanyarodás korlátja (rad/s) után a fordulást még egyszer
+  csillapította a kód, így alig ~0,5 rad/s-mal fordult. Most a korlát egyenesen az irányra hat: lassan ~4 rad/s (szűk kanyar),
+  gyorsan ~2,5 rad/s (tágabb ív); a kanyarban Petyus és a bicikli bedől (`ride4.js`).
+- [x] **A nyitójelenetben a lábak és apa feje kilógott az autóból** ✅ – az ülők talpa az út szintjén volt (az autó padlója
+  alatt), apa pedig az autóban állt fel (a feje a tetőn át). Most a padlólemezen ülnek (`CAR_FLOOR`), és kiszálláskor ülve
+  csúsznak ki az ajtón, kint állnak fel (`slideOut` az `intro4.js`-ben).
+- [x] **Fel lehet menni a kilátóba** ✅ – a 3. rész kilátójának járható deszkái (`BIKE.decks`: két lépcsősor, pihenő,
+  kilátószint; `deckStep`, `levelAt` az `ep4.js`-ben), csak a négy oszlop ütköző; fent a tető áttetsző, Petyus kiszól. A
+  biciklit a lépcső aljánál hagyja, lefelé jövet visszaveszi; a szülők a lépcső aljánál várnak. Biciklivel nem lehet felmenni.
+- [x] **Madarak: gólyák, sirályok** ✅ – `fauna4.js`: 14 sirály (köröz a folyó fölött, leszáll a vízre és a stégek cölöpjeire,
+  rikolt), 6 gólya a szántón (lépked, csipeget; ha Petyus közel ér, felszáll, vitorlázik, máshol leszáll) és egy gólyapár a
+  faluszéli villanyoszlop fészkében (kelepel – `STORK_NEST`), 10 vadkacsa a nádas szélén (úszik, bukózik, hápog), 7 varjú a
+  szántón. Hangok: `gullCry`, `storkClatter`, `quack`.
+- [x] **Sűrű nádas** ✅ – nyolc nádfolt a part mentén a sekély vízben (`REED_BEDS`, `buildReedBeds`): sűrű, 1,5–2,5 m-es
+  szárak, bugák, itt-ott gyékény.
+- [x] **Részletesebb halak** ✅ – `fishModel` (`river4.js`): fej, mélyebb törzs, sötét hát, világos has, hát-, farok- (villás),
+  mell- és farokalatti úszó, kopoltyú, oldalvonal, szem; fajták: ponty, keszeg, hekk, csuka (pöttyös), harcsa (bajusszal) és
+  a sült hal (aranybarna, morzsás). Ezt használja a teknő, a sütőlap és a horgászok fogása.
+- [x] **Halak a folyóban** ✅ – kis halak rajokban a part közelében (ha valaki a vízbe gázol, szétrebbennek), nagy pontyok,
+  csukák, harcsák mélyebben; időnként egy nagy hal kiugrik (csobbanás, gyűrűző víz).
+- [x] **Csónak és kis hajó** ✅ – egy zöld csónak a csónakos bácsival (evez, megáll, pecázik), és egy kis fehér-kék sétahajó
+  kabinnal, utasokkal, zászlóval, habzó nyommal és kürttel – fel-alá jár (a komp kötele előtt megfordul). Hangok: `shipHorn`,
+  `shipEngine`.

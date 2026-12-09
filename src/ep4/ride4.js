@@ -27,12 +27,12 @@ export function dismountBike(a) {
   holdBike(a, a.bike);   // (back beside him, pushed)
 }
 // the riding pose (after the walk animation's reset): the hips on the saddle, leaning to the bar, the feet on the pedals
-export function poseRide(a, dist) {
+export function poseRide(a, dist, lean = 0) {
   const b = a.bike, u = b.userData, r = a.rig;
   if (dist) spinBike(b, dist);
   const ph = u.crankArm.rotation.x, s = a.rig.root.scale.x || 1;
   r.inner.position.y = (u.saddleY + 0.03) * s - r.hipH;   // (the hip joint on the saddle)
-  r.inner.position.z = 0; r.inner.rotation.x = 0.22;
+  r.inner.position.z = 0; r.inner.rotation.x = 0.22; r.inner.rotation.z = lean; b.rotation.z = lean * 0.8;
   for (let i = 0; i < 2; i++) {
     const p = ph + i * Math.PI;
     r.hip[i].rotation.x = -0.95 + Math.sin(p) * 0.4; r.knee[i].rotation.x = 0.85 - Math.sin(p) * 0.5;
@@ -57,10 +57,13 @@ export function ridePetyus(dt, T, inp, me) {
     if (inp.iy < 0) want = -1;
   } else if (inp.len > 0.1) {   // the top view: towards the camera-relative direction, turning at most ~2.4 rad/s
     const th = Math.atan2(inp.wx, inp.wz); let d = th - a.heading; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-    const rate = 2.6 / (1 + sp0 * 0.12); a.targetHeading = a.heading + clamp(d, -rate * dt, rate * dt);
-    want = (inp.run ? 7.5 : 5.2) * Math.min(1, inp.len) * (Math.abs(d) > 2.2 ? 0.35 : 1);   // (a U-turn: slow, wide)
-  }
-  a.heading = dampAngle(a.heading, a.targetHeading, 14, dt);
+    // (the turn goes straight onto the heading – damping a capped target on top of the cap left only ~0.5 rad/s: the bike
+    // hardly turned in the top view. Slow: a tight turn, fast: a wider one)
+    const rate = 4.2 - Math.min(sp0, 7.5) * 0.22, step = clamp(d, -rate * dt, rate * dt);
+    a.heading += step; a.targetHeading = a.heading;
+    want = (inp.run ? 7.5 : 5.2) * Math.min(1, inp.len) * (Math.abs(d) > 1.8 ? 0.55 : 1);   // (turning right round: slower)
+  } else a.targetHeading = a.heading;
+  if (inp.fps) a.heading = dampAngle(a.heading, a.targetHeading, 14, dt);
   let sp = want < 0 ? Math.max(0, sp0 - 7 * dt) : damp(sp0, want * roll, want * roll > sp0 ? 1.2 : 0.9, dt);
   // move: the terrain (a step over 0.5 m stops him), the colliders
   const fx = Math.sin(a.heading), fz = Math.cos(a.heading);
@@ -73,7 +76,9 @@ export function ridePetyus(dt, T, inp, me) {
   if ((bumpT -= dt * sp) < 0) { bumpT = 1.4; if (wet) soundAt(a.pos.x, a.pos.z, () => sfx.wade(), 0.8); else if (m === MAT.FIELD || m === MAT.FIELD2 || m === MAT.MUD) soundAt(a.pos.x, a.pos.z, () => sfx.mud(), 0.6); }
   saidT -= dt;
   a.animate(dt, false, 0);
-  poseRide(a, moved);
+  const turn = sp > 0.5 ? (a.heading - (a.lastH ?? a.heading)) / Math.max(dt, 1e-3) : 0; a.lastH = a.heading;
+  a.lean = damp(a.lean || 0, clamp(-turn * sp * 0.05, -0.3, 0.3), 6, dt);   // (leaning into the turn)
+  poseRide(a, moved, a.lean);
   if (G.kickPressed) { soundAt(a.pos.x, a.pos.z, () => sBell(), 1); G.kickPressed = false; }
   return moved;
 }

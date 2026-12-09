@@ -33,8 +33,11 @@ Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a
 - **A halsütő** – büfé a gát lábánál. Mellette a pocakos, szakállas halsütő bácsi süti a halat és a sült krumplit; a nagy
   teknőben a horgászok fogta halak úszkálnak, néha kiugranak. Rönkasztalok, ahol vendégek falatoznak, és biciklitároló.
 - **A komp** – kis tutaj egy kifeszített kötélen, a ködbe vesző túlpart felé.
-- **A kilátó** – az erdő szélén, a keleti végen.
-- **A szántóföld** – fasorok és sövények veszik körül, a közepén magányos tölgyek.
+- **A Duna** – sűrű nádasok a parton, vadkacsák, a víz fölött sirályok köröznek. A vízben halak úsznak, néha egy nagy hal
+  kiugrik. Egy csónakban egy bácsi evez és horgászik, és egy kis sétahajó is jár fel-alá – kürtöl is!
+- **A kilátó** – az erdő szélén, a keleti végen. Fel lehet menni rá a lépcsőn (a biciklit lent hagyod); fentről látni a Dunát.
+- **A szántóföld** – fasorok és sövények veszik körül, a közepén magányos tölgyek. Gólyák lépkednek rajta – ha közel mész,
+  felszállnak. A faluszélen egy villanyoszlop tetején gólyafészek van.
 - **A pumpapálya** – földhalmok körben, egy nagy ugratóval.
 
 ## A csibészségek
