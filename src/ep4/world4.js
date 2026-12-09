@@ -109,8 +109,8 @@ export function buildFogBanks(color) {
 // between the (default, south-east) camera and the trail would hide Petyus: none in that strip
 const hidesTrail = (x, z) => [1.5, 3, 4.5, 6].some((k) => trailDist(x - k * 0.707, z - k * 0.707) < 2.0);
 function buildForest(T) {
-  const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45, z0 = L.RIVER.bankZ + 1.5, z1 = L.DIKE.z0 - L.DIKE.slope - 1;
-  const n = Math.round(260 * dense);
+  const dense = Q.level >= 2 ? 1 : Q.level === 1 ? 0.7 : 0.45, z0 = L.RIVER.bankZ + 2.2, z1 = L.DIKE.z0 - L.DIKE.slope - 1;
+  const n = Math.round(400 * dense);   // (a thick wood)
   for (let k = 0; k < n; k++) {
     const x = R(L.BOUNDS.x0 + 1, L.BOUNDS.x1 - 1), z = R(z0, z1), dt = trailDist(x, z);
     const Y = L.KIOSK_YARD;
@@ -152,7 +152,7 @@ function buildKiosk(T) {
     for (const s of [-1, 1]) { put4('log_bench', tx, tz + s * 0.95, 0, 0, { y }); for (const dx of [-0.45, 0.45]) BIKE.seats.push({ x: tx + dx, z: tz + s * 1.0, h: s > 0 ? Math.PI : 0, base: y, table: [tx, tz] }); }
   }
   put4('bikerack', 4.4, -14.4, Math.PI / 2, 0);
-  put4('bin', K.x - 2.8, K.z - 1.6, 0, 0);   // (by the counter, on the river side)
+  put4('bin', 2.9, -17.9, 0, 0);   // (on the river side, past the frying stand: fryer4.js)
 }
 // the piers: posts at the corners and along the sides (the deck is the terrain's planks), a railing on the river end
 function buildPiers(T) {
@@ -232,8 +232,29 @@ function buildPump(T) {
   }));
 }
 // the field's north-west edge: a row of poplars along the car park's west side (far from the camera), straw bales on the field
+// the field's edges: rows of trees round the ploughland (tree rows between the fields, as in the Csepel island's flat country) –
+// along the dirt lane's south side, on the west edge (by the car park), the east edge (by the pump track), a hedge with trees
+// across the middle; on the south edge (the camera's side) only bushes and a few low trees; lone oaks out in the field
+const FIELD = { x0: -78, x1: 61, z0: L.TRACK.z1 + 1.2, z1: L.BOUNDS.z1 - 2 };
+function treeRow(x0, z0, x1, z1, step, o = {}) {
+  const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len / step));
+  for (let i = 0; i <= n; i++) {
+    if (o.gaps && o.gaps.some(([a, b]) => i / n >= a && i / n <= b)) continue;   // (gaps: field entrances)
+    const u = i / n, x = x0 + (x1 - x0) * u + R(-0.6, 0.6), z = z0 + (z1 - z0) * u + R(-0.6, 0.6), r = rnd();
+    if (o.bushes && r < o.bushes) put4('autumn_bush', x, z, R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.9, 1.25) });
+    else put4(r < 0.25 ? 'birch' : r < 0.45 ? 'oak' : 'autumn_tree', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.75, 1.05) * (o.s || 1) });
+    if (o.hedge) put4('autumn_bush', x + R(-1.6, 1.6), z + R(-1.6, 1.6), R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.7, 1) });   // (the undergrowth between them)
+  }
+}
 function buildFieldEdge(T) {
   for (let z = L.PARKING.z0 - 6; z < L.BOUNDS.z1; z += 4.2) put4('birch', L.BOUNDS.x0 + 1.2, z, R(0, 6.28), Math.floor(R(0, 4)), { s: 1.3 });
+  const F = FIELD;
+  treeRow(F.x0 + 2, F.z0, F.x1 - 2, F.z0, 6.5, { gaps: [[0.24, 0.27], [0.6, 0.63]], s: 0.95 });       // along the dirt lane
+  treeRow(F.x0, F.z0 + 3, F.x0, F.z1, 5, { hedge: true });                                            // the west edge (by the car park)
+  treeRow(F.x1, F.z0 + 3, F.x1, F.z1, 5, { hedge: true });                                            // the east edge (by the pump track)
+  treeRow(-16, F.z0 + 6, -16, F.z1 - 2, 6, { hedge: true, gaps: [[0.45, 0.55]] });                    // across the middle
+  treeRow(F.x0 + 4, F.z1, F.x1 - 4, F.z1, 5.5, { bushes: 0.7, s: 0.8 });                              // the south edge: low
+  for (const [x, z, s] of [[-44, 14, 1.25], [-27, 30, 1.1], [16, 26, 1.3], [38, 12, 1.15], [48, 31, 1.05]]) put4('oak', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s });   // lone oaks
   scene.add(partMesh((b) => { for (const [x, z] of [[-40, 22], [-37.5, 22.6], [-10, 30], [20, 18], [22.5, 18.4]]) b.bx(x, 0, z, 1.2, 0.9, 0.9, 0xd9b45a, 0.3, 0.06); }));
   for (const [x, z] of [[-40, 22], [-37.5, 22.6], [-10, 30], [20, 18], [22.5, 18.4]]) addBoxCol(x - 0.7, z - 0.6, x + 0.7, z + 0.6, 0.9);
 }

@@ -5,7 +5,8 @@ aszfaltos kerékpárút a gát tetején, alatta ártéri erdő sáros ösvénnye
 egy pumpapálya a faluszélen.
 
 **Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában;
-ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók)
+ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
+teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről) · ◐ a biciklizés (egyelőre tolják a bicikliket)
 · ⬜ a biciklizés · ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
 
 ## Röviden
@@ -160,7 +161,7 @@ csillag (`free: true`).
 3. ⬜ A szülők biciklin követik Petyust.
 4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: kacsák,
    hattyúk, varjak.
-5. ⬜ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás.
+5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
 6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
@@ -189,3 +190,16 @@ csillag (`free: true`).
   autó egy állás közepén áll (a családi kombi a harmadikban), nem a vonalon.
 - [x] **A büfé a folyó felé néz** ✅ – `KIOSK.rot = π`: a pult és a ponyva északra, az ösvény és a Duna felé; a murvás tér a pult
   előtt, a gátról lejövő ösvény a büfé mellett (`KIOSK.pathX`), a kémény füstje és a szemetes is a forgatással együtt került helyre.
+- [x] **Több fa, a szántóföld körül is** ✅ – sűrűbb ártéri erdő (400 elem a 260 helyett); a szántó körül fasorok (`treeRow` a
+  `world4.js`-ben): a dűlőút mentén (két bejárattal), a nyugati és a keleti szélén aljnövényzettel, középen egy fasor sövénnyel,
+  a déli szélén (a kamera felől) csak bokrok és alacsony fák; magányos tölgyek a földön.
+- [x] **Büfés bácsi** ✅ – `fryer4.js`: nagy pocak, szakáll, bajusz, piros baseballsapka, kötény; a büfé melletti szabadtéri
+  sütőpultnál (`FRY_STAND` – a bódéban a tető és a ponyva alatt nem látszana) felváltva halat forgat a sütőlapon (sistereg) és sült
+  krumplit ráz az olajsütőben (gőz); a kéményből füst száll; ha Petyus a közelben van, kiszól. A pult fölött „HALSÜTŐ” tábla.
+- [x] **A horgászok átadják a fogást** ✅ – minden második hal után a horgász felkel, a parton és a horgászcsapáson (`ANGLER_PATH`)
+  elviszi a halat a büfé melletti nagy haltartó teknőhöz (`FISH_TUB`); a bácsi elé megy, átveszi, a teknőbe dobja, majd mindketten
+  visszamennek. A teknőben a halak úszkálnak, időnként felugranak (csobbanás). Egyszerre egy horgász visz halat (`requestDelivery`).
+- [x] **Nyitójelenet** ✅ – `intro4.js`: a fekete kombi a tetőcsomagtartón három biciklivel a dűlőúton begurul, tolatva beáll az
+  állására; kiszállnak, apa egyenként leszedi a bicikliket (Angié a málnaszínű kosaras, Petyusé a kis sárga, apáé a kék), mindenki
+  megkapja a sajátját, sisakot vesznek; Enter / Kihagyás → a végállapot. Utána a játékban tolják a biciklit (`holdBike`,
+  `pushPose`) – a felülés és a tekerés a 2. fejlesztési lépés.

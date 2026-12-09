@@ -15,6 +15,7 @@ import { sBell, soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
 import * as L from './layout.js';
 import { BIKE } from './world4.js';
+import { requestDelivery } from './fryer4.js';
 import { heightAt } from '../ep3/terrain.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
@@ -188,6 +189,7 @@ function buildAnglers() {
   }
 }
 function anglerTick(h, dt) {
+  if (h.deliver) return;   // (taking his catch to the kiosk: fryer4.js moves him)
   const lv = L.RIVER.level, P = G.petike.pos, dk = Math.hypot(P.x - h.s.x, P.z - h.s.z);
   h.t -= dt; h.hush = Math.max(0, h.hush - dt);
   let fy = lv - 0.03 + Math.sin(G.clockT * 1.7 + h.fz) * 0.015;
@@ -197,7 +199,8 @@ function anglerTick(h, dt) {
     h.u += dt / 1.1; h.fish.visible = true;
     const u = Math.min(1, h.u), x = h.tip.x + (h.s.x + 0.55 - h.tip.x) * u, z = h.fz + (h.s.z + 0.2 - h.fz) * u, y = lv + (h.base + 0.3 - lv) * u + Math.sin(u * Math.PI) * 1.6;
     h.fish.position.set(x, y, z); h.fish.rotation.x += dt * 14; fy = y;
-    if (u >= 1) { h.fish.visible = false; h.st = 'wait'; h.t = R(35, 80); if (dk < 9 && Math.random() < 0.7) setTimeout(() => say(G.petike, pick(['Hű, egy hal!', 'Kifogta! Láttad, apa?']), 1.8), 600); }
+    if (u >= 1) { h.fish.visible = false; h.st = 'wait'; h.t = R(35, 80); h.catchN = (h.catchN || 0) + 1; if (h.catchN >= 2 && requestDelivery(h)) h.catchN = 0;   // (every second fish goes to the kiosk's tub)
+      if (dk < 9 && Math.random() < 0.7) setTimeout(() => say(G.petike, pick(['Hű, egy hal!', 'Kifogta! Láttad, apa?']), 1.8), 600); }
   }
   h.float.position.y = fy;
   // the line: from the rod's tip to the float
