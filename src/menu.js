@@ -23,9 +23,10 @@ export function buildEpisodeMenu() {
     if (ep.c) { tile.style.setProperty('--c1', ep.c[0]); tile.style.setProperty('--c2', ep.c[1]); }
     // the photo
     const photo = document.createElement('span'); photo.className = 'photo';
-    if (ep.art) {   // one panel of a 2×2 season image
+    if (ep.art) {   // one panel of a 2×2 season image (or a whole picture: no col / row)
       const art = document.createElement('span'); art.className = 'art';
-      art.style.setProperty('--img', `url("${import.meta.env.BASE_URL}${ep.art.img}")`); art.style.setProperty('--bx', ep.art.col * 100 + '%'); art.style.setProperty('--by', ep.art.row * 100 + '%');
+      art.style.setProperty('--img', `url("${import.meta.env.BASE_URL}${ep.art.img}")`); if (ep.art.col === undefined) art.style.setProperty('--bs', 'cover');   // a picture of its own
+      else { art.style.setProperty('--bx', ep.art.col * 100 + '%'); art.style.setProperty('--by', ep.art.row * 100 + '%'); }
       photo.appendChild(art);
     }
     else if (ep.icon) { const ic = document.createElement('span'); ic.className = 'icon'; ic.textContent = ep.icon; photo.appendChild(ic); }
