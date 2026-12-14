@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Petyus kalandjai – a promóvideó kártyái, osztott képei és névkártyái (az edit.js fotózza le; a játék betűtípusaival) -->
+<html lang="hu"><head><meta charset="utf-8">
+<style>
+  html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:transparent; }
+  #s { position:absolute; inset:0; }
+  .bg { position:absolute; inset:0; background:#0b0b0b; }
+  .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .t { font-family:Bangers, Impact, sans-serif; color:#fff; font-size:150px; letter-spacing:.05em; line-height:1; }
+  .s { font-family:Georgia, serif; font-style:italic; color:#e9e2d0; font-size:52px; margin-top:26px; letter-spacing:.06em; }
+  .chap .n { font-family:Bangers, Impact, sans-serif; color:#e3262a; font-size:76px; letter-spacing:.2em; margin-bottom:6px; }
+  .chap .t { color:#ffd21a; font-size:250px; text-shadow:10px 10px 0 #e3262a; }
+  .logo .t { color:#ffd21a; font-size:230px; text-shadow:10px 10px 0 #e3262a, 0 0 80px rgba(255,200,40,.35); }
+  .slash { position:absolute; left:-10%; right:-10%; height:120px; background:#e3262a; transform:rotate(-8deg); top:62%; opacity:.9; }
+  .split img { position:absolute; top:0; height:1080px; width:1920px; object-fit:cover; }
+  .split .a { left:-380px; clip-path:polygon(0 0, 1460px 0, 1180px 100%, 0 100%); }
+  .split .b { left:380px; clip-path:polygon(716px 0, 100% 0, 100% 100%, 436px 100%); }
+  .split .bar { position:absolute; left:0; top:0; width:1920px; height:1080px; }
+  .name { position:absolute; left:110px; bottom:150px; }
+  .name .n { display:inline-block; background:#ffd21a; color:#111; font-family:Bangers, Impact, sans-serif; font-size:150px; padding:10px 44px 0; letter-spacing:.05em; transform:skewX(-9deg); box-shadow:14px 14px 0 #e3262a; }
+  .name .d { display:block; margin-top:30px; color:#fff; font-family:Georgia, serif; font-style:italic; font-size:58px; text-shadow:0 3px 10px #000, 0 0 3px #000; }
+</style></head>
+<body><div id="s"></div>
+<script type="module">
+  import '@fontsource/bangers/index.css';
+  const S = document.getElementById('s');
+  const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // a card, a split picture or a name card (transparent) – then wait for the fonts and the pictures
+  window.render = async (c) => {
+    if (c.kind === 'card') {
+      const cls = c.chapter ? 'chap' : c.logo ? 'logo' : '';
+      S.innerHTML = `<div class="bg"></div>${c.chapter ? '<div class="slash"></div>' : ''}<div class="center ${cls}">${c.chapter ? `<div class="n">${esc(c.chapter)}</div>` : ''}<div class="t">${esc(c.t)}</div>${c.s ? `<div class="s">${esc(c.s)}</div>` : ''}</div>`;
+    } else if (c.kind === 'split') {
+      S.innerHTML = `<div class="bg"></div><div class="split"><img class="a" src="out/stills/${c.imgs[0]}.png"><img class="b" src="out/stills/${c.imgs[1]}.png">
+        <svg class="bar" viewBox="0 0 1920 1080"><polygon points="1072,0 1104,0 824,1080 792,1080" fill="#111"/><polygon points="1080,0 1096,0 816,1080 800,1080" fill="#ffd21a"/></svg></div>`;
+    } else if (c.kind === 'name') {
+      S.innerHTML = `<div class="name"><span class="n">${esc(c.name[0])}</span><span class="d">${esc(c.name[1])}</span></div>`;
+    }
+    await document.fonts.ready;
+    await Promise.all([...S.querySelectorAll('img')].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+    return true;
+  };
+  window.ready = true;
+</script></body></html>

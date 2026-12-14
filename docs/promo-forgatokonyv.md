@@ -153,3 +153,27 @@ Kártya: **„NOVEMBER. MOST MÁR KERÉKEN.”**
   `#filmTitle`-stílusa szerint).
 - **Zene:** a `hangterv.html` oldalon a dalok és jelzések külön lejátszhatók és felvehetők
   (`tension`, `chase`, `race`, `film`, `scare`, `reveal`, `fail`, `win`).
+
+---
+
+## Elkészült változat: képekből vágott előzetes (2026. 12. 14.)  ✅
+
+A mozgóképes felvétel helyett **állóképekből** vágott, képregényes-akciófilmes előzetes (kemény vágások, villanások,
+sárga–fekete fejezetkártyák, névkártyák, osztott képek). **Telefonra:** 16:9, 1920×1080, 30 fps, kb. 45 mp, nagy betűk,
+hang nélkül is érthető.
+
+- **Menet:** hidegindítás („MINDEN CSALÁDBAN VAN EGY… …CSIBÉSZ.”, cím) → 4 fejezet (Augusztus, Szeptember, Október,
+  November), mindegyikben 6–9 kép, egy névkártya (Petya, Angi, a varjú, a traktoros) és osztott kép → gyorsuló finálé →
+  csend, „NEM ÉN VOLTAM!” (apa pukija) → cím → „JÁTSZD MOST!” + az oldal címe.
+- **1. képek** (`tools/promo/stills.js` + `src/promo/`): a fejlesztői szerver `?promo=<rész>` paraméterére a
+  `src/promo/stills.js` rendező betölti az `act-<rész>.js` jelenetlistáját (`aug`, `sep1`, `sep2`, `sep3`, `oct`, `nov`):
+  a jelenetek a játék saját csibészségeit indítják, a kamera (`D.iso`, `D.persp`) a pillanatra áll, a játék megáll, a
+  felvevő (Playwright, hamisított óra, a képek között rajzolás nélkül) lefotózza → `tools/promo/out/stills/*.png`.
+  Egy rész 3–20 mp. Áttekintő lap: `tools/promo/sheet.sh <rész>`.
+- **2. vágás** (`tools/promo/edit.js`, a vágási lista: `timeline.js`): a kártyák, osztott képek és névkártyák a
+  `cards.html`-ből (a játék Bangers betűjével); a zene a játék zenemotorjával (`music.html` + `audio-capture.js`:
+  OfflineAudioContext a hamisított órán – `tension` → `chase` → `film`, `scare` / `reveal` / `win` jelzések, puki);
+  ffmpeg: lassú ráközelítés, színezés, vignetta, fehér/piros villanás, becsúszó névkártya, hangerő-normálás.
+  Kb. 1 perc → `tools/promo/out/petyus-kalandjai-promo.mp4`.
+- **Futtatás** (a `tools/promo` mappában, egyszer `npm install`): `node stills.js [rész…]`, majd `node edit.js`.
+  A `tools/promo/out/` nincs a repóban.

@@ -101,7 +101,8 @@ function frame(now) {
     updateClouds(dt0 * TIME_SCALE);   // the clouds drift (the park; part 2: the school)
   }
   updateBackButton();
-  if (parkBuilt || G.episode >= 2) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
+  if (G.preRender) G.preRender(dt0);   // (dev: the promo stills – src/promo – place their camera here)
+  if ((parkBuilt || G.episode >= 2) && !G.skipRender) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts; skipRender: the promo stills between pictures)
   requestAnimationFrame(frame);
 }
 // the fart gag (dadfart.js): dad is free on the bench, walking back, following the scooter; the suspects around him
@@ -228,6 +229,7 @@ async function boot() {
       startEp4().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b4.disabled = false; setStartLabel('Indítás ▶', b4); } });
     };
   }
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('promo')) import('./promo/stills.js');   // dev: the promo video's pictures (tools/promo)
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '4') { initAudio(); startEp4().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=4
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place
