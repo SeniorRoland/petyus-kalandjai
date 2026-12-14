@@ -63,7 +63,7 @@ export function ridePetyus(dt, T, inp, me) {
   // move: the terrain (a step over 0.5 m stops him), the colliders
   const fx = Math.sin(a.heading), fz = Math.cos(a.heading);
   let n = moveStep(T, a.pos, fx * sp * dt, fz * sp * dt);
-  const wetN = (x, z) => waterAt(T, x, z) > heightAt(T, x, z) + 0.05;
+  const wetN = (x, z) => waterAt(T, x, z) > heightAt(T, x, z) + 0.05 && matAt(T, x, z) !== MAT.MUD;   // (a puddle is not the river)
   if (wetN(n.x, n.z) && !wet) { n = { x: a.pos.x, z: a.pos.z }; if (sp > 2 && (saidT -= 1) < 0) { saidT = 4; say(a, pick(['Hoppá, a víz!', 'Majdnem beleestem a Dunába!']), 1.4); } sp = 0; }   // (not into the river)
   const moved = Math.hypot(n.x - a.pos.x, n.z - a.pos.z);
   if (sp * dt > 0.01 && moved < sp * dt * 0.4) { sp *= 0.3; if (sp0 > 3) { soundAt(a.pos.x, a.pos.z, () => sfx.thud(), 0.7); if ((saidT -= 1) < 0) { saidT = 3; say(a, pick(['Hoppá!', 'Áú!', 'Nem jó erre…']), 1.2); } } }

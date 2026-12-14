@@ -45,10 +45,24 @@ export const MISCHIEFS3 = [
   { id: 'r3-tabla', title: 'Fordított túratábla', hint: 'A túratábla nyila elfordítható… (a parkolónál, E; a túrázók a túrakezdésnél nézik meg)', fmt: (v) => (v >= 3 ? 'három csoport tanakodott a táblánál' : v === 2 ? 'egy csoport a patakba gyalogolt' : 'egy csoport rossz felé indult'), stars: (v) => v },
   { id: 'r3-ferrata', title: 'Apa a via ferratán', hint: 'Fentről könnyű csúfolódni: „Csak nem félsz, apa?” (a via ferrata tetején Szóköz; ha apa megdermed, Szóköz – bátorítás, aztán a gombokat ütemre)', fmt: (v) => (v >= 3 ? 'apa felért, és megtapsolták' : v === 2 ? 'felbátorítottad apát a tetejéig' : 'apa elindult felfelé'), stars: (v) => v },
 ];
+// part 4 (November – biciklitúra): docs/terv-4-resz-november.md; the 2nd is still to be thought up (the bell went into the 10th)
+export const MISCHIEFS4 = [
+  { id: 'r4-tocsa', title: 'Tócsafröccs', hint: 'Egy jó nagy tócsa… és valaki pont mellette teker. (biciklivel, gyorsan át az erdei ösvény tócsáin)', fmt: (v, x) => (v >= 3 ? 'apa, anya és egy túrázó – egyetlen fröccsel' : v === 2 ? 'apa és anya is sáros' : 'apa sáros'), stars: (v) => v },
+  { id: 'r4-uj', title: 'Új csibészség', hint: 'Ez a csibészség még készül…', stars: (v) => v },
+  { id: 'r4-gesztenye', title: 'Gesztenye a zsebben', hint: 'A sült gesztenye forró… nagyon forró.', stars: (v) => v },
+  { id: 'r4-kacsa', title: 'Kacsakaraván', hint: 'A kacsák mindenkit követnek, akinél kenyér van.', stars: (v) => v },
+  { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel.', stars: (v) => v },
+  { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet.', stars: (v) => v },
+  { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni.', stars: (v) => v },
+  { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is.', stars: (v) => v },
+  { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni!', stars: (v) => v },
+  { id: 'r4-csengo', title: 'Csengőkoncert', hint: 'A horgászok nagyon szeretik a csendet… (biciklivel, hátulról)', stars: (v) => v },
+];
 const BOOKS = {
   1: { list: MISCHIEFS, key: 'petyus.r1.csibeszsegek', sub: '1. rész: Augusztus – Egy nap a parkban', tab: '1. Augusztus' },
   2: { list: MISCHIEFS2, key: 'petyus.r2.csibeszsegek', sub: '2. rész: Szeptember – Otthon és iskola', tab: '2. Szeptember' },
   3: { list: MISCHIEFS3, key: 'petyus.r3.csibeszsegek', sub: '3. rész: Október – Túra a szurdokban', tab: '3. Október' },
+  4: { list: MISCHIEFS4, key: 'petyus.r4.csibeszsegek', sub: '4. rész: November – Biciklitúra a Duna-parton', tab: '4. November' },
 };
 for (const b of Object.values(BOOKS)) {
   try { b.saved = JSON.parse(localStorage.getItem(b.key) || '{}') || {}; } catch (e) { b.saved = {}; }   // storage blocked → this session only
@@ -114,11 +128,12 @@ const PAGES = [
   { ep: 2, key: '2-iskola', icon: '🏫', name: 'Az iskola', n: 4 },
   { ep: 2, key: '2-otthon-este', icon: '🌙', name: 'Este otthon', n: 3 },
   { ep: 3, key: '3-tura', icon: '🍂', name: 'A túra', n: 10 },
+  { ep: 4, key: '4-bicikli', icon: '🚲', name: 'A biciklitúra', n: 10 },
 ];
 { const at = {}; for (const pg of PAGES) { at[pg.ep] = at[pg.ep] || 0; pg.from = at[pg.ep]; at[pg.ep] += pg.n; } }
 const pageItems = (pg) => BOOKS[pg.ep].list.slice(pg.from, pg.from + pg.n);
 const pageStars = (pg) => pageItems(pg).reduce((s, m) => s + ((BOOKS[pg.ep].saved[m.id] && BOOKS[pg.ep].saved[m.id].stars) || 0), 0);
-const MONTH = { 1: 'Augusztus', 2: 'Szeptember', 3: 'Október' };
+const MONTH = { 1: 'Augusztus', 2: 'Szeptember', 3: 'Október', 4: 'November' };
 let jrPage = PAGES[0];
 const inGame = () => G.mode === 'play' || G.mode === 'intro';
 const herePage = () => PAGES.find((pg) => pg.key === (G.guidePage || '1-park') && pg.ep === (G.episode || 1)) || PAGES.find((pg) => pg.ep === (G.episode || 1)) || PAGES[0];

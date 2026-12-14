@@ -127,6 +127,28 @@ export function setWet(rig, k) {
   }
 }
 
+// mud splashes on the clothes (4. rész, Tócsafröccs): n brown blots on the torso (front and back) and the legs – on a skinned
+// rig hung on the spine / leg bones, on a box figure (makePerson) on its body and leg groups; at most ~16 a person
+const MUD_C = [0x4a3520, 0x5a4128, 0x3b2a18, 0x66492c];
+export function splatter(rig, n = 5) {
+  rig.splats = rig.splats || 0; n = Math.min(n, 16 - rig.splats); if (n <= 0) return; rig.splats += n;
+  const blot = (w, h, c) => partMesh((b) => { b.bx(0, -h / 2, 0, w, h, 0.012, c, 0, 0); b.bx(w * 0.3, -h * 0.9, 0, w * 0.35, h * 0.5, 0.012, c, 0, 0); });
+  const sm = skinnedOf(rig);
+  for (let i = 0; i < n; i++) {
+    const w = 0.08 + Math.random() * 0.08, h = 0.06 + Math.random() * 0.08, c = MUD_C[i % MUD_C.length], front = Math.random() < 0.6, leg = Math.random() < 0.4;
+    const m = blot(w, h, c);
+    if (sm) {
+      const names = leg ? [Math.random() < 0.5 ? 'RightUpLeg' : 'LeftUpLeg'] : ['Spine', 'Spine1', 'Spine2'], bone = boneOf(sm, names[0]) || boneOf(sm, 'Spine'); if (!bone) continue;
+      const bb = extent(rig, sm, names);
+      m.position.set(bb.min.x + (bb.max.x - bb.min.x) * (0.15 + Math.random() * 0.7), bb.min.y + (bb.max.y - bb.min.y) * (0.15 + Math.random() * 0.75), front ? bb.max.z + 0.004 : bb.min.z - 0.004);
+      if (!front) m.rotation.y = Math.PI;
+      hang(rig, bone, m);
+    } else {
+      if (leg && rig.hip && rig.hip.length) { const hip = rig.hip[i % 2]; m.position.set((Math.random() - 0.5) * 0.1, -0.05 - Math.random() * 0.3, front ? 0.106 : -0.106); if (!front) m.rotation.y = Math.PI; hip.add(m); }
+      else { m.position.set((Math.random() - 0.5) * 0.34, 0.95 + Math.random() * 0.38, front ? 0.131 : -0.131); if (!front) m.rotation.y = Math.PI; rig.S.add(m); }
+    }
+  }
+}
 // mud on the legs (k: 0…1 – how high it reaches: 0.3 the boots, 1 up to the hips; the colour a muddy brown)
 export function setMuddy(rig, k) {
   if (!rig.legs) return; const mud = [0.27, 0.19, 0.12];

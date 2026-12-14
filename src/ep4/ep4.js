@@ -34,6 +34,8 @@ import { BIKE, buildBike, buildFogBanks, trailDist } from './world4.js';
 import { SHORE, buildShore4, shoreBodies, updateShore4 } from './shore4.js';
 import { FARM, buildFarm4, farmBodies, updateFarm4 } from './farm4.js';
 import { footActions, parentPark, parkBike, takeBike, wetAt } from './park4.js';
+import { PD, puddleTick } from './puddle4.js';
+import { episodeStars } from '../mischief.js';
 
 const me = { wetSaid: 0, y: 0, vx: 0, vz: 0, stepN: 0, place: '', riverT: 0, lineT: 6, topSaid: false, bx: null, bz: null };
 const crumbs = [];   // Petyus's trail (the parents follow it)
@@ -73,7 +75,7 @@ export async function startEp4() {
   // HUD, help, tab title
   const ep = EPISODES[3];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
-  $('hud').innerHTML = '<span class="chip">🚲 November · biciklitúra</span> <span class="chip">📍 <span id="e4Place"></span></span>';
+  $('hud').innerHTML = '<span class="chip">🚲 November · biciklitúra</span> <span class="chip">⭐ <span id="e4Stars">0</span>/30</span> <span class="chip">📍 <span id="e4Place"></span></span>';
   $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás · biciklin: gyorsabban</dd><dt>E</dt><dd>fel a biciklire / le róla · leülés a padra</dd><dt>F</dt><dd>a bicikli letámasztása (E: újra tolod)</dd><dt>Szóköz</dt><dd>csengő (biciklin)</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'fpsBtn4'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // (V: fps3.js)
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
@@ -81,7 +83,7 @@ export async function startEp4() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -254,7 +256,7 @@ function followParents(dt) {
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
   if (dd < 0.7 && dd > 1e-4) { m.pos.x = d.pos.x + dx / dd * 0.7; m.pos.z = d.pos.z + dz / dd * 0.7; }
   // now and then a line (the place he is at)
-  if ((me.lineT -= dt) <= 0) {
+  if ((me.lineT -= dt) <= 0 && !(PD.quiet > 0)) {   // (not over their outcry at the mud: puddle4.js)
     me.lineT = 14 + Math.random() * 10;
     const pl = me.place, who = Math.random() < 0.55 ? G.petya : G.angi;
     const LINES = {
@@ -284,6 +286,8 @@ export function stepEp4(dt) {
     movePetyus4(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
+    puddleTick(dt);   // Tócsafröccs (puddle4.js)
+    if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e4Stars'); if (el) el.textContent = episodeStars(4); }
     updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e4Place'); if (el) el.textContent = pl; }
