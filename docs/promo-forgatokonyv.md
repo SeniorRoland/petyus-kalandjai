@@ -153,3 +153,38 @@ Kártya: **„NOVEMBER. MOST MÁR KERÉKEN.”**
   `#filmTitle`-stílusa szerint).
 - **Zene:** a `hangterv.html` oldalon a dalok és jelzések külön lejátszhatók és felvehetők
   (`tension`, `chase`, `race`, `film`, `scare`, `reveal`, `fail`, `win`).
+
+---
+
+## Elkészült változat: képekből vágott előzetes (2026. 12. 14.)  ✅
+
+A mozgóképes felvétel helyett **állóképekből** vágott, képregényes-akciófilmes előzetes (kemény vágások, villanások,
+sárga–fekete fejezetkártyák, névkártyák, osztott képek). **Telefonra:** 16:9, 1920×1080, 30 fps, kb. 46 mp, nagy betűk,
+hang nélkül is érthető.
+
+- **Menet:** hidegindítás („MINDEN CSALÁDBAN VAN EGY… …CSIBÉSZ.”, cím) → 4 fejezet (Augusztus, Szeptember, Október,
+  November), mindegyikben 6–13 kép, egy névkártya (Petya, Angi, a varjú, a traktoros) és osztott kép; a tág képek után
+  **közeli** vág be az arcra (gyorsabb ráközelítéssel) → gyorsuló finálé csupa közelivel, emelkedő zenére → csend,
+  „NEM ÉN VOLTAM!” (apa pukija) → cím nagy ütéssel → „JÁTSZD MOST!” + az oldal címe.
+- **Közeliek:** a jelenet `close: { 'kép-k': (D) => … }` mezője – ugyanaz a megállított pillanat más keretezéssel;
+  `D.face(szereplő)` szemből néző kamera az arcra (az izometrikus kamera sokszor csak a hátukat látja).
+- **Zene:** **rockzene** valódi hangmintákkal (`tools/promo/score.js`), a vágási lista jelzéseire komponálva (d-moll,
+  132 BPM, D5–B♭5–C5–F5 power chordok): hidegindítás tompított gitár-riffel és szívdobbanás-lábdobbal, fordított
+  cintányér a „…CSIBÉSZ.”-ig, ott nagy ütés (cintányér, kínai cintányér, lábdob, kitartott power chord); a fejezeteken
+  át két torzított ritmusgitár (bal–jobb, tompított nyolcadok és nyitott akcentusok), basszusgitár és dob, fejezetenként
+  erősödik: szeptembertől szólógitár-téma, októbertől ride és orgona, novemberben dupla lábdob, a téma egy oktávval
+  feljebb; tamos átvezetés és ütés a fejezetkártyákra, lábdob + tam a névkártyákra; a finálé alatt emelkedés (kromatikusan
+  emelkedő tremolós power chordok, gyorsuló pergő), csend, apa pukija (a játék saját hangja), a végén nagy zárás tamos
+  átvezetéssel és kicsengő D-vel. Hangszerek: a **MuseScore_General** hangkészlet (MIT licenc; FluidR3 – Frank Wen,
+  FluidR3Mono – Michael Cowgill, MuseScore_General – S. Christian
+  Collins), lejátszó: `spessasynth_core` (Apache-2.0), Node-ban renderel.
+- **Hangkészlet letöltése** (egyszer, 39,9 MB, nincs a repóban): a `tools/promo/sf/` mappába a
+  `https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3` (és a licence:
+  `MuseScore_General_License.md`).
+- **2. vágás** (`tools/promo/edit.js`, a vágási lista: `timeline.js`): a kártyák, osztott képek és névkártyák a
+  `cards.html`-ből (a játék Bangers betűjével); a rockzene (`score.js`), a játék hangjai – apa pukija – a játék motorjával (`music.html` +
+  `audio-capture.js`: OfflineAudioContext a hamisított órán);
+  ffmpeg: lassú ráközelítés, színezés, vignetta, fehér/piros villanás, becsúszó névkártya, hangerő-normálás.
+  Kb. 1 perc → `tools/promo/out/petyus-kalandjai-promo.mp4`.
+- **Futtatás** (a `tools/promo` mappában, egyszer `npm install`): `node stills.js [rész…]`, majd `node edit.js`.
+  A `tools/promo/out/` nincs a repóban.
