@@ -10,12 +10,12 @@ import { pick } from '../util.js';
 import { collide } from '../world.js';
 import { soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
-import { heightAt, waterAt } from '../ep3/terrain.js';
+import { MAT, heightAt, matAt, waterAt } from '../ep3/terrain.js';
 import { holdBike } from './intro4.js';
 import { BIKE } from './world4.js';
 
 export const PARK = { kidSeat: null, spots: null };
-export const wetAt = (x, z) => waterAt(BIKE.T, x, z) > heightAt(BIKE.T, x, z) + 0.05;
+export const wetAt = (x, z) => waterAt(BIKE.T, x, z) > heightAt(BIKE.T, x, z) + 0.05 && matAt(BIKE.T, x, z) !== MAT.MUD;   // (the trail's puddles – mud with a film of water – are not the river)
 
 // the places to sit: two on every bench up on the dike, the kiosk's log benches (those not taken by the diners)
 function spots() {

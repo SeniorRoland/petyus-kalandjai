@@ -6,6 +6,7 @@
 //   null → back to the level's. Changes crossfade. stinger(id): a short one-off (a mischief done, a fail, a scare).
 // The music bus ducks while someone speaks (audio.js onVoice). Volume / off: audio.js (M: all · effects only · none).
 import { actx, getMusicLevel, musicBus, onVoice } from './audio.js';
+import { SAMPLED, playSample, preloadSamples } from './samples.js';
 
 // ---------------------------------------------------------------- notes and chords
 const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
@@ -88,6 +89,8 @@ const INST = {
   crash(t, f, d, v) { const n = envG(t, 0.002, v, 1.6); nsrc(t, 1.7).connect(lp(5000, 0.5, 'highpass')).connect(n); n.connect(OUT); },
   heart(t, f, d, v) { for (const o of [0, 0.18]) { const g = envG(t + o, 0.004, v * (o ? 0.7 : 1), 0.18); const s = osc('sine', 62, t + o, t + o + 0.22); s.frequency.exponentialRampToValueAtTime(40, t + o + 0.15); s.connect(g); g.connect(OUT); } },
 };
+// the sampled instruments (samples.js, samples-data.js): the sample plays once it has loaded, the synthesized one till then
+for (const name of SAMPLED) { const synth = INST[name]; INST[name] = (t, f, d, v) => playSample(name, t, f, d, v, OUT) || synth(t, f, d, v); }
 export const INSTRUMENTS = Object.keys(INST);
 
 // ---------------------------------------------------------------- the songs
@@ -255,6 +258,7 @@ let base = null, cue = null, current = null, timer = 0;
 function startSong(id, fade = 1.2) {
   if (!actx || !SONGS[id]) return null;
   const c = compiled[id] || (compiled[id] = compile(SONGS[id]));
+  preloadSamples([...new Set(c.ev.flat().map((e) => e.inst))]);   // (this song's instruments first: samples.js)
   const g = actx.createGain(), t = actx.currentTime + 0.06;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(SONGS[id].gain || 1, t + fade); g.connect(musicBus);
   const p = { id, c, g, i: 0, t, swing: SONGS[id].swing || 0, dead: false };
@@ -297,9 +301,9 @@ export function stinger(id) {
   const g = actx.createGain(); g.gain.value = 1; g.connect(musicBus); OUT = g; s.play(actx.currentTime + 0.02); setTimeout(() => g.disconnect(), 4000);
 }
 // the sound page: one instrument alone (C4 – E4 – G4 – C5; the drums four hits)
-export function previewInstrument(name) {
+export function previewInstrument(name, keys = null) {   // (keys: MIDI notes instead – the samples' level check)
   if (!actx || !INST[name]) return; const g = actx.createGain(); g.connect(musicBus); OUT = g; const t = actx.currentTime + 0.05;
-  ['c4', 'e4', 'g4', 'c5'].forEach((n, i) => INST[name](t + i * 0.32, hz(midi(n)), 0.3, 0.2)); setTimeout(() => g.disconnect(), 4000);
+  (keys || ['c4', 'e4', 'g4', 'c5'].map(midi)).forEach((n, i) => INST[name](t + i * 0.32, hz(n), 0.3, 0.2)); setTimeout(() => g.disconnect(), 4000);
 }
 // while someone speaks the music steps back a little (and comes back after)
 let duckT = 0;

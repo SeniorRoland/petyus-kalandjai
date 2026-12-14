@@ -21,7 +21,7 @@ A játék hangja: pályánkénti aláfestő zene, izgalmas jelenetekben saját j
 
 ## A zene (`music.js`)  ✅ kész
 
-Saját szekvencer (16-os rács, swing, akkordok ütemenként, minták, dallamsor), előretekintő ütemezéssel az audio órán (pontos ritmus akkor is, ha a képkockák akadnak). Váltáskor áttűnés. Szintetizált hangszerek: ukulele, marimba, xilofon, elektromos zongora, csengettyű, fütty, fuvola, pizzicato, vonósok (tremolós is), réz, szintetizátor-dallam, akkord-ütés, basszus, nagybőgő, üstdob; dobok: lábdob, pergő, perem, taps, lábcin, nyitott cin, shaker, seprű, tam, cintányér, szívdobogás.
+Saját szekvencer (16-os rács, swing, akkordok ütemenként, minták, dallamsor), előretekintő ütemezéssel az audio órán (pontos ritmus akkor is, ha a képkockák akadnak). Váltáskor áttűnés. Hangszerek (hangmintákkal, lásd lent; eredetileg szintetizálva): ukulele, marimba, xilofon, elektromos zongora, csengettyű, fütty, fuvola, pizzicato, vonósok (tremolós is), réz, szintetizátor-dallam, akkord-ütés, basszus, nagybőgő, üstdob; dobok: lábdob, pergő, perem, taps, lábcin, nyitott cin, shaker, seprű, tam, cintányér, szívdobogás.
 
 | Zene | Hol szól | Tempó · hangnem | Hangszerek | Állapot |
 |---|---|---|---|---|
@@ -38,6 +38,13 @@ Saját szekvencer (16-os rács, swing, akkordok ütemenként, minták, dallamsor
 
 - **Zenei jelzések** (`stinger`): *Csibészség teljesítve* (marimba-futam + réz + cintányér; minden csillagnál csengettyű), *Hoppá* (wah-wah – ha nem lett jobb), *Ijesztés* (a macska fúj, Angi sikít, a béka, a kísértet a sötétben), *Leleplezés* (a vizes szivacs, a kísértet világosban), *Gól*, *Csillag*, *Lopakodás kezdete*.
 - **Hangerő:** a dalok mérés alapján kiegyenlítve (a fő kimeneten ≈ −30 dB RMS az alapszinten; a lopakodó és a feszült kicsit alatta), a zene alapszintje (`musicLevel` 0,24) az effektek és a beszéd alatt van.
+- **Mintás hangszerek** ✅ (2026. 12. 14., a felhasználó jóváhagyta a park zenéjén): a szintetizált hangszerek helyett a
+  MuseScore_General hangkészletből (MIT) kivágott hangminták szólnak – `samples.js` (lejátszás: a legközelebbi felvett hang
+  áthangolva, a felvett hangok 6 félhangonként; kitartott hangszereknél kiengedés a hang végén), `samples-data.js` (hangszerenként
+  GM-program vagy dobhang, a felvett hangok, a hangerő a szintetizálthoz mérve), `public/zene/*.mp3` (26 fájl, ~1,6 MB, monó
+  80 kbit/s); gyártás: `cd tools/promo && node minta.js [hangszer …]`. GM-ben nincs ukulele: nylonhúros gitár; a „lead”
+  négyszögjel-szintetizátor, az „akkord-ütés” szintetizátor-réz. Egy zene indításakor a saját hangszerei töltődnek le, 8 mp múlva a
+  többi; amíg nincs betöltve, a szintetizált szól. A szívdobogás szintetizált maradt. Összehasonlítás: `?minta=0` (a régi hang).
 - **Bekötés:** park – `parkMusic()` a `main.js`-ben (`G.pstate` → jelenetzene, a nyitány `pro.on`); 2. rész – `ep2Sound()` az `ep2.js`-ben (napszak → alapzene; `wk.on`, `dadChasing()`, `cf.st`, `tm.st`, `gh.sheet`, `kh.phase`, az iskolában `SC.schoolCue()`).
 
 ## A hangeffektek (`sfx.js`)  ✅ kész
@@ -63,6 +70,7 @@ Minden hang „foley” módra rétegezve: test (puffanás, hangmagasság) + tex
 5. Háromállású hang gomb (minden / zene nélkül / néma)  ✅
 6. Hangterv oldal (`hangterv.html`)  ✅
 7. Hangerők kiegyenlítése mérés alapján  ✅ · fülre hangolás a visszajelzés után  ◐
+8. Mintás hangszerek a szintetizáltak helyett (`samples.js`, `tools/promo/minta.js`)  ✅ · a hangerők fülre hangolása (a vonósok, rézfúvósok rövid hangokon mérve)  ◐
 
 ## Javítandók (felvéve: 2026. 11. 29.)
 
