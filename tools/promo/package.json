@@ -14,5 +14,8 @@
   },
   "allowScripts": {
     "ffmpeg-static@5.3.0": true
+  },
+  "dependencies": {
+    "spessasynth_core": "^4.4.16"
   }
 }

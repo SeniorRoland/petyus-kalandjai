@@ -1,9 +1,11 @@
-// Petyus kalandjai – a promóvideó vágási listája (telefonra, 16:9, kb. 42 mp). Minden elem egy klip:
+// Petyus kalandjai – a promóvideó vágási listája (telefonra, 16:9, kb. 46 mp). Minden elem egy klip:
 //   still  – egy kép a játékból (out/stills/<név>.png), lassú ráközelítéssel; `name`: becsúszó névkártya
 //   split  – két kép egymás mellett, ferde sárga elválasztóval
 //   card   – fekete kártya szöveggel; `chapter`: fejezetkártya; `logo`: a cím
-// `punch`: közeli – gyorsabb ráközelítés · `flash`: fehér (vagy 'red') villanással kezdődik · `music`: zenei jelzés a klip elején (music.js)
-//   { base: 'chase' } – a zene váltása · { stinger: 'scare' } – zenei jelzés · { stop: true } – csend · { fart: true }
+// `punch`: közeli – gyorsabb ráközelítés · `flash`: fehér (vagy 'red') villanással kezdődik · `music`: zenei jelzés a klip elején (score.js)
+//   { base: 'tension' } – hidegindítás · { base: 'trailer' } – a fő zene (az elsőnél indul, az utolsónál a zárás)
+//   { stinger: 'boom' | 'braam' | 'thud' | 'scare' | 'riser' } – ütések, emelkedés · { stop: true } – csend
+//   { fart: true } – apa pukija (a játék hangja, music.html)
 export const FPS = 30, W = 1920, H = 1080;
 
 const still = (img, dur, o = {}) => ({ kind: 'still', img, dur, ...o });

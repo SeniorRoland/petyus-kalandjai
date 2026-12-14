@@ -1,6 +1,7 @@
 // Petyus kalandjai – a promóvideó összevágása a timeline.js vágási listája szerint:
 //   1. kártyák, osztott képek, névkártyák: cards.html → PNG (a játék betűtípusaival)
-//   2. zene: music.html – a játék saját zenemotorja, hamisított órával, OfflineAudioContext-be (audio-capture.js)
+//   2. zene: score.js – zenekari zene valódi hangmintákkal (sf/MuseScore_General.sf3); a játék hangjai (apa pukija):
+//      music.html – a játék hangmotorja, hamisított órával, OfflineAudioContext-be (audio-capture.js)
 //   3. klipek ffmpeg-gel (lassú ráközelítés, színezés, villanás, becsúszó névkártya), összefűzés, hang
 // Bemenet: out/stills/*.png (stills.js) · eredmény: out/petyus-kalandjai-promo.mp4
 import { chromium } from 'playwright';
@@ -10,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CUT, FPS, W, H } from './timeline.js';
+import { renderScore } from './score.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..');
 const OUT = path.join(HERE, 'out'), WORK = path.join(OUT, 'edit');
@@ -49,7 +51,7 @@ try {
   const t0 = await mp.evaluate(() => (performance.now() - window.__promoAudio.epoch) / 1000);
   let now = 0;
   for (let i = 0; i < CUT.length; i++) {
-    if (!CUT[i].music) continue;
+    if (!CUT[i].music || !CUT[i].music.fart) continue;   // (the music itself: score.js)
     const at = startF[i] / FPS; if (at > now) { await mp.clock.runFor((at - now) * 1000); now = at; }
     await mp.evaluate((m) => window.cue(m), CUT[i].music);
   }
@@ -58,8 +60,10 @@ try {
   const pcm = Buffer.from(b64, 'base64'), hdr = Buffer.alloc(44);
   hdr.write('RIFF', 0); hdr.writeUInt32LE(36 + pcm.length, 4); hdr.write('WAVEfmt ', 8); hdr.writeUInt32LE(16, 16); hdr.writeUInt16LE(1, 20); hdr.writeUInt16LE(2, 22);
   hdr.writeUInt32LE(48000, 24); hdr.writeUInt32LE(48000 * 4, 28); hdr.writeUInt16LE(4, 32); hdr.writeUInt16LE(16, 34); hdr.write('data', 36); hdr.writeUInt32LE(pcm.length, 40);
-  fs.writeFileSync(path.join(WORK, 'zene.wav'), Buffer.concat([hdr, pcm]));
+  fs.writeFileSync(path.join(WORK, 'hangok.wav'), Buffer.concat([hdr, pcm]));
   await mp.close();
+  const sc = await renderScore(CUT, frames, FPS, path.join(WORK, 'zenekar.wav'));
+  console.log(`zenekar: ${sc.events} esemény, csúcs ${sc.peak.toFixed(2)}`);
   console.log('zene kész');
 } finally {
   await browser.close(); await server.close();
@@ -86,6 +90,6 @@ for (let i = 0; i < CUT.length; i++) {
 }
 fs.writeFileSync(path.join(WORK, 'lista.txt'), list.join('\n'));
 const mp4 = path.join(OUT, 'petyus-kalandjai-promo.mp4');
-ff(['-f', 'concat', '-safe', '0', '-i', path.join(WORK, 'lista.txt'), '-i', path.join(WORK, 'zene.wav'),
-  '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
+ff(['-f', 'concat', '-safe', '0', '-i', path.join(WORK, 'lista.txt'), '-i', path.join(WORK, 'zenekar.wav'), '-i', path.join(WORK, 'hangok.wav'),
+  '-map', '0:v', '-filter_complex', '[1:a][2:a]amix=inputs=2:normalize=0:weights=1 0.8,loudnorm=I=-14:TP=-1.5:LRA=14[a]', '-map', '[a]', '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', mp4]);
 console.log(`kész: ${mp4} – ${(totalF / FPS).toFixed(1)} mp`);

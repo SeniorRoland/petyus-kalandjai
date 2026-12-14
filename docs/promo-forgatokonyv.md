@@ -168,17 +168,20 @@ hang nélkül is érthető.
   „NEM ÉN VOLTAM!” (apa pukija) → cím nagy ütéssel → „JÁTSZD MOST!” + az oldal címe.
 - **Közeliek:** a jelenet `close: { 'kép-k': (D) => … }` mezője – ugyanaz a megállított pillanat más keretezéssel;
   `D.face(szereplő)` szemből néző kamera az arcra (az izometrikus kamera sokszor csak a hátukat látja).
-- **Zene:** a `music.js` saját előzetes-zenéje: `trailer` (d-moll, lüktető basszus, vonósok, üstdob, tomok, rezes téma)
-  és ütések: `boom`, `braam` (fejezetkártyák), `thud` (névkártyák, közeliek), `riser` (a finálé alatt) – a
-  `hangterv.html`-ben is meghallgathatók.
-- **1. képek** (`tools/promo/stills.js` + `src/promo/`): a fejlesztői szerver `?promo=<rész>` paraméterére a
-  `src/promo/stills.js` rendező betölti az `act-<rész>.js` jelenetlistáját (`aug`, `sep1`, `sep2`, `sep3`, `oct`, `nov`):
-  a jelenetek a játék saját csibészségeit indítják, a kamera (`D.iso`, `D.persp`) a pillanatra áll, a játék megáll, a
-  felvevő (Playwright, hamisított óra, a képek között rajzolás nélkül) lefotózza → `tools/promo/out/stills/*.png`.
-  Egy rész 3–20 mp. Áttekintő lap: `tools/promo/sheet.sh <rész>`.
+- **Zene:** zenekari előzetes-zene **valódi hangmintákkal** (`tools/promo/score.js`): a vágási lista jelzéseire
+  komponálva – hidegindítás tremolós vonósokkal és kórussal, fordított cintányér a „…CSIBÉSZ.”-ig, ott nagy ütés
+  (üstdob, taiko, nagydob, harsona, tuba); a fejezeteken át tizenhatodos vonós ostinato és taiko (d-moll, 120 BPM,
+  Dm–B–Gm–A), fejezetenként erősödik: szeptembertől kürt-téma, októbertől teljes réz és kórus, novemberben trombita és
+  pergő; rezes ütés a fejezetkártyákra, taiko a névkártyákra; a finálé alatt emelkedés (kromatikus vonósok, pergő- és
+  üstdob-tremolo), csend, apa pukija (a játék saját hangja), a végén D-dúr zárás. Hangszerek: a **MuseScore_General**
+  hangkészlet (MIT licenc; FluidR3 – Frank Wen, FluidR3Mono – Michael Cowgill, MuseScore_General – S. Christian
+  Collins), lejátszó: `spessasynth_core` (Apache-2.0), Node-ban renderel.
+- **Hangkészlet letöltése** (egyszer, 39,9 MB, nincs a repóban): a `tools/promo/sf/` mappába a
+  `https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3` (és a licence:
+  `MuseScore_General_License.md`).
 - **2. vágás** (`tools/promo/edit.js`, a vágási lista: `timeline.js`): a kártyák, osztott képek és névkártyák a
-  `cards.html`-ből (a játék Bangers betűjével); a zene a játék zenemotorjával (`music.html` + `audio-capture.js`:
-  OfflineAudioContext a hamisított órán – `tension` → `trailer`, ütések, puki);
+  `cards.html`-ből (a játék Bangers betűjével); a zenekari zene (`score.js`), a játék hangjai – apa pukija – a játék motorjával (`music.html` +
+  `audio-capture.js`: OfflineAudioContext a hamisított órán);
   ffmpeg: lassú ráközelítés, színezés, vignetta, fehér/piros villanás, becsúszó névkártya, hangerő-normálás.
   Kb. 1 perc → `tools/promo/out/petyus-kalandjai-promo.mp4`.
 - **Futtatás** (a `tools/promo` mappában, egyszer `npm install`): `node stills.js [rész…]`, majd `node edit.js`.
