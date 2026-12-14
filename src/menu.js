@@ -3,17 +3,15 @@ import { EPISODES } from './state.js';
 import { $ } from './util.js';
 import { episodeStars } from './mischief.js';
 
-// the stars of the part an episode opens with · is it open (on the dev server always)
-const starsFrom = (ep) => episodeStars(ep.from || 1);
+// the stars an episode opens with: parts 1 … `from` together · is it open (on the dev server always)
+const starsFrom = (ep) => { let s = 0; for (let n = 1; n <= (ep.from || 1); n++) s += episodeStars(n); return s; };
 export const epUnlocked = (ep) => import.meta.env.DEV || starsFrom(ep) >= ep.need;
-// the article before a number (az 1., az 5., a 2.)
-const az = (n, cap = false) => ((/^(1|5)$/.test(String(n)) ? 'az' : 'a').replace(/^a/, cap ? 'A' : 'a'));
 // builds the tiles; returns the playable tile (it is the start button: id="startBtn", disabled until the models are loaded)
 export function buildEpisodeMenu() {
   const box = $('episodes'); box.textContent = '';
   let start = null;
   for (const ep of EPISODES) {
-    // an episode that opens with stars from the one before (September: 15 ⭐ from August, October and November: 10) –
+    // an episode that opens with stars from the parts before it (September: 15 ⭐, October: 25, November: 35 – all together) –
     // playable once they are there, else locked with the count
     const open = !!ep.need && epUnlocked(ep);
     const tile = document.createElement(ep.ready || open ? 'button' : 'div');
@@ -53,9 +51,9 @@ export function buildEpisodeMenu() {
       const go = document.createElement('span'); go.className = 'go'; go.textContent = '…'; go.title = 'Betöltés…'; photo.appendChild(go);
       tile.id = `ep${ep.n}Btn`; tile.disabled = true; tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.sub || ''}`);
     } else if (ep.need) {
-      const have = starsFrom(ep), from = EPISODES[ep.from - 1];
+      const have = starsFrom(ep), parts = ep.from > 1 ? `az 1–${ep.from}. részben összesen` : 'az 1. részben';
       const lock = document.createElement('span'); lock.className = 'lock'; lock.textContent = '🔒'; const lt = document.createElement('span'); lt.className = 't'; lt.textContent = ` ${ep.need} ⭐ kell (most: ${have})`; lock.appendChild(lt); photo.appendChild(lock);
-      tile.setAttribute('aria-disabled', 'true'); tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.need} csillag kell ${az(from.n)} ${from.n}. részből (${from.month}), most ${have} van`); tile.title = `${az(from.n, true)} ${from.n}. részben (${from.month}) ${ep.need} ⭐ kell hozzá (most: ${have})`;
+      tile.setAttribute('aria-disabled', 'true'); tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.need} csillag kell hozzá ${parts}, most ${have} van`); tile.title = `${ep.need} ⭐ kell hozzá ${parts} (most: ${have})`;
     } else {
       const lock = document.createElement('span'); lock.className = 'lock'; lock.textContent = '🔒'; const lt = document.createElement('span'); lt.className = 't'; lt.textContent = ' Hamarosan'; lock.appendChild(lt); photo.appendChild(lock);
       tile.setAttribute('aria-disabled', 'true'); tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – hamarosan`); tile.title = 'Hamarosan';

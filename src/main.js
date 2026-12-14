@@ -209,7 +209,7 @@ async function boot() {
       startEp2().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b2.disabled = false; setStartLabel(label, b2); } });
     };
   }
-  // 3. rész: Október – a túra: its tile opens with 10 ⭐ from September (menu.js epUnlocked; locked: no button)
+  // 3. rész: Október – a túra: its tile opens with 25 ⭐ from parts 1–2 together (menu.js epUnlocked; locked: no button)
   const b3 = $('ep3Btn');
   if (b3) {
     b3.disabled = false; setStartLabel('Indítás ▶', b3);
@@ -219,7 +219,7 @@ async function boot() {
       startEp3().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b3.disabled = false; setStartLabel('Indítás ▶', b3); } });
     };
   }
-  // 4. rész: November – a biciklitúra: opens with 10 ⭐ from October (as October)
+  // 4. rész: November – a biciklitúra: opens with 35 ⭐ from parts 1–3 together
   const b4 = $('ep4Btn');
   if (b4) {
     b4.disabled = false; setStartLabel('Indítás ▶', b4);
