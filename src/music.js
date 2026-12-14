@@ -202,6 +202,18 @@ export const SONGS = {
     drums: { kick: 'x.......x.......' }, drumVol: 0.16,
     mel: { inst: 'brass', vol: 0.05, notes: 'd5/8 a5/8  bb5/6 a5/2 f5/8  g5/8 e5/4 c5/4  e5/8 c#5/8  d5/4 f5/4 a5/8  d6/8 c6/4 bb5/4  bb5/4 a5/4 g5/4 d5/4  a5/16' },
   },
+  trailer: {
+    gain: 0.9, name: 'Előzetes', desc: 'A promóvideó zenéje (tools/promo): drámai, hajtós, d-moll – lüktető basszus, vonósszőnyeg, üstdob és nagydob-tomok, rézfúvós téma.', bpm: 112, swing: 0, key: 'd-moll', cue: true,
+    chords: 'Dm Dm Bb Bb Gm Gm A A',
+    parts: [
+      { inst: 'bass', vol: 0.3, oct: 1, pat: '1.1.1.1.1.1.1.1.' },
+      { inst: 'stab', vol: 0.035, oct: 3, pat: '..1..1..1..1.1.1' },
+      { inst: 'strings', vol: 0.035, oct: 3, pat: 'x...............' },
+      { inst: 'timp', vol: 0.32, oct: 2, pat: '1.....1...1..... 1.....1...1.1111' },
+    ],
+    drums: { kick: 'x.......x.x.....', tom: '......x.....x.xx', hat: '..x...x...x...x.' }, drumVol: 0.24,
+    mel: { inst: 'brass', vol: 0.06, notes: 'd5/8 f5/8 a5/16  bb5/8 a5/4 f5/4 d5/16  g5/8 bb5/8 d6/16  c#6/8 e6/8 a5/16' },
+  },
   tension: {
     gain: 1.3, name: 'Tizenegyes', desc: 'Feszültség (a tizenegyes a tévében, apa a sötét előszobában): tremolós vonósok, szívdobogás.', bpm: 76, swing: 0, key: 'e-moll', cue: true,
     chords: 'Em C Em B',
@@ -221,6 +233,10 @@ export const STINGERS = {
   scare: { name: 'Ijesztés', play: (t) => { for (const n of ['c3', 'c#3', 'f#3', 'g3']) INST.strings(t, hz(midi(n)), 0.7, 0.05); INST.timp(t, hz(midi('c2')), 1, 0.4); INST.crash(t, 0, 0, 0.1); } },
   reveal: { name: 'Leleplezés', play: (t) => { INST.timp(t, hz(midi('d2')), 1, 0.35); for (const n of ['d4', 'f4', 'a4']) INST.brass(t, hz(midi(n)), 0.6, 0.05); } },
   goal: { name: 'Gól', play: (t) => { [['g4', 0], ['c5', 0.12], ['e5', 0.24], ['g5', 0.36]].forEach(([n, d]) => INST.brass(t + d, hz(midi(n)), d === 0.36 ? 0.8 : 0.12, 0.06)); INST.crash(t + 0.36, 0, 0, 0.09); } },
+  boom: { name: 'Nagy BUMM (előzetes)', play: (t) => { INST.timp(t, hz(midi('d2')), 1.5, 0.6); INST.kick(t, 0, 0, 0.8); INST.tom(t, 62, 0, 0.5); INST.crash(t, 0, 0, 0.16); for (const n of ['d2', 'a2', 'd3']) INST.brass(t, hz(midi(n)), 1.6, 0.09); for (const n of ['d3', 'a3', 'd4', 'f4']) INST.strings(t, hz(midi(n)), 1.8, 0.05); } },
+  braam: { name: 'Rezes ütés (előzetes)', play: (t) => { INST.timp(t, hz(midi('d2')), 1, 0.45); INST.kick(t, 0, 0, 0.6); for (const n of ['d2', 'a2', 'd3', 'f3']) INST.brass(t, hz(midi(n)), 1.0, 0.08); } },
+  thud: { name: 'Dobbanás (előzetes)', play: (t) => { INST.kick(t, 0, 0, 0.7); INST.tom(t, 80, 0, 0.45); INST.timp(t, hz(midi('a1')), 0.6, 0.25); } },
+  riser: { name: 'Emelkedés (előzetes)', play: (t) => { for (let i = 0; i < 12; i++) INST.trem(t + i * 0.13, hz(midi('d4') + i), 0.35, 0.012 + i * 0.003); for (let x = 0; x < 1.6; x += Math.max(0.035, 0.16 * (1 - x / 1.6))) INST.snare(t + x, 0, 0, 0.05 + 0.25 * (x / 1.6)); } },
   sneakIn: { name: 'Lopakodás kezdete', play: (t) => { ['e4', 'g4', 'b4', 'e5'].forEach((n, i) => INST.pizz(t + i * 0.15, hz(midi(n)), 0.2, 0.15)); } },
 };
 

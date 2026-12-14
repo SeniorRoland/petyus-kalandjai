@@ -52,6 +52,11 @@ export const D = {
   },
   // the film camera: from(t) / at(t) → [x, y, z]
   persp(from, at, fov = 40) { D._persp = { from, at }; pcam.fov = fov; pcam.aspect = innerWidth / innerHeight; pcam.updateProjectionMatrix(); cine.on = true; cine.focus = () => { const p = at(D.shotT); return { x: p[0], z: p[2] }; }; },
+  // a close-up from in front of actor a (its face at height h), `dist` m away, a little to the side (side: −1 … 1)
+  face(a, h = 1.6, dist = 1.8, side = 0.35, fov = 38) {
+    const hx = Math.sin(a.heading), hz = Math.cos(a.heading), y = () => a.rig.root.position.y + h;
+    D.persp(() => [a.pos.x + (hx + hz * side) * dist, y() + 0.2, a.pos.z + (hz - hx * side) * dist], () => [a.pos.x, y() - 0.05, a.pos.z], fov);
+  },
   free() { D._persp = null; view.cam = camera; cine.on = false; cine.focus = null; },
   // Petyus's stick towards the world direction (dx, dz)
   steer(dx, dz, run = false) {
@@ -62,8 +67,9 @@ export const D = {
 };
 
 // ---------------------------------------------------------------- the run
-// a shot: { name, setup(D), until(D, t), dur (s, at most), tick(D, t, dt), cam(D, t), pic: 'kép-neve', end(D) }
-// with `pic` the game stops at the shot's end (until met / dur over) for the picture; the photographer calls __promo.shot()
+// a shot: { name, setup(D), until(D, t), dur (s, at most), tick(D, t, dt), cam(D, t), pic: 'kép-neve', close, end(D) }
+// with `pic` the game stops at the shot's end (until met / dur over) for the picture; the photographer calls __promo.took()
+// `close: { 'kép-neve': (D) => D.iso(…) }` – more pictures of the same (stopped) moment, from other framings (close-ups)
 const P = (window.__promo = { ready: false, done: false, want: null, status: () => `${P.name} ${D.t.toFixed(1)}s`, name: '', go: null, took: null, drawing: () => !G.skipRender });
 let shots = [], i = -1, running = false;
 function next() {
@@ -77,7 +83,12 @@ function next() {
   if (s.cam) { s.cam(D, 0); if (!D._persp) D.snap(); }
 }
 // the photographer took the picture: on we go
-P.took = () => { P.want = null; G.paused = false; next(); };
+P.took = () => {
+  const s = shots[i], more = s && s._close && s._close.shift();
+  if (more) { more[1](D); if (D._persp) placePersp(); else D.snap(); P.want = ACT + '-' + more[0]; log('  kép:', P.want); return; }
+  P.want = null; G.paused = false; next();
+};
+function placePersp() { const k = D.shotT; pcam.position.set(...D._persp.from(k)); pcam.lookAt(_a.set(...D._persp.at(k))); view.cam = pcam; }
 function tick(dt) {
   document.body.classList.add('promo');
   if (!running || P.want) return;
@@ -85,11 +96,11 @@ function tick(dt) {
   const s = shots[i]; if (!s) return;
   if (s.tick) s.tick(D, D.shotT, dt);
   if (s.cam) { s.cam(D, D.shotT); if (!D._persp) D.snap(); }   // (the pictures are framed exactly: no gliding)
-  if (D._persp) { const k = D.shotT; pcam.position.set(...D._persp.from(k)); pcam.lookAt(_a.set(...D._persp.at(k))); view.cam = pcam; }
+  if (D._persp) placePersp();
   const over = s.until ? s.until(D, D.shotT) || D.shotT >= (s.dur ?? 60) : D.shotT >= (s.dur ?? 0);
   if (over) {
     if (s.until && D.shotT >= (s.dur ?? 60) && !s.until(D, D.shotT)) log('  (időtúllépés:', s.name + ')');
-    if (s.pic) { P.want = ACT + '-' + s.pic; G.paused = true; log('  kép:', P.want); } else next();
+    if (s.pic) { s._close = Object.entries(s.close || {}); P.want = ACT + '-' + s.pic; G.paused = true; log('  kép:', P.want); } else next();
   }
 }
 G.preRender = tick;

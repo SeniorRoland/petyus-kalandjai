@@ -29,7 +29,7 @@ export const shots = [
   { name: '(vissza a fotelbe)', until: () => gh.st === 'done', dur: 60, setup(D) { D.free(); } },
   { name: '(fogmosás)', until: () => tp.st === 'brushHot', dur: 90, setup() { ep2.min = 21 * 60 + 29.8; G.petike.place(8, 6, 0); G.petike.pos.y = FY; } },
   { name: '(Petyus a fürdő ajtajában)', dur: 0.6, setup() { G.petike.place(0.8, 1.9, Math.PI / 2); G.petike.pos.y = FY; } },
-  { name: 'chilis fogkrém', pic: 'chili', dur: 0.4, cam(D) { D.iso(() => D.body(G.petya, 1.2), 1.7); } },
+  { name: 'chilis fogkrém', pic: 'chili', close: { 'chili-k': (D) => D.face(G.petya, 1.65, 0.9, 0.5, 50) }, dur: 0.4, cam(D) { D.iso(() => D.body(G.petya, 1.2), 1.7); } },
   { name: '(rohan a csaphoz)', dur: 1.6 },
   { name: 'rohan', pic: 'chili2', dur: 0.1, cam(D) { D.iso(() => D.body(G.petya, 1.0), 2.4); } },
 ];

@@ -26,7 +26,7 @@ export const shots = [
   { name: 'a kombi', pic: 'kombi', dur: 0.1 },
   { name: '(kiszállás)', until: (D) => D.heard('Először anyáé'), dur: 40 },
   { name: '(leveszi)', dur: 1.6 },
-  { name: 'biciklik le', pic: 'biciklik', dur: 0.1, cam(D) { D.iso(() => D.body(G.petya, 1.5), 2.0); } },
+  { name: 'biciklik le', pic: 'biciklik', close: { 'biciklik-k': (D) => D.face(G.petya, 1.65) }, dur: 0.1, cam(D) { D.iso(() => D.body(G.petya, 1.5), 2.0); } },
   { name: '(nyitány vége)', setup(D) { D.free(); skipIntro(); }, until: () => G.mode === 'play', dur: 30 },
   // ---------------------------------------------------------------- on the dike
   { name: '(a gáton)', dur: 3.0, setup(D) { rideEast(D, -30); }, tick(D) { D.steer(1, 0, true); } },

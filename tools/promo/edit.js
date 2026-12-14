@@ -71,7 +71,7 @@ for (let i = 0; i < CUT.length; i++) {
   const c = CUT[i], n = String(i).padStart(3, '0'), N = frames[i];
   const src = c.kind === 'still' ? path.join(OUT, 'stills', c.img + '.png') : path.join(WORK, n + '.png');
   // the slow push-in (from a 2× picture: no jitter); every other one out instead, with a little sideways drift
-  const k = c.kind === 'card' ? 0.035 : 0.075, inward = i % 2 === 0, dx = c.kind === 'card' ? 0 : (i % 3 - 1) * 0.015;
+  const k = c.kind === 'card' ? 0.035 : c.punch ? 0.14 : 0.075, inward = c.punch || i % 2 === 0, dx = c.kind === 'card' ? 0 : (i % 3 - 1) * 0.015;
   const z = inward ? `1+${k}*on/${N}` : `${1 + k}-${k}*on/${N}`;
   let vf = `scale=${W * 2}:${H * 2},zoompan=z='${z}':x='iw/2-iw/zoom/2+${dx}*iw*on/${N}':y='ih/2-ih/zoom/2':d=${N}:s=${W}x${H}:fps=${FPS}`;
   if (c.kind !== 'card') vf += ',eq=contrast=1.08:saturation=1.15,vignette=PI/5';

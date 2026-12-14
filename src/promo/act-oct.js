@@ -24,7 +24,7 @@ export const shots = [
   { name: '(nyitány)', until: (D) => D.heard('Óvatosan menj át a köveken'), dur: 120 },
   { name: 'szurdok', pic: 'szurdok', dur: 0.3, setup(D) { D.persp(() => [-8, 25, 50], () => [20, 4, -20], 44); } },
   { name: '(a köveken)', until: (D) => D.heard('Nem, dehogy'), dur: 12, setup(D) { D.free(); } },
-  { name: 'patak', pic: 'patak', dur: 0.6, cam(D) { D.iso(() => D.body(K(), 0.6), 2.0); } },
+  { name: 'patak', pic: 'patak', close: { 'patak-k': (D) => D.face(K(), 1.3, 1.6) }, dur: 0.6, cam(D) { D.iso(() => D.body(K(), 0.6), 2.0); } },
   { name: '(beleesik)', dur: 1.4, cam(D) { D.iso(() => D.mid(K(), P(), 0.8), 2.6); } },
   { name: 'patak 2', pic: 'patak2', dur: 0.1, cam(D) { D.iso(() => D.mid(K(), P(), 0.8), 2.6); } },
   { name: '(nyitány vége)', setup(D) { D.free(); skipIntro(); }, until: () => G.mode === 'play', dur: 20 },
@@ -40,14 +40,14 @@ export const shots = [
   { name: '(apa közeledik)', until: () => dist(P(), K()) < 2.7, dur: 25, tick(D, t) { if (t > 3 && !P().path) callDad(); } },
   { name: 'pislogó szemek', pic: 'avar-szemek', dur: 0.1, cam(D) { D.iso(() => D.mid(K(), P(), 0.6), 2.0); } },
   { name: '(kiugrik)', dur: 0.7, setup() { const a = leafAction(K().pos); if (a && a.kick) a.kick(); } },
-  { name: 'avarszörny', pic: 'avarszorny', dur: 0.1, cam(D) { D.iso(() => D.mid(K(), P(), 1.0), 1.9); } },
+  { name: 'avarszörny', pic: 'avarszorny', close: { 'avarszorny-k': (D) => D.face(P(), 1.65) }, dur: 0.1, cam(D) { D.iso(() => D.mid(K(), P(), 1.0), 1.9); } },
   // ---------------------------------------------------------------- the crow
   { name: '(a varjú)', dur: 4, setup(D) { D.free(); putDad(L.CLEARING.x + 3, L.CLEARING.z + 2, 0.8); putKid(L.CLEARING.x + 4.5, L.CLEARING.z + 3, -2); } },
   { name: '(varjú indul)', dur: 0.8, setup() { GAGS.bird('dad'); } },
   { name: '(varjú érkezik)', until: () => { const b = GAGS.B.bird && GAGS.B.bird.root; return b && Math.hypot(b.position.x - P().pos.x, b.position.z - P().pos.z) < 3; }, dur: 15 },
   { name: 'varjú', dur: 0.1, cam(D) { const b = GAGS.B.bird && GAGS.B.bird.root; D.iso(() => (b ? D.pt((b.position.x + P().pos.x) / 2, (b.position.y + P().rig.root.position.y + 1.5) / 2, (b.position.z + P().pos.z) / 2) : D.body(P(), 1.5)), 2.2); } },
   { name: '(telitalálat)', dur: 2.2 },
-  { name: 'telitalálat', pic: 'telitalalat', dur: 0.1, cam(D) { D.iso(() => D.body(P(), 1.3), 1.6); } },
+  { name: 'telitalálat', pic: 'telitalalat', close: { 'telitalalat-k': (D) => D.iso(() => D.body(P(), 1.6), 0.7) }, dur: 0.1, cam(D) { D.iso(() => D.body(P(), 1.3), 1.6); } },
   // ---------------------------------------------------------------- dad on the via ferrata
   {
     name: '(via ferrata)', dur: 1.0,

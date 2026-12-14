@@ -38,11 +38,11 @@ export const shots = [
   },
   { name: '(fékezés előtt)', until: () => cine.slow < 0.9, dur: 14 },
   {
-    name: 'farolás', pic: 'farolas', dur: 0.35,
+    name: 'farolás', pic: 'farolas', close: { 'farolas-k': (D) => D.iso(() => D.body(K(), 1.25), 0.75) }, dur: 0.35,
     cam(D) { D.iso(() => D.pt(roller.pos.x, 0.7, roller.pos.z), 1.8); },
   },
   { name: '(apa kiabál)', until: (D) => D.heard('PETYUUUUS'), dur: 10, setup(D) { D.free(); } },
-  { name: 'apa kiabál', pic: 'apa-kiabal', dur: 0.5, cam(D) { D.iso(() => D.body(P(), 1.3), 2.2); } },
+  { name: 'apa kiabál', pic: 'apa-kiabal', close: { 'apa-kiabal-k': (D) => D.iso(() => D.body(P(), 1.6), 0.75) }, dur: 0.5, cam(D) { D.iso(() => D.body(P(), 1.3), 2.2); } },
   { name: '(nyitány vége)', setup() { skipIntro(); }, until: () => G.mode === 'play', dur: 20 },
   // ---------------------------------------------------------------- the cat
   {
@@ -59,16 +59,16 @@ export const shots = [
     name: 'macska fújtat', pic: 'macska', dur: 0.6,
     cam(D) { const c = evtCat() || K(); D.iso(() => D.pt((c.pos.x + K().pos.x) / 2, 0.5, (c.pos.z + K().pos.z) / 2), 2.0); },
   },
-  { name: 'üldözés', pic: 'uldozes', dur: 2.2, cam(D) { D.iso(() => D.body(K(), 0.6), 2.6); } },
+  { name: 'üldözés', pic: 'uldozes', close: { 'uldozes-k': (D) => D.iso(() => D.body(K(), 1.15), 0.8) }, dur: 2.2, cam(D) { D.iso(() => D.body(K(), 0.6), 2.6); } },
   { name: '(apa jön)', until: () => G.petyaMode === 'catCarry', dur: 40, setup(D) { D.free(); } },
-  { name: 'apa elkapja', pic: 'apa-macska', dur: 0.9, cam(D) { D.iso(() => D.body(P(), 1.1), 2.2); } },
+  { name: 'apa elkapja', pic: 'apa-macska', close: { 'apa-macska-k': (D) => D.iso(() => D.body(P(), 1.45), 0.9) }, dur: 0.9, cam(D) { D.iso(() => D.body(P(), 1.1), 2.2); } },
   { name: '(dobás)', until: () => !!flying(), dur: 15, cam(D) { D.iso(() => D.body(P(), 1.1), 2.6); } },
   {
     name: 'repül a macska', dur: 0.75,
     cam(D) { D.iso(() => { const c = flying(); return c ? D.pt(c.pos.x, c.y || 1.5, c.pos.z) : D.body(P(), 1.4); }, 3.4); },
   },
   { name: '(káromkodás)', until: () => G.petyaMode === 'catCurse', dur: 15 },
-  { name: 'apa káromkodik', pic: 'apa-karomkodik', dur: 0.6, cam(D) { D.iso(() => D.body(P(), 1.2), 1.5); } },
+  { name: 'apa káromkodik', pic: 'apa-karomkodik', close: { 'apa-karomkodik-k': (D) => D.face(P(), 1.65) }, dur: 0.6, cam(D) { D.iso(() => D.body(P(), 1.2), 1.5); } },
   // ---------------------------------------------------------------- the balloons
   { name: '(vissza)', until: () => G.pstate === 'free' && G.petyaMode === 'bench', dur: 60, setup(D) { D.free(); } },
   { name: '(lufis bácsi)', until: () => bl.phase === 'fly', dur: 20, setup() { const s = bl.seller; K().pos.set(s.pos.x + 1.1, 0, s.pos.z + 0.4); K().sync(); startBalloon(); } },
@@ -92,7 +92,7 @@ export const shots = [
   { name: '(verseny indul)', until: () => rc.phase === 'run', dur: 15, setup() { startRace(oldie()); } },
   { name: '(verseny)', dur: 3.5, tick(D) { const p = loopPoint((rc.ps + 4) % LOOP_LEN); D.steer(p.x - roller.pos.x, p.z - roller.pos.z, true); } },
   {
-    name: 'verseny', pic: 'verseny', dur: 0.8,
+    name: 'verseny', pic: 'verseny', close: { 'verseny-k': (D) => D.iso(() => D.body(K(), 1.2), 0.9) }, dur: 0.8,
     tick(D) { const p = loopPoint((rc.ps + 4) % LOOP_LEN); D.steer(p.x - roller.pos.x, p.z - roller.pos.z, true); },
     cam(D) { D.iso(() => D.pt(roller.pos.x, 0.8, roller.pos.z), 2.6); },
   },

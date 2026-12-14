@@ -23,7 +23,7 @@ export const shots = [
   { name: '(Karcsi kint)', dur: 0.8, setup() { const m = G.angi; releaseKarcsi(m.pos.x + 1.9, m.pos.z + 0.5); invHooks.karcsiFree?.(); } },
   { name: 'Karcsi szabad', dur: 0.2, cam(D) { D.iso(kar(D), 1.4); } },
   { name: '(Angi észreveszi)', until: () => rw.mom === 'onChair', dur: 15, cam(D) { D.iso(() => D.body(G.angi, 1.0), 2.0); } },
-  { name: 'Angi a széken', pic: 'angi-szek', dur: 0.8, cam(D) { D.iso(() => D.body(G.angi, 1.2), 1.9); } },
+  { name: 'Angi a széken', pic: 'angi-szek', close: { 'angi-szek-k': (D) => D.iso(() => D.body(G.angi, 1.5), 0.8) }, dur: 0.8, cam(D) { D.iso(() => D.body(G.angi, 1.2), 1.9); } },
   { name: '(apa négykézláb)', until: () => rw.dad === 'crawl', dur: 20, cam(D) { D.iso(() => D.body(G.angi, 1.2), 2.4); } },
   { name: 'apa négykézláb', dur: 1.6, cam(D) { D.iso(() => D.pt((G.petya.pos.x + karcsiPos().x) / 2, FY + 0.4, (G.petya.pos.z + karcsiPos().z) / 2), 2.3); } },
 ];
