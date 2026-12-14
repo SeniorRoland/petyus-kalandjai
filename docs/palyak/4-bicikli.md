@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; a csibészségek a következő lépés (docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészség: Tócsafröccs (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -49,4 +49,15 @@ Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a
 
 ## A csibészségek
 
-Hamarosan!
+A csibészség-naplóban (**N** / 📒) látod, mit csináltál már meg, és tippeket kapsz a többihez. A csillagok a HUD-on: ⭐ x/30. (További csibészségek hamarosan!)
+
+### Tócsafröccs
+
+Az erdei ösvényen sáros tócsák vannak. Ha biciklivel **gyorsan** áthajtasz egyen, a sár oldalra és hátra fröccsen – és aki
+a közelben van, csupa sár lesz! Apa és anya a nyomodban teker, a túrázók az ösvényen jönnek-mennek.
+
+- ★ apa sáros lesz
+- ★★ apa és anya is sáros (nem kell egyszerre)
+- ★★★ apa, anya és egy túrázó – egyetlen áthajtással!
+
+Tipp: ha a tócsa után megállsz, a szülők utolérnek – fordulj vissza, és hajts át újra, szembe velük.

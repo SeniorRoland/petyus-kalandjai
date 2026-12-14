@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről, mindenki a helyére tolja a sajátját) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -21,7 +21,7 @@ leszállás, tekerés, a szülők is biciklin követik)
   kötelező sorrend.
 - **Napszak:** novemberi szombat délelőtt, köd a folyó fölött, ami délre felszáll (a pálya széle ködbe vész, mint az
   októberinél: `edgeFog`).
-- **Csibészségek:** 10 (terv lent) – a gáton 3, az erdőben és a stégeknél 3, a büfénél 2, a keleti végen 2.
+- **Csibészségek:** 10 (terv lent) – a gáton, az erdőben és a stégeknél, a büfénél és a keleti végen; a 2. még kitalálandó.
 - **Szereplők:** Petyus (irányítható, biciklin vagy gyalog), Petya és Angi biciklin (követik Petyust, mint apa a túrán, de
   kerékpárral; megállnak, ha Petyus leszáll), a büfés bácsi, horgászok, kocogók, országúti kerékpárosok, kutyasétáltatók,
   a révész a kompnál; állatok: vadkacsák, hattyúk, kormoránok, varjak, egy őz az erdőszélen.
@@ -37,8 +37,8 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
-| 1 | Tócsafröccs | erdei ösvény | apát lefröcskölöd egy tócsával | anyát is | egy kocogót is, egyetlen áthajtással | „Egy jó nagy tócsa… és valaki pont mellette teker.” | ⬜ |
-| 2 | Csengőkoncert | horgászstégek | megriasztod a horgászt | elejti a botját | beleesik a vízbe a stégről | „A horgászok nagyon szeretik a csendet.” | ⬜ |
+| 1 | Tócsafröccs | erdei ösvény | apát lefröcskölöd egy tócsával | anyát is | apát, anyát és egy túrázót egyetlen áthajtással | „Egy jó nagy tócsa… és valaki pont mellette teker.” | ✅ |
+| 2 | (új ötlet – még kitalálandó) | – | – | – | – | „Ez a csibészség még készül…” | ⬜ |
 | 3 | Gesztenye a zsebben | büfé | forró gesztenye apa zsebében | apa ugrál, rázza a nadrágját | Angi a kamerájával lefilmezi | „A sült gesztenye forró… nagyon forró.” | ⬜ |
 | 4 | Kacsakaraván | stégek → gát | a kacsák követnek a morzsáért | apa után mennek, körbeveszik | a gáton libasorban a biciklik után totyognak | „A kacsák mindenkit követnek, akinél kenyér van.” | ⬜ |
 | 5 | Lapos gumi | büfé, a lerakott biciklik | kiengeded apa kerekéből a levegőt | apa pumpál, nem tudja, ki volt | anyáét is, és egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel.” | ⬜ |
@@ -46,24 +46,29 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
 | 8 | Dudálj, hajó! | kilátó | integetsz, az uszály dudál | a hullám elmossa a horgászt a stégről | a hullám apát is eléri a parton | „A hajósok visszaintegetnek… néha dudálnak is.” | ⬜ |
 | 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
-| 10 | Eltűnés a ködben | kukoricatarló | elbújsz a ködben | apa és anya keresni kezd | 60 mp-ig nem találnak meg | „A ködben két méterre se látni.” | ⬜ |
+| 10 | Csengőkoncert | horgászstégek, part | egy horgász a vízbe esik | kettő | mindhárom horgász a vízben | „A horgászok nagyon szeretik a csendet…” | ⬜ |
 
 ---
 
-## 1. Tócsafröccs  ⬜
+## 1. Tócsafröccs  ✅ kész
 
-- **Játék:** az erdei ösvényen több tócsa van (sár: `MAT.MUD` mint a 3. részben, víztükörrel). Ha Petyus gyorsan áthajt egy
-  tócsán, sárfröccs indul oldalra (részecskék, `sfx.splash`); akit eltalál, sáros lesz (`setMuddy` az `outfit.js`-ből).
-- **Poén:** apa fehér széldzsekije, Angi felháborodása („A NEGYVENEZRES KABÁTOM!!”); a kocogó „Köszönöm szépen!” – szarkasztikusan.
-- **Mire épül:** a tócsák helyei a `layout.js`-ben, a fröccs a sebességtől függ, a szülők követése (mellette tekernek).
-- **Csillagok:** ★ apa sáros · ★★ anya is · ★★★ apa, anya és egy kocogó egyetlen áthajtással.
+- **Megvalósítás:** `src/ep4/puddle4.js` (`puddleTick`, állapot: `PD`) – az erdei ösvény tócsáin (`L.PUDDLES`: sár vízfilmmel)
+  biciklivel 3 m/s fölött áthajtva 0,14 mp-enként barna sárfröccs csap oldalra és hátra (részecskék, `sfx.splash`); akit 3,2 m-en
+  belül ér, és nincs 1,5 m-nél jobban Petyus előtt (apa, anya, egy túrázó – `LIFE.hikers`), az sáros lesz: nadrág (`setMuddy`) és
+  barna foltok a kabátján (`splatter` az `outfit.js`-ben – csontra akasztva, a dobozfigurákon a test csoportjain), és felkiált;
+  Petyus nadrágja is sáros lesz („Bocsi!”). Egy áthajtás = a tócsába érkezéstől a kijutásig; a végén pontoz
+  (`award('r4-tocsa', 1–3)`). Közben a szülők csevegése szünetel (`PD.quiet`). A tócsa nem folyó: a `wetAt` (`park4.js`) és a
+  `ridePetyus` a sáros cellát nem tekinti víznek (eddig a bicikli megállt a tócsa szélén).
+- **Játék:** a szülők Petyus nyomában tekernek, így a mögötte jövő apát könnyű eltalálni; anyát (aki messzebb jön) visszafordulva,
+  szembe áthajtva, vagy ha megállsz a tócsa után, és utolérnek.
+- **Poén:** apa: „PETYUS!! Csupa sár lettem!”, aztán „Már úgyis mindegy…”; Angi: „A NEGYVENEZRES KABÁTOM!!”, és apa: „Most már
+  ketten vagyunk, drágám…”; a túrázó: „Köszönöm szépen…” – szarkasztikusan.
+- **Mire épül:** a tócsák helyei a `layout.js`-ben, a biciklizés sebessége (`rideSp`), a szülők követése, a 3. rész `setMuddy`-ja.
+- **Csillagok:** ★ apa sáros · ★★ apa és anya is (akár külön áthajtással) · ★★★ apa, anya és egy túrázó egyetlen áthajtással.
 
-## 2. Csengőkoncert  ⬜
+## 2. (új ötlet)  ⬜
 
-- **Játék:** a stégeken horgászok ülnek, mozdulatlanul figyelik az úszót. Ha Petyus mögöttük csenget (Szóköz biciklin a
-  stég mellett), a horgász összerezzen; harmadszorra elejti a botot; ha közben épp kapása van, hátrahőköl, és beleesik a vízbe.
-- **Poén:** a horgász hosszú, néma nézése; apa bocsánatot kér, Angi nevet.
-- **Csillagok:** ★ megriad · ★★ elejti a botját · ★★★ beleesik a vízbe.
+- A „Csengőkoncert” beolvadt a horgászijesztésbe (10.); ide új csibészség kell – még kitalálandó.
 
 ## 3. Gesztenye a zsebben  ⬜
 
@@ -110,11 +115,15 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   Shift (pumpálás) gyorsít, felfelé lassít; a nagy halmon Szóköz – ugrás.
 - **Csillagok:** ★ 1 kör leesés nélkül · ★★ 3 ugrás egy körben · ★★★ apa is kipróbálja, és a bokorban köt ki.
 
-## 10. Eltűnés a ködben  ⬜
+## 10. Csengőkoncert (horgászijesztés)  ⬜
 
-- **Játék:** reggel még sűrű a köd a tarlón. Ha Petyus leszáll a bicikliről, és bebújik a kukoricatarlóba (E – lekuporodás),
-  a szülők egy idő után keresni kezdik, mint a bújócskában (1. rész `hide.js`): kiabálnak, szétválnak.
-- **Csillagok:** ★ elbújsz · ★★ apa és anya keresni kezd · ★★★ 60 mp-ig nem találnak meg.
+- **Játék:** a horgászok (a két stég végén és a parton – legalább 3) mozdulatlanul figyelik az úszót. Petyus biciklivel
+  hátulról, a horgász mögött csenget (Szóköz): a horgász összerezzen, és ha sikeres az ijesztés, hátrahőköl, billeg, kapálózik
+  (mint Petyus a patakba esésnél a 3. rész nyitányában), és beleesik a vízbe. Ilyenkor a csónakos bácsi (`river4.js`) odaevez és
+  kimenti.
+- **Poén:** a horgász hosszú, néma nézése a csónakból; apa bocsánatot kér, Angi nevet.
+- **Mire épül:** a horgászok (`life4.js`), a csengő (`ride4.js`), a csónakos (`river4.js`), a 3. rész esése (`intro3.js`).
+- **Csillagok:** ★ egy horgász a vízben · ★★ kettő · ★★★ mindhárom.
 
 ---
 
@@ -170,12 +179,16 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
 
 - A november: **biciklitúra** (a felhasználó választása, 2026. 12. 08.), a csempe képe szerint a család hármasban biciklizik.
+- A csibészségek sorrendje (2026. 12. 14.): Tócsafröccs → horgászijesztés → Lapos gumi → Verseny a gáton → Dudálj, hajó! (a
+  meglévő sétahajóval) → Kacsakaraván → Gesztenye a zsebben → Komp → Pumpapálya. Az „Eltűnés a ködben” helyett **horgászijesztés**
+  (legalább 3 horgász, a vízbe esnek, a csónakos menti ki őket); a „Csengőkoncert” ebbe olvadt (az ijesztés: csengő hátulról), a
+  2. helyére új ötlet jön. A Tócsafröccs ★★★-a kocogó helyett túrázóval (kocogó nincs a pályán).
 - ~~A novemberi rész csillag nélkül nyílik~~ – felülírva (2026. 12. 14.): **összesen 35 ★ után nyílik** (az 1–3. részből, `need: 35, from: 3`); fejlesztői szerveren mindig nyitva.
 
 ## Javítandók (felvéve: 2026. 12. 08.)
