@@ -5,13 +5,14 @@ import { V3 } from './util.js';
 // the series: 12 episodes, one per month, starting with August. Only the `ready` ones can be played (for now: August).
 // art = one panel of a 2×2 season image (public/evszak-nyar.webp: cycling · mountain hike / beach · scooters in the park;
 // public/evszak-osz-tel.webp: autumn hike · autumn cycling / sledding · ice skating;
-// public/evszak-tel-tavasz.webp: snowball fight · snowdrops / blossoms · picnic); without art: a month icon on a seasonal gradient.
+// public/evszak-tel-tavasz.webp: snowball fight · snowdrops / blossoms · picnic), or a whole picture of its own (art: { img }
+// without col / row – public/evszak-szeptember.webp: the family on the way to school); without art: a month icon on a seasonal gradient.
 // The start screen's background is the cover image (public/kezdokep.webp).
 export const SERIES = 'Petyus kalandjai';
-const NYAR = 'evszak-nyar.webp', OSZTEL = 'evszak-osz-tel.webp', TAVASZ = 'evszak-tel-tavasz.webp';
+const NYAR = 'evszak-nyar.webp', OSZTEL = 'evszak-osz-tel.webp', TAVASZ = 'evszak-tel-tavasz.webp', SZEPT = 'evszak-szeptember.webp';
 export const EPISODES = [
   { n: 1, month: 'Augusztus', day: 'Vasárnap', sub: 'Egy nap a parkban', art: { img: NYAR, col: 1, row: 1 }, ready: true },
-  { n: 2, month: 'Szeptember', sub: 'Otthon és iskola', art: { img: NYAR, col: 0, row: 0 }, need: 15 },   // opens with 15 ⭐ from part 1 (ep2/ep2.js)
+  { n: 2, month: 'Szeptember', sub: 'Otthon és iskola', art: { img: SZEPT }, need: 15 },   // (a whole picture of its own: the family on the way to school)   // opens with 15 ⭐ from part 1 (ep2/ep2.js)
   { n: 3, month: 'Október', sub: 'Túra a szurdokban', art: { img: OSZTEL, col: 0, row: 0 }, free: true },   // always open: no stars needed, not even in the final version (ep3/ep3.js)
   { n: 4, month: 'November', sub: 'Biciklitúra a Duna-parton', art: { img: OSZTEL, col: 1, row: 0 }, free: true },   // open without stars, as October (ep4/ep4.js)
   { n: 5, month: 'December', art: { img: OSZTEL, col: 0, row: 1 } },
