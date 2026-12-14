@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről, mindenki a helyére tolja a sajátját) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
+· ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -32,8 +32,8 @@ leszállás, tekerés, a szülők is biciklin követik)
 
 Mint az előző részekben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
 számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és mentés (`petyus.r4.csibeszsegek`); a napló
-(📒 / N) pályaként: „Bicikli” (`G.guidePage = 'bike'`). ⭐ x/30 a HUD-on és a novemberi csempén. A megnyitáshoz nem kell
-csillag (`free: true`).
+(📒 / N) pályaként: „Bicikli” (`G.guidePage = 'bike'`). ⭐ x/30 a HUD-on és a novemberi csempén. A megnyitáshoz összesen
+35 ★ kell az 1–3. részből (`need: 35, from: 3`).
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
@@ -162,7 +162,7 @@ csillag (`free: true`).
 
 1. ✅ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
    erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; `startEp4`, `loadEp4` a `main.js`-ben, dev `?resz=4`; a novemberi
-   csempe megnyitása (`free: true`, `sub: 'Biciklitúra a Duna-parton'`).
+   csempe megnyitása (`need: 35, from: 3`, `sub: 'Biciklitúra a Duna-parton'`).
 2. ✅ A biciklizés: bicikli-modell (`makeBicycle`, `spinBike` a `life4.js`-ben), sisak (`setHelmet`), a család biciklijei
    (`intro4.js`), fel- / leszállás, pedálozás, felületek, csengő (`ride4.js`).
 3. ✅ A szülők biciklin követik Petyust (`followParents`).
@@ -176,7 +176,7 @@ csillag (`free: true`).
 ## Döntések
 
 - A november: **biciklitúra** (a felhasználó választása, 2026. 12. 08.), a csempe képe szerint a család hármasban biciklizik.
-- A novemberi rész **csillag nélkül** nyílik (`free: true`), mint az októberi.
+- ~~A novemberi rész csillag nélkül nyílik~~ – felülírva (2026. 12. 14.): **összesen 35 ★ után nyílik** (az 1–3. részből, `need: 35, from: 3`); fejlesztői szerveren mindig nyitva.
 
 ## Javítandók (felvéve: 2026. 12. 08.)
 

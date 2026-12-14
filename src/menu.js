@@ -1,16 +1,19 @@
 // Petyus kalandjai – menu: a kezdőképernyő 12 havi része (szétszórt polaroidok; az egér alatti „felemelkedik”). Csak a `ready` rész indítható, a többi látszik, de zárva.
 import { EPISODES } from './state.js';
 import { $ } from './util.js';
-import { totalStars } from './mischief.js';
-import { ep2Unlocked } from './ep2/meta.js';
+import { episodeStars } from './mischief.js';
 
+// the stars an episode opens with: parts 1 … `from` together · is it open (on the dev server always)
+const starsFrom = (ep) => { let s = 0; for (let n = 1; n <= (ep.from || 1); n++) s += episodeStars(n); return s; };
+export const epUnlocked = (ep) => import.meta.env.DEV || starsFrom(ep) >= ep.need;
 // builds the tiles; returns the playable tile (it is the start button: id="startBtn", disabled until the models are loaded)
 export function buildEpisodeMenu() {
   const box = $('episodes'); box.textContent = '';
   let start = null;
   for (const ep of EPISODES) {
-    // an episode that opens with stars (September: 15 ⭐ from August) – playable once they are there, else locked with the count
-    const open = ep.free || (ep.need && ep2Unlocked());   // (free: open without stars – October, for good)
+    // an episode that opens with stars from the parts before it (September: 15 ⭐, October: 25, November: 35 – all together) –
+    // playable once they are there, else locked with the count
+    const open = !!ep.need && epUnlocked(ep);
     const tile = document.createElement(ep.ready || open ? 'button' : 'div');
     tile.className = 'ep ' + (ep.ready || open ? 'ready' : 'locked');
     tile.setAttribute('role', 'listitem');
@@ -44,13 +47,13 @@ export function buildEpisodeMenu() {
     } else if (open) {   // main.js wires it up once the models are loaded
       if (ep.sub) { const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = ep.sub; cap.appendChild(sub); }
       { const st = document.createElement('span'); st.className = 'stars'; st.dataset.ep = ep.n; photo.appendChild(st); }   // its own ⭐ x/y (refreshTotals)
-      if (import.meta.env.DEV && ep.need && totalStars() < ep.need) { const dv = document.createElement('span'); dv.className = 'dev'; dv.textContent = 'DEV: nyitva'; photo.appendChild(dv); }
+      if (import.meta.env.DEV && starsFrom(ep) < ep.need) { const dv = document.createElement('span'); dv.className = 'dev'; dv.textContent = 'DEV: nyitva'; photo.appendChild(dv); }
       const go = document.createElement('span'); go.className = 'go'; go.textContent = '…'; go.title = 'Betöltés…'; photo.appendChild(go);
       tile.id = `ep${ep.n}Btn`; tile.disabled = true; tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.sub || ''}`);
     } else if (ep.need) {
-      const have = totalStars();
+      const have = starsFrom(ep), parts = ep.from > 1 ? `az 1–${ep.from}. részben összesen` : 'az 1. részben';
       const lock = document.createElement('span'); lock.className = 'lock'; lock.textContent = '🔒'; const lt = document.createElement('span'); lt.className = 't'; lt.textContent = ` ${ep.need} ⭐ kell (most: ${have})`; lock.appendChild(lt); photo.appendChild(lock);
-      tile.setAttribute('aria-disabled', 'true'); tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.need} csillag kell az 1. részből, most ${have} van`); tile.title = `Az 1. részben ${ep.need} ⭐ kell hozzá (most: ${have})`;
+      tile.setAttribute('aria-disabled', 'true'); tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – ${ep.need} csillag kell hozzá ${parts}, most ${have} van`); tile.title = `${ep.need} ⭐ kell hozzá ${parts} (most: ${have})`;
     } else {
       const lock = document.createElement('span'); lock.className = 'lock'; lock.textContent = '🔒'; const lt = document.createElement('span'); lt.className = 't'; lt.textContent = ' Hamarosan'; lock.appendChild(lt); photo.appendChild(lock);
       tile.setAttribute('aria-disabled', 'true'); tile.setAttribute('aria-label', `${ep.n}. rész: ${ep.month} – hamarosan`); tile.title = 'Hamarosan';
