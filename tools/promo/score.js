@@ -1,9 +1,10 @@
-// Petyus kalandjai – a promóvideó zenekari zenéje: a vágási lista (timeline.js) jelzéseihez komponálva, valódi
-// hangmintákkal (MuseScore_General.sf3 hangkészlet, MIT – sf/, spessasynth_core: Node-ban renderel, böngésző nélkül).
-//   tension → hidegindítás: tremolós vonósok, mély kórus, fordított cintányér a „…CSIBÉSZ.”-ig
-//   boom / braam / thud / scare → ütések (üstdob, taiko, nagydob, réz, cintányér)
-//   trailer → tizenhatodos vonós ostinato + taiko, fejezetenként erősödik (kürt-téma → teljes réz, kórus → trombita, pergő)
-//   riser → emelkedés a finálé előtt · stop → csend · a végén D-dúr zárás
+// Petyus kalandjai – a promóvideó rockzenéje: a vágási lista (timeline.js) jelzéseihez komponálva, valódi hangmintákkal
+// (MuseScore_General.sf3 hangkészlet, MIT – sf/; spessasynth_core: Node-ban renderel, böngésző nélkül).
+//   tension → hidegindítás: tompított gitár-riff, szívdobbanás-lábdob, fordított cintányér a „…CSIBÉSZ.”-ig
+//   boom / braam / thud / scare → ütések (cintányér, lábdob, kitartott power chord, tamok)
+//   trailer → két torzított ritmusgitár (bal–jobb), basszusgitár, dob; fejezetenként erősödik (szeptembertől szólógitár-téma,
+//             októbertől ride és orgona, novemberben dupla lábdob); fejezetek előtt tamos átvezetés
+//   riser → emelkedés a finálé előtt (kromatikus tremolós power chordok, gyorsuló pergő) · stop → csend · a végén nagy zárás
 // renderScore(cut, frames, fps, file) → 48 kHz-es sztereó WAV
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,22 +15,21 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RATE = 48000;
 const N = (s) => { const m = /^([a-g])(#|b)?(-?\d)$/.exec(s); return { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] + 1) * 12; };
 
-// the channels: [GM program, volume, pan (0 left … 127 right), reverb]
-const CH = {
-  ost: 0, low: 1, trem: 2, horn: 3, brass: 4, bone: 5, timp: 6, taiko: 7, choir: 8, drums: 9, rcym: 10, tpt: 11, bell: 12, tuba: 13, bass: 14, piano: 15,
+// the channels and their [GM program, volume, pan (0 left … 127 right), reverb]
+const CH = { gtrL: 0, gtrR: 1, bass: 2, lead: 3, mute: 4, organ: 5, trem: 6, drums: 9, rcym: 10 };
+const SETUP = {
+  0: [30, 100, 18, 25], 1: [30, 100, 110, 25], 2: [34, 112, 64, 10], 3: [29, 96, 72, 55], 4: [28, 100, 60, 40],
+  5: [18, 70, 64, 50], 6: [44, 80, 64, 60], 9: [0, 120, 64, 30], 10: [119, 105, 64, 50],
 };
-const SETUP = [
-  [48, 100, 50, 70], [48, 92, 64, 80], [44, 90, 40, 85], [60, 96, 84, 80], [61, 92, 74, 75], [57, 96, 64, 70], [47, 120, 64, 60], [116, 122, 64, 55],
-  [52, 88, 64, 95], [0, 115, 64, 50], [119, 100, 64, 70], [56, 86, 90, 70], [14, 80, 80, 90], [58, 100, 64, 60], [43, 104, 60, 60], [0, 78, 70, 55],
-];
-const CHORDS = { Dm: ['d', 'f', 'a'], Bb: ['bb', 'd', 'f'], Gm: ['g', 'bb', 'd'], A: ['a', 'c#', 'e'], D: ['d', 'f#', 'a'] };
-const PROG = ['Dm', 'Dm', 'Bb', 'Bb', 'Gm', 'Gm', 'A', 'A'];
-// the horns' theme, a bar a line: [note, beats]
-const THEME = [[['d4', 2], ['f4', 1], ['a4', 1]], [['d5', 4]], [['c5', 1.5], ['bb4', 0.5], ['a4', 1], ['f4', 1]], [['f4', 4]],
-  [['g4', 2], ['bb4', 1], ['d5', 1]], [['g5', 4]], [['f5', 1.5], ['e5', 0.5], ['c#5', 1], ['a4', 1]], [['a4', 2], ['e5', 2]]];
-const BPM = 120, BEAT = 60 / BPM, BAR = BEAT * 4;
-// the ostinato's 16ths over a chord (root, fifth, octave …): spiccato strings, the basses an octave lower on the beats
-const OST = [0, 0, 2, 0, 0, 0, 2, 3, 0, 0, 2, 0, 1, 0, 2, 3];
+const BPM = 132, BEAT = 60 / BPM, BAR = BEAT * 4, S16 = BEAT / 4;
+// the progression: power chords on these roots (i – VI – VII … in d minor)
+const PROG = ['d2', 'd2', 'bb1', 'c2', 'd2', 'd2', 'f2', 'c2'];
+// the rhythm guitars' 16ths: x = palm-muted chug, O = open accent (rings to the next hit), . = rest
+const RIFF = ['O.x.xxO.x.xxO.x.', 'O.x.xxO.x.xO..O.'];
+// the lead's theme, a bar a line: [note, beats]
+const THEME = [[['d4', 1.5], ['f4', 0.5], ['a4', 1], ['d5', 1]], [['c5', 1.5], ['a4', 2.5]], [['bb4', 1.5], ['a4', 0.5], ['f4', 1], ['d4', 1]], [['e4', 1.5], ['g4', 1], ['c5', 1.5]],
+  [['d5', 1.5], ['f5', 0.5], ['e5', 1], ['d5', 1]], [['a4', 4]], [['c5', 1.5], ['d5', 0.5], ['f5', 1], ['e5', 1]], [['d5', 2], ['c5', 1], ['e5', 1]]];
+const DR = { kick: 36, kick2: 35, snare: 38, rim: 37, hat: 42, ohat: 46, crash: 49, crash2: 57, china: 52, ride: 51, splash: 55, tomF: 41, tomL: 43, tomM: 45, tomM2: 47, tomH: 48, tomH2: 50 };
 
 export async function renderScore(cut, frames, fps, file) {
   const ev = [];   // { t, f(synth) }
@@ -37,7 +37,14 @@ export async function renderScore(cut, frames, fps, file) {
   const note = (ch, n, t, len, vel = 100) => { if (len <= 0) return; at(t, (s) => s.noteOn(ch, n, Math.max(1, Math.min(127, Math.round(vel))))); at(t + len, (s) => s.noteOff(ch, n)); };
   const cc = (ch, c, v, t) => at(t, (s) => s.controllerChange(ch, c, Math.max(0, Math.min(127, Math.round(v)))));
   const ramp = (ch, c, from, to, t0, t1) => { for (let t = t0; t <= t1 + 1e-6; t += 0.04) cc(ch, c, from + (to - from) * Math.min(1, (t - t0) / Math.max(0.01, t1 - t0)), t); };
-  const chordNotes = (name, oct) => CHORDS[name].map((p) => N(p + oct));
+  const drum = (n, t, vel = 100) => { if (n === undefined) throw new Error('ismeretlen dob @ ' + t.toFixed(2)); note(CH.drums, n, t, 0.12, vel); };
+  // a power chord (root, fifth, octave) on both guitars – the right one a hair later, like two takes
+  // (below the drop-D string an octave up)
+  const power = (root, t, len, vel = 100, guitars = [CH.gtrL, CH.gtrR]) => guitars.forEach((g, k) => {
+    if (root < 38) root += 12;
+    const d = k * 0.009, v = vel - k * 4;
+    for (const iv of [0, 7, 12]) note(g, root + iv, t + d, len, v);
+  });
 
   const start = []; frames.reduce((s, n, i) => { start[i] = s / fps; return s + n; }, 0);
   const total = frames.reduce((a, b) => a + b, 0) / fps;
@@ -51,107 +58,92 @@ export async function renderScore(cut, frames, fps, file) {
   const level = (t) => chapters.filter((c) => c <= t + 0.01).length;   // 1 … 4: how far into the trailer
 
   // ---------------------------------------------------------------- the hits
-  const DRUM = { kick: 36, kick2: 35, snare: 38, crash: 49, crash2: 57, tom: 41, splash: 55 };
-  const boom = (t, big = 1) => {
-    note(CH.timp, N('d2'), t, 2.2, 127); note(CH.timp, N('d3'), t, 1.2, 100 * big);
-    note(CH.taiko, N('c3'), t, 1.5, 127); note(CH.taiko, N('g2'), t + 0.02, 1.5, 120);
-    note(CH.drums, DRUM.kick2, t, 0.5, 127); note(CH.drums, DRUM.kick, t, 0.5, 127); note(CH.drums, DRUM.crash, t, 2, 120); note(CH.drums, DRUM.crash2, t, 2, 110);
-    for (const n of ['d2', 'a2', 'd3']) note(CH.bone, N(n), t, 1.8 * big, 120);
-    note(CH.tuba, N('d1'), t, 2.0 * big, 125); note(CH.tuba, N('d2'), t, 2.0 * big, 110);
-    for (const n of ['d3', 'f3', 'a3', 'd4']) note(CH.brass, N(n), t, 1.6 * big, 118);
-    for (const n of ['d2', 'd3']) note(CH.low, N(n), t, 2.2 * big, 118);
-    note(CH.piano, N('d1'), t, 2, 127); note(CH.piano, N('d2'), t, 2, 120);
+  const boom = (t, len = 1.8) => {
+    drum(DR.kick2, t, 127); drum(DR.kick, t, 127); drum(DR.crash, t, 127); drum(DR.china, t, 115); drum(DR.tomF, t, 120);
+    power(N('d2'), t, len, 120); note(CH.bass, N('d2'), t, len, 120);
   };
-  const braam = (t) => {
-    note(CH.timp, N('d2'), t, 1.6, 120); note(CH.taiko, N('c3'), t, 1, 120); note(CH.drums, DRUM.kick2, t, 0.4, 120); note(CH.drums, DRUM.crash2, t, 1.5, 95);
-    for (const n of ['d2', 'a2', 'd3', 'f3']) note(CH.bone, N(n), t, 1.2, 118);
-    note(CH.tuba, N('d1'), t, 1.3, 120); for (const n of ['d3', 'f3', 'a3']) note(CH.horn, N(n), t, 1.2, 115);
-  };
-  const thud = (t) => { note(CH.taiko, N('c3'), t, 1, 127); note(CH.taiko, N('g2'), t + 0.01, 1, 118); note(CH.timp, N('a1'), t, 1, 120); note(CH.drums, DRUM.kick2, t, 0.3, 120); note(CH.drums, DRUM.splash, t, 0.8, 80); };
-  const scare = (t) => {
-    for (const n of ['c4', 'c#4', 'f#4', 'g4']) note(CH.trem, N(n), t, 0.9, 115);
-    for (const n of ['c3', 'f#3']) note(CH.bone, N(n), t, 0.8, 120);
-    note(CH.timp, N('c2'), t, 1, 125); note(CH.drums, DRUM.crash, t, 1.5, 115); note(CH.taiko, N('c3'), t, 1, 120);
-  };
-  // a reverse cymbal and a timpani roll that arrive at `t`
-  const swell = (t, len = 1.4) => {
-    note(CH.rcym, N('c4'), t - len, len, 115);
-    for (let x = t - len; x < t - 0.03; x += 0.07) note(CH.timp, N('a1'), x, 0.1, 50 + 70 * (1 - (t - x) / len));
+  const braam = (t) => { drum(DR.kick, t, 125); drum(DR.crash2, t, 120); power(N('d2'), t, 0.9, 118); note(CH.bass, N('d2'), t, 0.9, 118); };
+  const thud = (t) => { drum(DR.kick2, t, 127); drum(DR.tomF, t, 120); drum(DR.splash, t, 105); };
+  const scare = (t) => { drum(DR.crash, t, 120); drum(DR.kick, t, 120); for (const g of [CH.gtrL, CH.gtrR]) for (const n of ['d3', 'g#3']) note(g, N(n), t, 0.7, 112); };
+  // a reverse cymbal that peaks at `t`
+  const swell = (t, len = 1.4) => note(CH.rcym, N('c4'), t - len, len, 115);
+  // a tom fill over the last beat before `t`
+  const fill = (t, beats = 1) => {
+    const toms = [DR.tomH2, DR.tomH, DR.tomM2, DR.tomM, DR.tomL, DR.tomF];
+    const n = Math.round(beats * 4); for (let k = 0; k < n; k++) drum(toms[Math.floor(k * toms.length / n)], t - (n - k) * S16, 95 + k * 4);
   };
 
-  // ---------------------------------------------------------------- the cold open: a held breath
+  // ---------------------------------------------------------------- the cold open: a muted riff and a heartbeat
   for (let i = 0; i < 16; i++) cc(i, 11, 127, 0);
-  note(CH.trem, N('d2'), 0.05, tStart - 0.05, 80); note(CH.trem, N('d3'), 0.05, start[2] - 0.05, 70);
-  note(CH.low, N('d1') + 12, 0.05, start[2], 90); note(CH.choir, N('d3'), 0.3, start[2] - 0.3, 70); note(CH.choir, N('a3'), 0.8, start[2] - 0.8, 60);
-  ramp(CH.trem, 11, 40, 127, 0.05, start[2]); ramp(CH.choir, 11, 30, 120, 0.3, start[2]); ramp(CH.low, 11, 50, 127, 0.05, start[2]);
-  note(CH.bell, N('d5'), 0.4, 2, 70);
-  swell(start[2], 1.6);
-  for (const n of ['d3', 'f3', 'a3', 'd4']) note(CH.choir, N(n), start[2], start[3] - start[2] + 1.6, 110);   // after the boom: the choir holds
-  note(CH.bell, N('a5'), start[3], 2, 80); note(CH.bell, N('d5'), start[3], 2, 80);
+  const tBoom = start[2], tTitle = start[3];
+  for (let t = 0.15, k = 0; t < tBoom - 0.05; t += S16, k++) {
+    const pat = 'x.xx.x.xx.x.x.xx'[k % 16]; if (pat === 'x') note(CH.mute, N(k % 16 === 15 ? 'f2' : 'd2'), t, S16 * 0.8, 70 + 30 * (t / tBoom));
+  }
+  for (let t = 0.15; t < tBoom - 0.1; t += BEAT) { drum(DR.kick, t, 90); drum(DR.kick, t + 0.17, 70); }
+  swell(tBoom, 1.6);
+  for (let k = 0; k < 8; k++) drum(DR.snare, tBoom - (8 - k) * S16, 70 + k * 7);
+  boom(tBoom, tTitle - tBoom);
+  braam(tTitle); note(CH.lead, N('d5'), tTitle + 0.05, tStart - tTitle - 0.2, 105); note(CH.lead, N('a4'), tTitle + 0.05, tStart - tTitle - 0.2, 95);
+  fill(tStart, 1);
 
   // ---------------------------------------------------------------- the trailer: from August to the riser
-  const tOstEnd = tStop;
   for (let bar = 0; ; bar++) {
-    const t0 = tStart + bar * BAR; if (t0 >= tOstEnd) break;
-    const ch = PROG[bar % 8], lvl = level(t0 + 0.01), root = CHORDS[ch][0];
-    const r3 = N(root + 3), tones = [r3, r3 + 7, r3 + 12, r3 + ((N(CHORDS[ch][1] + 3) - r3 + 12) % 12)];   // root, fifth, octave, third
+    const t0 = tStart + bar * BAR; if (t0 >= tStop) break;
+    const root = N(PROG[bar % 8]), lvl = level(t0 + 0.01), riff = RIFF[bar % 2];
+    // the rhythm guitars and the bass
     for (let k = 0; k < 16; k++) {
-      const t = t0 + k * BEAT / 4; if (t >= tOstEnd) break;
-      const accent = k % 4 === 0 ? 1 : k % 2 === 0 ? 0.85 : 0.72;
-      note(CH.ost, tones[OST[k]], t, BEAT / 4 * 0.6, (78 + lvl * 8) * accent);
-      if (k % 2 === 0) note(CH.bass, N(root + 2), t, BEAT / 4 * 0.7, (85 + lvl * 8) * accent);
-      if (lvl >= 2 && k % 4 === 0) note(CH.piano, N(root + 2), t, BEAT * 0.9, 90 * accent);
+      const t = t0 + k * S16, c = riff[k]; if (t >= tStop) break; if (c === '.') continue;
+      let e = k + 1; while (e < 16 && riff[e] === '.') e++;
+      const len = c === 'O' ? Math.min((e - k) * S16 * 0.95, tStop - t) : S16 * 0.55;
+      power(root, t, len, c === 'O' ? 108 + lvl * 3 : 86 + lvl * 4);
+      note(CH.bass, root - 12 < 28 ? root : root - 12, t, c === 'O' ? len : S16 * 0.7, c === 'O' ? 112 : 98);
     }
-    // sustained strings under it
-    for (const n of chordNotes(ch, 3)) note(CH.low, n, t0, Math.min(BAR, tOstEnd - t0), 62 + lvl * 8);
-    // taiko: a heartbeat that grows
-    const TAIKO = lvl >= 3 ? [0, 0.75, 1.5, 2, 2.5, 3, 3.25, 3.5] : lvl >= 2 ? [0, 0.75, 1.5, 2, 3, 3.5] : [0, 1.5, 2, 3.5];
-    for (const b of TAIKO) { const t = t0 + b * BEAT; if (t < tOstEnd) note(CH.taiko, N(b % 1 ? 'g2' : 'c3'), t, 0.6, b % 2 === 0 ? 118 : 96); }
-    if (bar % 2 === 1 && t0 + BAR <= tOstEnd) for (let r = 0; r < 4; r++) note(CH.timp, N(root + 2), t0 + 3 * BEAT + r * BEAT / 4, 0.25, 85 + r * 10);
-    if (lvl >= 4) for (let k = 0; k < 8; k++) { const t = t0 + k * BEAT / 2; if (t < tOstEnd) note(CH.drums, DRUM.snare, t, 0.1, k % 2 ? 70 : 95); }
-    // the theme: horns from September, the whole brass from October, trumpets on top in November
+    // the drums
+    for (let k = 0; k < 16; k++) {
+      const t = t0 + k * S16; if (t >= tStop) break;
+      if ([0, 6, 10].includes(k) || (lvl >= 2 && k === 11) || (lvl >= 4 && k % 2 === 1 && k > 11)) drum(DR.kick, t, k === 0 ? 120 : 105);
+      if (k === 4 || k === 12) drum(DR.snare, t, 118);
+      if (k % 2 === 0) drum(lvl >= 3 ? DR.ride : DR.hat, t, k % 4 === 0 ? 92 : 72);
+      if (lvl >= 2 && k === 14 && lvl < 3) drum(DR.ohat, t, 85);
+    }
+    if (lvl >= 4 || bar % 4 === 0) drum(DR.crash, t0, 110);
+    // the organ under it, from October
+    if (lvl >= 3) for (const iv of [12, 19, 24]) note(CH.organ, root + iv, t0, Math.min(BAR, tStop - t0), 80);
+    // the lead's theme, from September (an octave up in November)
     if (lvl >= 2) {
       let b = 0;
       for (const [n, beats] of THEME[bar % 8]) {
-        const t = t0 + b * BEAT, len = beats * BEAT * 0.95; b += beats; if (t >= tOstEnd) break;
-        const l = Math.min(len, tOstEnd - t);
-        note(CH.horn, N(n), t, l, 100); note(CH.horn, N(n) - 12, t, l, 92);
-        if (lvl >= 3) { note(CH.brass, N(n) - 12, t, l, 100); note(CH.bone, N(n) - 24, t, l, 95); note(CH.choir, N(n), t, l, 90); }
-        if (lvl >= 4) note(CH.tpt, N(n) + 12, t, l, 95);
+        const t = t0 + b * BEAT; b += beats; if (t >= tStop) break;
+        const l = Math.min(beats * BEAT * 0.95, tStop - t);
+        note(CH.lead, N(n) + (lvl >= 4 ? 12 : 0), t, l, 108); if (lvl >= 3) note(CH.lead, N(n) + (lvl >= 4 ? 0 : -12), t + 0.01, l, 92);
       }
     }
   }
-  // the hits of the cut
+  // a tom fill and a cymbal swell into every chapter card (after the first), and the cut's hits
   cut.forEach((c, i) => {
     const m = c.music; if (!m) return; const t = start[i];
-    if (m.stinger === 'boom' && i !== iEnd) boom(t);
-    if (m.stinger === 'braam') { braam(t); if (i > 3) swell(t, 1.0); }
+    if (m.stinger === 'braam' && i > iTrailer) { fill(t, 1); swell(t, 1.0); braam(t); }
     if (m.stinger === 'thud') thud(t);
     if (m.stinger === 'scare') scare(t);
   });
 
   // ---------------------------------------------------------------- the riser: everything climbs into the silence
-  const rl = tStop - tRiser + 0.6, r0 = tStop - rl;
+  const rl = tStop - tRiser + 0.5, r0 = tStop - rl;
   note(CH.rcym, N('c4'), tStop - 2.0, 2.0, 127);
-  for (let i = 0; i < 12; i++) { const t = r0 + i * rl / 12; note(CH.trem, N('d3') + i, t, rl / 12 + 0.05, 90 + i * 3); note(CH.trem, N('d4') + i, t, rl / 12 + 0.05, 85 + i * 3); }
-  for (let x = r0; x < tStop - 0.02; x += Math.max(0.035, 0.14 * (tStop - x) / rl)) { note(CH.drums, DRUM.snare, x, 0.05, 55 + 70 * (1 - (tStop - x) / rl)); note(CH.timp, N('d2'), x, 0.08, 60 + 60 * (1 - (tStop - x) / rl)); }
-  for (const n of ['d3', 'a3', 'd4', 'f4']) note(CH.choir, N(n), r0, rl, 110);
-  ramp(CH.choir, 11, 50, 127, r0, tStop);
+  for (let i = 0; i < 8; i++) { const t = r0 + i * rl / 8; for (let x = t; x < t + rl / 8 - 0.01; x += 0.06) power(N('d2') + i, x, 0.055, 95 + i * 3); note(CH.bass, N('d2') + i, t, rl / 8, 112); note(CH.trem, N('d4') + i, t, rl / 8 + 0.05, 80 + i * 4); }
+  for (let x = r0; x < tStop - 0.02; x += Math.max(0.035, 0.13 * (tStop - x) / rl)) drum(DR.snare, x, 60 + 65 * (1 - (tStop - x) / rl));
   // the silence: everything stops at once
   at(tStop, (s) => { for (let i = 0; i < 16; i++) { s.controllerChange(i, 120, 0); s.controllerChange(i, 123, 0); } });
   at(tStop + 0.02, (s) => { for (let i = 0; i < 16; i++) s.controllerChange(i, 11, 127); });
 
-  // ---------------------------------------------------------------- the end: one boom, then D major
-  const tail = total - tEnd;
-  boom(tEnd, 1.3);
-  for (const n of ['d3', 'f#3', 'a3', 'd4', 'f#4', 'a4']) { note(CH.choir, N(n), tEnd + 0.05, tail - 0.1, 112); note(CH.low, N(n) - 12, tEnd, tail - 0.1, 105); }
-  for (const n of ['d3', 'a3', 'd4', 'f#4']) note(CH.brass, N(n), tEnd + 0.4, tail - 0.5, 110);
-  for (const n of ['d4', 'a4', 'd5']) note(CH.horn, N(n), tEnd + 0.4, tail - 0.5, 108);
-  note(CH.tpt, N('a4'), tEnd + 0.9, tail - 1, 105); note(CH.tpt, N('d5'), tEnd + 0.9, tail - 1, 105);
-  note(CH.tuba, N('d1'), tEnd, tail - 0.1, 115);
-  for (let x = tEnd + 0.4; x < tEnd + tail * 0.55; x += 0.07) note(CH.timp, N('d2'), x, 0.1, 60 + 50 * ((x - tEnd) / (tail * 0.55)));
-  note(CH.timp, N('d2'), tEnd + tail * 0.55, 2, 127); note(CH.drums, DRUM.crash, tEnd + tail * 0.55, 2, 110); note(CH.taiko, N('c3'), tEnd + tail * 0.55, 1.5, 127);
-  note(CH.bell, N('d5'), tEnd + tail * 0.55, 3, 95); note(CH.bell, N('a5'), tEnd + tail * 0.55, 3, 90);
+  // ---------------------------------------------------------------- the end: one boom, a ringing D, a drum roll, the last hit
+  const tail = total - tEnd, tLast = tEnd + tail * 0.55;
+  boom(tEnd, tLast - tEnd);
+  note(CH.lead, N('d5'), tEnd + 0.3, tLast - tEnd - 0.3, 110); note(CH.lead, N('a4'), tEnd + 0.3, tLast - tEnd - 0.3, 100);
+  for (const iv of [12, 19, 24]) note(CH.organ, N('d2') + iv, tEnd, tail - 0.1, 88);
+  for (let x = tLast - 1.2; x < tLast - 0.02; x += S16) drum([DR.tomH2, DR.tomH, DR.tomM, DR.tomL, DR.tomF][Math.max(0, Math.min(4, Math.floor((x - tLast + 1.2) / 1.2 * 5)))], x, 100);
+  boom(tLast, total - tLast - 0.1); drum(DR.crash2, tLast, 127);
+  note(CH.lead, N('d5'), tLast, total - tLast - 0.1, 115); note(CH.lead, N('f#5'), tLast + 0.01, total - tLast - 0.1, 105);
   for (let i = 0; i < 16; i++) ramp(i, 11, 127, 0, total - 1.4, total - 0.05);
 
   // ---------------------------------------------------------------- render
@@ -160,10 +152,10 @@ export async function renderScore(cut, frames, fps, file) {
   synth.soundBankManager.addSoundBank(bank, 'main');
   await synth.ready;
   synth.setSystemParameter('autoAllocateVoices', true);
-  SETUP.forEach(([prog, vol, pan, rev], ch) => {
-    if (ch !== 9) synth.programChange(ch, prog);
-    synth.controllerChange(ch, 7, vol); synth.controllerChange(ch, 10, pan); synth.controllerChange(ch, 91, rev); synth.controllerChange(ch, 93, 10);
-  });
+  for (const [ch, [prog, vol, pan, rev]] of Object.entries(SETUP)) {
+    const c = +ch; if (c !== 9) synth.programChange(c, prog);
+    synth.controllerChange(c, 7, vol); synth.controllerChange(c, 10, pan); synth.controllerChange(c, 91, rev); synth.controllerChange(c, 93, c === CH.lead ? 30 : 0);
+  }
   ev.sort((a, b) => a.t - b.t);
   const len = Math.ceil(RATE * (total + 0.5)), L = new Float32Array(len), R = new Float32Array(len);
   let k = 0;

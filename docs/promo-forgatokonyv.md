@@ -168,19 +168,21 @@ hang nélkül is érthető.
   „NEM ÉN VOLTAM!” (apa pukija) → cím nagy ütéssel → „JÁTSZD MOST!” + az oldal címe.
 - **Közeliek:** a jelenet `close: { 'kép-k': (D) => … }` mezője – ugyanaz a megállított pillanat más keretezéssel;
   `D.face(szereplő)` szemből néző kamera az arcra (az izometrikus kamera sokszor csak a hátukat látja).
-- **Zene:** zenekari előzetes-zene **valódi hangmintákkal** (`tools/promo/score.js`): a vágási lista jelzéseire
-  komponálva – hidegindítás tremolós vonósokkal és kórussal, fordított cintányér a „…CSIBÉSZ.”-ig, ott nagy ütés
-  (üstdob, taiko, nagydob, harsona, tuba); a fejezeteken át tizenhatodos vonós ostinato és taiko (d-moll, 120 BPM,
-  Dm–B–Gm–A), fejezetenként erősödik: szeptembertől kürt-téma, októbertől teljes réz és kórus, novemberben trombita és
-  pergő; rezes ütés a fejezetkártyákra, taiko a névkártyákra; a finálé alatt emelkedés (kromatikus vonósok, pergő- és
-  üstdob-tremolo), csend, apa pukija (a játék saját hangja), a végén D-dúr zárás. Hangszerek: a **MuseScore_General**
-  hangkészlet (MIT licenc; FluidR3 – Frank Wen, FluidR3Mono – Michael Cowgill, MuseScore_General – S. Christian
+- **Zene:** **rockzene** valódi hangmintákkal (`tools/promo/score.js`), a vágási lista jelzéseire komponálva (d-moll,
+  132 BPM, D5–B♭5–C5–F5 power chordok): hidegindítás tompított gitár-riffel és szívdobbanás-lábdobbal, fordított
+  cintányér a „…CSIBÉSZ.”-ig, ott nagy ütés (cintányér, kínai cintányér, lábdob, kitartott power chord); a fejezeteken
+  át két torzított ritmusgitár (bal–jobb, tompított nyolcadok és nyitott akcentusok), basszusgitár és dob, fejezetenként
+  erősödik: szeptembertől szólógitár-téma, októbertől ride és orgona, novemberben dupla lábdob, a téma egy oktávval
+  feljebb; tamos átvezetés és ütés a fejezetkártyákra, lábdob + tam a névkártyákra; a finálé alatt emelkedés (kromatikusan
+  emelkedő tremolós power chordok, gyorsuló pergő), csend, apa pukija (a játék saját hangja), a végén nagy zárás tamos
+  átvezetéssel és kicsengő D-vel. Hangszerek: a **MuseScore_General** hangkészlet (MIT licenc; FluidR3 – Frank Wen,
+  FluidR3Mono – Michael Cowgill, MuseScore_General – S. Christian
   Collins), lejátszó: `spessasynth_core` (Apache-2.0), Node-ban renderel.
 - **Hangkészlet letöltése** (egyszer, 39,9 MB, nincs a repóban): a `tools/promo/sf/` mappába a
   `https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3` (és a licence:
   `MuseScore_General_License.md`).
 - **2. vágás** (`tools/promo/edit.js`, a vágási lista: `timeline.js`): a kártyák, osztott képek és névkártyák a
-  `cards.html`-ből (a játék Bangers betűjével); a zenekari zene (`score.js`), a játék hangjai – apa pukija – a játék motorjával (`music.html` +
+  `cards.html`-ből (a játék Bangers betűjével); a rockzene (`score.js`), a játék hangjai – apa pukija – a játék motorjával (`music.html` +
   `audio-capture.js`: OfflineAudioContext a hamisított órán);
   ffmpeg: lassú ráközelítés, színezés, vignetta, fehér/piros villanás, becsúszó névkártya, hangerő-normálás.
   Kb. 1 perc → `tools/promo/out/petyus-kalandjai-promo.mp4`.
