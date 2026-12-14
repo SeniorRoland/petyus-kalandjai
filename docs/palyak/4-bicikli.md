@@ -15,6 +15,10 @@ sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átu
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - **E** – fel a biciklire / le róla. Biciklin: **WASD** – kormányzás arra, amerre menni akarsz, **Shift** – gyorsabban,
   **Szóköz** – csengő. Az aszfalton gurul a legjobban; a fűben, a sárban és a szántáson nehezen megy.
+- **F** – a bicikli letámasztása ott, ahol állsz (apa és anya is letámasztja a magáét, és gyalog jönnek utánad); a bicikli
+  mellett **E** – újra tolod (ők is visszamennek a sajátjukért)
+- **E** egy pad mellett – leülés (a biciklit a pad mellé támasztod; apa és anya melléd ül, ha van hely), **E** – felállás
+- A vízbe nem lehet bemenni – se gyalog, se biciklivel: hideg most a Duna!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés; lefelé nézve látod a kezed és a biciklit).
   Biciklin: **A / D** – kormányzás, **W** – tekerés, **S** – fék
@@ -33,11 +37,14 @@ Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a
 - **A halsütő** – büfé a gát lábánál. Mellette a pocakos, szakállas halsütő bácsi süti a halat és a sült krumplit; a nagy
   teknőben a horgászok fogta halak úszkálnak, néha kiugranak. Rönkasztalok, ahol vendégek falatoznak, és biciklitároló.
 - **A komp** – kis tutaj egy kifeszített kötélen, a ködbe vesző túlpart felé.
-- **A Duna** – sűrű nádasok a parton, vadkacsák, a víz fölött sirályok köröznek. A vízben halak úsznak, néha egy nagy hal
+- **A Duna** – sűrű nádasok a parton, vadkacsák, gólyák gázolnak a sekély vízben, a víz fölött sirályok köröznek. A parton
+  sétálók járnak (egy néni a kutyájával), egy pár plédon ül, egy nagypapa az unokájával kavicsot dob a vízbe, egy néni
+  fényképez. A vízben halak úsznak, néha egy nagy hal
   kiugrik. Egy csónakban egy bácsi evez és horgászik, és egy kis sétahajó is jár fel-alá – kürtöl is!
 - **A kilátó** – az erdő szélén, a keleti végen. Fel lehet menni rá a lépcsőn (a biciklit lent hagyod); fentről látni a Dunát.
 - **A szántóföld** – fasorok és sövények veszik körül, a közepén magányos tölgyek. Gólyák lépkednek rajta – ha közel mész,
-  felszállnak. A faluszélen egy villanyoszlop tetején gólyafészek van.
+  felszállnak. A keleti felén kukorica áll: épp törik – egy piros traktor pótkocsival lassan végigmegy a letört sávban, mellette
+  négyen kézzel törik a csöveket és bedobálják a pótkocsiba. Ne állj a traktor elé! A faluszélen egy villanyoszlop tetején gólyafészek van.
 - **A pumpapálya** – földhalmok körben, egy nagy ugratóval.
 
 ## A csibészségek

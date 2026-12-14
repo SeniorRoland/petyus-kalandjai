@@ -20,7 +20,7 @@ büfével, via ferrata egy sziklafalon, a fennsíkon kilátó. Angi csak telefon
 Mint az 1. és a 2. részben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
 számít), összesen ⭐ 30. Saját lista (`MISCHIEFS3` a `mischief.js`-ben) és mentés (`petyus.r3.csibeszsegek`); a napló (📒 / N)
 a 3. részben is megnyílik, az elvégzettek csillagokkal, a hátralévők „???” + tipp. ⭐ x/30 a HUD-on és az októberi csempén.
-A megnyitáshoz nem kell csillag – a végleges változatban sem: az októberi rész mindig indítható (`free: true`).
+Megnyitás: összesen **25 ★** után az 1–2. részből (`need: 25, from: 2` az `EPISODES`-ban; zárva „🔒 25 ⭐ kell (most: x)”); fejlesztői szerveren mindig nyitva.
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
@@ -373,11 +373,11 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
 3. ✅ Új voxel-kellékek (Túra)
 4. ✅ A pálya felépítése
 5. ✅ Mozgás a domborzaton, apa követése
-6. ✅ Bekötés: októberi csempe (csillag nélkül), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
+6. ✅ Bekötés: októberi csempe (összesen 25 ★ után nyílik), betöltés külön fájlban, HUD, súgó, zene, hangok, pályaleírás
 7. ✅ Túraruha, az erdő állatai, túrázók
 8. ✅ Parkoló a fekete kombival, filmes nyitány, vizes bakancs, sár
 9. ◐ A történet: ✅ Angi első telefonhívása (8. csibészség), ✅ a csibészségek; ⬜ további hívások
-10. ✅ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel: nincs – csillag nélkül nyitva ✅
+10. ✅ Csillagok, napló (✅ `MISCHIEFS3`, `petyus.r3.csibeszsegek`, ⭐ a HUD-on és a csempén), megnyitási feltétel: összesen 25 ★ (1–2. rész) ✅
 11. ✅ Nagyobb büfé kéménnyel és árukkal, belső nézet (V)
 12. ✅ Fa WC (ajtó, leülés, pisilés); a nyitányban kapálózás a levegőben lassítás helyett
 13. ✅ A 10 csibészség terve (ez a dokumentum) és a megvalósításuk (10/10)
@@ -393,7 +393,7 @@ Nem csibészségek (nincs értük csillag), csak a hangulathoz: maguktól tört�
   ehhez a büfének ajtó kell). A többit Claude tervezte (2026. 12. 03.).
 - A túrán Petya és Petyus vesz részt; Angi csak telefonon hallható.
 - Egyelőre csak a környezet készül; a megnyitáshoz most nem kell csillag (később fog számítani – felülírva, lásd a következő pontot).
-- **A megnyitáshoz nem kell csillag, a végleges változatban sem** (2026. 12. 08.): az októberi rész mindig indítható, nincs csibészségpont-feltétel.
+- ~~A megnyitáshoz nem kell csillag, a végleges változatban sem (2026. 12. 08.)~~ – felülírva: **az októberi rész összesen 25 ★ után nyílik** (az 1–2. részből; 2026. 12. 14.); fejlesztői szerveren mindig nyitva.
 - A domborzat lépcsős voxel-magasságtérkép (nem sima felület).
 
 ## Javítandók (felvéve: 2026. 12. 02.)

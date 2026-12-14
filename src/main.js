@@ -101,7 +101,8 @@ function frame(now) {
     updateClouds(dt0 * TIME_SCALE);   // the clouds drift (the park; part 2: the school)
   }
   updateBackButton();
-  if (parkBuilt || G.episode >= 2) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts)
+  if (G.preRender) G.preRender(dt0);   // (dev: the promo stills – src/promo – place their camera here)
+  if ((parkBuilt || G.episode >= 2) && !G.skipRender) renderer.render(scene, view.cam);   // (the start screen hides the 3D view: nothing to draw before a part starts; skipRender: the promo stills between pictures)
   requestAnimationFrame(frame);
 }
 // the fart gag (dadfart.js): dad is free on the bench, walking back, following the scooter; the suspects around him
@@ -208,7 +209,7 @@ async function boot() {
       startEp2().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b2.disabled = false; setStartLabel(label, b2); } });
     };
   }
-  // 3. rész: Október – a túra (open without stars for now)
+  // 3. rész: Október – a túra: its tile opens with 25 ⭐ from parts 1–2 together (menu.js epUnlocked; locked: no button)
   const b3 = $('ep3Btn');
   if (b3) {
     b3.disabled = false; setStartLabel('Indítás ▶', b3);
@@ -218,7 +219,7 @@ async function boot() {
       startEp3().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b3.disabled = false; setStartLabel('Indítás ▶', b3); } });
     };
   }
-  // 4. rész: November – a biciklitúra (open without stars, as October)
+  // 4. rész: November – a biciklitúra: opens with 35 ⭐ from parts 1–3 together
   const b4 = $('ep4Btn');
   if (b4) {
     b4.disabled = false; setStartLabel('Indítás ▶', b4);
@@ -228,6 +229,7 @@ async function boot() {
       startEp4().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b4.disabled = false; setStartLabel('Indítás ▶', b4); } });
     };
   }
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('promo')) import('./promo/stills.js');   // dev: the promo video's pictures (tools/promo)
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '4') { initAudio(); startEp4().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=4
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place

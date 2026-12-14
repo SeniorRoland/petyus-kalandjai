@@ -4,7 +4,7 @@
 import { updateFx } from '../actors.js';
 import { updateCamera } from '../camera.js';
 import { isTouch, keys, touch } from '../input.js';
-import { clearClouds } from '../clouds.js';
+import { buildClouds, clearClouds } from '../clouds.js';
 import { updateOcclusion } from '../occlude.js';
 import { updateViewTurn } from '../viewturn.js';
 import { CAM_FWD, CAM_RIGHT } from '../player.js';
@@ -31,8 +31,11 @@ import * as L from './layout.js';
 import { LOOKOUT_DIM } from '../voxels-hike.js';
 const LOOKOUT_FOOT = LOOKOUT_DIM.foot;
 import { BIKE, buildBike, buildFogBanks, trailDist } from './world4.js';
+import { SHORE, buildShore4, shoreBodies, updateShore4 } from './shore4.js';
+import { FARM, buildFarm4, farmBodies, updateFarm4 } from './farm4.js';
+import { footActions, parentPark, parkBike, takeBike, wetAt } from './park4.js';
 
-const me = { y: 0, vx: 0, vz: 0, stepN: 0, place: '', riverT: 0, lineT: 6, topSaid: false, bx: null, bz: null };
+const me = { wetSaid: 0, y: 0, vx: 0, vz: 0, stepN: 0, place: '', riverT: 0, lineT: 6, topSaid: false, bx: null, bz: null };
 const crumbs = [];   // Petyus's trail (the parents follow it)
 
 export async function startEp4() {
@@ -53,11 +56,12 @@ export async function startEp4() {
   scene.traverse((o) => { if (o.isHemisphereLight) { o.intensity = 1.05; o.color.set(0xdfe4e8); o.groundColor.set(0x7a6a52); } });
   sun.shadow.camera.layers.enableAll();   // (the trees' light shadow stand-ins are on layer 1: world4.js)
   buildBike(); buildFogBanks(BG);
+  buildClouds({ x0: L.BOUNDS.x0 - 20, z0: L.BOUNDS.z0 - 10, x1: L.BOUNDS.x1 + 20, z1: L.BOUNDS.z1 + 10 }, 24, [18, 26]);   // (November clouds over the river)
   // Petyus in his warm clothes (the football kit's model), mum and dad beside him
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildLife4(); buildFryer4(); buildFauna4(); buildRiver4();
+  buildLife4(); buildFryer4(); buildFauna4(); buildRiver4(); buildShore4(); buildFarm4();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(BIKE.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -70,14 +74,14 @@ export async function startEp4() {
   const ep = EPISODES[3];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">🚲 November · biciklitúra</span> <span class="chip">📍 <span id="e4Place"></span></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás · biciklin: gyorsabban</dd><dt>E</dt><dd>fel a biciklire / le róla</dd><dt>Szóköz</dt><dd>csengő (biciklin)</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás · biciklin: gyorsabban</dd><dt>E</dt><dd>fel a biciklire / le róla · leülés a padra</dd><dt>F</dt><dd>a bicikli letámasztása (E: újra tolod)</dd><dt>Szóköz</dt><dd>csengő (biciklin)</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'fpsBtn4'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // (V: fps3.js)
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4 };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -124,6 +128,14 @@ function lookoutTick(dt) {
   if (!up) me.topSaid = me.topSaid && me.y > BIKE.lookoutY + 0.5;
 }
 
+// the tractor and its trailer: solid (two circles along each)
+function pushOffFarm(p) {
+  const t = FARM.tractor, tr = FARM.trailer; if (!t) return;
+  for (const [x, z, h, r] of [[t.x, t.z, t.h, 1.0], [tr.x, tr.z, tr.h, 1.0]]) for (const o of [-0.7, 0.7]) {
+    const cx = x + Math.sin(h) * o, cz = z + Math.cos(h) * o, dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d < r && d > 1e-4) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
+  }
+}
 // ---------------------------------------------------------------- Petyus on foot
 function movePetyus4(dt) {
   const a = G.petike, T = BIKE.T;
@@ -139,8 +151,14 @@ function movePetyus4(dt) {
     const fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw); wx = fx * iy - fz * ix; wz = fz * iy + fx * ix;
   }
   const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
-  // the bike: E – on / off (ride4.js); riding: steering, pedalling, Space – the bell
-  if (a.bike) setPrompt(a.onBike ? 'E – leszállás · Szóköz – csengő' : 'E – felszállás a biciklire');
+  // the bike: E – on / off (ride4.js); riding: steering, pedalling, Space – the bell. On foot: F – leaning the bike there, E by
+  // it – taking it again, E by a bench – sitting down (park4.js)
+  if (a.onBike) setPrompt('E – leszállás · Szóköz – csengő'); else setPrompt(footActions(a));
+  if (a.seat) {   // sitting on a bench: until E
+    a.animate(dt, false, 0); a.sync(); me.y = a.seatBase; a.rig.root.position.y = a.seatBase; me.vx = me.vz = 0; me.spd = 0;
+    if (fp.on) a.heading = fp.yaw;
+    return;
+  }
   if (a.bike && G.usePressed) {
     G.usePressed = false;
     if (a.onBike) { dismountBike(a); me.vx = me.vz = 0; }
@@ -149,7 +167,7 @@ function movePetyus4(dt) {
   }
   if (a.onBike) {
     const run = keys.ShiftLeft || keys.ShiftRight || touch.run;
-    ridePetyus(dt, T, { wx, wz, len: il, ix, iy, run, fps: fp.on ? fp : null, collide: (p) => { collide(p, 0.35, 0, null); for (const o of lifeBodies()) { const dx = p.x - o.pos.x, dz = p.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.7 && d > 1e-4) { p.x = o.pos.x + dx / d * 0.7; p.z = o.pos.z + dz / d * 0.7; a.rideSp *= 0.5; } } } }, me);
+    ridePetyus(dt, T, { wx, wz, len: il, ix, iy, run, fps: fp.on ? fp : null, collide: (p) => { collide(p, 0.35, 0, null); for (const o of [...lifeBodies(), ...shoreBodies(), ...farmBodies()]) { const dx = p.x - o.pos.x, dz = p.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.7 && d > 1e-4) { p.x = o.pos.x + dx / d * 0.7; p.z = o.pos.z + dz / d * 0.7; a.rideSp *= 0.5; } } pushOffFarm(p); } }, me);
     const px = a.pos.x, pz = a.pos.z;
     if (inDeckBox(px, pz, 0.45)) { a.pos.x = me.bx ?? px; a.pos.z = me.bz ?? pz; a.rideSp = 0; }   // (not up the lookout's stairs on the bike)
     me.bx = a.pos.x; me.bz = a.pos.z;
@@ -163,15 +181,20 @@ function movePetyus4(dt) {
   const decks = inDeckBox(a.pos.x, a.pos.z, 1.5), y0 = decks ? levelAt(a.pos.x, a.pos.z, me.y) : 0;
   // up the lookout's stairs: the bike stays at their foot, leant there; coming back down he takes it again
   if (a.bike && decks && me.y > heightAt(T, a.pos.x, a.pos.z) + 0.15) {
-    const b = a.bike; scene.attach(b); b.position.y = heightAt(T, b.position.x, b.position.z); a.parkedBike = b; a.bike = null;
-    a.rig.sh[1].rotation.set(0, 0, 0);
-  } else if (a.parkedBike && me.y < heightAt(T, a.pos.x, a.pos.z) + 0.1 && Math.hypot(a.pos.x - a.parkedBike.position.x, a.pos.z - a.parkedBike.position.z) < 1.6) {
-    holdBike(a, a.parkedBike); a.parkedBike = null;
+    parkBike(a); me.lookBike = true;
+  } else if (a.parkedBike && me.lookBike && me.y < heightAt(T, a.pos.x, a.pos.z) + 0.1 && Math.hypot(a.pos.x - a.parkedBike.position.x, a.pos.z - a.parkedBike.position.z) < 1.6) {
+    takeBike(a); me.lookBike = false;
   }
-  const n = decks ? deckStep(a.pos, me.vx * dt, me.vz * dt) : moveStep(T, a.pos, me.vx * dt, me.vz * dt); a.pos.x = n.x; a.pos.z = n.z;
+  let n = decks ? deckStep(a.pos, me.vx * dt, me.vz * dt) : moveStep(T, a.pos, me.vx * dt, me.vz * dt);
+  if (wetAt(n.x, n.z) && !wetAt(a.pos.x, a.pos.z)) {   // (not into the river: along its edge, or stop – "Hideg a víz!")
+    n = wetAt(n.x, a.pos.z) ? (wetAt(a.pos.x, n.z) ? { x: a.pos.x, z: a.pos.z } : { x: a.pos.x, z: n.z }) : { x: n.x, z: a.pos.z };
+    if ((me.wetSaid -= dt) < 0 && Math.hypot(me.vx, me.vz) > 1) { me.wetSaid = 6; say(a, pick(['Hű, de hideg a víz!', 'Ide nem megyek be…', 'A vízbe nem szabad!']), 1.6); }
+  }
+  a.pos.x = n.x; a.pos.z = n.z;
   collide(a.pos, 0.22, 0, null);
   if (decks && Math.abs(levelAt(a.pos.x, a.pos.z, y0) - y0) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a post onto a drop: back)
-  for (const o of lifeBodies()) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.55 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.55; a.pos.z = o.pos.z + dz / d * 0.55; } }   // (the hikers, the cyclists)
+  for (const o of [...lifeBodies(), ...shoreBodies(), ...farmBodies()]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.55 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.55; a.pos.z = o.pos.z + dz / d * 0.55; } }   // (the hikers, the cyclists)
+  pushOffFarm(a.pos);
   if (!decks && Math.abs(heightAt(T, a.pos.x, a.pos.z) - heightAt(T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a ledge: back)
   for (const o of [G.petya, G.angi]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
   const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
@@ -203,9 +226,14 @@ function routeFor(a, gap) {
 function followParents(dt) {
   const p = G.petike.pos; called = Math.max(0, called - dt);
   const kidSp = G.petike.onBike ? G.petike.rideSp || 0 : 0;
-  for (const F of FOLLOW) {
+  for (const [k, F] of FOLLOW.entries()) {
     const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = a.onBike ? F.bikeGap : F.gap;
     if (a.onBike && !G.petike.onBike && !a.path) dismountBike(a);   // (he got off: they too, once they have stopped)
+    if (!kidUp() && parentPark(a, k)) {   // (his bike leant somewhere: theirs too; he sits: they sit by him – park4.js)
+      const x0 = a.pos.x, z0 = a.pos.z; a.update(dt); pushPose(a, Math.hypot(a.pos.x - x0, a.pos.z - z0));
+      if (a.seat) a.rig.root.position.y = a.seatBase;
+      continue;
+    }
     if (kidUp()) {   // he is up the lookout: they wait at the foot of its stairs, looking up at him
       const K = L.LOOKOUT, spot = [K.x + (F.who === 'petya' ? -1.4 : 1.4), K.z + LOOKOUT_FOOT + 1.2];
       if (!a.path && Math.hypot(a.pos.x - spot[0], a.pos.z - spot[1]) > 0.6) a.walkTo([spot], a.onBike ? 3 : 2.4);
@@ -251,12 +279,12 @@ export function stepEp4(dt) {
   waterTime.value += dt;
   if (BIKE.fogBanks) BIKE.fogBanks.forEach((m, i) => { m.material.opacity = (i % 2 ? 1 : 0.75) * (0.85 + 0.15 * Math.sin(G.clockT * 0.25 + i)); });   // (the fog breathes)
   if (BIKE.raft) BIKE.raft.position.y = L.RIVER.level + Math.sin(G.clockT * 1.3) * 0.03;   // (bobbing on the river)
-  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
+  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus4(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
-    updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt);
+    updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e4Place'); if (el) el.textContent = pl; }
     G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;
@@ -273,3 +301,5 @@ export function stepEp4(dt) {
   if (G.toastT > 0) { G.toastT -= dt; if (G.toastT <= 0) $('toast').classList.remove('show'); }
   if (G.bigT > 0) { G.bigT -= dt; if (G.bigT <= 0) $('big').classList.remove('show'); }
 }
+
+window.addEventListener('keydown', (e) => { if (G.episode === 4 && G.mode === 'play' && !G.paused && !e.repeat && e.code === 'KeyF') G.invPressed = true; });   // (F: leaning the bike – park4.js)

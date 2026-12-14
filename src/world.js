@@ -8,7 +8,7 @@ import { CATALOG, getGeometry } from './voxels.js';
 // ---------------------------------------------------------------- voxel batch (merged boxes)
 const BOX_T = (() => { const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); return { p: g.attributes.position.array, n: g.attributes.normal.array }; })();
 const tmpCol = new THREE.Color();
-class Batch {
+export class Batch {
   constructor() { this.p = []; this.n = []; this.c = []; }
   box(cx, cy, cz, w, h, d, color, rot = 0, jit = 0.05) {
     tmpCol.set(color); const k = 1 + (rand() - 0.5) * 2 * jit;

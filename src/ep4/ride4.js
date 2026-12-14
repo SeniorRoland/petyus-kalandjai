@@ -10,7 +10,7 @@ import { sBell, soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
 import { MAT, matAt, moveStep, waterAt, heightAt } from '../ep3/terrain.js';
 import { holdBike } from './intro4.js';
-import { spinBike } from './life4.js';
+import { onTheBike, spinBike } from './life4.js';
 
 // on the saddle: the bike under him (its saddle under his hips), facing his way
 export function mountBike(a) {
@@ -33,14 +33,9 @@ export function poseRide(a, dist, lean = 0) {
   const ph = u.crankArm.rotation.x, s = a.rig.root.scale.x || 1;
   r.inner.position.y = (u.saddleY + 0.03) * s - r.hipH;   // (the hip joint on the saddle)
   r.inner.position.z = 0; r.inner.rotation.x = 0.22; r.inner.rotation.z = lean; b.rotation.z = lean * 0.8;
-  for (let i = 0; i < 2; i++) {
-    const p = ph + i * Math.PI;
-    r.hip[i].rotation.x = -0.95 + Math.sin(p) * 0.4; r.knee[i].rotation.x = 0.85 - Math.sin(p) * 0.5;
-    if (r.foot) r.foot[i].rotation.x = 0.2;
-    r.sh[i].rotation.x = -1.05; r.sh[i].rotation.z = i ? 0.1 : -0.1;
-  }
-  if (r.elbow) r.elbow[0] = r.elbow[1] = 0.35;
+  for (let i = 0; i < 2; i++) if (r.foot) r.foot[i].rotation.x = 0.2 + Math.sin(ph + i * Math.PI) * 0.15;   // (the ankle works with the pedal)
   a.sync();
+  onTheBike(a, b);   // the hands on the grips, the feet on the pedals (going round with them): ik.js
 }
 
 // ---------------------------------------------------------------- Petyus riding (ep4.js calls it in place of walking)
@@ -67,7 +62,10 @@ export function ridePetyus(dt, T, inp, me) {
   let sp = want < 0 ? Math.max(0, sp0 - 7 * dt) : damp(sp0, want * roll, want * roll > sp0 ? 1.2 : 0.9, dt);
   // move: the terrain (a step over 0.5 m stops him), the colliders
   const fx = Math.sin(a.heading), fz = Math.cos(a.heading);
-  const n = moveStep(T, a.pos, fx * sp * dt, fz * sp * dt), moved = Math.hypot(n.x - a.pos.x, n.z - a.pos.z);
+  let n = moveStep(T, a.pos, fx * sp * dt, fz * sp * dt);
+  const wetN = (x, z) => waterAt(T, x, z) > heightAt(T, x, z) + 0.05;
+  if (wetN(n.x, n.z) && !wet) { n = { x: a.pos.x, z: a.pos.z }; if (sp > 2 && (saidT -= 1) < 0) { saidT = 4; say(a, pick(['Hoppá, a víz!', 'Majdnem beleestem a Dunába!']), 1.4); } sp = 0; }   // (not into the river)
+  const moved = Math.hypot(n.x - a.pos.x, n.z - a.pos.z);
   if (sp * dt > 0.01 && moved < sp * dt * 0.4) { sp *= 0.3; if (sp0 > 3) { soundAt(a.pos.x, a.pos.z, () => sfx.thud(), 0.7); if ((saidT -= 1) < 0) { saidT = 3; say(a, pick(['Hoppá!', 'Áú!', 'Nem jó erre…']), 1.2); } } }
   a.pos.x = n.x; a.pos.z = n.z;
   inp.collide(a.pos);

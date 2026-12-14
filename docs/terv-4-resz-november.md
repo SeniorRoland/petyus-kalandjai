@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről, mindenki a helyére tolja a sajátját) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: csillag nélkül (`free: true`), mint az októberi rész.
+· ⬜ a 10 csibészség (megtervezve, egyik sincs kész) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -32,8 +32,8 @@ leszállás, tekerés, a szülők is biciklin követik)
 
 Mint az előző részekben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
 számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és mentés (`petyus.r4.csibeszsegek`); a napló
-(📒 / N) pályaként: „Bicikli” (`G.guidePage = 'bike'`). ⭐ x/30 a HUD-on és a novemberi csempén. A megnyitáshoz nem kell
-csillag (`free: true`).
+(📒 / N) pályaként: „Bicikli” (`G.guidePage = 'bike'`). ⭐ x/30 a HUD-on és a novemberi csempén. A megnyitáshoz összesen
+35 ★ kell az 1–3. részből (`need: 35, from: 3`).
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
@@ -162,12 +162,13 @@ csillag (`free: true`).
 
 1. ✅ A helyszín: `src/ep4/` (`layout.js`, a domborzat és a víz a 3. rész `terrain.js` / `terrainMesh.js` mintájára), gát,
    erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; `startEp4`, `loadEp4` a `main.js`-ben, dev `?resz=4`; a novemberi
-   csempe megnyitása (`free: true`, `sub: 'Biciklitúra a Duna-parton'`).
+   csempe megnyitása (`need: 35, from: 3`, `sub: 'Biciklitúra a Duna-parton'`).
 2. ✅ A biciklizés: bicikli-modell (`makeBicycle`, `spinBike` a `life4.js`-ben), sisak (`setHelmet`), a család biciklijei
    (`intro4.js`), fel- / leszállás, pedálozás, felületek, csengő (`ride4.js`).
 3. ✅ A szülők biciklin követik Petyust (`followParents`).
 4. ◐ Járókelők: ✅ kerékpárosok, túrázók, horgászok, falatozók a büfénél (`life4.js`) · ⬜ kocogók, kutyások; állatok: ✅ sirályok,
-   gólyák (gólyafészek), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`) · ⬜ hattyúk.
+   gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
+   sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
 6. ⬜ A 10 csibészség, a napló (`MISCHIEFS4`), pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
@@ -175,7 +176,7 @@ csillag (`free: true`).
 ## Döntések
 
 - A november: **biciklitúra** (a felhasználó választása, 2026. 12. 08.), a csempe képe szerint a család hármasban biciklizik.
-- A novemberi rész **csillag nélkül** nyílik (`free: true`), mint az októberi.
+- ~~A novemberi rész csillag nélkül nyílik~~ – felülírva (2026. 12. 14.): **összesen 35 ★ után nyílik** (az 1–3. részből, `need: 35, from: 3`); fejlesztői szerveren mindig nyitva.
 
 ## Javítandók (felvéve: 2026. 12. 08.)
 
@@ -244,3 +245,29 @@ csillag (`free: true`).
 - [x] **Még mindig kilógtak a fejek a kocsiból** ✅ – menet közben a jelenet nem animálta a szereplőket, így az ülő póz sosem
   állt be: az autóban álltak (apa sapkája 2,36 m-en, a tető 1,8 m-en). Most a `seatAll` minden képkockán beállítja az ülő
   pózt; apa 8 cm-rel lejjebb ül (magas, sapkában). A fejek teteje: apa 1,73, Angi 1,64, Petyus 1,55 m.
+
+### Felvéve: 2026. 12. 09.
+
+- [x] **A csónakos nem fogta az evezőt** ✅ – a keze most a lapátok nyelén van: egyszerű inverz kinematika (`src/ik.js` –
+  `reachArm`, `solveIK`: a kar szögeit a végpont valódi helyzetéből igazítja); a doboz-figurának nincs könyöke, ezért a
+  teste előre-hátra dől, amíg a keze eléri a nyelet (`holdOars` a `river4.js`-ben). Pecázáskor a bot végét fogja.
+- [x] **Bárhol le lehet támasztani a biciklit** ✅ – F (tolás közben): letámasztja ott, ahol áll (kitámasztva, megdöntve); E a
+  közelében – újra tolja. Ilyenkor apa és anya is letámasztja a magáét egy szabad, száraz helyre a közelében (`freeSpot`), és
+  gyalog jönnek; ha visszaveszi, ők is visszamennek a sajátjukért (`park4.js`: `parkBike`, `takeBike`, `parentPark`).
+- [x] **A biciklin a kormányt fogják** ✅ – a kezek a markolaton, IK-val (`onTheBike` a `life4.js`-ben – a család és a
+  biciklisták is); a kormány magasabb és szélesebb lett (`makeBicycle`: `barY`, `grips`). Toláskor a bal kéz a közeli markolaton.
+- [x] **A láb a pedállal együtt mozog** ✅ – a talp a pedálon (IK: `reachLeg` – a csípő és a térd szöge), a pedál a hajtókarral
+  körbejár; a boka is dolgozik.
+- [x] **Nem lehet a vízbe bemenni** ✅ – se gyalog (a part mentén csúszik, „Hű, de hideg a víz!”), se biciklivel (megáll):
+  `wetAt` a `park4.js`-ben, a `ridePetyus`-ban ugyanígy.
+- [x] **Felhők az égen** ✅ – a közös `clouds.js` (24 felhő a pálya fölött).
+- [x] **A belső nézetben látszik Petyus teste – minden pályán** ✅ – a 3. részben is (`setFpsSource({ body: true })`, az
+  avarkupacból kiugorva is), a 2. részben is (`fpsBody` az `ep2.js`-ben: a fej összezsugorodik, a szem az arc elé kerül).
+- [x] **Le lehet ülni a padokra** ✅ – gyalog E a gát padjai és a büfé szabad rönkpadjai mellett (`seatNear`, `sitOn`); a
+  biciklit a pad mellé támasztja, a szülők mellé ülnek, ha van hely; E – felállás.
+- [x] **Több ember a parton** ✅ – `shore4.js`: öt sétáló a víz és az erdő közti sávban (köszönnek, megvárják Petyust), egy
+  néni a kutyájával (ugat), egy pár plédon, nagypapa és unokája kavicsot dob (csobbanás, vízgyűrű), egy fotózó néni.
+- [x] **Traktor és kukoricatörők** ✅ – `farm4.js`: kukorica a szántó keleti felén (példányosított szárak, `CORN`), a déli
+  szélén letört sáv; piros traktor pótkocsival lassan halad benne, négy ember töri a csöveket és bedobja (repülő csövek, a
+  kupac nő), a sor végén a traktor visszamegy a kukorica északi szélén; ha Petyus elé áll, megáll és dudál. Hang: `tractor`.
+- [x] **Gólyák a parton is** ✅ – négy gólya gázol a sekély vízben / lépked a parton (`shore: true`, `shoreSpot`).
