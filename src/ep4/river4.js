@@ -141,10 +141,17 @@ function fishTick(dt) {
 function makeRowingBoat() {
   const g = new THREE.Group();
   g.add(partMesh((b) => {
-    b.bx(0, -0.25, 0, 1.0, 0.12, 3.0, 0x2f5a3a, 0, 0.03);                                   // the bottom
-    for (const s of [-1, 1]) { b.bx(s * 0.52, -0.2, 0, 0.08, 0.5, 2.8, 0x3a6a46, 0, 0.03); b.bx(s * 0.53, 0.28, 0, 0.1, 0.05, 2.8, 0x7a5c3c, 0, 0.02); }   // the sides, the gunwale
-    b.bx(0, -0.2, 1.45, 0.7, 0.5, 0.12, 0x3a6a46, 0, 0.03); b.bx(0, -0.2, -1.5, 0.95, 0.5, 0.1, 0x3a6a46, 0, 0.03);   // the bow, the stern
-    b.bx(0, -0.2, 1.62, 0.3, 0.42, 0.16, 0x3a6a46, 0, 0.03);
+    // the hull, closed at every edge: the walls stand on the bottom (y −0.25) and reach the gunwale (0.28); the bow narrows in
+    // overlapping steps to the stem, the transom closes the stern – the walls run into it, nothing meets edge to edge
+    const HULL = 0x3a6a46, FLOOR = 0x2f5a3a, RAIL = 0x7a5c3c, TOP = 0.28, WH = TOP + 0.25;
+    const part = (hw, z0, z1) => {   // a section of the hull: its floor, its two walls, their gunwale
+      const zc = (z0 + z1) / 2, d = z1 - z0;
+      b.bx(0, -0.25, zc, hw * 2, 0.12, d, FLOOR, 0, 0.03);
+      for (const sd of [-1, 1]) { b.bx(sd * (hw - 0.06), -0.25, zc, 0.12, WH, d, HULL, 0, 0.03); b.bx(sd * (hw - 0.06), TOP, zc, 0.14, 0.05, d, RAIL, 0, 0.02); }
+    };
+    part(0.58, -1.52, 1.02); part(0.48, 0.98, 1.27); part(0.37, 1.23, 1.5); part(0.25, 1.46, 1.68);
+    b.bx(0, -0.25, 1.7, 0.26, WH + 0.06, 0.12, HULL, 0, 0.03); b.bx(0, TOP + 0.06, 1.7, 0.28, 0.04, 0.14, RAIL, 0, 0.02);   // the stem
+    b.bx(0, -0.25, -1.52, 1.16, WH, 0.1, HULL, 0, 0.03); b.bx(0, TOP, -1.52, 1.18, 0.05, 0.12, RAIL, 0, 0.02);           // the transom
     b.bx(0, 0.06, 0.1, 0.96, 0.05, 0.3, 0x8a6a44, 0, 0.02); b.bx(0, 0.06, -1.1, 0.96, 0.05, 0.3, 0x8a6a44, 0, 0.02);   // the thwarts (seats)
     b.bx(0.25, -0.13, 0.9, 0.3, 0.24, 0.3, 0x5a5f66, 0, 0.02); b.bx(0.25, 0.11, 0.9, 0.32, 0.03, 0.02, 0x2a2a2a, 0, 0);   // a bucket
     b.bx(-0.3, -0.13, 0.95, 0.12, 0.12, 0.4, 0x2a3a6a, 0, 0.02);                            // the tackle box

@@ -35,6 +35,7 @@ import { SHORE, buildShore4, shoreBodies, updateShore4 } from './shore4.js';
 import { FARM, buildFarm4, farmBodies, updateFarm4 } from './farm4.js';
 import { footActions, parentPark, parkBike, takeBike, wetAt } from './park4.js';
 import { PD, puddleTick } from './puddle4.js';
+import { LEAVES, WIND, buildLeaves4, updateLeaves4 } from './leaves4.js';
 import { episodeStars } from '../mischief.js';
 
 const me = { wetSaid: 0, y: 0, vx: 0, vz: 0, stepN: 0, place: '', riverT: 0, lineT: 6, topSaid: false, bx: null, bz: null };
@@ -63,7 +64,7 @@ export async function startEp4() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildLife4(); buildFryer4(); buildFauna4(); buildRiver4(); buildShore4(); buildFarm4();
+  buildLife4(); buildFryer4(); buildFauna4(); buildRiver4(); buildShore4(); buildFarm4(); buildLeaves4();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(BIKE.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -83,7 +84,7 @@ export async function startEp4() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -281,14 +282,14 @@ export function stepEp4(dt) {
   waterTime.value += dt;
   if (BIKE.fogBanks) BIKE.fogBanks.forEach((m, i) => { m.material.opacity = (i % 2 ? 1 : 0.75) * (0.85 + 0.15 * Math.sin(G.clockT * 0.25 + i)); });   // (the fog breathes)
   if (BIKE.raft) BIKE.raft.position.y = L.RIVER.level + Math.sin(G.clockT * 1.3) * 0.03;   // (bobbing on the river)
-  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
+  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); updateLeaves4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus4(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     puddleTick(dt);   // Tócsafröccs (puddle4.js)
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e4Stars'); if (el) el.textContent = episodeStars(4); }
-    updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt);
+    updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); updateLeaves4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e4Place'); if (el) el.textContent = pl; }
     G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;
