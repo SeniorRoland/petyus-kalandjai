@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -95,13 +95,23 @@ horgászokhoz – apa is jön utánad.
 
 ### Kacsakaraván
 
-A halsütő büfénél kérj egy zsemlét (**E** a pultnál)! Menj le vele a partra, és szórj morzsát (**Szóköz**) – a vadkacsák
+A halsütő bácsitól kérj egy zsemlét (**E** a sütőasztala előtt)! Menj le vele a partra, és szórj morzsát (**Szóköz**) – a vadkacsák
 kimásznak a vízből, és libasorban totyognak utánad. Amíg néha szórsz nekik, követnek; ha nem, visszamennek a vízre. Szórd
 a morzsát apa lába elé, vagy vezesd fel őket a gátra, ülj biciklire, és nézd, ahogy utánad totyognak!
 
 - ★ legalább 3 kacsa követ
 - ★★ a kacsák körbeveszik apát
 - ★★★ 5 kacsa libasorban a biciklid után a gát tetején
+
+### Gesztenye a zsebben
+
+A büfé pultjánál sült gesztenyét lehet kérni (**E**) – forró! Ülj le a büfé egyik rönkpadjára: apa és anya melléd ül.
+Aztán állj fel – apa még ott pihen egy kicsit –, és apa mellett **F**: egy forró gesztenye a kabátzsebébe… Várj pár
+másodpercet! (Ha a gesztenye már kihűlt, apa csak megköszöni.)
+
+- ★ a gesztenye apa zsebében
+- ★★ apa ugrál – égeti a zsebét
+- ★★★ anya közel van, és lefilmezi
 
 ### Csengőkoncert
 

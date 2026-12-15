@@ -14,6 +14,7 @@ import { MAT, heightAt, matAt, waterAt } from '../ep3/terrain.js';
 import { holdBike } from './intro4.js';
 import { valveAction } from './flat4.js';
 import { breadAction } from './ducks4.js';
+import { chestnutAction } from './chestnut4.js';
 import { BIKE } from './world4.js';
 
 export const PARK = { kidSeat: null, spots: null };
@@ -74,7 +75,7 @@ export function footActions(a) {
     if (G.usePressed) { G.usePressed = false; standUp(a); PARK.kidSeat = null; }
     return 'E – felállás';
   }
-  const v = valveAction(a) || breadAction(a); if (v) return v;   // (a parent's parked bike: its valve – flat4.js; E there uses it up)
+  const v = valveAction(a) || breadAction(a) || chestnutAction(a); if (v) return v;   // (a parent's parked bike: its valve – flat4.js; E there uses it up)
   const s = seatNear(a.pos.x, a.pos.z);
   const nearBike = a.parkedBike && Math.hypot(a.pos.x - a.parkedBike.position.x, a.pos.z - a.parkedBike.position.z) < 1.6;
   if (G.usePressed && s) {
@@ -124,6 +125,12 @@ export function parentPark(a, k) {
     if (d > 0.4) { if (!a.path) a.walkTo([[st.seat.x - Math.sin(st.seat.h) * 0.6, st.seat.z - Math.cos(st.seat.h) * 0.6], [st.seat.x, st.seat.z]], 2.6); return true; }
     sitOn(a, st.seat); st.seat = null; if (Math.random() < 0.5) say(a, pick(['Áh, de jó leülni!', 'Pihenünk egy kicsit.', 'Szép innen a Duna.']), 2); return true;
   }
-  if (a.seat) standUp(a);
+  // he stood up: they sit on a little (dad longer – and while Petyus is right by him)
+  if (a.seat) {
+    if (st.riseAt == null) st.riseAt = G.clockT + (a === G.petya ? 12 : 6);
+    if (G.clockT < st.riseAt || (a === G.petya && Math.hypot(K.pos.x - a.pos.x, K.pos.z - a.pos.z) < 2.5 && G.clockT < st.riseAt + 20)) return true;
+    standUp(a);
+  }
+  st.riseAt = null;
   return false;
 }

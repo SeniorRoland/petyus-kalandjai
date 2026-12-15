@@ -40,6 +40,7 @@ import { FL, flatParent, flatTick } from './flat4.js';
 import { RC, raceDad, raceTick } from './race4.js';
 import { SH, shipTick4 } from './ship4.js';
 import { DK, ducksTick } from './ducks4.js';
+import { CN, chestnutParent, chestnutTick } from './chestnut4.js';
 import { LEAVES, WIND, buildLeaves4, updateLeaves4 } from './leaves4.js';
 import { episodeStars } from '../mischief.js';
 
@@ -89,7 +90,7 @@ export async function startEp4() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK, CN };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -237,6 +238,7 @@ function followParents(dt) {
   for (const [k, F] of FOLLOW.entries()) {
     const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = a.onBike ? F.bikeGap : F.gap;
     if (a.onBike && !G.petike.onBike && !a.path) dismountBike(a);   // (he got off: they too, once they have stopped)
+    if (chestnutParent(a, dt)) continue;   // (dad hopping with the chestnut, mum filming: chestnut4.js)
     if (raceDad(a, dt)) continue;   // (dad's race down into the field: race4.js)
     if (!kidUp() && flatParent(a, dt)) continue;   // (the tea at the kiosk, a flat tyre: flat4.js)
     if (!kidUp() && parentPark(a, k)) {   // (his bike leant somewhere: theirs too; he sits: they sit by him – park4.js)
@@ -300,6 +302,7 @@ export function stepEp4(dt) {
     raceTick(dt);   // Verseny a gáton (race4.js)
     shipTick4(dt, kidUp() && me.y > BIKE.lookoutY + 3.2);   // Dudálj, hajó! (ship4.js)
     ducksTick(dt);   // Kacsakaraván (ducks4.js)
+    chestnutTick(dt);   // Gesztenye a zsebben (chestnut4.js)
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e4Stars'); if (el) el.textContent = episodeStars(4); }
     updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); updateLeaves4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);
