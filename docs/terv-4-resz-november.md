@@ -232,6 +232,13 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   (`HAND`), a bicikli egyenesen a kezébe ereszkedik (`heldSpot`, nincs a földön álló, útban lévő bicikli); a többiek nyugatabbra
   várnak (`WAIT`); a biciklit mindenki az autó orra előtt (`LANE_X`) a saját kezdőhelyére tolja, egymás után, külön sávon; a
   sisak már ott kerül fel. Ellenőrizve: a jelenet végigléptetve a testek, a biciklik és az autó közt nincs átfedés.
+- [x] **A csónak élei zártak** ✅ (2026. 12. 15.) – a csónak teste (`makeRowingBoat` a `river4.js`-ben) újraépítve: az
+  oldalfalak a fenékre állnak, és a peremig érnek, a tat lapjába futnak; az orr egymásba lógó lépcsőkben keskenyedik az
+  orrtőkéig – nincs él, ahol két lap csak összeér.
+- [x] **Hulló levelek és szél** ✅ (2026. 12. 15.) – `leaves4.js`: a fákról (`BIKE.trees`) Petyus környékén levelek válnak le,
+  pörögve, libegve hullanak; a szél (`WIND`: lassan forduló irány, 8–20 mp-enként 2–4 mp-es széllökés – hang: `windGust`)
+  sodorja őket; a földön egy darabig megmaradnak, egy erős lökés tovább görgeti vagy felkapja őket; a vízen úsznak, a folyó
+  viszi őket. Egy `InstancedMesh` (asztalon 240, mobilon 150, minimális minőségben 70 levél).
 - [x] **A büfé pultján nem lehet átmenni** ✅ – a büfé modelljének ütközője csak a bódé volt; a kiálló pult is ütközőt kapott
   (`buildKiosk` a `world4.js`-ben).
 - [x] **Fel lehet szállni a biciklire** ✅ – E: fel / le, tekerés, kanyarodás, csengő, a felület szerinti gurulás; a szülők is
