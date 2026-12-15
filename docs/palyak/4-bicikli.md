@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó! (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -81,6 +81,17 @@ mezes **országúti bringás** nagyon gyors: őt csak úgy előzheted meg, ha el
 - ★ lehagysz egy biciklist
 - ★★ szélárnyékból megelőzöd az országúti bringást
 - ★★★ apa is versenyre kel – és a kanyarban egyenesen a szántásba hajt!
+
+### Dudálj, hajó!
+
+A folyón egy kis sétahajó jár fel-alá. Mássz fel a kilátó tetejére, és amikor a hajó nincs túl messze, integess neki
+(**Szóköz**)! A kapitány visszadudál – és utána meg is mutatja, mit tud: amikor legközelebb nyugat felé jön, nagy sebességgel
+megy, és hatalmas hullámot vet, ami kicsap a partra. Aki ott áll a víz szélén… az csupa víz lesz! Fuss le a partra a
+horgászokhoz – apa is jön utánad.
+
+- ★ a hajó visszadudál
+- ★★ a hullám eláztat egy horgászt
+- ★★★ ugyanaz a hullám apát is eláztatja!
 
 ### Csengőkoncert
 

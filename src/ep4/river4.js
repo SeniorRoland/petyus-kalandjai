@@ -271,7 +271,7 @@ function shipTick(dt) {
   const S = RIVER4.ship; if (!S) return;
   // along the river at ~2.2 m/s; at the ferry's rope (x ≈ 58) it turns round in a wide arc, out west it turns in the fog
   if (S.st === 'go') {
-    S.x += Math.sin(S.h) * 2.2 * dt; S.z += Math.cos(S.h) * 2.2 * dt;
+    const sp = S.sp || 2.2; S.x += Math.sin(S.h) * sp * dt; S.z += Math.cos(S.h) * sp * dt;   // (S.sp: the captain shows off – ship4.js)
     if ((S.dir > 0 && S.x > 52) || (S.dir < 0 && S.x < -125)) { S.st = 'turn'; S.turnTo = S.dir > 0 ? -Math.PI / 2 : Math.PI / 2; S.turnSign = S.dir > 0 ? 1 : -1; S.dir = -S.dir; S.turned = 0; }
   } else {   // (always round through the far side: heading −z)
     S.h += S.turnSign * 0.35 * dt; S.turned += 0.35 * dt; S.x += Math.sin(S.h) * 1.5 * dt; S.z += Math.cos(S.h) * 1.5 * dt;
@@ -282,13 +282,13 @@ function shipTick(dt) {
   for (const p of S.people) p.rotation.y += Math.sin(G.clockT * 0.3 + p.position.x) * dt * 0.3;
   const close = Math.hypot(S.x - camTarget.x, S.z - camTarget.z) < 50;
   if (close && (S.wakeT -= dt) < 0) {   // the foam behind it, the bow wave
-    S.wakeT = 0.12;
+    S.wakeT = S.sp > 3 ? 0.05 : 0.12;
     const bx = S.x - Math.sin(S.h) * 4.6, bz = S.z - Math.cos(S.h) * 4.6;
     spawnFx(new V3(bx + R(-0.8, 0.8), LV() + 0.06, bz + R(-0.3, 0.3)), new V3(R(-0.4, 0.4), 0.25, R(-0.4, 0.4)), 0xf2f6f8, 0.09, 1.4, 0.5);
     spawnFx(new V3(S.x + Math.sin(S.h) * 5 + R(-0.6, 0.6), LV() + 0.06, S.z + Math.cos(S.h) * 5), new V3(R(-0.6, 0.6), 0.3, R(-0.6, 0.6)), 0xe6f0f4, 0.06, 0.8, 0.5);
     if (Math.random() < 0.15) ripple(bx, bz, 2.5);
   }
-  if (close && (S.hornT -= dt) < 0) { S.hornT = R(25, 60); soundAt(S.x, S.z, () => sfx.shipHorn(), 1); }
+  if (close && !S.noHorn && (S.hornT -= dt) < 0) { S.hornT = R(25, 60); soundAt(S.x, S.z, () => sfx.shipHorn(), 1); }
   if (close && Math.random() < dt * 0.8) soundAt(S.x, S.z, () => sfx.shipEngine(), 0.5);
 }
 
