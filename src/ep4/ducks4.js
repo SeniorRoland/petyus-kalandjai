@@ -19,7 +19,7 @@ import { FRY } from './fryer4.js';
 import { handEnd } from '../ik.js';
 
 export const DK = { bread: 0, feedT: 0, line: [], ring: null, crumbs: [], got: 0, roll: null };
-const K = L.KIOSK, COUNTERS = [[K.x, -18.35], [L.FRY_STAND[0], L.FRY_STAND[1] - 1.2]];   // (the kiosk's counter, the frying stand: the customers' side)
+const COUNTERS = [[L.FRY_STAND[0], L.FRY_STAND[1] - 1.2]];   // (the frying stand: the customers' side – the kiosk's counter sells chestnuts: chestnut4.js)
 const SEE = 18, GAP0 = 1.1, GAP = 0.6, FEED_T = 45, WATER = L.RIVER.level;
 const ducks = () => FAUNA.birds.filter((b) => b.kind === 'duck');
 const groundY = (x, z) => Math.max(WATER, heightAt(BIKE.T, x, z));
