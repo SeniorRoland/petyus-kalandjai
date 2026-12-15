@@ -13,6 +13,7 @@ import * as sfx from '../sfx.js';
 import { MAT, heightAt, matAt, waterAt } from '../ep3/terrain.js';
 import { holdBike } from './intro4.js';
 import { valveAction } from './flat4.js';
+import { breadAction } from './ducks4.js';
 import { BIKE } from './world4.js';
 
 export const PARK = { kidSeat: null, spots: null };
@@ -73,7 +74,7 @@ export function footActions(a) {
     if (G.usePressed) { G.usePressed = false; standUp(a); PARK.kidSeat = null; }
     return 'E – felállás';
   }
-  const v = valveAction(a); if (v) return v;   // (a parent's parked bike: its valve – flat4.js; E there uses it up)
+  const v = valveAction(a) || breadAction(a); if (v) return v;   // (a parent's parked bike: its valve – flat4.js; E there uses it up)
   const s = seatNear(a.pos.x, a.pos.z);
   const nearBike = a.parkedBike && Math.hypot(a.pos.x - a.parkedBike.position.x, a.pos.z - a.parkedBike.position.z) < 1.6;
   if (G.usePressed && s) {
