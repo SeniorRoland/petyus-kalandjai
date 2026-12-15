@@ -4,7 +4,7 @@
 // ÉK-en a komp és a kilátó. (A délkeleti kamera így a gátat és az erdőt szemből látja: a magas dolgok északon vannak.)
 // Koordináták: x kelet, z dél, méterben. Terv: docs/terv-4-resz-november.md
 
-export const BOUNDS = { x0: -100, x1: 100, z0: -40, z1: 40 };
+export const BOUNDS = { x0: -100, x1: 100, z0: -54, z1: 40 };   // (z0: a wide Danube – 27 m of water before the fog)
 
 // the river: below WATER_Z the bank goes down to the bed; the water's surface
 export const RIVER = { bankZ: -26.5, bedZ: -30, bedH: -1.5, level: -0.6 };

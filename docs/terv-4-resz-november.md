@@ -12,7 +12,7 @@ leszállás, tekerés, a szülők is biciklin követik)
 
 ## Röviden
 
-- **Helyszín:** egyetlen szabadtéri pálya, kb. 200 × 80 m (`src/ep4/layout.js`, x −100…100, z −40…40). Északról délre:
+- **Helyszín:** egyetlen szabadtéri pálya, kb. 200 × 94 m (`src/ep4/layout.js`, x −100…100, z −54…40). Északról délre:
   a Duna (z −40…−26) → ártéri erdő a stégekkel és a sáros ösvénnyel (z −26…−8) → a gát, tetején az aszfaltos kerékpárút
   (z −8…−2) → felszántott föld, kukoricatarló (z −2…40). DNy-on a parkoló (rajt), DK-en a faluszél és a pumpapálya, ÉK-en a
   kilátó és a komp. A magas dolgok (erdő, kilátó) északon vannak, mert a kamera délkelet felől néz.
@@ -239,6 +239,8 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   pörögve, libegve hullanak; a szél (`WIND`: lassan forduló irány, 8–20 mp-enként 2–4 mp-es széllökés – hang: `windGust`)
   sodorja őket; a földön egy darabig megmaradnak, egy erős lökés tovább görgeti vagy felkapja őket; a vízen úsznak, a folyó
   viszi őket. Egy `InstancedMesh` (asztalon 240, mobilon 150, minimális minőségben 70 levél).
+- [x] **Szélesebb Duna** ✅ (2026. 12. 15.) – a pálya északi széle −40 helyett −54 (`BOUNDS.z0` a `layout.js`-ben): a víz
+  13,5 helyett 27 m széles a ködfalig; a sétahajó beljebb, a folyó közepe felé jár (`bankZ − 13`).
 - [x] **A büfé pultján nem lehet átmenni** ✅ – a büfé modelljének ütközője csak a bódé volt; a kiálló pult is ütközőt kapott
   (`buildKiosk` a `world4.js`-ben).
 - [x] **Fel lehet szállni a biciklire** ✅ – E: fel / le, tekerés, kanyarodás, csengő, a felület szerinti gurulás; a szülők is

@@ -203,7 +203,7 @@ function buildBoats() {
   RIVER4.boat = { ...B, man, x: -40, z: L.RIVER.bankZ - 6.5, h: Math.PI / 2, dir: 1, st: 'row', t: R(15, 30), ph: 0 };
   // the little cruise ship: up and down the far side of the river
   const S = makeShip(); scene.add(S.g);
-  RIVER4.ship = { ...S, x: -120, z: L.RIVER.bankZ - 10.5, h: Math.PI / 2, dir: 1, st: 'go', t: 0, hornT: R(10, 30), wakeT: 0 };
+  RIVER4.ship = { ...S, x: -120, z: L.RIVER.bankZ - 13, h: Math.PI / 2, dir: 1, st: 'go', t: 0, hornT: R(10, 30), wakeT: 0 };
 }
 // the rower's hands: on the oars' handles (or what else is given – the rod)
 const _h = new V3();
