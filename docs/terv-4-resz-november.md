@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -43,7 +43,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 4 | Kacsakaraván | halsütő → part → gát | legalább 3 kacsa követ a morzsáért | körbeveszik apát | 5 kacsa libasorban a biciklid után a gáton | „A kacsák mindenkit követnek, akinél kenyér van. (a halsütőnél kérj zsemlét)” | ✅ |
 | 5 | Lapos gumi | büfé, a letámasztott biciklik | apa kereke lapos | apa nem látta, ki volt | anyáé is (észrevétlenül), egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)” | ✅ |
 | 6 | Verseny a gáton | a gát kerékpárútja | lehagysz egy biciklist | szélárnyékból megelőzöd az országúti bringást | apa is versenyre kel, és a szántásban köt ki | „Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)” | ✅ |
-| 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
+| 7 | Komp a túlpartra | komp | a komppal a folyó közepéig | apa a parton marad, kiabál | apa a vízen ragad (kiakasztod a kötelet) | „A kompot egy kötélen kézzel kell húzni. (a kompkikötő végén, bicikli nélkül)” | ✅ |
 | 8 | Dudálj, hajó! | a kilátó, a part | a hajó visszadudál | a hullám eláztatja a horgászt | apát is eláztatja | „A hajósok visszaintegetnek… néha dudálnak is. (a kilátó tetejéről)” | ✅ |
 | 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
 | 10 | Csengőkoncert | horgászstégek, part | egy horgász a vízbe esik | kettő egyszerre vizes | mindhárom egyszerre vizes | „A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)” | ✅ |
@@ -134,12 +134,23 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 - **Csillagok:** ★ lehagysz egy biciklist · ★★ szélárnyékból megelőzöd az országúti bringást · ★★★ apa is versenyre kel, és
   a szántásban köt ki.
 
-## 7. Komp a túlpartra  ⬜
+## 7. Komp a túlpartra  ✅ kész
 
-- **Játék:** a kis kompot egy kifeszített kötélen kézzel kell húzni (E a kötélnél – húzás ütemre, mint a dekázásnál: ← →).
-  A túlpart nem játszható, a komp csak a folyó közepéig és vissza jár (a túlpart a ködben). Ha apa a parton marad, kiabál;
-  ha apa a kompon van, és Petyus a partról visszahúzza félúton, apa a víz közepén ragad.
-- **Csillagok:** ★ áthúzod a kompot · ★★ apa a parton marad · ★★★ apa a komp közepén ragad.
+- **Megvalósítás:** `src/ep4/ferry4.js` – a kompkikötő végén gyalog, bicikli nélkül **E** – fel a kompra (`ferryAction`, a
+  `park4.js` `footActions`-e kérdezi; ha apa 4 m-en belül van, ő is felszáll). Kötélhúzás ütemre a dekázás felületén
+  (`G.jugAlt`): ← → felváltva („bal kéz” / „jobb kéz”), 10 jó ütem a folyó közepéig (12 m, a túlpart a ködben); a rossz /
+  korai / késő ütem fél lépést visszacsúsztat. A közepén ★; ha apa a parton maradt, kiabál, anya nyugtatja (★★). Petyus
+  visszahúzza (magától). Ha apa a parton maradt, utána ő is kipróbálja („Te maradj a parton!”): felszáll, húzza magát a
+  közepéig és vissza. Közben a kikötő kötélbakjánál **E** – a kötél kiakasztása: a komp megáll; ha apa már 4 m-nél kijjebb
+  volt, a vízen ragad (★★★): kiabál, anya nevet, 9 mp múlva a csónakos bácsi odaevez (`boatGoTo` a `river4.js`-ben – ha
+  messze volt, a közelből indul), és visszavontatja; ha még a kikötőnél volt, Petyus visszaakasztja. A többiek közben a
+  kikötőn várnak (`ferryParent`); Petyus mozgását a `ferryKid` veszi át.
+- **Játék:** ütemre húzod a kompot; apa vagy veled jön, vagy a parton marad – akkor utána ő is kipróbálja…
+- **Poén:** apa a Duna közepén: „Segítség! Itt ragadtam a víz közepén!”; a csónakos: „Na, megint egy kapitány…”
+- **Mire épül:** a komp és a kötél (`world4.js`), a dekázás ütemjátéka (`juggle.js`, mint a 3. rész via ferratáján), a csónakos
+  (`river4.js`).
+- **Csillagok:** ★ a komppal a folyó közepéig · ★★ apa a parton marad, és kiabál · ★★★ apa a vízen ragad (kiakasztott
+  kötél, 4 m-nél kijjebb).
 
 ## 8. Dudálj, hajó!  ✅ kész
 
@@ -234,7 +245,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések

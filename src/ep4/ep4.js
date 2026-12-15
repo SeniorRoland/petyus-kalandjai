@@ -41,6 +41,7 @@ import { RC, raceDad, raceTick } from './race4.js';
 import { SH, shipTick4 } from './ship4.js';
 import { DK, ducksTick } from './ducks4.js';
 import { CN, chestnutParent, chestnutTick } from './chestnut4.js';
+import { FY, ferryKid, ferryParent } from './ferry4.js';
 import { LEAVES, WIND, buildLeaves4, updateLeaves4 } from './leaves4.js';
 import { episodeStars } from '../mischief.js';
 
@@ -90,7 +91,7 @@ export async function startEp4() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK, CN };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK, CN, FY };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -149,6 +150,7 @@ function pushOffFarm(p) {
 function movePetyus4(dt) {
   const a = G.petike, T = BIKE.T;
   setPrompt('');
+  if (ferryKid(dt, me)) return;   // (on the ferry, pulling the rope: ferry4.js)
   let ix = 0, iy = 0;
   if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
   if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
@@ -238,6 +240,7 @@ function followParents(dt) {
   for (const [k, F] of FOLLOW.entries()) {
     const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = a.onBike ? F.bikeGap : F.gap;
     if (a.onBike && !G.petike.onBike && !a.path) dismountBike(a);   // (he got off: they too, once they have stopped)
+    if (ferryParent(a, dt)) continue;   // (the ferry: dad aboard, or waiting on the landing – ferry4.js)
     if (chestnutParent(a, dt)) continue;   // (dad hopping with the chestnut, mum filming: chestnut4.js)
     if (raceDad(a, dt)) continue;   // (dad's race down into the field: race4.js)
     if (!kidUp() && flatParent(a, dt)) continue;   // (the tea at the kiosk, a flat tyre: flat4.js)

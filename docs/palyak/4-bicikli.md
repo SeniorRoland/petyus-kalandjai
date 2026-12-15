@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben, Komp a túlpartra (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -112,6 +112,18 @@ másodpercet! (Ha a gesztenye már kihűlt, apa csak megköszöni.)
 - ★ a gesztenye apa zsebében
 - ★★ apa ugrál – égeti a zsebét
 - ★★★ anya közel van, és lefilmezi
+
+### Komp a túlpartra
+
+A kompkikötő végén áll a kis komp – kötélen kell húzni. Támaszd le a biciklit, menj a kikötő végére, és **E** – fel a
+kompra! Húzd a kötelet ütemre: a megjelenő nyílnak megfelelően **←** vagy **→**, amikor a kör összezárul (bal kéz, jobb
+kéz, felváltva). A folyó közepéig mehetsz – a túlpart a ködben van –, aztán visszahúzod. Ha apa a közelben van, veled jön;
+ha a parton marad, nagyon kiabál… és utána ő is ki akarja próbálni. Amíg apa a vízen van, a kikötő kötélbakjánál **E** –
+kiakaszthatod a kötelet…
+
+- ★ a komppal a folyó közepéig
+- ★★ apa a parton marad, és kiabál
+- ★★★ apa a Duna közepén ragad
 
 ### Csengőkoncert
 
