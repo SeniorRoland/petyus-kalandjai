@@ -157,6 +157,15 @@ function backOnStool(h) {
   a.animate(0, false, 0); a.sync(); a.rig.root.position.y = h.base;
 }
 
+// a big wave over the pier / the bank (ship4.js): soaked on his stool, without the fall – true if it got him
+export function soakAngler(h) {
+  if (h.scare || h.deliver || h.wetT > 0) return false;
+  h.wetT = WET_T; h.wetSay = R(2.5, 4);
+  say(h.a, pick(['HÉÉÉ!! Mi volt ez?!', 'A HULLÁM!! Csupa víz lettem!', 'Na tessék… a hajósok!']), 2.2);
+  soundAt(h.s.x, h.s.z, () => sfx.shiver(), 0.6);
+  return true;
+}
+
 // ---------- every frame (stepEp4, while playing)
 export function anglersTick(dt) {
   AS.frontT -= dt;
