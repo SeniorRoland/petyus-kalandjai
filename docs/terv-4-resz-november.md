@@ -6,7 +6,7 @@ egy pumpapálya a faluszélen.
 
 **Állapot:** ✅ a helyszín (gyalog bejárható: gát, erdő, stégek, büfé, komp, kilátó, pumpapálya, faluszél; apa és anya a nyomában;
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
-teknővel) · ✅ filmes nyitány (érkezés, a biciklik le a tetőről, mindenki a helyére tolja a sajátját) · ✅ a biciklizés (fel- és
+teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
 · ◐ a 10 csibészség (✅ Tócsafröccs, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
@@ -226,6 +226,12 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   `pushPose`) – a felülés és a tekerés a 2. fejlesztési lépés.
 - [x] **A nyitójelenet végén nincs ugrás** ✅ – a jelenet végén mindenki a saját biciklijét tolja a játék kezdőhelyére (Petyus
   elöl, apa és anya mögötte), és onnan folytatódik a játék; csak átugráskor (Enter / Kihagyás) kerülnek oda egyből.
+- [x] **A biciklik sorrendben jönnek le a tetőről** ✅ (2026. 12. 15.) – a tartón kívülről befelé állnak abban a sorrendben,
+  ahogy apa leveszi őket (anyáé a kocsi bal oldalához legközelebb, középen Petyusé, belül apáé: `FAM` az `intro4.js`-ben).
+- [x] **A nyitányban senki sem megy át a másikon, a biciklijén vagy az autón** ✅ (2026. 12. 15.) – a gazdája apa mellé áll
+  (`HAND`), a bicikli egyenesen a kezébe ereszkedik (`heldSpot`, nincs a földön álló, útban lévő bicikli); a többiek nyugatabbra
+  várnak (`WAIT`); a biciklit mindenki az autó orra előtt (`LANE_X`) a saját kezdőhelyére tolja, egymás után, külön sávon; a
+  sisak már ott kerül fel. Ellenőrizve: a jelenet végigléptetve a testek, a biciklik és az autó közt nincs átfedés.
 - [x] **A büfé pultján nem lehet átmenni** ✅ – a büfé modelljének ütközője csak a bódé volt; a kiálló pult is ütközőt kapott
   (`buildKiosk` a `world4.js`-ben).
 - [x] **Fel lehet szállni a biciklire** ✅ – E: fel / le, tekerés, kanyarodás, csengő, a felület szerinti gurulás; a szülők is

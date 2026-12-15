@@ -1,5 +1,5 @@
 // Petyus kalandjai – 4. rész: filmes nyitány. A fekete kombi a dűlőúton begurul a parkolóba, tolatva beáll az állására – a tetején
-// a csomagtartón három bicikli. Kiszállnak; apa a tetőről egyenként leszedi a bicikliket, és mindenki megkapja a sajátját (Angi a
+// a csomagtartón három bicikli. Kiszállnak; apa a tetőről sorban (kívülről befelé) leszedi a bicikliket, egyenesen a gazdájuk kezébe, és mindenki a saját helyére tolja a sajátját (Angi a
 // málnaszínűt kosárral, Petyus a kis sárgát, apa a kéket). Sisakot fel – indulás a gátra. Enter / Kihagyás: azonnal a végállapot
 // (finish): a kocsi az állásán, mindenki a saját biciklijét tolja, sisakban. Utána indul a játék (egyelőre tolják a bicikliket).
 import * as THREE from 'three';
@@ -18,8 +18,9 @@ import { makeBicycle, spinBike } from './life4.js';
 
 const SKIP = { skip: true };
 export const it4 = { on: false, skip: false, waits: [], done: null, occ: new V3(), drive: null, flights: [], stepN: new Map() };
-// the family's bikes: [whose, the frame's colour, size, extras, its place on the roof rack (local x, turned)]
-const FAM = [['petya', 0x2e5e8c, 1, {}, -0.56, false], ['angi', 0xb04a7a, 0.95, { basket: true }, 0, true], ['petike', 0xf2c14e, 0.78, {}, 0.56, false]];
+// the family's bikes: [whose, the frame's colour, size, extras, its place on the roof rack (local x, turned)] – in the order dad
+// takes them down from the car's left side (+x): mum's the outermost, then Petyus's, his own the innermost
+const FAM = [['angi', 0xb04a7a, 0.95, { basket: true }, 0.56, true], ['petike', 0xf2c14e, 0.78, {}, 0, false], ['petya', 0x2e5e8c, 1, {}, -0.56, false]];
 export const BIKES = {};
 
 // ---------- the timeline (as in part 3's intro): W(seconds), until(fn); a skip rejects every wait
@@ -37,9 +38,13 @@ async function titleCard(big, small, dur) {
   el.classList.add('show'); await W(dur); el.classList.remove('show');
 }
 const walk = (a, pts, sp) => { a.walkTo(pts, sp); return until(() => !a.path); };
-const later = (t, fn) => { it4.lateN = (it4.lateN || 0) + 1; W(t).then(() => { it4.lateN--; if (it4.on) fn(); }).catch(() => {}); };
 // where the game starts: Petyus at START, dad and mum just behind him (the skip puts them there too)
 const startSpots = () => { const S = L.START; return { petike: [S.x, S.z], petya: [S.x - 1.4, S.z + 1.6], angi: [S.x + 0.6, S.z + 2.6] }; };
+// the hand-over (world, the car in its bay, its left side to the north): dad by the car's side, the owner a step out from him,
+// facing east – the bike lands on the owner's left (north); the others wait further west, out of the way; LANE_X: east of
+// the car's nose (x −91), where they turn towards their places
+const DAD_AT = [-94.0, 14.55], HAND = [-94.0, 13.62], LANE_X = -90.3;
+const WAIT = { angi: [-95.7, 12.5], petike: [-96.8, 13.9] };
 const face = (a, b) => { a.targetHeading = Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z); };
 
 // ---------- the car: where a point of it is now (it moves while it drives in)
@@ -108,18 +113,25 @@ export function pushPose(a, dist) {
   a.rig.root.updateMatrixWorld(true); g[0].getWorldPosition(_g); _g.y += 0.03;
   a.pushIk = reachArm(a.rig, 1, _g, a.pushIk); if (a.rig.apply) a.rig.apply();
 }
+// where a bike stands when a takes it in hand (holdBike) – so it lands right there, no jump: [x, z, yaw]
+function heldSpot(a, b) {
+  const h = a.heading, ox = 0.42, oz = 0.3 - b.userData.barZ;
+  return [a.pos.x + ox * Math.cos(h) + oz * Math.sin(h), a.pos.z - ox * Math.sin(h) + oz * Math.cos(h), h];
+}
 function liftDown(who, to, dur = 1.1) {
   const b = BIKES[who], from = new V3(); b.getWorldPosition(from);
   const q = new THREE.Quaternion(); b.getWorldQuaternion(q);
   b.removeFromParent(); b.position.copy(from); b.quaternion.copy(q); b.scale.setScalar(1); G.petya.rig.root.parent.add(b);
   const yaw0 = new THREE.Euler().setFromQuaternion(q, 'YXZ').y;
+  let yaw1 = to[2]; while (yaw1 - yaw0 > Math.PI) yaw1 -= 2 * Math.PI; while (yaw1 - yaw0 < -Math.PI) yaw1 += 2 * Math.PI;
+  to = [to[0], to[1], yaw1];
   return new Promise((res, rej) => it4.flights.push({ b, from, to: new V3(to[0], 0, to[1]), yaw0, yaw1: to[2], t: 0, dur, res, rej }));
 }
 function flightTick(dt) {
   for (let i = it4.flights.length - 1; i >= 0; i--) {
     const f = it4.flights[i]; f.t = Math.min(1, f.t + dt / f.dur); const u = f.t;
     f.b.position.set(lerp(f.from.x, f.to.x, u), lerp(f.from.y, 0, u) + Math.sin(u * Math.PI) * 0.35, lerp(f.from.z, f.to.z, u));
-    f.b.rotation.set(0, lerp(f.yaw0, f.yaw1, u), Math.sin(u * Math.PI) * 0.5);
+    f.b.rotation.set(0, lerp(f.yaw0, f.yaw1, u), Math.sin(u * Math.PI) * 0.5);   // (yaw1: the nearest turn to yaw0 – liftDown)
     if (u >= 1) { it4.flights.splice(i, 1); soundAt(f.to.x, f.to.z, () => sfx.bikeDown(), 0.9); f.res(); }
   }
 }
@@ -137,6 +149,7 @@ export function startIntro4(done) {
   run().catch((e) => { if (e !== SKIP) console.error(e); finish4(); });
 }
 const onCar = () => { const r = carNow(); it4.occ.set(r.position.x, 0, r.position.z); return atHeight(r.position.x, 1.2, r.position.z); };
+const onHand = () => { it4.occ.set(-93.2, 0, 14.2); return atHeight(-93.2, 1.1, 14.2); };
 const onFam = () => { const P = [G.petike, G.petya, G.angi], x = P.reduce((s, a) => s + a.pos.x, 0) / 3, z = P.reduce((s, a) => s + a.pos.z, 0) / 3; it4.occ.set(x, 0, z); return atHeight(x, 1.1, z); };
 
 async function run() {
@@ -157,44 +170,44 @@ async function run() {
   car.doors[0].target = 1; soundAt(car.x, car.z, () => sfx.doorOpen(), 1); await W(0.4);
   await slideOut(P, car.out.driver);
   car.doors[1].target = 1; soundAt(car.x, car.z, () => sfx.doorOpen(), 1); await W(0.3);
-  await slideOut(K, car.out.rear); await walk(K, [carWorld(2.4, -2.6)], 2.2);
+  await slideOut(K, car.out.rear); await walk(K, [WAIT.petike], 2.2);
   { const [ax, az] = carWorld(0.4, -0.85); for (let k = 1; k <= 8; k++) { await W(0.05); A.pos.x += (ax - A.pos.x) * 0.4; A.pos.z += (az - A.pos.z) * 0.4; } A.pos.x = ax; A.pos.z = az; }   // (she slides over to the left door)
-  await slideOut(A, car.out.rear); await walk(A, [carWorld(2.6, -1.4)], 1.4);
+  await slideOut(A, car.out.rear); await walk(A, [WAIT.angi], 1.4);
   car.doors[0].target = 0; car.doors[1].target = 0; await W(0.3); soundAt(car.x, car.z, () => { sfx.doorClose(); setTimeout(() => sfx.doorClose(), 180); }, 1);
   K.targetHeading = A.targetHeading = Math.atan2(car.x - K.pos.x, car.z - K.pos.z);
   say(K, 'Leszedjük a bicikliket? Leszedjük? Leszedjük?', 2.2); await W(2);
-  // dad at the roof: one by one, each to its owner
-  cineFocus(onFam, 5.6);
-  await walk(P, [carWorld(1.45, -0.6)], 1.2); P.targetHeading = carNow().rotation.y - Math.PI / 2;   // (facing the car's side)
+  // dad at the roof: one by one, from the outside in – each owner steps up beside him, the bike lands in their hand, and off
+  // they push it to their place (round the car's nose, each on a lane of their own: nobody walks through a bike or the car)
+  cineFocus(onHand, 5.8);
+  await walk(P, [DAD_AT], 1.2); P.targetHeading = carNow().rotation.y - Math.PI / 2;   // (facing the car's side)
   say(P, 'Várjatok, sorban! Először anyáé.', 2.2);
-  const lift = async (who, line, toWho, reply) => {
+  const lift = async (who, line, reply) => {
+    const a = G[who];
+    if (a !== P) { await walk(a, [HAND], 1.3); } else await walk(P, [HAND], 1);
+    a.targetHeading = Math.PI / 2; await until(() => { const d = a.heading - Math.PI / 2; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.03; }); a.heading = a.targetHeading = Math.PI / 2;   // (the heading may have wrapped)
+    if (a !== P) face(P, a);
     P.liftT = 1.6; await W(0.5); soundAt(car.x, car.z, () => sfx.rackClack(), 1);
-    const [gx, gz] = carWorld(2.3, -0.6);
-    await liftDown(who, [gx, gz, carNow().rotation.y]);
-    say(P, line, 2.2);
-    if (toWho !== P) { await walk(toWho, [[gx + 0.1, gz - 0.5]], 1.3); face(toWho, P); }
-    holdBike(G[who], BIKES[who]); soundAt(gx, gz, () => sfx.pickup(), 0.7);
-    if (reply) { say(toWho, reply, 2); }
-    await W(1.6);
-    if (toWho !== P) await walk(toWho, [carWorld(who === 'angi' ? 3.6 : 3.9, who === 'angi' ? 0.9 : -2.3)], 1.4);
+    await liftDown(who, heldSpot(a, BIKES[who]));
+    holdBike(a, BIKES[who]); soundAt(a.pos.x, a.pos.z, () => sfx.pickup(), 0.7);
+    say(P, line, 2.2); if (reply) say(a, reply, 2);
+    await W(1.4);
+    const [x, z] = startSpots()[who];
+    if (a === P) await walk(P, [[LANE_X, HAND[1] + 0.3], [x, z]], 1.3);
+    else { a.walkTo([[LANE_X, HAND[1]], [x, z]], 1.4); await W(1.2); }
   };
-  await lift('angi', 'Tessék, a tiéd, a kosaras.', A, 'Köszönöm, drágám!');
-  await lift('petike', 'Ez a kicsi sárga meg a tiéd!', K, 'Az enyém a sárga! Hurrá!');
-  await lift('petya', 'És ez az enyém. Megvan mind a három.', P, null);
+  await lift('angi', 'Tessék, a tiéd, a kosaras.', 'Köszönöm, drágám!');
+  await lift('petike', 'Ez a kicsi sárga meg a tiéd!', 'Az enyém a sárga! Hurrá!');
+  await lift('petya', 'És ez az enyém. Megvan mind a három.', null);
+  await until(() => !K.path && !P.path && !A.path);
+  for (const a of [K, A, P]) a.targetHeading = L.START.h;
+  await W(0.5);
   // helmets on
   cineFocus(onFam, 5.2);
   say(A, 'Sisakot fel, mindenki! Te is, Petya!', 2.4); await W(1.2);
   for (const a of [K, A, P]) { setHelmet(a.rig, true); soundAt(a.pos.x, a.pos.z, () => sfx.click(), 0.5); await W(0.45); }
   say(P, 'Na, fel a gátra! A feljáró ott van, a parkoló végén.', 2.8); await W(2.6);
-  // they walk their bikes over to the start of the game (no cut: the game goes on from where they stop)
-  cineFocus(onFam, 6.4);
-  const sp = startSpots();
-  K.walkTo([sp.petike], 1.5); later(0.4, () => P.walkTo([sp.petya], 1.4)); later(0.8, () => A.walkTo([sp.angi], 1.4));
-  say(K, 'Indulááás!', 1.6);
-  await until(() => !K.path && !P.path && !A.path && it4.lateN === 0);
-  for (const a of [K, P, A]) a.targetHeading = L.START.h;
-  await W(0.6);
-  finish4();
+  say(K, 'Indulááás!', 1.6); await W(1.2);
+  finish4();   // (they already stand at the start of the game: no cut, no jump)
 }
 
 // every frame while the film runs (stepEp4): the car, the scripted walks, dad's arms up at the rack, the bikes flying down
