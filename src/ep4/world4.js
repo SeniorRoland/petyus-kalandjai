@@ -282,6 +282,7 @@ function buildPump(T) {
   scene.add(partMesh((b) => {
     b.bx(P.x - P.rx - 2.2, 0, P.z, 0.1, 1.3, 0.1, 0x5e4a33, 0, 0.02); b.bx(P.x - P.rx - 2.2, 1.0, P.z, 1.0, 0.5, 0.06, 0xf2c94c, 0, 0.02);   // the board
   }));
+  put4('autumn_bush', P.x + P.rx + 3.2, P.z + 0.6, 0.4, 1, { s: 1.5 });   // (past the east end: where dad lands – pump4.js BUSH)
 }
 // the field's north-west edge: a row of poplars along the car park's west side (far from the camera), straw bales on the field
 // the field's edges: rows of trees round the ploughland (tree rows between the fields, as in the Csepel island's flat country) –

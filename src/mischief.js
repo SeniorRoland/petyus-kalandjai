@@ -55,7 +55,7 @@ export const MISCHIEFS4 = [
   { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)', fmt: (v) => (v >= 3 ? 'apa is versenyre kelt – a szántásban kötött ki' : v === 2 ? 'szélárnyékból megelőzted az országúti bringást' : 'lehagytál egy biciklist'), stars: (v) => v },
   { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni. (a kompkikötő végén, bicikli nélkül)', fmt: (v) => (v >= 3 ? 'apa a Duna közepén ragadt' : v === 2 ? 'apa a parton maradt, és kiabált' : 'a komppal a Duna közepéig'), stars: (v) => v },
   { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is. (a kilátó tetejéről)', fmt: (v) => (v >= 3 ? 'a hullám apát is eláztatta' : v === 2 ? 'a hullám eláztatta a horgászt' : 'a hajó visszadudált'), stars: (v) => v },
-  { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni!', stars: (v) => v },
+  { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni! (lejtőn Shift, halom tetején Szóköz)', fmt: (v) => (v >= 3 ? 'apa is kipróbálta – a bokorban kötött ki' : v === 2 ? 'egy kör három ugrással' : 'egy kör esés nélkül'), stars: (v) => v },
   { id: 'r4-csengo', title: 'Csengőkoncert', hint: 'A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)', fmt: (v) => (v >= 3 ? 'mindhárom horgász egyszerre csuromvizes' : v === 2 ? 'két horgász egyszerre a vízben' : 'egy horgász a Dunában'), stars: (v) => Math.min(3, v) },
 ];
 const BOOKS = {
