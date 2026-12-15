@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -41,7 +41,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 2 | (új ötlet – még kitalálandó) | – | – | – | – | „Ez a csibészség még készül…” | ⬜ |
 | 3 | Gesztenye a zsebben | büfé | forró gesztenye apa zsebében | apa ugrál, rázza a nadrágját | Angi a kamerájával lefilmezi | „A sült gesztenye forró… nagyon forró.” | ⬜ |
 | 4 | Kacsakaraván | stégek → gát | a kacsák követnek a morzsáért | apa után mennek, körbeveszik | a gáton libasorban a biciklik után totyognak | „A kacsák mindenkit követnek, akinél kenyér van.” | ⬜ |
-| 5 | Lapos gumi | büfé, a lerakott biciklik | kiengeded apa kerekéből a levegőt | apa pumpál, nem tudja, ki volt | anyáét is, és egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel.” | ⬜ |
+| 5 | Lapos gumi | büfé, a letámasztott biciklik | apa kereke lapos | apa nem látta, ki volt | anyáé is (észrevétlenül), egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)” | ✅ |
 | 6 | Verseny a gáton | a gát | lehagysz egy országúti kerékpárost | szélárnyékból előzöd | apa is versenyre kel, és a tarlóba hajt | „Aki elől teker, az fogja a szelet.” | ⬜ |
 | 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
 | 8 | Dudálj, hajó! | kilátó | integetsz, az uszály dudál | a hullám elmossa a horgászt a stégről | a hullám apát is eléri a parton | „A hajósok visszaintegetnek… néha dudálnak is.” | ⬜ |
@@ -83,12 +83,23 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   követik; ha Petyus apa mellett szór, apát veszik körül; ha felviszi őket a gátra, libasorban totyognak a biciklik után.
 - **Csillagok:** ★ a kacsák követnek · ★★ körbeveszik apát · ★★★ 5 kacsa libasorban a gáton.
 
-## 5. Lapos gumi  ⬜
+## 5. Lapos gumi  ✅ kész
 
-- **Játék:** a büfénél a szülők lerakják a biciklit. E a kerék mellett – a szelep kitekerése (sziszegés). Apa visszaül,
-  döccen, leszáll, pumpál.
-- **Csillagok:** ★ apa kereke lapos · ★★ apa nem látta (mint a budinál: nem néz felé, 14 m-en kívül) · ★★★ anyáé is lapos,
-  egymást gyanúsítják.
+- **Megvalósítás:** `src/ep4/flat4.js` – ha Petyus a büfé udvarán letámasztja a biciklijét (a szülők is a magukét –
+  `park4.js`), pár másodperc múlva apa és anya elmegy teát kérni a pulthoz (`FL.tea`: `go → order`, ~15 mp; közben háttal
+  állnak, nem figyelnek; utána 2 percig nem mennek újra). Gyalog a szülő letámasztott biciklijénél **E** – a szelep
+  kitekerése (`valveAction`, a `park4.js` `footActions`-e kérdezi elsőként; ha a saját biciklije van közelebb, az E azt tolja):
+  sziszegés (`sfx.tyreHiss`), a hátsó kerék alulról ellaposodik (`flatten`: a kerék egy tartócsoportban lapul, a forgása
+  megmarad). Ha a gazdája épp látja (14 m-en belül, felé néz, nem rendel – `sees`), rászól. Amikor a szülők felülnek és
+  ~4 m-t tekernek, a lapos kerekű döccen (`sfx.thud`), leszáll („LAPOS A KEREKEM!”), kézipumpával (`makePump`) pumpál
+  (`sfx.tyrePump`, a kerék visszagömbölyödik), majd szól – és visszaül. Ha a másiké is lapos, az is megáll („Az enyém is
+  lapos!”); ha egyikük sem látta, egymást gyanúsítják, Petyus kuncog. A teázás és a gumi alatt a `followParents` nem mozgatja
+  őket (`flatParent`).
+- **Játék:** a büfénél leszállsz és letámasztod a biciklit (F); a szülők teát kérnek – közben odalopózol a biciklijükhöz.
+- **Poén:** „Ki engedte ki a kerekemet?! …Biztos azok a horgászok.”; „Angi! Te engedted ki?” – „Én?! Te az enyémet!”
+- **Mire épül:** a letámasztás (`park4.js`), a büfé (`world4.js`), a biciklizés (`ride4.js`, `mountBike` / `dismountBike`).
+- **Csillagok:** ★ apa kereke lapos (de látta) · ★★ apa nem látta · ★★★ anyáé is lapos, egyikük sem látta – egymást
+  gyanúsítják.
 
 ## 6. Verseny a gáton  ⬜
 
@@ -186,7 +197,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
