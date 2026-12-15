@@ -16,7 +16,7 @@ import { buildRim, buildTerrainMeshes } from '../ep3/terrainMesh.js';
 import { buildCar } from '../ep3/car3.js';
 import { buildTerrain5, distToPolyline, inPond } from './terrain5.js';
 
-export const HILL = { T: null, car: null, benches: [], trees: [], pines: [] };
+export const HILL = { T: null, car: null, benches: [], seats: [], fires: [], spots: [], trees: [], pines: [] };   // (seats: where people sit – life5.js; fires: the flames – fire5.js; spots: around the fires and the tables, standing)
 
 let seed = 5151;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -56,7 +56,7 @@ function flush5() {
 
 // ---------------------------------------------------------------- the build
 export function buildHill() {
-  seed = 5151; lists.clear(); HILL.benches.length = 0; HILL.pines.length = 0;
+  seed = 5151; lists.clear(); for (const k of ['benches', 'seats', 'fires', 'spots', 'pines']) HILL[k].length = 0;
   const T = buildTerrain5(L); HILL.T = T;
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
@@ -69,7 +69,7 @@ export function buildHill() {
 // what must stay open: the runs (and 2 m beside them), the paths, the hut, the pond, the car park, Lili's place
 const onRun = (x, z, m) => z > L.RUN_Z[0] - 3 && z < L.RUN_Z[1] + 3 && L.RUNS.some((r) => Math.abs(x - r.x) < r.w + m);
 const keepOpen = (x, z) => onRun(x, z, 2.2) || L.PATHS.some((p) => distToPolyline(p, x, z) < 2) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || inPond(L, x, z) || ((x - L.POND.x) / (L.POND.rx + 2)) ** 2 + ((z - L.POND.z) / (L.POND.rz + 2)) ** 2 < 1
-  || (x > L.PARKING.x0 - 2 && x < L.PARKING.x1 + 2 && z > L.PARKING.z0 - 2) || Math.hypot(x - L.LILI.x, z - L.LILI.z) < 4;
+  || (x > L.REST.x0 && x < L.REST.x1 && z > L.REST.z0 && z < L.REST.z1) || (x > L.PARKING.x0 - 2 && x < L.PARKING.x1 + 2 && z > L.PARKING.z0 - 2) || Math.hypot(x - L.LILI.x, z - L.LILI.z) < 4;
 // a tall pine between the (south-east) camera and a run would hide the sledding: none in that strip
 const hidesRun = (x, z) => [2, 4, 6, 8].some((k) => onRun(x - k * 0.707, z - k * 0.707, 0.5));
 
@@ -104,11 +104,29 @@ function buildFoot(T) {
 function buildKiosk(T) {
   const K = L.KIOSK; put5('kiosk', K.x, K.z, K.rot, 0);
   { const c = Math.cos(K.rot), z0 = K.z + c * 1.5, z1 = K.z + c * 2.25; addBoxCol(K.x - 1.85, Math.min(z0, z1), K.x + 1.85, Math.max(z0, z1), 1.0); }   // (the counter out in front)
-  for (const [x, z, h] of L.BENCHES) { put5('bench', x, z, h, 0); HILL.benches.push({ x, z, h }); }
+  for (const [x, z, h] of L.BENCHES) { put5('bench', x, z, h, 0); HILL.benches.push({ x, z, h }); for (const o of [-0.5, 0.5]) HILL.seats.push({ x: x + Math.cos(h) * o, z: z - Math.sin(h) * o, h, base: heightAt(T, x, z), seatH: 0.45 }); }
+  buildRestArea(T);
   put5('bin', K.x + 3, K.z + 2.6, 0, 0);
   // a sign over the counter: „BÜFÉ – tea · forralt bor · kürtőskalács” (a red board)
   const y = heightAt(T, K.x, K.z);
   scene.add(partMesh((b) => { b.bx(K.x, y + 2.55, K.z + 1.62, 2.4, 0.42, 0.06, 0xb0302a, 0, 0); b.bx(K.x, y + 2.6, K.z + 1.66, 2.0, 0.16, 0.02, 0xf4e9d0, 0, 0); }));
+}
+// the rest area: a campfire ring with four log benches round it, fire baskets, standing tables (HILL.seats / spots: life5.js)
+function buildRestArea(T) {
+  const [px, pz] = L.FIRE_PIT, py = heightAt(T, px, pz);
+  put5('fire_pit', px, pz, 0, 0); HILL.fires.push({ x: px, z: pz, y: py + 0.12, s: 1.3, pit: true });
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + Math.PI / 4, bx = px + Math.sin(a) * 2.0, bz = pz + Math.cos(a) * 2.0, h = a + Math.PI;   // (facing the fire)
+    put5('log_bench', bx, bz, h, 0); for (const o of [-0.45, 0.45]) HILL.seats.push({ x: bx + Math.cos(h) * o, z: bz - Math.sin(h) * o, h, base: heightAt(T, bx, bz), seatH: 0.45 });
+  }
+  for (const [x, z] of L.FIRE_BASKETS) {
+    put5('fire_basket', x, z, 0, 0); HILL.fires.push({ x, z, y: heightAt(T, x, z) + 0.95, s: 1 });
+    for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.5; HILL.spots.push({ x: x + Math.sin(a) * 0.95, z: z + Math.cos(a) * 0.95, h: a + Math.PI, fire: true }); }
+  }
+  for (const [x, z] of L.STAND_TABLES) {
+    put5('stand_table', x, z, 0, 0);
+    for (let k = 0; k < 3; k++) { const a = k * 2.1 + 1.2; HILL.spots.push({ x: x + Math.sin(a) * 0.7, z: z + Math.cos(a) * 0.7, h: a + Math.PI, table: [x, z] }); }
+  }
 }
 // the finish flags at the runs' foot: two red poles each side of the run, a banner between them
 function buildFlags(T) {

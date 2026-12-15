@@ -18,7 +18,15 @@ export const BUMP = { x: 18, z: -8, h: 0.75, len: 2.4 };
 export const POND = { x: 26, z: 24, rx: 10, rz: 6.5 };
 // the snack hut at the foot (its counter to the south: the camera), benches beside it
 export const KIOSK = { x: -6, z: 20, rot: 0 };
-export const BENCHES = [[-12, 24.5, 0], [-0.5, 24.5, 0], [4, 17, -Math.PI / 2]];
+export const BENCHES = [[-12, 24.5, 0], [-0.5, 24.5, 0], [4, 17, -Math.PI / 2], [-5.5, 30.6, Math.PI], [1.5, 30.2, Math.PI], [8.6, 26.5, -Math.PI / 2], [-11.5, 32, Math.PI]];
+// the vendor's stall in the open beside the hut (east of it): a long table – the chimney cake grill, the chestnut roaster, the
+// mulled wine pot, the tea urn, the coffee machine – the vendor behind it (north), facing south (the buyers, the camera)
+export const STALL = { x: -0.6, z: 20.1, len: 3.8 };
+// the rest area south of the hut: a campfire ring with log benches, fire baskets to warm hands at, standing tables
+export const FIRE_PIT = [-15.5, 28.5];
+export const FIRE_BASKETS = [[-8, 28.2], [-1.5, 27.6], [5, 24.6]];
+export const STAND_TABLES = [[-4.8, 26.4], [1.8, 25.4]];
+export const REST = { x0: -21, x1: 11, z0: 14, z1: 35 };   // (kept clear of trees)
 // the car park (south-west): the family's black estate car; START beside it
 export const PARKING = { x0: -60, x1: -42, z0: 18, z1: 36 };
 export const CAR = { x: -56, z: 27, h: Math.PI / 2 };

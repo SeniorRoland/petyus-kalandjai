@@ -25,6 +25,9 @@ import * as L from './layout.js';
 import { HILL, buildHill, makeSled } from './world5.js';
 import { inPond, runAt } from './terrain5.js';
 import { episodeStars } from '../mischief.js';
+import { FIRES, buildFires5, updateFires5 } from './fire5.js';
+import { STALL, buildStall5, stallBodies, updateStall5 } from './stall5.js';
+import { LIFE5, buildLife5, lifeBodies5, updateLife5 } from './life5.js';
 
 const me = { y: 0, vx: 0, vz: 0, spd: 0, stepN: 0, place: '', lineT: 8, slip: 0 };
 const crumbs = [];   // Petyus's trail (the parents follow it)
@@ -51,7 +54,7 @@ export async function startEp5() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildLili();
+  buildLili(); buildFires5(); buildStall5(); buildLife5();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HILL.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -71,7 +74,7 @@ export async function startEp5() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.lineT = 8;
-  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili };   // (debugging, tests)
+  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5 };   // (debugging, tests)
   setTimeout(() => say(G.angi, 'Húzd fel a sapkád, Petyus, hideg van!', 2.8), 1200);
   setTimeout(() => say(G.petya, 'Na, fel a dombra! Ki ér fel elsőnek?', 2.6), 4400);
   return true;
@@ -140,6 +143,7 @@ function movePetyus5(dt) {
   a.pos.x = n.x; a.pos.z = n.z;
   collide(a.pos, 0.22, 0, null);
   if (Math.abs(heightAt(T, a.pos.x, a.pos.z) - heightAt(T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a step: back)
+  for (const o of [...lifeBodies5(), ...stallBodies()]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }   // (the people about)
   for (const o of [G.petya, G.angi, lili.a]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
   const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
   me.spd = spd;
@@ -207,6 +211,7 @@ export function stepEp5(dt) {
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     liliTick(dt);
+    updateLife5(dt); updateStall5(dt); updateFires5(dt);
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e5Stars'); if (el) el.textContent = episodeStars(5); }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e5Place'); if (el) el.textContent = pl; }

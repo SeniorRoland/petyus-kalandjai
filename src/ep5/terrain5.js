@@ -18,6 +18,8 @@ export function distToPolyline(pts, x, z) {
 }
 // the run under (x, z), or null
 export const runAt = (L, x, z) => (z >= L.RUN_Z[0] && z <= L.RUN_Z[1] ? L.RUNS.find((r) => Math.abs(x - r.x) <= r.w) || null : null);
+// the rest area round the hut: trodden snow (a ragged edge)
+const restAt = (L, x, z) => { const B = L.REST, e = 1.2 * Math.sin(x * 0.9 + z * 0.4); return x > B.x0 + 2 + e && x < B.x1 - 2 - e && z > L.KIOSK.z && z < B.z1 - 3 + e; };
 export const inPond = (L, x, z) => ((x - L.POND.x) / L.POND.rx) ** 2 + ((z - L.POND.z) / L.POND.rz) ** 2 <= 1;
 // the hill's smooth height (before the 0.25 m steps): a cosine slope from the foot up to the top, the sides falling off, a gentle
 // wave on the open snow (none on the runs: they stay even), the bump across the steep run
@@ -40,7 +42,7 @@ export function buildTerrain5(L) {
     if (inPond(L, x, z)) { T.h[k] = -0.25; T.mat[k] = MAT.ICE; continue; }
     T.h[k] = q(hillH(L, x, z));
     const P = L.PARKING, park = x >= P.x0 && x <= P.x1 && z >= P.z0 && z <= P.z1;
-    T.mat[k] = park || runAt(L, x, z) || L.PATHS.some((p) => distToPolyline(p, x, z) < 0.9) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z - 2) < 4 ? MAT.TRACKS : MAT.SNOW;
+    T.mat[k] = park || runAt(L, x, z) || L.PATHS.some((p) => distToPolyline(p, x, z) < 0.9) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z - 2) < 4 || restAt(L, x, z) ? MAT.TRACKS : MAT.SNOW;
   }
   return T;
 }

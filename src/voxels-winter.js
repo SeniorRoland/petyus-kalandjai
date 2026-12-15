@@ -46,9 +46,32 @@ function snowBush(seed) {
   return g;
 }
 
+// a fire basket (tűzkosár): an iron basket of bars on three legs, logs in it, the embers glowing on top (the flames: fire5.js)
+function fireBasket(seed) {
+  const g = new VoxelGrid(0.05, seed), IRON = 0x2f2f33, IRON2 = 0x45454b;
+  for (const a of [0, 2.1, 4.2]) g.line([Math.round(Math.cos(a) * 6), 0, Math.round(Math.sin(a) * 6)], [Math.round(Math.cos(a) * 4), 12, Math.round(Math.sin(a) * 4)], IRON);
+  g.disc(0, 0, 6, 12, 13, IRON2);   // the bottom plate
+  for (let t = 0; t < 16; t++) { const a = t / 16 * Math.PI * 2; g.line([Math.round(Math.cos(a) * 6), 13, Math.round(Math.sin(a) * 6)], [Math.round(Math.cos(a) * 8), 22, Math.round(Math.sin(a) * 8)], IRON); }   // the bars, widening upwards
+  g.disc(0, 0, 8, 22, 22, IRON2, 7);   // the rim
+  g.disc(0, 0, 6, 14, 17, (i, j, k) => (hash3(i, j, k, seed) < 0.5 ? 0x5a3a22 : 0x6e4a2c));   // the logs
+  g.disc(0, 0, 6, 18, 19, (i, j, k) => [0xff7a1a, 0xffb02e, 0xd2421c, 0x3a2a22][Math.floor(hash3(i, j, k, seed + 1) * 4)]);   // the embers
+  return g;
+}
+// a standing table (állóasztal): a round top on a pole, a heavy round foot; a ring of snow on the top's edge
+function standTable(seed) {
+  const g = new VoxelGrid(0.05, seed), WOOD = 0x8a6440, WOOD2 = 0x7a5634, IRON = 0x3a3a40;
+  g.disc(0, 0, 5, 0, 0, IRON);
+  g.box(-1, 1, -1, 0, 20, 0, IRON);
+  g.disc(0, 0, 7, 21, 21, (i, j, k) => (hash3(i, j, k, seed) < 0.3 ? WOOD2 : WOOD));
+  g.disc(0, 0, 7, 22, 22, (i, j, k) => (hash3(i, j, k, seed + 2) < 0.35 ? SNOW[0] : undefined), 5);
+  return g;
+}
+
 export const WINTER_CATALOG = [
   { id: 'snow_pine', name: 'Havas fenyő', cat: 'Tél', variants: 4, build: snowPine, collider: { r: 0.2, h: 3 }, desc: 'A fenyő hósapkával: minden szintjének tetején hó.', use: 'A szánkódomb oldalán' },
   { id: 'bare_tree', name: 'Kopasz fa', cat: 'Tél', variants: 4, build: bareTree, collider: { r: 0.22, h: 3 }, desc: 'Lombtalan fa, az ágak tetején hó.', use: 'A domb lábánál, a parkoló mellett' },
   { id: 'snow_bush', name: 'Havas bokor', cat: 'Tél', variants: 3, build: snowBush, collider: { r: 0.5, h: 0.7 }, desc: 'Hó alatti bokor, kilógó ágakkal.', use: 'A domb lábánál, a tó partján' },
+  { id: 'fire_basket', name: 'Tűzkosár', cat: 'Tél', variants: 1, build: fireBasket, collider: { r: 0.42, h: 1.1 }, desc: 'Vasrudakból hegesztett kosár három lábon, benne hasábok és izzó parázs (a lángokat a játék rajzolja).', use: 'A büfé körül, melegedőnek' },
+  { id: 'stand_table', name: 'Állóasztal', cat: 'Tél', variants: 1, build: standTable, collider: { r: 0.38, h: 1.1 }, desc: 'Kerek fa lap egy vasoszlopon, a szélén egy kis hó.', use: 'A büfé előtt' },
 ];
 if (!CATALOG.some((d) => d.id === WINTER_CATALOG[0].id)) CATALOG.push(...WINTER_CATALOG);

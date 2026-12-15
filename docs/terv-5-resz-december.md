@@ -4,7 +4,7 @@ Egy havas decemberi szombat: a család – Petya, Angi és Petyus – délelőtt
 az adventi vásárba megy a főtérre; mindkét helyen ott van **Lili**, Petyus osztálytársa, akinek Petyus nagyon szeretne imponálni.
 
 **Állapot:** ◐ a szánkódomb helyszíne (váz: havas domborzat, befagyott tó, fenyők, büfé, parkoló; Petyus gyalog bejárja, apa és
-anya a nyomában, Lili a domb tetején) · ⬜ szánkózás · ⬜ az adventi vásár (esti napszak) · ⬜ filmes nyitány · ⬜ a 10 csibészség ·
+anya a nyomában, Lili a domb tetején) · ✅ élet a pályán: szánkózó gyerekek, pihenő felnőttek a büfé körül, tüzek, a büfés sütőpultja · ⬜ szánkózás · ⬜ az adventi vásár (esti napszak) · ⬜ filmes nyitány · ⬜ a 10 csibészség ·
 ✅ megnyitás: összesen 45 ★ után az 1–4. részből (`need: 45, from: 4`).
 
 ## Röviden
@@ -145,7 +145,22 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - **A pálya:** kb. 120 × 90 m; a domb teteje északon (z ≈ −40, 9 m magasan), dél felé lejt a domb lábáig (z ≈ 10); két
   szánkópálya: nyugaton a szelíd, keleten a meredek, buckával; a fenyves a domb két oldalán; a domb lábánál a befagyott tavacska
   (DK), a büfé és a padok (D), a parkoló (DNy, rajt).
-- ⬜ Havas fenyők (hósapka az ágakon), hóesés, lábnyomok a hóban, szánkózó családok, hóembert építő gyerekek.
+- ✅ Havas fenyők (hósapka az ágakon: `snow_pine`), kopasz fák, havas bokrok (`voxels-winter.js`).
+- ✅ **Szánkózó gyerekek** (`life5.js`): hat gyerek a két pályán – a pálya mellett, a szánkót maguk után húzva felsétálnak, fent
+  beállnak, ráülnek, és ha szabad előttük az út (`clearBelow`), lecsúsznak: a sík tetőn kézzel lökik magukat, a lejtő szerint
+  gyorsulnak (`hillH` – a sima domborzat), a meredek pálya buckáján elrugaszkodnak (`air`), lent kifutnak, felállnak, újra fel.
+  Ha Petyus a pályán áll, kikerülik és kiabálnak; aki elé kerül, azt félrelökik. Hang: `sledRun`, `snowThump`.
+- ✅ **A büfé körül** (`world5.js` `buildRestArea`, `L.REST`): több pad, tábortűz rönkpadokkal (`FIRE_PIT`), három tűzkosár
+  (`fire_basket`, `FIRE_BASKETS`), két állóasztal (`stand_table`); a tüzek lobognak, szikráznak, füstölnek, pattognak (`fire5.js`,
+  `sfx.fireCrackle`); letaposott hó körben.
+- ✅ **Pihenő felnőttek** (`life5.js`): a padokon, rönkpadokon ülnek bögrével / kürtőskaláccsal, kortyolnak; a tűzkosaraknál a
+  kezüket melengetik, dörzsölik; az állóasztaloknál beszélgetnek; hárman időnként a pulthoz mennek egy újabb italért
+  (`requestServe`); megszólítják Petyust.
+- ✅ **A büfés sütőpultja** (`stall5.js`, `L.STALL`): Marika néni (kendő, kötény) a ponyvás pult mögött: kürtőskalács-sütő
+  (parázs, három forgó nyárs, a tészta lassan aranybarnára sül), gesztenyesütő (rázott serpenyő, ugráló gesztenyék, füst), forralt
+  boros fazék (gőzölög, merőkanál), teás üst, kávéfőző, poharak; felváltva dolgozik az állomásokon, a vevőknek tölt és átad;
+  krétás árlap (forralt bor, tea, kávé, kürtőskalács, sült gesztenye). Hang: `chestnutShake`, `ladle`.
+- ⬜ Hóesés, lábnyomok a hóban, hóembert építő gyerekek.
 
 ## Az adventi vásár  ⬜
 
@@ -161,7 +176,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 
 1. ◐ A szánkódomb helyszíne: ✅ `src/ep5/` váz (`layout.js`, `terrain5.js`, `world5.js`, `ep5.js`), `startEp5`, `loadEp5` a
    `main.js`-ben, dev `?resz=5`, a decemberi csempe (`need: 45, from: 4`, `sub: 'Szánkódomb és adventi vásár'`) · ⬜ havas
-   fenyők, hóesés, lábnyomok, járókelők.
+   fenyők ✅, élet a pályán ✅ (szánkózó gyerekek, felnőttek a büfénél, a büfés), ⬜ hóesés, lábnyomok.
 2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
 3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
 4. ⬜ A domb 5 csibészsége, a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” oldal), ⭐ a HUD-on és a csempén.
@@ -180,4 +195,6 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 
 ## Javítandók (felvéve: 2026. 12. 15.)
 
-- [ ] (még nincs)
+- [x] **Élet a pályán** ✅ – szánkózó gyerekek mindkét pályán, a felnőttek a büfé körül pihennek (`life5.js`).
+- [x] **Padok és melegedők a büfé körül** ✅ – több pad, tábortűz rönkpadokkal, tűzkosarak, állóasztalok (`buildRestArea`, `fire5.js`).
+- [x] **A büfé süt és főz** ✅ – gesztenye, kürtőskalács, forralt bor, tea, kávé (`stall5.js`).
