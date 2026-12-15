@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -44,7 +44,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 5 | Lapos gumi | büfé, a letámasztott biciklik | apa kereke lapos | apa nem látta, ki volt | anyáé is (észrevétlenül), egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)” | ✅ |
 | 6 | Verseny a gáton | a gát kerékpárútja | lehagysz egy biciklist | szélárnyékból megelőzöd az országúti bringást | apa is versenyre kel, és a szántásban köt ki | „Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)” | ✅ |
 | 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
-| 8 | Dudálj, hajó! | kilátó | integetsz, az uszály dudál | a hullám elmossa a horgászt a stégről | a hullám apát is eléri a parton | „A hajósok visszaintegetnek… néha dudálnak is.” | ⬜ |
+| 8 | Dudálj, hajó! | a kilátó, a part | a hajó visszadudál | a hullám eláztatja a horgászt | apát is eláztatja | „A hajósok visszaintegetnek… néha dudálnak is. (a kilátó tetejéről)” | ✅ |
 | 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
 | 10 | Csengőkoncert | horgászstégek, part | egy horgász a vízbe esik | kettő egyszerre vizes | mindhárom egyszerre vizes | „A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)” | ✅ |
 
@@ -125,11 +125,21 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   ha apa a kompon van, és Petyus a partról visszahúzza félúton, apa a víz közepén ragad.
 - **Csillagok:** ★ áthúzod a kompot · ★★ apa a parton marad · ★★★ apa a komp közepén ragad.
 
-## 8. Dudálj, hajó!  ⬜
+## 8. Dudálj, hajó!  ✅ kész
 
-- **Játék:** időnként uszály halad el a folyón. A kilátó tetején Szóköz – integetés; a hajós visszadudál. A hajó hulláma
-  kicsap a partra: a stégen álló horgász, illetve apa vizes lesz, ha épp ott van.
-- **Csillagok:** ★ az uszály dudál · ★★ a hullám elmossa a horgászt · ★★★ apát is eléri.
+- **Megvalósítás:** `src/ep4/ship4.js` – a kilátó tetején (`kidUp`, 3,2 m fölött) Szóköz: Petyus két kézzel integet és
+  kiabál (`wavePose`). Ha a sétahajó 70 m-en belül van, a kapitány kétszer visszadudál, az utasok ugrálnak (★), és
+  „megmutatja”: a következő, nyugat felé tartó útján gyorsabban megy (`S.sp` 3,8 m/s a `river4.js` `shipTick`-jében, a
+  magától dudálás közben szünetel – `S.noHorn`), és a nyomában 1,2 m-enként hullám indul a part felé (`SH.waves`: habcsík
+  a vízen, 3,2 mp alatt ér partot). A parton megtörik (`breaks`: fröccs, csobbanás): aki 1,8 m-en belül van (x szerint), és a
+  víz közelében (a parttól 3 m-en belül) – a horgászok (`soakAngler` az `anglers4.js`-ben: 60 mp-ig vizes, esés nélkül),
+  apa, anya, Petyus, a sétálók –, csupa víz lesz; apa ~40 mp-ig csöpög és morog (`SH.wet`), anya nevet. 40 mp-ig nem
+  dudál újra.
+- **Játék:** a kilátó tetejéről integetsz a hajónak, aztán – amíg az visszafordul és nyugat felé jön – lerohansz a partra,
+  a horgászok mellé, és apa is jön a nyomodban.
+- **Poén:** a kapitány „megmutatja”, mekkora hullámot tud csinálni; a horgászok és apa döbbenete.
+- **Mire épül:** a kilátó (`ep4.js` `kidUp`), a sétahajó (`river4.js`), a horgászok (`life4.js`, `anglers4.js`).
+- **Csillagok:** ★ a hajó visszadudál · ★★ a hullám eláztat egy horgászt · ★★★ ugyanaz a hullám apát is eláztatja.
 
 ## 9. Pumpapálya-bajnok  ⬜
 
@@ -208,7 +218,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
