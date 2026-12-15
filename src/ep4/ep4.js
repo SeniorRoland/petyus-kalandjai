@@ -43,6 +43,7 @@ import { DK, ducksTick } from './ducks4.js';
 import { CN, chestnutParent, chestnutTick } from './chestnut4.js';
 import { FY, ferryKid, ferryParent } from './ferry4.js';
 import { PU, pumpDad, pumpTick } from './pump4.js';
+import { KK, cornTick } from './corn4.js';
 import { LEAVES, WIND, buildLeaves4, updateLeaves4 } from './leaves4.js';
 import { episodeStars } from '../mischief.js';
 
@@ -92,7 +93,7 @@ export async function startEp4() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK, CN, FY, PU };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK, CN, FY, PU, KK };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -306,6 +307,7 @@ export function stepEp4(dt) {
     flatTick(dt);   // Lapos gumi (flat4.js)
     raceTick(dt);   // Verseny a gáton (race4.js)
     shipTick4(dt, kidUp() && me.y > BIKE.lookoutY + 3.2);   // Dudálj, hajó! (ship4.js)
+    cornTick(dt);   // Búú a kukoricásban (corn4.js – before the ducks: its Space wins)
     ducksTick(dt);   // Kacsakaraván (ducks4.js)
     chestnutTick(dt);   // Gesztenye a zsebben (chestnut4.js)
     pumpTick(dt, me);   // Pumpapálya-bajnok (pump4.js)

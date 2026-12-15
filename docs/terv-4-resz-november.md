@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ Pumpapálya-bajnok, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ✅ a 10 csibészség (✅ Tócsafröccs, ✅ Búú a kukoricásban, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ Pumpapálya-bajnok, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -38,7 +38,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
 | 1 | Tócsafröccs | erdei ösvény | apát lefröcskölöd egy tócsával | anyát is | apát, anyát és egy túrázót egyetlen áthajtással | „Egy jó nagy tócsa… és valaki pont mellette teker.” | ✅ |
-| 2 | (új ötlet – még kitalálandó) | – | – | – | – | „Ez a csibészség még készül…” | ⬜ |
+| 2 | Búú a kukoricásban | kukoricás | egy BÚÚ | 3 BÚÚ egymás után | 5 BÚÚ | „Valaki néha nagyon elmélyülten guggol a kukoricásban… (gyalog, lassan, hátulról)” | ✅ |
 | 3 | Gesztenye a zsebben | halsütő büfé, padok | gesztenye apa zsebében | apa ugrál (még forró volt) | anya lefilmezi | „A sült gesztenye forró… nagyon forró. (a büfé pultjánál; ha apa leül…)” | ✅ |
 | 4 | Kacsakaraván | halsütő → part → gát | legalább 3 kacsa követ a morzsáért | körbeveszik apát | 5 kacsa libasorban a biciklid után a gáton | „A kacsák mindenkit követnek, akinél kenyér van. (a halsütőnél kérj zsemlét)” | ✅ |
 | 5 | Lapos gumi | büfé, a letámasztott biciklik | apa kereke lapos | apa nem látta, ki volt | anyáé is (észrevétlenül), egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)” | ✅ |
@@ -66,9 +66,24 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 - **Mire épül:** a tócsák helyei a `layout.js`-ben, a biciklizés sebessége (`rideSp`), a szülők követése, a 3. rész `setMuddy`-ja.
 - **Csillagok:** ★ apa sáros · ★★ apa és anya is (akár külön áthajtással) · ★★★ apa, anya és egy túrázó egyetlen áthajtással.
 
-## 2. (új ötlet)  ⬜
+## 2. Búú a kukoricásban  ✅ kész
 
-- A „Csengőkoncert” beolvadt a horgászijesztésbe (10.); ide új csibészség kell – még kitalálandó.
+- **Megvalósítás:** `src/ep4/corn4.js` – véletlen időnként (60–120 mp, először 30–60 mp után) egy bácsi guggol letolt
+  nadrággal a kukoricás déli szélén, a tarlósávban (a traktor 1 m-re halad el mellette), arccal a kukorica felé, háttal a
+  sávnak (és a kamerának – bent a szárak eltakarnák); Petyustól 25 m-nél, a traktortól 14 m-nél messzebb, és ahol nincs fa
+  a kamera felől. Erőlködik, néha pukizik. Ha Petyus elölről (6 m), futva (6 m) vagy biciklivel / bicikli tolva (7 m)
+  közelít, észreveszi és kiabál („HÉ! FOGLALT!!”), apa bocsánatot kér; 8 m-nél messzebb 3 mp után megnyugszik. Gyalog,
+  hátulról, 1,8 m-en belül **Szóköz** – „BÚÚÚ!!” (★): a bácsi felpattan, sikoltozik, karját égnek emelve pörög (mint apa a
+  mókussal a 3. részben), a helyén kupac marad. Amíg pörög (2,6 mp), újabb BÚÚ-val tovább pörgethető – de csak amikor
+  éppen háttal van Petyusnak (a súgó jelzi); ha szemből, meglátja („TE VOLTÁL?!”). 3 BÚÚ ★★, 5 BÚÚ ★★★. A végén
+  elrohan kakis fenékkel, totyogva: ki a kukoricásból, a földúton a büfé ösvényéig, át a gáton, le a horgászcsapáson –
+  csobb, bele a Dunába; ott guggolva mosakszik („Áááh… HIDEG!! De legalább tiszta…”), majd eltűnik, és később újra jön.
+  `cornTick` a `stepEp4`-ben a `ducksTick` előtt (a Szóköz itt nyer); `KK` a `__game.ep4`-ben.
+- **Játék:** lopakodás hátulról – nem futni, biciklit letámasztani; utána időzítés: BÚÚ, amikor háttal van.
+- **Poén:** a pörgő, sikoltozó bácsi letolt nadrággal, és a kakis fenekű menekülés egyenesen a Dunába.
+- **Mire épül:** a 3. rész bokor mögötti bácsija (`gags3.js` – a letolt nadrág, a guggolás), apa pörgése a mókussal
+  (`dadscenes.js`), a kukoricás (`farm4.js` `CORN`), a „BÚÚÚ” (`sfx.boo`, mint a 2. rész kísértete).
+- **Csillagok:** ★ egy BÚÚ · ★★ 3 BÚÚ egymás után · ★★★ 5 BÚÚ.
 
 ## 3. Gesztenye a zsebben  ✅ kész
 
@@ -253,7 +268,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ Pumpapálya-bajnok), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ✅ A 10 csibészség (✅ Tócsafröccs, ✅ Búú a kukoricásban, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ Pumpapálya-bajnok), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
@@ -263,6 +278,8 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   meglévő sétahajóval) → Kacsakaraván → Gesztenye a zsebben → Komp → Pumpapálya. Az „Eltűnés a ködben” helyett **horgászijesztés**
   (legalább 3 horgász, a vízbe esnek, a csónakos menti ki őket); a „Csengőkoncert” ebbe olvadt (az ijesztés: csengő hátulról), a
   2. helyére új ötlet jön. A Tócsafröccs ★★★-a kocogó helyett túrázóval (kocogó nincs a pályán).
+- A 2. hely (2026. 12. 15.): **„Búú a kukoricásban”** – a felhasználó ötlete: a kukoricásban véletlen időnként kakiló bácsi, Petyus
+  mögé oson, BÚÚ-val megijeszti, a bácsi sikoltozva pörög (többször is ijeszthető), végül kakis fenékkel a Dunába menekül.
 - ~~A novemberi rész csillag nélkül nyílik~~ – felülírva (2026. 12. 14.): **összesen 35 ★ után nyílik** (az 1–3. részből, `need: 35, from: 3`); fejlesztői szerveren mindig nyitva.
 
 ## Javítandók (felvéve: 2026. 12. 08.)
