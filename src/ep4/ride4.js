@@ -77,6 +77,6 @@ export function ridePetyus(dt, T, inp, me) {
   const turn = sp > 0.5 ? (a.heading - (a.lastH ?? a.heading)) / Math.max(dt, 1e-3) : 0; a.lastH = a.heading;
   a.lean = damp(a.lean || 0, clamp(-turn * sp * 0.05, -0.3, 0.3), 6, dt);   // (leaning into the turn)
   poseRide(a, moved, a.lean);
-  if (G.kickPressed) { soundAt(a.pos.x, a.pos.z, () => sBell(), 1); G.kickPressed = false; }
+  if (G.kickPressed) { soundAt(a.pos.x, a.pos.z, () => sBell(), 1); G.kickPressed = false; G.bellRang = true; }   // (bellRang: the anglers hear it – anglers4.js)
   return moved;
 }

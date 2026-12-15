@@ -56,7 +56,7 @@ export const MISCHIEFS4 = [
   { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni.', stars: (v) => v },
   { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is.', stars: (v) => v },
   { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni!', stars: (v) => v },
-  { id: 'r4-csengo', title: 'Csengőkoncert', hint: 'A horgászok nagyon szeretik a csendet… (biciklivel, hátulról)', stars: (v) => v },
+  { id: 'r4-csengo', title: 'Csengőkoncert', hint: 'A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)', fmt: (v) => (v >= 3 ? 'mindhárom horgász egyszerre csuromvizes' : v === 2 ? 'két horgász egyszerre a vízben' : 'egy horgász a Dunában'), stars: (v) => Math.min(3, v) },
 ];
 const BOOKS = {
   1: { list: MISCHIEFS, key: 'petyus.r1.csibeszsegek', sub: '1. rész: Augusztus – Egy nap a parkban', tab: '1. Augusztus' },

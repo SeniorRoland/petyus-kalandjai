@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -46,7 +46,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
 | 8 | Dudálj, hajó! | kilátó | integetsz, az uszály dudál | a hullám elmossa a horgászt a stégről | a hullám apát is eléri a parton | „A hajósok visszaintegetnek… néha dudálnak is.” | ⬜ |
 | 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
-| 10 | Csengőkoncert | horgászstégek, part | egy horgász a vízbe esik | kettő | mindhárom horgász a vízben | „A horgászok nagyon szeretik a csendet…” | ⬜ |
+| 10 | Csengőkoncert | horgászstégek, part | egy horgász a vízbe esik | kettő egyszerre vizes | mindhárom egyszerre vizes | „A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)” | ✅ |
 
 ---
 
@@ -115,15 +115,22 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
   Shift (pumpálás) gyorsít, felfelé lassít; a nagy halmon Szóköz – ugrás.
 - **Csillagok:** ★ 1 kör leesés nélkül · ★★ 3 ugrás egy körben · ★★★ apa is kipróbálja, és a bokorban köt ki.
 
-## 10. Csengőkoncert (horgászijesztés)  ⬜
+## 10. Csengőkoncert (horgászijesztés)  ✅ kész
 
-- **Játék:** a horgászok (a két stég végén és a parton – legalább 3) mozdulatlanul figyelik az úszót. Petyus biciklivel
-  hátulról, a horgász mögött csenget (Szóköz): a horgász összerezzen, és ha sikeres az ijesztés, hátrahőköl, billeg, kapálózik
-  (mint Petyus a patakba esésnél a 3. rész nyitányában), és beleesik a vízbe. Ilyenkor a csónakos bácsi (`river4.js`) odaevez és
-  kimenti.
-- **Poén:** a horgász hosszú, néma nézése a csónakból; apa bocsánatot kér, Angi nevet.
+- **Megvalósítás:** `src/ep4/anglers4.js` – a csengő (`ride4.js`, Szóköz biciklin) `G.bellRang`-ot állít; a legközelebbi
+  horgász, ha Petyus 3,2 m-en belül, **mögötte** (délre tőle) van, és nem száguldott el mellette (a `life4.js` `hush`-a: 4 m-en
+  belül 3 m/s fölött – akkor „Hallottalak ám, fiam!”), megijed: felpattan (`jolt`), billeg, kapálózik (`wobble`, mint Petyus a
+  3. rész nyitányában), ívben a vízbe esik (`fall`: a stégről oldalra – a végén korlát van –, a kamera felőli oldalon; a partról
+  előre) – csobbanás, vízgyűrű, fröccs –, mellig a vízben kiabál (`swim`). A csónakos (`river4.js`: `boatGoTo` útvonallal – ki
+  a sávjába, `BOAT_LANE`, a stégek vége elé –, `hold`, `boatRelease`) gyorsabban evezve odajön (egyszerre egyet ment: sor,
+  `AS.queue`), mellé áll, behúzza a hátsó padra (`aboard`), a horgász a csónakból hosszan, némán Petyusra néz (`boat`; apa
+  bocsánatot kér, Angi nevet, ha a közelben vannak), majd visszamászik a székére (`climb`), és 60 mp-ig csuromvizes: csöpög,
+  didereg, morog (`wetT`) – ezalatt nem lehet újra megijeszteni. A horgászt közben a `life4.js` nem mozgatja (`h.scare`).
+- **Játék:** a horgászok (a két stég végén és a parton – 3) mozdulatlanul figyelik az úszót. Petyus biciklivel lassan, hátulról
+  a horgász mögé gurul, és csenget (Szóköz).
+- **Poén:** a horgász hosszú, néma nézése a csónakból; apa bocsánatot kér, Angi nevet; utána a vizes horgász „Brrr…”, „Hapci!”.
 - **Mire épül:** a horgászok (`life4.js`), a csengő (`ride4.js`), a csónakos (`river4.js`), a 3. rész esése (`intro3.js`).
-- **Csillagok:** ★ egy horgász a vízben · ★★ kettő · ★★★ mindhárom.
+- **Csillagok:** ★ egy horgász a vízben · ★★ kettő egyszerre vizes (amíg az előző még csöpög) · ★★★ mindhárom egyszerre vizes.
 
 ---
 
@@ -179,7 +186,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
