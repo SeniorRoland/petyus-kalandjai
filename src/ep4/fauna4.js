@@ -224,6 +224,7 @@ function storkTick(s, dt) {
   m.root.position.set(s.x, s.y, s.z); m.root.rotation.y = s.h;
 }
 function duckTick(d, dt) {
+  if (d.land) return;   // (out on the bank after the crumbs: ducks4.js moves it)
   const m = d.m; d.t -= dt;
   const dx = d.tx - d.x, dz = d.tz - d.z, dist = Math.hypot(dx, dz);
   if (dist > 0.05) { d.h = dampAngle(d.h, Math.atan2(dx, dz), 2, dt); const k = Math.min(1, 0.35 * dt / dist); d.x += dx * k; d.z += dz * k; }

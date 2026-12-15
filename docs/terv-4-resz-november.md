@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -40,7 +40,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 1 | Tócsafröccs | erdei ösvény | apát lefröcskölöd egy tócsával | anyát is | apát, anyát és egy túrázót egyetlen áthajtással | „Egy jó nagy tócsa… és valaki pont mellette teker.” | ✅ |
 | 2 | (új ötlet – még kitalálandó) | – | – | – | – | „Ez a csibészség még készül…” | ⬜ |
 | 3 | Gesztenye a zsebben | büfé | forró gesztenye apa zsebében | apa ugrál, rázza a nadrágját | Angi a kamerájával lefilmezi | „A sült gesztenye forró… nagyon forró.” | ⬜ |
-| 4 | Kacsakaraván | stégek → gát | a kacsák követnek a morzsáért | apa után mennek, körbeveszik | a gáton libasorban a biciklik után totyognak | „A kacsák mindenkit követnek, akinél kenyér van.” | ⬜ |
+| 4 | Kacsakaraván | halsütő → part → gát | legalább 3 kacsa követ a morzsáért | körbeveszik apát | 5 kacsa libasorban a biciklid után a gáton | „A kacsák mindenkit követnek, akinél kenyér van. (a halsütőnél kérj zsemlét)” | ✅ |
 | 5 | Lapos gumi | büfé, a letámasztott biciklik | apa kereke lapos | apa nem látta, ki volt | anyáé is (észrevétlenül), egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)” | ✅ |
 | 6 | Verseny a gáton | a gát kerékpárútja | lehagysz egy biciklist | szélárnyékból megelőzöd az országúti bringást | apa is versenyre kel, és a szántásban köt ki | „Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)” | ✅ |
 | 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
@@ -77,11 +77,20 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 - **Poén:** „AÚÚ! MI ÉG?!” – apa forog, a gesztenye kiesik, a büfés bácsi röhög.
 - **Csillagok:** ★ a gesztenye apa zsebében · ★★ apa ugrál · ★★★ Angi lefilmezi (közel áll, a telefonja a kezében).
 
-## 4. Kacsakaraván  ⬜
+## 4. Kacsakaraván  ✅ kész
 
-- **Játék:** a büfében zsemle kapható; Petyus morzsát szór (Szóköz, mint a galamboknál az 1. részben). A vadkacsák
-  követik; ha Petyus apa mellett szór, apát veszik körül; ha felviszi őket a gátra, libasorban totyognak a biciklik után.
-- **Csillagok:** ★ a kacsák követnek · ★★ körbeveszik apát · ★★★ 5 kacsa libasorban a gáton.
+- **Megvalósítás:** `src/ep4/ducks4.js` – a büfé pultjánál vagy a halsütő asztala előtt gyalog **E** – zsemle (`breadAction`,
+  a `park4.js` `footActions`-e kérdezi; 25 marék, a kezében egy kis cipó – `handEnd`). Gyalog (a biciklit tolva is)
+  **Szóköz** – morzsát szór maga elé (`throwCrumbs`: repülő morzsák, `DK.crumbs`). A vízen úszó vadkacsák 18 m-ről
+  kimásznak a partra (`d.land` – a `fauna4.js` `duckTick`-je ilyenkor nem mozgatja őket), és libasorban követik Petyust
+  (`DK.line`: az első 1,1 m-re mögötte, a többi 0,6 m-re az előtte haladó mögött, totyogva, legfeljebb 2,6 m/s; útközben
+  csipegetnek), amíg 45 mp-en belül szórt; utána egyenként visszamennek a helyükre a vízre. Ha a morzsa apa lába elé esik
+  (2,2 m), a kacsák körbeállják apát (`DK.ring`, 9 mp), hápognak, apa hessegeti őket, Angi nevet.
+- **Játék:** zsemle a halsütőnél → le a partra, morzsát szórni → a kacsák utánad totyognak; fel velük a gátra, biciklire!
+- **Poén:** apa a kacsák gyűrűjében („Angi, segíts! Megtámadtak a kacsák!”); a libasor a bicikli után a gáton.
+- **Mire épül:** a vadkacsák (`fauna4.js`), a halsütő (`fryer4.js`), a biciklizés (`ride4.js`); az 1. rész galambjai.
+- **Csillagok:** ★ legalább 3 kacsa követ · ★★ legalább 4 kacsa körbeveszi apát · ★★★ 5 kacsa libasorban a gát tetején,
+  Petyus biciklin.
 
 ## 5. Lapos gumi  ✅ kész
 
@@ -218,7 +227,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
