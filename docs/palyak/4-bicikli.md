@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben, Komp a túlpartra (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben, Komp a túlpartra, Pumpapálya-bajnok (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -112,6 +112,16 @@ másodpercet! (Ha a gesztenye már kihűlt, apa csak megköszöni.)
 - ★ a gesztenye apa zsebében
 - ★★ apa ugrál – égeti a zsebét
 - ★★★ anya közel van, és lefilmezi
+
+### Pumpapálya-bajnok
+
+A faluszélen, a szántó mögött van a pumpapálya – földhalmok körben. Itt nem lehet tekerni, csak lendületből gurulni:
+a halmokról lefelé tartsd a **Shift**-et (pumpálás), az gyorsít; felfelé fogy a lendület – ha túl lassú vagy, leesel!
+Halom tetején **Szóköz** – ugrás. Menj végig egy kört esés nélkül, és ugorj közben hármat… apa ezt biztos nem hagyja annyiban.
+
+- ★ egy kör esés nélkül
+- ★★ három ugrás egy körben
+- ★★★ apa is kipróbálja – és a bokorban köt ki
 
 ### Komp a túlpartra
 

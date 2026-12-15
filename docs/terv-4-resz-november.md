@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ Pumpapálya-bajnok, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -45,7 +45,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 6 | Verseny a gáton | a gát kerékpárútja | lehagysz egy biciklist | szélárnyékból megelőzöd az országúti bringást | apa is versenyre kel, és a szántásban köt ki | „Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)” | ✅ |
 | 7 | Komp a túlpartra | komp | a komppal a folyó közepéig | apa a parton marad, kiabál | apa a vízen ragad (kiakasztod a kötelet) | „A kompot egy kötélen kézzel kell húzni. (a kompkikötő végén, bicikli nélkül)” | ✅ |
 | 8 | Dudálj, hajó! | a kilátó, a part | a hajó visszadudál | a hullám eláztatja a horgászt | apát is eláztatja | „A hajósok visszaintegetnek… néha dudálnak is. (a kilátó tetejéről)” | ✅ |
-| 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
+| 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni! (lejtőn Shift, halom tetején Szóköz)” | ✅ |
 | 10 | Csengőkoncert | horgászstégek, part | egy horgász a vízbe esik | kettő egyszerre vizes | mindhárom egyszerre vizes | „A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)” | ✅ |
 
 ---
@@ -168,11 +168,19 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 - **Mire épül:** a kilátó (`ep4.js` `kidUp`), a sétahajó (`river4.js`), a horgászok (`life4.js`, `anglers4.js`).
 - **Csillagok:** ★ a hajó visszadudál · ★★ a hullám eláztat egy horgászt · ★★★ ugyanaz a hullám apát is eláztatja.
 
-## 9. Pumpapálya-bajnok  ⬜
+## 9. Pumpapálya-bajnok  ✅ kész
 
-- **Játék:** a faluszélen kis földhalmos pumpapálya. Tekerni nem lehet rajta, csak lendületet venni: a halmokon lefelé
-  Shift (pumpálás) gyorsít, felfelé lassít; a nagy halmon Szóköz – ugrás.
-- **Csillagok:** ★ 1 kör leesés nélkül · ★★ 3 ugrás egy körben · ★★★ apa is kipróbálja, és a bokorban köt ki.
+- **Megvalósítás:** `src/ep4/pump4.js` – a pumpapályán (`L.PUMP`, ellipszis 8 halommal és a keleti nagy halommal: `pumpAt` a
+  `terrain4.js`-ben) biciklivel nem lehet tekerni (`G.noPedal` a `ride4.js`-ben), csak lendületből gurulni: lejtőn lefelé
+  **Shift** (`G.pumpKey`) – pumpálás – gyorsít, felfelé a lendület fogy; ha egy emelkedőn túl lassú, Petyus elesik (leszáll).
+  Halom tetején **Szóköz** – ugrás (`G.pumpHop`: ilyenkor nem szól a csengő). Egy kör = a pálya körbejárása egy irányba,
+  esés nélkül (★); ha a körben 3 ugrás volt (★★), és apa biciklivel a közelben van, ő is kipróbálja (`pumpDad`, a
+  `followParents` elején): másfél kör egyre gyorsabban, a keleti nagy halmon túl nagyot ugrik, és a pálya mögötti
+  bokorban köt ki fejjel lefelé, kapálózva (★★★); Angi nevet, apa: „Ez… szándékos volt. Bokorpróba.”
+- **Játék:** pumpálni kell, nem tekerni – lejtőn Shift, halom tetején Szóköz.
+- **Poén:** „Félre, fiam! Most megmutatom, hogy kell!” – „JÓL VAGYOK!! …Azt hiszem.”
+- **Mire épül:** a pumpapálya domborzata (`terrain4.js`), a biciklizés (`ride4.js`), a bokor (`world4.js` `buildPump`).
+- **Csillagok:** ★ 1 kör esés nélkül · ★★ 3 ugrás egy körben · ★★★ apa is kipróbálja, és a bokorban köt ki.
 
 ## 10. Csengőkoncert (horgászijesztés)  ✅ kész
 
@@ -245,7 +253,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ Dudálj, hajó!, ✅ Kacsakaraván, ✅ Gesztenye a zsebben, ✅ Komp a túlpartra, ✅ Pumpapálya-bajnok), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések
