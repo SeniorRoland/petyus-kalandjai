@@ -36,6 +36,7 @@ import { FARM, buildFarm4, farmBodies, updateFarm4 } from './farm4.js';
 import { footActions, parentPark, parkBike, takeBike, wetAt } from './park4.js';
 import { PD, puddleTick } from './puddle4.js';
 import { AS, anglersTick } from './anglers4.js';
+import { FL, flatParent, flatTick } from './flat4.js';
 import { LEAVES, WIND, buildLeaves4, updateLeaves4 } from './leaves4.js';
 import { episodeStars } from '../mischief.js';
 
@@ -85,7 +86,7 @@ export async function startEp4() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -233,6 +234,7 @@ function followParents(dt) {
   for (const [k, F] of FOLLOW.entries()) {
     const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = a.onBike ? F.bikeGap : F.gap;
     if (a.onBike && !G.petike.onBike && !a.path) dismountBike(a);   // (he got off: they too, once they have stopped)
+    if (!kidUp() && flatParent(a, dt)) continue;   // (the tea at the kiosk, a flat tyre: flat4.js)
     if (!kidUp() && parentPark(a, k)) {   // (his bike leant somewhere: theirs too; he sits: they sit by him – park4.js)
       const x0 = a.pos.x, z0 = a.pos.z; a.update(dt); pushPose(a, Math.hypot(a.pos.x - x0, a.pos.z - z0));
       if (a.seat) a.rig.root.position.y = a.seatBase;
@@ -258,7 +260,7 @@ function followParents(dt) {
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
   if (dd < 0.7 && dd > 1e-4) { m.pos.x = d.pos.x + dx / dd * 0.7; m.pos.z = d.pos.z + dz / dd * 0.7; }
   // now and then a line (the place he is at)
-  if ((me.lineT -= dt) <= 0 && !(PD.quiet > 0)) {   // (not over their outcry at the mud: puddle4.js)
+  if ((me.lineT -= dt) <= 0 && !(PD.quiet > 0) && !(FL.quiet > 0) && !FL.tea) {   // (not over their outcry at the mud: puddle4.js)
     me.lineT = 14 + Math.random() * 10;
     const pl = me.place, who = Math.random() < 0.55 ? G.petya : G.angi;
     const LINES = {
@@ -290,6 +292,7 @@ export function stepEp4(dt) {
     followParents(dt);
     puddleTick(dt);   // Tócsafröccs (puddle4.js)
     anglersTick(dt);   // Csengőkoncert – a horgászijesztés (anglers4.js)
+    flatTick(dt);   // Lapos gumi (flat4.js)
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e4Stars'); if (el) el.textContent = episodeStars(4); }
     updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); updateLeaves4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);

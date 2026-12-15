@@ -51,7 +51,7 @@ export const MISCHIEFS4 = [
   { id: 'r4-uj', title: 'Új csibészség', hint: 'Ez a csibészség még készül…', stars: (v) => v },
   { id: 'r4-gesztenye', title: 'Gesztenye a zsebben', hint: 'A sült gesztenye forró… nagyon forró.', stars: (v) => v },
   { id: 'r4-kacsa', title: 'Kacsakaraván', hint: 'A kacsák mindenkit követnek, akinél kenyér van.', stars: (v) => v },
-  { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel.', stars: (v) => v },
+  { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)', fmt: (v) => (v >= 3 ? 'apáé és anyáé is lapos – egymást gyanúsítják' : v === 2 ? 'apa pumpál, és nem tudja, ki volt' : 'apa kereke lapos – de látott'), stars: (v) => v },
   { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet.', stars: (v) => v },
   { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni.', stars: (v) => v },
   { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is.', stars: (v) => v },

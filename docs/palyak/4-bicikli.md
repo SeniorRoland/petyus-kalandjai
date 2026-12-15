@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -59,6 +59,17 @@ a közelben van, csupa sár lesz! Apa és anya a nyomodban teker, a túrázók a
 - ★ apa sáros lesz
 - ★★ apa és anya is sáros (nem kell egyszerre)
 - ★★★ apa, anya és egy túrázó – egyetlen áthajtással!
+
+### Lapos gumi
+
+A halsütő büfé udvarán szállj le és támaszd le a biciklit (**F**) – apa és anya is letámasztja a magáét, és kis idő múlva
+elmennek teát kérni a pulthoz. Amíg rendelnek, nem figyelnek rád: lopózz oda a biciklijükhöz, és **E** – kitekered a
+szelepet. Sssss… Ha utána felülsz és elindulsz, ők is felülnek – és nemsokára nagyot döccennek. Ha meglátnak a szelepnél,
+rád szólnak!
+
+- ★ apa kereke lapos (de látta, hogy te voltál)
+- ★★ apa kereke lapos, és nem tudja, ki volt
+- ★★★ anyáé is lapos, és egyikük sem látott – egymást gyanúsítják!
 
 ### Csengőkoncert
 
