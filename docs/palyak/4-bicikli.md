@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben, Komp a túlpartra, Pumpapálya-bajnok (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Búú a kukoricásban, Csengőkoncert, Lapos gumi, Verseny a gáton, Dudálj, hajó!, Kacsakaraván, Gesztenye a zsebben, Komp a túlpartra, Pumpapálya-bajnok (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -50,6 +50,17 @@ Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a
 ## A csibészségek
 
 A csibészség-naplóban (**N** / 📒) látod, mit csináltál már meg, és tippeket kapsz a többihez. A csillagok a HUD-on: ⭐ x/30. (További csibészségek hamarosan!)
+
+### Búú a kukoricásban
+
+Néha valaki nagyon elmélyülten guggol a kukoricás szélén… letolt nadrággal. Támaszd le a biciklit (F), és oson mögé – lassan,
+ne fuss, és ne kerülj elé, mert észrevesz, és rád kiabál! Ha ott vagy mögötte: **Szóköz** – „BÚÚÚ!!”. A bácsi felpattan és
+sikoltozva pörög. Amíg pörög, még egyszer megijesztheted – de csak, amikor éppen háttal van neked (figyeld a feliratot)! A
+végén elrohan… nézd meg, hová.
+
+- ★ egy BÚÚ
+- ★★ három BÚÚ egymás után
+- ★★★ öt BÚÚ egymás után
 
 ### Tócsafröccs
 

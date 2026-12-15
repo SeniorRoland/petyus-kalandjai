@@ -48,7 +48,7 @@ export const MISCHIEFS3 = [
 // part 4 (November – biciklitúra): docs/terv-4-resz-november.md; the 2nd is still to be thought up (the bell went into the 10th)
 export const MISCHIEFS4 = [
   { id: 'r4-tocsa', title: 'Tócsafröccs', hint: 'Egy jó nagy tócsa… és valaki pont mellette teker. (biciklivel, gyorsan át az erdei ösvény tócsáin)', fmt: (v, x) => (v >= 3 ? 'apa, anya és egy túrázó – egyetlen fröccsel' : v === 2 ? 'apa és anya is sáros' : 'apa sáros'), stars: (v) => v },
-  { id: 'r4-uj', title: 'Új csibészség', hint: 'Ez a csibészség még készül…', stars: (v) => v },
+  { id: 'r4-kukorica', title: 'Búú a kukoricásban', hint: 'Valaki néha nagyon elmélyülten guggol a kukoricásban… (gyalog, lassan, hátulról)', fmt: (v) => (v >= 3 ? 'öt BÚÚ – a bácsi a Dunában mosakodott' : v === 2 ? 'három BÚÚ egymás után' : 'egy BÚÚ – a bácsi pörgött'), stars: (v) => v },
   { id: 'r4-gesztenye', title: 'Gesztenye a zsebben', hint: 'A sült gesztenye forró… nagyon forró. (a büfé pultjánál; ha apa leül…)', fmt: (v) => (v >= 3 ? 'anya lefilmezte apa táncát' : v === 2 ? 'apa ugrál – égeti a zsebét' : 'gesztenye apa zsebében'), stars: (v) => v },
   { id: 'r4-kacsa', title: 'Kacsakaraván', hint: 'A kacsák mindenkit követnek, akinél kenyér van. (a halsütőnél kérj zsemlét)', fmt: (v) => (v >= 3 ? '5 kacsa libasorban a biciklid után a gáton' : v === 2 ? 'a kacsák körbevették apát' : 'a kacsák követnek'), stars: (v) => v },
   { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)', fmt: (v) => (v >= 3 ? 'apáé és anyáé is lapos – egymást gyanúsítják' : v === 2 ? 'apa pumpál, és nem tudja, ki volt' : 'apa kereke lapos – de látott'), stars: (v) => v },
