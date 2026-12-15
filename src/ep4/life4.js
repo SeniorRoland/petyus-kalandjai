@@ -99,6 +99,7 @@ function riderTick(r, dt) {
   // who is in the way: the family, the hikers on the dike – ahead of him, near his line
   let block = null, bd = 1e9;
   for (const o of [G.petike, G.petya, G.angi, ...LIFE.hikers.map((h) => h.a)]) {
+    if (r.racing && o === G.petike) continue;   // (racing: he is the rival, not in the way)
     const ahead = (o.pos.x - r.x) * r.dir, side = o.pos.z - r.z;
     if (ahead > 0.3 && ahead < 7 && Math.abs(side) < 1.1 && Math.abs(o.pos.z - (D.z0 + D.z1) / 2) < 3) { if (ahead < bd) { bd = ahead; block = o; } }
   }
@@ -112,7 +113,7 @@ function riderTick(r, dt) {
   r.rang = Math.max(0, r.rang - dt);
   const tz = r.side && block ? clamp(block.pos.z + r.side * 1.35, D.z0 + 0.35, D.z1 - 0.25) : r.lane;
   r.z = damp(r.z, tz, 1.6, dt);
-  r.sp = damp(r.sp, want, want < r.sp ? 3 : 0.8, dt);
+  r.sp = damp(r.sp, want, want < r.sp ? 3 : r.acc || 0.8, dt);   // (r.acc: racing Petyus – race4.js)
   const d = r.sp * r.dir * dt; r.x += d; spinBike(r.bike, Math.abs(d));
   // past the map's edge, in the fog: back from the other end (another day, another rider)
   if (r.x > B.x1 + 8) r.x = B.x0 - 6; else if (r.x < B.x0 - 8) r.x = B.x1 + 6;

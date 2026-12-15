@@ -57,6 +57,7 @@ export function ridePetyus(dt, T, inp, me) {
     const rate = 4.2 - Math.min(sp0, 7.5) * 0.22, step = clamp(d, -rate * dt, rate * dt);
     a.heading += step; a.targetHeading = a.heading;
     want = (inp.run ? 7.5 : 5.2) * Math.min(1, inp.len) * (Math.abs(d) > 1.8 ? 0.55 : 1);   // (turning right round: slower)
+    if (G.rideBoost > 1 && m === MAT.ASPHALT) want *= G.rideBoost;   // (in a rider's slipstream – race4.js)
   } else a.targetHeading = a.heading;
   if (inp.fps) a.heading = dampAngle(a.heading, a.targetHeading, 14, dt);
   let sp = want < 0 ? Math.max(0, sp0 - 7 * dt) : damp(sp0, want * roll, want * roll > sp0 ? 1.2 : 0.9, dt);

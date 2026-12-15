@@ -52,7 +52,7 @@ export const MISCHIEFS4 = [
   { id: 'r4-gesztenye', title: 'Gesztenye a zsebben', hint: 'A sült gesztenye forró… nagyon forró.', stars: (v) => v },
   { id: 'r4-kacsa', title: 'Kacsakaraván', hint: 'A kacsák mindenkit követnek, akinél kenyér van.', stars: (v) => v },
   { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)', fmt: (v) => (v >= 3 ? 'apáé és anyáé is lapos – egymást gyanúsítják' : v === 2 ? 'apa pumpál, és nem tudja, ki volt' : 'apa kereke lapos – de látott'), stars: (v) => v },
-  { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet.', stars: (v) => v },
+  { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)', fmt: (v) => (v >= 3 ? 'apa is versenyre kelt – a szántásban kötött ki' : v === 2 ? 'szélárnyékból megelőzted az országúti bringást' : 'lehagytál egy biciklist'), stars: (v) => v },
   { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni.', stars: (v) => v },
   { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is.', stars: (v) => v },
   { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni!', stars: (v) => v },

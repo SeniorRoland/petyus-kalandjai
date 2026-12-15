@@ -8,7 +8,7 @@ egy pumpapálya a faluszélen.
 ködös pályaszél, belső nézet, túraruha mindhármukon; élet: biciklisták, túrázók, horgászok, falatozók, a halsütő bácsi a haltartó
 teknővel) · ✅ filmes nyitány (érkezés, a biciklik sorrendben le a tetőről, mindenki a helyére tolja a sajátját, ütközés nélkül) · ✅ a biciklizés (fel- és
 leszállás, tekerés, a szülők is biciklin követik)
-· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
+· ◐ a 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert – horgászijesztés, ✅ Lapos gumi, ✅ Verseny a gáton, ✅ a közös alap: `MISCHIEFS4`, napló, ⭐ a HUD-on és a csempén; a 2. helyére új ötlet kell) · ✅ megnyitás: összesen 35 ★ után az 1–3. részből (`need: 35, from: 3`).
 
 ## Röviden
 
@@ -42,7 +42,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 | 3 | Gesztenye a zsebben | büfé | forró gesztenye apa zsebében | apa ugrál, rázza a nadrágját | Angi a kamerájával lefilmezi | „A sült gesztenye forró… nagyon forró.” | ⬜ |
 | 4 | Kacsakaraván | stégek → gát | a kacsák követnek a morzsáért | apa után mennek, körbeveszik | a gáton libasorban a biciklik után totyognak | „A kacsák mindenkit követnek, akinél kenyér van.” | ⬜ |
 | 5 | Lapos gumi | büfé, a letámasztott biciklik | apa kereke lapos | apa nem látta, ki volt | anyáé is (észrevétlenül), egymást gyanúsítják | „A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)” | ✅ |
-| 6 | Verseny a gáton | a gát | lehagysz egy országúti kerékpárost | szélárnyékból előzöd | apa is versenyre kel, és a tarlóba hajt | „Aki elől teker, az fogja a szelet.” | ⬜ |
+| 6 | Verseny a gáton | a gát kerékpárútja | lehagysz egy biciklist | szélárnyékból megelőzöd az országúti bringást | apa is versenyre kel, és a szántásban köt ki | „Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)” | ✅ |
 | 7 | Komp a túlpartra | komp | áthúzod a kompot | apa a parton marad, kiabál | apa a komp közepén ragad, amikor visszahúzod | „A kompot egy kötélen kézzel kell húzni.” | ⬜ |
 | 8 | Dudálj, hajó! | kilátó | integetsz, az uszály dudál | a hullám elmossa a horgászt a stégről | a hullám apát is eléri a parton | „A hajósok visszaintegetnek… néha dudálnak is.” | ⬜ |
 | 9 | Pumpapálya-bajnok | pumpapálya | 1 kör leesés nélkül | 3 ugrás egy körben | apa is kipróbálja, és a bokorban köt ki | „Pumpálni kell, nem tekerni!” | ⬜ |
@@ -101,11 +101,22 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
 - **Csillagok:** ★ apa kereke lapos (de látta) · ★★ apa nem látta · ★★★ anyáé is lapos, egyikük sem látta – egymást
   gyanúsítják.
 
-## 6. Verseny a gáton  ⬜
+## 6. Verseny a gáton  ✅ kész
 
-- **Játék:** az országúti kerékpárosok gyorsan húznak el a gáton. Ha Petyus mögéjük áll, szélárnyékba kerül (mint az 1. rész
-  rollerversenyében: `race.js`), és Shift – sprint – előzhet.
-- **Csillagok:** ★ lehagysz egyet · ★★ szélárnyékból előzöl · ★★★ apa is versenyre kel, és a kanyarban a tarlóba hajt.
+- **Megvalósítás:** `src/ep4/race4.js` – biciklin a gát aszfaltján egy biciklis nyomában (0,6–3,2 m mögötte, 0,75 m-en
+  belül oldalt, vele egy irányba) szélárnyék: `G.rideBoost` legfeljebb ×1,32 (a `ride4.js` az aszfalton szorozza vele a
+  tempót), kihúzódva még pár másodpercig kitart. 1,2 mp szélárnyék után – vagy ha gyorsan mellé érsz – a biciklis versenyre
+  kel (`RC.race`; dupla csengetés, „Versenyezünk, kölyök?”): gyorsít (`r.top` → 6,4 m/s, az országúti 8,4 – Petyus Shifttel
+  7,5-öt tud, tehát őt csak szélárnyékból lehet megelőzni; `r.acc`), és a versenytársat nem kerülgeti (`r.racing` a
+  `life4.js`-ben). 2,5 m előny – győzelem; 15 m lemaradás, 30 mp vagy a ködbe érés – vége. Ha az országútit szélárnyékból
+  győzöd le, és apa biciklin 40 m-en belül van: „Na, most én jövök! FÉLRE!!” – elhúz (9,6 m/s), Petyus után pár méterrel nem
+  veszi a kanyart, lerobog a rézsűn, és a szántásban felbukik (`raceDad`: `sprint → veer → crash → up`; sárfröccs, sáros
+  lesz – `setMuddy`, `splatter` –, Angi aggódik, apa: „csak… megnéztem a szántást.”). Közben a `followParents` nem mozgatja.
+- **Játék:** a gáton egy biciklis nyomába állsz, kivárod a szélárnyékot, aztán Shift, és kihúzódsz mellé.
+- **Poén:** a meglepett országúti bringás („Egy kisfiú?!”), apa nagy hajrája és a bukás a szántásban.
+- **Mire épül:** a biciklisták (`life4.js`), a biciklizés (`ride4.js`), az 1. rész rollerversenyének szélárnyéka (`race.js`).
+- **Csillagok:** ★ lehagysz egy biciklist · ★★ szélárnyékból megelőzöd az országúti bringást · ★★★ apa is versenyre kel, és
+  a szántásban köt ki.
 
 ## 7. Komp a túlpartra  ⬜
 
@@ -197,7 +208,7 @@ számít), összesen ⭐ 30. Saját lista (`MISCHIEFS4` a `mischief.js`-ben) és
    gólyák (gólyafészek, a parton is), vadkacsák, varjak (`fauna4.js`), halak a folyóban, csónak, sétahajó (`river4.js`),
    sétálók a parton (`shore4.js`), kukoricatörők traktorral (`farm4.js`) · ⬜ hattyúk.
 5. ✅ Filmes nyitány: a biciklik leszedése a tartóról, apa instrukciói, indulás (`intro4.js`).
-6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
+6. ◐ A 10 csibészség (✅ Tócsafröccs, ✅ Csengőkoncert, ✅ Lapos gumi, ✅ Verseny a gáton), ✅ a napló (`MISCHIEFS4`, mentés `petyus.r4.csibeszsegek`, „A biciklitúra” oldal), ✅ ⭐ a HUD-on és a csempén, ◐ pályaleírás (`docs/palyak/4-bicikli.md`).
 7. ⬜ Zene (`bike`), környezeti hangok (folyó, varjak, távoli hajókürt).
 
 ## Döntések

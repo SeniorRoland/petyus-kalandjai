@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert, Lapos gumi, Verseny a gáton (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -70,6 +70,17 @@ rád szólnak!
 - ★ apa kereke lapos (de látta, hogy te voltál)
 - ★★ apa kereke lapos, és nem tudja, ki volt
 - ★★★ anyáé is lapos, és egyikük sem látott – egymást gyanúsítják!
+
+### Verseny a gáton
+
+A gát kerékpárútján biciklisek tekernek. Állj be biciklivel valamelyik **mögé**, a nyomába – ott szélárnyékban vagy, könnyebben
+gurulsz. Ha egy kicsit ott maradsz (vagy gyorsan mellé érsz), versenyre kel veled! Ha 2-3 méterrel elé kerülsz, nyertél. A piros
+mezes **országúti bringás** nagyon gyors: őt csak úgy előzheted meg, ha előbb a szélárnyékában lendületet gyűjtesz, aztán
+**Shift**-tel kihúzódsz mellé. És ha apa is a közelben teker… ő sem hagyja annyiban!
+
+- ★ lehagysz egy biciklist
+- ★★ szélárnyékból megelőzöd az országúti bringást
+- ★★★ apa is versenyre kel – és a kanyarban egyenesen a szántásba hajt!
 
 ### Csengőkoncert
 
