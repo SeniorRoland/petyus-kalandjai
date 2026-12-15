@@ -194,13 +194,32 @@ function makeShip() {
   for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.add(makePerson({ dress: false, shirt: pickOf([0xc0392b, 0x2e86c1, 0x27ae60, 0xf1c40f, 0x8e44ad]), pants: 0x2c3e50, scale: 0.9 }).root); p.position.set(R(-0.8, 0.8), -0.06, -3.6 + R(-0.4, 0.4)); p.rotation.y = R(0, 6.28); g.add(p); people.push(p); }
   return { g, people };
 }
+// the rowing boat's lane: out beyond the piers' ends (they reach z −34), so it never rows through them
+export const BOAT_LANE = L.RIVER.bankZ - 8.7;
+// sent somewhere (the anglers' rescue – anglers4.js): along a route of [x, z] points, then it holds there, turned to h
+export function boatGoTo(route, h, onArrive) {
+  const B = RIVER4.boat; if (!B) return;
+  Object.assign(B, { st: 'go', route: route.map((p) => [p[0], p[1]]), hHold: h, onArrive }); B.rod.visible = false;
+}
+// back to its lane, then rowing up and down again
+export function boatRelease() {
+  const B = RIVER4.boat; if (!B) return;
+  boatGoTo([[B.x, BOAT_LANE]], B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, () => { B.st = 'row'; B.t = R(20, 40); });
+}
+function rowStroke(B, dt, rest) {   // the oars and the rower's body (rest: the oars still)
+  B.ph += dt * 2.2; const stroke = rest ? 0 : Math.sin(B.ph);
+  for (let i = 0; i < 2; i++) { const o = B.oars[i]; o.rotation.y = (i ? -1 : 1) * stroke * 0.55; o.rotation.z = rest ? 0 : (i ? 1 : -1) * (Math.cos(B.ph) > 0 ? -0.12 : 0.18); }
+  B.man.animate(dt, false, 0); B.man.rig.inner.rotation.x = -stroke * 0.32 + 0.05;
+  holdOars(B);
+  return stroke;
+}
 function buildBoats() {
   // the rowing boat: an old angler in it, rowing along the near water, stopping to fish
   const B = makeRowingBoat(); scene.add(B.g);
   const man = new Actor(makePerson({ dress: false, shirt: 0x3a5a3a, pants: 0x3a3a3a, hat: true, hatColor: 0x6a5a3a, scale: 0.95 }), 'Csónakos bácsi');
   B.g.add(man.rig.root); man.rig.root.position.set(0, -0.32, 0.1); man.rig.root.rotation.y = Math.PI;   // (on the front thwart, facing the stern – as rowers do)
   man.sit = man.sitTarget = 1; man.seatH = 0.43;
-  RIVER4.boat = { ...B, man, x: -40, z: L.RIVER.bankZ - 6.5, h: Math.PI / 2, dir: 1, st: 'row', t: R(15, 30), ph: 0 };
+  RIVER4.boat = { ...B, man, x: -40, z: BOAT_LANE, h: Math.PI / 2, dir: 1, st: 'row', t: R(15, 30), ph: 0 };
   // the little cruise ship: up and down the far side of the river
   const S = makeShip(); scene.add(S.g);
   RIVER4.ship = { ...S, x: -120, z: L.RIVER.bankZ - 13, h: Math.PI / 2, dir: 1, st: 'go', t: 0, hornT: R(10, 30), wakeT: 0 };
@@ -223,7 +242,12 @@ function holdOars(B, ends) {
 function boatTick(dt) {
   const B = RIVER4.boat; if (!B) return;
   B.t -= dt;
-  if (B.st === 'row') {
+  if (B.st === 'go') {   // rowing to a spot (faster: someone is in the water)
+    const pull = Math.max(0, rowStroke(B, dt * 1.3)), [gx, gz] = B.route[0], dx = gx - B.x, dz = gz - B.z, d = Math.hypot(dx, dz);
+    if (d < 0.12) { B.route.shift(); if (!B.route.length) { B.st = 'hold'; const f = B.onArrive; B.onArrive = null; if (f) f(); } }
+    else { const st = Math.min(d, (1.0 + pull * 2.0) * dt); B.x += dx / d * st; B.z += dz / d * st; B.hGoal = B.route.length === 1 && d < 1.6 ? B.hHold : d > 0.6 ? Math.atan2(dx, dz) : B.hGoal; }   // (the last bit: turning to lie alongside)
+  } else if (B.st === 'hold') rowStroke(B, dt, true);
+  else if (B.st === 'row') {
     B.ph += dt * 2.2; const stroke = Math.sin(B.ph), pull = Math.max(0, stroke);
     B.x += B.dir * (0.4 + pull * 0.9) * dt;
     for (let i = 0; i < 2; i++) { const o = B.oars[i]; o.rotation.y = (i ? -1 : 1) * stroke * 0.55; o.rotation.z = (i ? 1 : -1) * (Math.cos(B.ph) > 0 ? -0.12 : 0.18); }
@@ -240,7 +264,7 @@ function boatTick(dt) {
     B.man.animate(dt, false, 0); B.man.rig.inner.rotation.x = 0.1; holdOars(B, B.rod.userData.hands);   // (both hands on the rod's butt)
     if (B.t < 0) { B.st = 'row'; B.t = R(20, 40); B.rod.visible = false; }
   }
-  B.h = dampAngle(B.h, B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0.6, dt);
+  B.h = B.st === 'go' ? dampAngle(B.h, B.hGoal ?? B.h, 2, dt) : B.st === 'hold' ? dampAngle(B.h, B.hHold ?? B.h, 2, dt) : dampAngle(B.h, B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0.6, dt);
   B.g.position.set(B.x, LV() + 0.12 + Math.sin(G.clockT * 1.4) * 0.03, B.z); B.g.rotation.set(Math.sin(G.clockT * 1.1) * 0.02, B.h, Math.sin(G.clockT * 1.3) * 0.03);
 }
 function shipTick(dt) {

@@ -201,11 +201,11 @@ function buildAnglers() {
     const fz = s.z - 4.6; float.position.set(tip.x, lv - 0.03, fz); scene.add(float);
     const line = new THREE.Mesh(new THREE.BoxGeometry(0.008, 1, 0.008), mat(0xe8e8e8)); scene.add(line);
     const fish = fishModel(pick(['carp', 'bream', 'pike']), 0.3); fish.visible = false; scene.add(fish);
-    LIFE.anglers.push({ a, s, tip, float, line, fish, fz, base, t: R(25, 60), st: 'wait', u: 0, hush: 0, said: 0 });
+    LIFE.anglers.push({ a, s, tip, rod, float, line, fish, fz, base, t: R(25, 60), st: 'wait', u: 0, hush: 0, said: 0 });
   }
 }
 function anglerTick(h, dt) {
-  if (h.deliver) return;   // (taking his catch to the kiosk: fryer4.js moves him)
+  if (h.deliver || h.scare) return;   // (taking his catch to the kiosk: fryer4.js moves him; scared into the river: anglers4.js)
   const lv = L.RIVER.level, P = G.petike.pos, dk = Math.hypot(P.x - h.s.x, P.z - h.s.z);
   h.t -= dt; h.hush = Math.max(0, h.hush - dt);
   let fy = lv - 0.03 + Math.sin(G.clockT * 1.7 + h.fz) * 0.015;

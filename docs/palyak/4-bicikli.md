@@ -8,7 +8,7 @@ egy kis kézi komp és egy fa kilátó. Délre szántóföld, a faluszélen alac
 A rész egy rövid jelenettel indul: a család megérkezik, apa leszedi a bicikliket a kocsi tetejéről, és mindenki megkapja a
 sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átugorható.)
 
-> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészség: Tócsafröccs (a többi: docs/terv-4-resz-november.md).
+> Állapot: a helyszín bejárható, biciklizni lehet; kész csibészségek: Tócsafröccs, Csengőkoncert (a többi: docs/terv-4-resz-november.md).
 
 ## Irányítás
 
@@ -59,5 +59,16 @@ a közelben van, csupa sár lesz! Apa és anya a nyomodban teker, a túrázók a
 - ★ apa sáros lesz
 - ★★ apa és anya is sáros (nem kell egyszerre)
 - ★★★ apa, anya és egy túrázó – egyetlen áthajtással!
+
+### Csengőkoncert
+
+A horgászok – a két stég végén és a parton – csendben figyelik az úszót. Gurulj oda biciklivel **lassan, hátulról** valamelyik
+mögé, és csengess (**Szóköz**)! Ha nem hallott jönni, úgy megijed, hogy billeg, kapálózik… és beleesik a Dunába. A csónakos
+bácsi odaevez és kimenti – a horgász pedig a csónakból nagyon hosszan néz rád. Ha előtte elszáguldottál mellette, vagy elölről
+csengetsz, nem ijed meg. A vízből kimentett horgász még egy percig csuromvizes.
+
+- ★ egy horgász a Dunában
+- ★★ két horgász egyszerre vizes (amíg az előző még csöpög)
+- ★★★ mindhárom horgász egyszerre csuromvizes!
 
 Tipp: ha a tócsa után megállsz, a szülők utolérnek – fordulj vissza, és hajts át újra, szembe velük.
