@@ -1,0 +1,183 @@
+# 5. rész (December – Szánkódomb és adventi vásár): terv
+
+Egy havas decemberi szombat: a család – Petya, Angi és Petyus – délelőtt a Tököl melletti szánkódombon szánkózik, este
+az adventi vásárba megy a főtérre; mindkét helyen ott van **Lili**, Petyus osztálytársa, akinek Petyus nagyon szeretne imponálni.
+
+**Állapot:** ◐ a szánkódomb helyszíne (váz: havas domborzat, befagyott tó, fenyők, büfé, parkoló; Petyus gyalog bejárja, apa és
+anya a nyomában, Lili a domb tetején) · ⬜ szánkózás · ⬜ az adventi vásár (esti napszak) · ⬜ filmes nyitány · ⬜ a 10 csibészség ·
+✅ megnyitás: összesen 45 ★ után az 1–4. részből (`need: 45, from: 4`).
+
+## Röviden
+
+- **Helyszínek – két napszak, mint a 2. részben:**
+  - **Délelőtt: a szánkódomb** (`src/ep5/`, „domb”) – Tököl szélén egy hosszú, havas domb; a teteje északon (a délkeleti kamera
+    felé lejt, így a lecsúszás jól látszik), két szánkópálya (egy szelíd és egy meredek, buckával), fenyves a domb oldalán, a domb
+    lábánál befagyott tavacska, egy kis büfé (tea, forralt bor, kürtőskalács), a parkoló DNy-on (rajt).
+  - **Este: az adventi vásár** a főtéren – faházas bódék (lángos, kürtőskalács, forralt bor, célbadobó), nagy karácsonyfa,
+    adventi koszorú, kis korcsolyapálya, élő betlehem a szamárral, fényfüzérek, Mikulás. Napszak-kártyával lehet átmenni a
+    dombról (ha Petyus a parkolóban beül az autóba – E), és csak ott töltődik le a kódja.
+- **Napszak:** a domb napsütéses, havas délelőtt (alacsony, fehér nap, kék ég); a vásár sötét, a fények adják a hangulatot
+  (mint a 2. rész esti otthona: `setEvening`).
+- **Csibészségek:** 10 – 5 a dombon, 5 a vásárban (lent).
+- **Szereplők:** Petyus (irányítható), Petya (apa – dirigál és pórul jár), Angi (anya – nevet, filmez), **Lili** (Petyus
+  osztálytársa a 6. b-ből: szőke copf, piros kabát, fehér sapka; a dombon a szánkójával, este a szüleivel a vásárban);
+  járókelők: szánkózó családok, hóembert építő gyerekek, a büfés, este árusok, a Mikulás, a betlehem szamara.
+- **Nézet:** a megszokott izometrikus, Q / R-rel forgatható, V – belső nézet (a 3–4. rész `fps3.js`-ével); szánkózás közben a
+  kamera kissé lejjebb és kijjebb.
+
+## Pontozás és csibészség-napló
+
+Mint az előző részekben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
+számít), összesen ⭐ 30. Saját lista (`MISCHIEFS5` a `mischief.js`-ben) és mentés (`petyus.r5.csibeszsegek`); a napló
+(📒 / N) két pályaoldallal: „A szánkódomb” (`5-domb`) és „Az adventi vásár” (`5-vasar`). ⭐ x/30 a HUD-on és a decemberi
+csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, from: 4`).
+
+| # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
+|---|---|---|---|---|---|---|---|
+| 1 | Hógolyó-orvlövész | domb | eltalálod apát egy hógolyóval | 3 találat lebukás nélkül | leveri apa sapkáját | „Egy fa mögül senki sem látja, ki dobta… (Szóköz – hógolyó)” | ⬜ |
+| 2 | Apa a kisszánkón | domb, szánkópálya | apa lecsúszik a kisszánkón | ugrat a buckán | belecsapódik a hóemberbe | „Apa szerint a kisszánkó gyerekeknek való. Vajon?” | ⬜ |
+| 3 | Havas fenyő | fenyves | megrázod: apa nyakába hullik a hó | apa és anya is | apa, anya és egy idegen egyszerre | „A fenyőágakon rengeteg hó van… (E egy fenyő mellett)” | ⬜ |
+| 4 | Hóember apa ruhájában | a domb lába | megépül a hóember | apa sálja, sapkája rajta | apa ráköszön a hóemberre | „Apa leteszi a sálját, ha melege lesz…” | ⬜ |
+| 5 | Szánkóverseny Lilivel | szánkópálya | lecsúsztok együtt | megnyered | apa is beszáll, és a befagyott tavon pörög ki | „Lili szerint ő a leggyorsabb szánkós a 6. b-ben.” | ⬜ |
+| 6 | Rénszarvas apa | vásár | agancs apa fején (észrevétlenül) | + piros orr | gyerekek sorban fotózkodnak vele | „A vásárban rénszarvas-agancsot is árulnak…” | ⬜ |
+| 7 | Korcsolyázó apa | korcsolyapálya | apa elesik a jégen | a palánkig csúszik | magával rántja a Mikulást | „Apa szerint ő fiatalon jól korcsolyázott.” | ⬜ |
+| 8 | Fagyöngy | vásár, a fagyöngyös bódé | apa és anya a fagyöngy alatt – puszi | a tömeg tapsol | apa a lángosos néni mellett is alá kerül – Angi féltékeny | „Aki a fagyöngy alatt áll, annak puszi jár…” | ⬜ |
+| 9 | Szamár a betlehemben | élő betlehem | a szamár kijön a répáért | megeszi apa sálját | végigvonul a vásáron, te vezeted | „A betlehem szamara nagyon szereti a répát.” | ⬜ |
+| 10 | Maci Lilinek | célbadobó bódé | nyersz egy macit | odaadod Lilinek | apa is próbálkozik, és mindent elveszít | „A célbadobónál nagy plüssmacit lehet nyerni…” | ⬜ |
+
+---
+
+## 1. Hógolyó-orvlövész  ⬜
+
+- **Játék:** a dombon bárhol, ahol hó van, **Szóköz** – Petyus lehajol, gyúr egy hógolyót (0,6 mp), majd eldobja arra, amerre néz
+  (íves pálya, `ball.js`-szerű egyszerű fizika). Ha apát a hátán vagy a sapkáján találja, apa megpördül, keresi a tettest: ha Petyust
+  dobás közben vagy 2 mp-en belül látja (szemből, 12 m-en belül), lebukik („PETYUS!! Na megállj!”), és apa visszadob.
+  Fák, fenyők, hóbuckák mögött nem látja.
+- **Poén:** apa először Angit gyanúsítja („Angi, ez nem vicces!”), Angi nevet; a harmadik találatnál a sapkája lerepül, apa
+  kopasz fejtetején olvad a hó.
+- **Mire épül:** a dekázás / labda röppályája, a 4. rész `sees`-e (`flat4.js`), apa követése.
+- **Csillagok:** ★ egy találat · ★★ 3 találat lebukás nélkül · ★★★ a sapkáját leveri (fejtalálat).
+
+## 2. Apa a kisszánkón  ⬜
+
+- **Játék:** Petyus a domb tetején E-vel odaadja apának a saját kis műanyag szánkóját („Apa, próbáld ki!”); apa leül rá (nem fér
+  el, a térde a füléig ér), Petyus **Szóköz**-zel meglöki. A lökés ereje (ütemre, mint a komp kötélhúzása) dönti el, melyik pályán,
+  milyen gyorsan megy le.
+- **Poén:** apa „Ez gyerekeknek való…” – aztán sikítva száguld le; a buckán ugrat, a domb alján a hóemberbe csapódik, csak a lába
+  lóg ki belőle. Angi filmez.
+- **Mire épül:** a szánkózás fizikája (lent), a 4. rész ütemes felülete (`G.jugAlt`).
+- **Csillagok:** ★ lecsúszik · ★★ ugrat a buckán · ★★★ a hóemberbe csapódik.
+
+## 3. Havas fenyő  ⬜
+
+- **Játék:** a fenyves fái alatt sokan megállnak (a szülők pihennek, szánkózók húzzák fel a szánkót). Egy fenyő mellett **E** –
+  Petyus megrázza a törzsét, a fa ágairól a hó lezúdul (2,2 m-es körben); aki alatta áll, hófehér lesz.
+- **Poén:** apa prüszköl, hóember-formájú lesz, a gallérjába csúszott hótól ugrál; Angi először nevet, aztán őt is eléri.
+- **Mire épül:** a fenyők listája (`HILL.pines`), a szülők megállásai, a 4. rész `splatter`-e (fehér foltokkal).
+- **Csillagok:** ★ apa havas · ★★ apa és anya is (egy rázással vagy külön) · ★★★ apa, anya és egy idegen egy rázással.
+
+## 4. Hóember apa ruhájában  ⬜
+
+- **Játék:** a domb lábánál a hógolyók görgetésével hóember építhető (E a hóban: golyó gurítása – nő, ahogy gördül; három golyó
+  egymásra). Ha apának melege lesz (szánkóhúzás után), leveszi a sálját és a sapkáját, a padra teszi: Petyus felveheti (E) és a
+  hóemberre adhatja (F).
+- **Poén:** apa visszajön, és a hóemberhez beszél: „Angi, láttad a sálamat?” – Angi a háta mögül: „Én itt vagyok, drágám.”
+- **Mire épül:** felvehető tárgyak (`carry`), apa sétái.
+- **Csillagok:** ★ a hóember kész · ★★ apa sálja és sapkája rajta · ★★★ apa ráköszön.
+
+## 5. Szánkóverseny Lilivel  ⬜
+
+- **Játék:** a domb tetején Lilinél **E** – „Versenyezzünk!”; visszaszámlálás, mindketten lecsúsznak a meredek pályán. Kormányzás
+  (A / D), Shift – hasra fekve gyorsabb, de nehezebb kormányozni; a fenyők és a buckák lassítanak. Aki előbb ér a célzászlóhoz, nyer.
+- **Poén:** ha Petyus nyer, Lili: „Csak hagytalak!”; apa beszáll („Most megmutatom!”), a tóra csúszik, és körbe-körbe pörög a
+  jégen, amíg Angi filmez.
+- **Mire épül:** a szánkózás, a 4. rész versenye (`race4.js`).
+- **Csillagok:** ★ lecsúsztok együtt · ★★ megnyered · ★★★ apa is beszáll, és a tavon pörög ki.
+
+## 6. Rénszarvas apa  ⬜
+
+- **Játék:** a vásárban a játékbódénál **E** – rénszarvas-agancs (és világító piros orr) vehető. Ha apa egy bódénál sorban áll
+  (háttal), mögé osonva **F** – a fejére kerül; észrevétlenül kell (mint a gesztenye a 4. részben).
+- **Poén:** apa nem veszi észre, gyerekek mutogatnak rá, sorba állnak, hogy fotózkodjanak vele; apa azt hiszi, a Mikulásnak
+  nézik („Hát… boldog karácsonyt!”).
+- **Csillagok:** ★ agancs a fején · ★★ piros orr is · ★★★ gyerekek sorban fotózkodnak vele.
+
+## 7. Korcsolyázó apa  ⬜
+
+- **Játék:** a korcsolyapálya mellett Petyus rábeszéli apát (E: „Apa, gyere korcsolyázni!”); apa magabiztosan indul, Petyus
+  korcsolyán körözve (Szóköz – „Apa, nézd!”) eltereli a figyelmét: ha apa utánafordul, megcsúszik.
+- **Poén:** pingvintartás, kalimpálás, hasra esés; a palánkig csúszik, végül a Mikulást is magával rántja („Ho-ho-HOOPPÁ!”).
+- **Csillagok:** ★ apa elesik · ★★ a palánkig csúszik · ★★★ magával rántja a Mikulást.
+
+## 8. Fagyöngy  ⬜
+
+- **Játék:** a vásár egyik bódéja fölött fagyöngy lóg. Ha Petyus odahívja apát (B, „Apa, gyere ide!”) és anyát is, és mindketten a
+  fagyöngy alatt állnak, a tömeg rájuk szól („Puszi! Puszi!”).
+- **Poén:** apa elpirul, Angi nevet; ★★★-hoz apát a lángosos néni mellé kell csalni a fagyöngy alá – a néni csücsörít, Angi
+  féltékenyen: „PETYA!!”
+- **Csillagok:** ★ puszi · ★★ a tömeg tapsol · ★★★ apa a lángosos nénivel – Angi féltékeny.
+
+## 9. Szamár a betlehemben  ⬜
+
+- **Játék:** az élő betlehem karámjánál a szamár bóbiskol; a büfében répa kérhető (E). A répával a karám kapujánál **E** – a szamár
+  kijön, és követi Petyust (mint a kacsák a 4. részben).
+- **Poén:** a szamár apa sálját kezdi rágni („Ez KASMÍR!!”), aztán Petyus után végigvonul a vásáron, az árusok kiabálnak, a
+  Mikulás szánja elé áll.
+- **Csillagok:** ★ a szamár kijön · ★★ megeszi apa sálját · ★★★ végigvonul a vásáron.
+
+## 10. Maci Lilinek  ⬜
+
+- **Játék:** a célbadobó bódénál (E) labdával dobozpiramist kell ledönteni (íves dobás, időzítés – a hógolyó célzása); három
+  piramis = nagy plüssmaci. Lilinél **F** – odaadja.
+- **Poén:** Lili elpirul („Köszi… de ezt el ne mondd senkinek!”); apa is megpróbál nyerni Anginak, minden pénzét elkölti, és egy
+  kulcstartót kap.
+- **Csillagok:** ★ nyersz egy macit · ★★ odaadod Lilinek · ★★★ apa is próbálkozik, és mindent elveszít.
+
+---
+
+## A szánkódomb  ◐
+
+- **Megvalósítás (váz):** `src/ep5/layout.js` (a pálya adatai: `BOUNDS`, `HILL`, `RUNS`, `BUMP`, `POND`, `KIOSK`, `PARKING`,
+  `START`), `src/ep5/terrain5.js` (`buildTerrain5`: a 3. rész rácsán – 0,5 m-es oszlopok, 0,25 m-es lépcsők –, új anyagok a
+  `MAT`-ban: `SNOW`, `ICE`, `TRACKS` – letaposott hó), `src/ep5/world5.js` (`buildHill`, `HILL`: a domborzat és a 3. rész hálói,
+  fenyők, kopasz fák, bokrok, a büfé, padok, a parkoló a családi kombival), `src/ep5/ep5.js` (`startEp5`, `stepEp5`: Petyus
+  gyalog, a szülők a nyomában – B: odasietnek –, Lili a domb tetején, a helyek neve a HUD-on, belső nézet V).
+- **A pálya:** kb. 120 × 90 m; a domb teteje északon (z ≈ −40, 9 m magasan), dél felé lejt a domb lábáig (z ≈ 10); két
+  szánkópálya: nyugaton a szelíd, keleten a meredek, buckával; a fenyves a domb két oldalán; a domb lábánál a befagyott tavacska
+  (DK), a büfé és a padok (D), a parkoló (DNy, rajt).
+- ⬜ Havas fenyők (hósapka az ágakon), hóesés, lábnyomok a hóban, szánkózó családok, hóembert építő gyerekek.
+
+## Az adventi vásár  ⬜
+
+- Külön pálya (este), a dombról napszak-kártyával: faházas bódék, nagy karácsonyfa, korcsolyapálya, élő betlehem, színpad,
+  fényfüzérek, sok járókelő; Lili a szüleivel.
+
+## A szánkózás  ⬜
+
+- E a szánkónál: fel / le; lejtőn gyorsul, sík terepen áll meg, A / D kormányoz, Shift – hasra fekve gyorsabb; Petyus felfelé húzza
+  a szánkót (gyalog). Buckán ugrat, fának ütközve borul. A szülők a domb alján várnak, vagy maguk is lecsúsznak (nagy szánkón).
+
+## Fejlesztési lépések
+
+1. ◐ A szánkódomb helyszíne: ✅ `src/ep5/` váz (`layout.js`, `terrain5.js`, `world5.js`, `ep5.js`), `startEp5`, `loadEp5` a
+   `main.js`-ben, dev `?resz=5`, a decemberi csempe (`need: 45, from: 4`, `sub: 'Szánkódomb és adventi vásár'`) · ⬜ havas
+   fenyők, hóesés, lábnyomok, járókelők.
+2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
+3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
+4. ⬜ A domb 5 csibészsége, a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” oldal), ⭐ a HUD-on és a csempén.
+5. ⬜ Napszakváltás és az adventi vásár helyszíne (külön fájl, csak ott töltődik le).
+6. ⬜ A vásár 5 csibészsége, „Az adventi vásár” oldal.
+7. ⬜ Pályaleírások (`docs/palyak/5-domb.md`, `5-vasar.md`), zene (téli / karácsonyi), hangok (hó ropogása, szánkó súrlódása, csengők).
+
+## Döntések
+
+- A december (a felhasználó választása, 2026. 12. 15.): **szánkódomb + adventi vásár**, két napszakkal (délelőtt domb → este vásár),
+  mint a 2. részben.
+- Szereplők: Petya, Angi, Petyus, és **Lili** – Petyus osztálytársa, szőke copf (a felhasználó ötlete: „egy csinos kislány, Petyus
+  ismerőse”). A nővér nem szerepel.
+- A 10 csibészség a fenti listával jóváhagyva (2026. 12. 15.).
+- Megnyitás: **összesen 45 ★ után** az 1–4. részből (`need: 45, from: 4`); fejlesztői szerveren mindig nyitva.
+
+## Javítandók (felvéve: 2026. 12. 15.)
+
+- [ ] (még nincs)
