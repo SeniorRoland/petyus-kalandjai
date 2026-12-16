@@ -45,8 +45,9 @@ Apa és anya a nyomodban jön.
 Gyúrj egy hógolyót (**Szóköz** a havon), és dobd meg vele apát! Ha eltalálod, apa megpördül, és keresi, ki volt. Ha meglát –
 mert szemből dobtad, vagy mert odafordulva ott állsz előtte (12 m-en belül, a nyílt havon) –, lebuksz: „PETYUS!! Na megállj!”, és
 visszadob. Ha egy fenyő vagy a büfé mögé bújsz, mielőtt odanéz, anyát gyanúsítja. Ha a fejét találod el, lerepül a sapkája.
-Várd ki, amíg apa elfordul: álldogálás közben időnként néhány másodpercig máshová néz – a szánkózó gyerekeket, a tájat
-figyeli. Ilyenkor lehet a háta mögé lopózni.
+A szülők nem lépnek a nyomodba: apa 7–10 méterről figyel, és csak akkor indul utánad, ha messzebb kerülsz. Várd ki, amíg
+elfordul: álldogálás közben időnként néhány másodpercig máshová néz – a szánkózó gyerekeket, a tájat figyeli. Ilyenkor lehet a
+háta mögé lopózni, vagy egy fenyő mögül dobni. 12 méternél messzebbről már meg sem lát.
 
 - ★ eltalálod apát
 - ★★ háromszor eltalálod egymás után, lebukás nélkül
