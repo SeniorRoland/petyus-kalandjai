@@ -26,6 +26,7 @@ import * as L from './layout.js';
 import { HILL, makeSled } from './world5.js';
 import { LIFE5, lifeBodies5 } from './life5.js';
 import { hillH, inPond, snowTop } from './terrain5.js';
+import { dadWarmSoon } from './snowman5.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
 const ROPE = 1.0, NOSE = 0.5, SEAT = 0.14;
@@ -185,11 +186,11 @@ let dt0 = 0.016;
 function holdOnSled(a, r, me) { r.v = 0; r.age = 0; placeOnSled(a, r, me); }
 
 // ---------------------------------------------------------------- prompts on foot (E): sit on the sled · race Lili · dad on the sled · pick the sled up
-export function sledPrompts(dt) {
+export function sledPrompts(dt, busy = false) {   // (busy: E is taken – rolling a snowball, dad's things: snowman5.js)
   dt0 = dt;
   const a = G.petike, s = PS.sled.position;
   if (PS.st === 'left') {   // (put down – by him (F) or by dad: E picks up the rope; on the slope E sits on it)
-    if (!PS.scene && Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 1.4) {
+    if (!PS.scene && !busy && Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 1.4) {
       const slope = a.pos.z < L.HILL.footZ - 1;
       setPrompt(slope ? 'E – ráülsz a szánkóra · F – fogod a kötelét' : 'E – fogod a szánkó kötelét');
       if (G.usePressed) { G.usePressed = false; if (slope) { PS.st = 'mount'; PS.t = 0; } else PS.st = 'tow'; }
@@ -200,7 +201,7 @@ export function sledPrompts(dt) {
   if (PS.st !== 'tow') return;
   if (G.invPressed && !PS.scene) { G.invPressed = false; PS.st = 'left'; soundAt(s.x, s.z, () => sfx.crunch(), 0.6); tow(dt); return; }   // F: put it down
   tow(dt);
-  if (PS.scene) return;
+  if (PS.scene || busy) return;
   const li = PS.lili && PS.lili.a, onHill = a.pos.z < L.HILL.footZ - 1;
   // Lili at the top of the steep run
   if (li && Math.hypot(a.pos.x - li.pos.x, a.pos.z - li.pos.z) < 2.6 && !PS.lili.away) {
@@ -275,7 +276,7 @@ function raceTick(dt) {
       d.path = null; d.pos.x = dr.x; d.pos.z = dr.z; d.heading = dr.yaw; d.seatH = 0.05; d.sitTarget = 1; d.seatBase = dr.y;
       d.animate(dt, false, 0); if (dr.v > 4) { d.rig.sh[0].rotation.z = -1.3; d.rig.sh[1].rotation.z = 1.3; } d.sync(); d.rig.root.rotation.set(dr.pitch, dr.yaw, 0, 'YXZ'); d.rig.root.position.y = dr.y + 0.01;
     }
-    if (dr.stopped && !dr.up && (dr.t += dt) > 2.5) { dr.up = true; d.sitTarget = 0; d.rig.root.rotation.set(0, d.heading, 0); bag.visible = false; }
+    if (dr.stopped && !dr.up && (dr.t += dt) > 2.5) { dr.up = true; dadWarmSoon(); d.sitTarget = 0; d.rig.root.rotation.set(0, d.heading, 0); bag.visible = false; }
   }
   if (rc.film > 0) filmPose(dt, rc, dr);
   // the end: everyone down (and dad up again)
@@ -380,7 +381,7 @@ function dadSledTick(dt) {
   if (sc.st === 'stopped') { seat(); if (sc.t > 2.2) finishDad(r, 0, 0); }
 }
 function finishDad(r, ox, oz) {
-  const d = G.petya; d.sitTarget = 0; d.sit = 0; d.rig.root.rotation.set(0, d.heading, 0);
+  const d = G.petya; dadWarmSoon();   // (all that sledding: he is warm – snowman5.js) d.sitTarget = 0; d.sit = 0; d.rig.root.rotation.set(0, d.heading, 0);
   PS.scene = null; PS.st = 'left'; PS.sled.position.set(r.x + ox, groundY(r.x + ox, r.z + oz) + 0.01, r.z + oz); PS.sled.rotation.set(0, r.yaw, 0); PS.yaw = r.yaw;
 }
 
