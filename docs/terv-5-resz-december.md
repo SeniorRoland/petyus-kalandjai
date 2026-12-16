@@ -179,6 +179,9 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   szárító, fűszerpolc, kelő tészta, vízforraló), hűtő mágnesekkel, munkapad a pultablak alatt (kinyújtott tészta, sodrófa,
   kürtőstálca, ládák), mennyezeti lámpa, tűzifa; öntöttvas kályha üvegajtóval – lobogó láng, parázs, pislákoló fény –, a
   füstcső a kéménybe megy, a kéményből füst száll. A padló 10 cm-rel a hó fölött (`hutFloor`).
+- ✅ **Mély hó** (`terrain5.js`: `SNOW_DEPTH` 16 cm, `T.snow`, `snowView`, `snowTop`): a talaj (`T.h`) marad, a friss hó
+  felszíne fölötte rajzolódik – a letaposott részek (pályák, ösvények, parkoló, a büfé környéke) szélén hófal; aki a friss hóban
+  jár, bokáig belesüllyed; a varjak, nyulak, mókusok és a hópelyhek a hó tetején.
 - ⬜ Lábnyomok a hóban, hóembert építő gyerekek.
 
 ## Az adventi vásár  ⬜
@@ -223,6 +226,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - [x] **A bögre felismerhető, jól fogják** ✅ – bögrék, papírpohár, kürtős; behajlított alkar, függőlegesen tartva, kortyoláskor a szájhoz (`cupArm`, `cupTick`).
 - [x] **Gőzölgő ital** ✅ – a forró italokból gőz száll (`cupTick`).
 - [x] **A büfé berendezése, ajtó, kályha** ✅ – `hut5.js`: konyhabútor, munkapad, mosogató, hűtő, nyitható ajtó, kályha tűzzel, füst a kéményből.
+- [x] **A hónak legyen mélysége** ✅ – 16 cm-es friss hóréteg a letaposott részeken kívül, beléjük süllyedő lábak (`SNOW_DEPTH`, `snowView`).
 - [x] **Hóesés** ✅ – `snow5.js`.
 - [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
 - [x] **Több fa a parkoló körül** ✅ – `buildParkTrees` a `world5.js`-ben.

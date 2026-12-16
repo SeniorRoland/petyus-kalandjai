@@ -2,7 +2,7 @@
 // Ugyanaz a rács, mint a 3–4. részben (0,5 m-es oszlopok, 0,25 m-es lépcsők: ep3/terrain.js – a magasság, a lépés, az ugrás és
 // a hálók onnan jönnek), csak a táj más: a domb (észak felé emelkedik, két oldalt is lejt), a szánkópályák letaposott hava, a
 // bucka a meredek pályán, a befagyott tó, a letaposott ösvények, a parkoló.
-import { MAT } from '../ep3/terrain.js';
+import { MAT, heightAt } from '../ep3/terrain.js';
 
 const CELL = 0.5;
 const q = (h) => Math.round(h * 4) / 4;
@@ -34,15 +34,25 @@ export function hillH(L, x, z) {
   return Math.max(0, h);
 }
 
+// the fresh snow's depth: the ground (T.h – what people walk on) stays, the snow's surface (T.snow on top) is drawn higher: where
+// the snow is trodden (the runs, the paths, the car park, round the hut) a white wall edges it; whoever walks in the fresh snow sinks
+// in to the ankles. (The crows, the hares, the falling flakes: on top of it – snowTop.)
+export const SNOW_DEPTH = 0.16;
+export const snowTop = (T, x, z) => { const i = Math.floor((x - T.x0) / T.cell), j = Math.floor((z - T.z0) / T.cell); return heightAt(T, x, z) + (i >= 0 && j >= 0 && i < T.cols && j < T.rows ? T.snow[j * T.cols + i] : 0); };
+// the terrain as it is drawn: the ground + the snow
+export const snowView = (T) => ({ ...T, h: T.h.map((h, k) => h + T.snow[k]) });
+
 export function buildTerrain5(L) {
   const B = L.BOUNDS, cols = Math.round((B.x1 - B.x0) / CELL), rows = Math.round((B.z1 - B.z0) / CELL);
-  const T = { x0: B.x0, z0: B.z0, cell: CELL, cols, rows, h: new Float32Array(cols * rows), mat: new Uint8Array(cols * rows), water: new Float32Array(cols * rows).fill(-Infinity) };
+  const T = { x0: B.x0, z0: B.z0, cell: CELL, cols, rows, h: new Float32Array(cols * rows), mat: new Uint8Array(cols * rows), water: new Float32Array(cols * rows).fill(-Infinity), snow: new Float32Array(cols * rows) };
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const x = B.x0 + (i + 0.5) * CELL, z = B.z0 + (j + 0.5) * CELL, k = j * cols + i;
     if (inPond(L, x, z)) { T.h[k] = -0.25; T.mat[k] = MAT.ICE; continue; }
     T.h[k] = q(hillH(L, x, z));
     const P = L.PARKING, park = x >= P.x0 && x <= P.x1 && z >= P.z0 && z <= P.z1;
     T.mat[k] = park || runAt(L, x, z) || L.PATHS.some((p) => distToPolyline(p, x, z) < 0.9) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z - 2) < 4 || restAt(L, x, z) ? MAT.TRACKS : MAT.SNOW;
+    const hut = Math.abs(x - L.KIOSK.x) < 2.3 && Math.abs(z - L.KIOSK.z) < 1.8;   // (no snow inside the hut)
+    if (T.mat[k] === MAT.SNOW && !hut) T.snow[k] = SNOW_DEPTH;
   }
   return T;
 }

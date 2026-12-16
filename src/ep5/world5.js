@@ -14,7 +14,7 @@ import * as L from './layout.js';
 import { heightAt } from '../ep3/terrain.js';
 import { buildRim, buildTerrainMeshes } from '../ep3/terrainMesh.js';
 import { buildCar } from '../ep3/car3.js';
-import { buildTerrain5, distToPolyline, inPond } from './terrain5.js';
+import { buildTerrain5, distToPolyline, inPond, snowView } from './terrain5.js';
 
 export const HILL = { T: null, car: null, benches: [], seats: [], fires: [], spots: [], trees: [], pines: [] };   // (seats: where people sit – life5.js; fires: the flames – fire5.js; spots: around the fires and the tables, standing)
 
@@ -59,8 +59,9 @@ export function buildHill() {
   seed = 5151; lists.clear(); for (const k of ['benches', 'seats', 'fires', 'spots', 'pines']) HILL[k].length = 0;
   const T = buildTerrain5(L); HILL.T = T;
   setGround((x, z) => heightAt(T, x, z));
-  for (const m of buildTerrainMeshes(T)) scene.add(m);
-  scene.add(buildRim(T, 30));
+  const TV = snowView(T);   // (drawn with the fresh snow's depth on top)
+  for (const m of buildTerrainMeshes(TV)) scene.add(m);
+  scene.add(buildRim(TV, 30));
   buildWoods(T); buildFoot(T); buildKiosk(T); buildFlags(T); buildParking(T); buildParkTrees(T);
   flush5();
   return HILL;

@@ -70,7 +70,7 @@ export function buildTerrainMeshes(T) {
       const x = T.x0 + i * T.cell, z = T.z0 + j * T.cell, c = T.cell, tall = h - hn > 1.2;
       // the cliffs: rock in bands; a small step: earth
       const snowy = T.mat[j * T.cols + i] >= MAT.SNOW;   // (part 5: a step in the snow is white)
-      if (tall) { col.setHex(0x8a847c); c2.setHex(0x6f6a64); } else if (snowy) { col.setHex(0xe2e9f1); c2.setHex(0xe2e9f1); } else { col.setHex(0x7a5a3c); c2.setHex(0x664a30); }
+      if (tall) { col.setHex(0x8a847c); c2.setHex(0x6f6a64); } else if (snowy) { col.setHex(0xcfdae7); c2.setHex(0xcfdae7); } else { col.setHex(0x7a5a3c); c2.setHex(0x664a30); }
       const band = (y) => (tall && Math.floor(y * 1.3 + hash(i, j) * 2) % 2 ? c2 : col);
       // one quad per 1 m of height (for the bands on the cliffs)
       for (let y = hn; y < h - 1e-6; y = Math.min(h, y + (tall ? 0.75 : 10))) {
