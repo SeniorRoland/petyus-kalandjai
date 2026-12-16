@@ -4,7 +4,7 @@ Egy havas decemberi szombat: a család – Petya, Angi és Petyus – délelőtt
 az adventi vásárba megy a főtérre; mindkét helyen ott van **Lili**, Petyus osztálytársa, akinek Petyus nagyon szeretne imponálni.
 
 **Állapot:** ◐ a szánkódomb helyszíne (váz: havas domborzat, befagyott tó, fenyők, büfé, parkoló; Petyus gyalog bejárja, apa és
-anya a nyomában, Lili a domb tetején) · ✅ élet a pályán: szánkózó gyerekek, pihenő felnőttek a büfé körül, tüzek, a büfés sütőpultja · ⬜ szánkózás · ⬜ az adventi vásár (esti napszak) · ⬜ filmes nyitány · ⬜ a 10 csibészség ·
+anya a nyomában, Lili a domb tetején) · ✅ élet a pályán: szánkózó gyerekek, pihenő felnőttek a büfé körül, tüzek, a büfés sütőpultja · ✅ szánkózás · ✅ utazás a domb és a vásár között (kombi, átvezető, kártya) · ◐ az adventi vásár (esti napszak): a tér, a bódék, a fények, az élet kész, a csibészségei hátravannak · ⬜ filmes nyitány · ⬜ a 10 csibészség ·
 ✅ megnyitás: összesen 45 ★ után az 1–4. részből (`need: 45, from: 4`).
 
 ## Röviden
@@ -232,7 +232,19 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   leül a jégre).
 - ⬜ Hóembert építő gyerekek.
 
-## Utazás a domb és a vásár között  ⬜
+## Utazás a domb és a vásár között  ✅
+
+- **Megvalósítás:** `src/ep5/meta.js` (könnyű, a kezdőképernyőnek: `PLACES`, `savedPlace` / `savePlace` – `petyus.r5.hely` –,
+  `leaveNote` / `takeEp5Next` – `petyus.r5.tovabb`, `sessionStorage` –, `showPlaceCard`, dev `devPlace` – `?hely=vasar`);
+  `src/ep5/travel5.js` (`initTravel5({ car, to, exit, busy, fade })`, `travelPrompt` – E a kombi bal első ajtajánál –,
+  `#tripDlg` kérdés, `travelTick`: `gather` – a szülők odasétálnak, átvezető – → `board` – ajtók nyitva, beszállnak – →
+  `drive` – tolatás, kihajtás a pálya szélén túl, a dombon közben alkonyodik (`duskFade`) – → `goPlace`: mentés, `#filmDip`,
+  újratöltés; érkezéskor `arrive5`: kiszállás, ajtócsukás, egy mondat); `main.js`: `loadEp5(place)` – a domb (`ep5.js`) vagy
+  a vásár (`market/market5.js`) csomagja –, a kártya a `takeEp5Next` szerint, a decemberi csempe „Folytatás ▶”, ha van
+  mentett hely; a közös rész: `src/ep5/common5.js` (Petyus járása – `walkPetyus5` –, a szülők laza követése –
+  `followParents5` –, B – `callParents` –, kamera, takarás, buborékok – `stepView5` –; a helyszín a `W5` horgokon adja a
+  saját részét: domborzat, akadályok, szövegek, mit néznek), `src/ep5/cups5.js` (a bögrék, a `life5.js`-ből kiemelve);
+  a hóesés (`snow5.js`) a helyszín rácsát kapja (`buildSnow5(T)`).
 
 A két helyszín között **szabadon lehet oda-vissza járni**, a családi kombival (a felhasználó döntése, 2026. 12. 16.).
 
@@ -266,7 +278,21 @@ A két helyszín között **szabadon lehet oda-vissza járni**, a családi kombi
     szerveren `?resz=5&hely=vasar` egyből a vásárba visz.
   - A 🏠 gomb (vissza a főmenübe) a helyet menti (`G.saveHook`).
 
-## Az adventi vásár  ⬜
+## Az adventi vásár  ◐
+
+- **Megvalósítás:** `src/ep5/market/` – külön csomag, a domb kódja nélkül. `mlayout.js` (a tér adatai: `BOUNDS` 92 × 70 m,
+  `SQUARE`, `CHURCH`, `STAGE`, `WREATH`, `TREE`, `STALLS` – 12 bódé –, `RINK`, `SANTA`, `NATIVITY`, `PEN`, `PARKING`,
+  `CAR`, `START`, `EXIT`, `LAMPS`, `WAYS` – a járókelők útjai: pontok és szabad élek); `mworld5.js` (`buildMarket`, `MKT`:
+  a 3. rész rácsán sík tér – kockakő `MAT.COBBLE`, körben letaposott hó, a szélén friss hó, jég a pályán –, templom
+  kivilágított ablakokkal és toronnyal, házsor homlokzatokkal északon, nyugaton, keleten – délen csak alacsony bokrok –,
+  színpad, adventi koszorú, karácsonyfa spirális égősorral, gömbökkel, csillaggal, ajándékokkal, padok, 12 faházas bódé –
+  tető hóval, csíkos előtető, cégér, áru, égősor –, korcsolyapálya palánkkal és kölcsönzővel, a Mikulás trónja, élő betlehem
+  karámmal, parkoló a kombival, lámpaoszlopok, fényfüzérek a fáról a bódékhoz; a fények: világító anyagok – három csoport, kettő
+  felváltva lüktet: `updateMarketLights` – és néhány pontfény, mobilon kevesebb); `mlife5.js` (`MLIFE`: járókelők a `WAYS`
+  gráfon – sorba állnak a bódéknál, bögrével, kürtőssel mennek tovább, Petyusnak szólnak –, árusok, padon ülők bögrével, kórus,
+  a Mikulás – megszólítja Petyust – és a hozzá sorban álló gyerekek, korcsolyázók, élő betlehem – Mária, József, szundikáló
+  szamár, bárányok –, Lili a szüleivel – sétál, a bódéknál megáll, Petyussal beszélget; `marketBodies`); `market5.js`
+  (`startEp5` / `stepEp5`: esti fény, köd, belső nézet, hóesés, a szülők követése, helynevek, az autó vissza a dombra).
 
 **Tököl főtere, este** (a felhasználó döntése: közepes méret, 2026. 12. 16.). Egy áttekinthető tér, mint a domb: a délkeleti
 kamera felől a közepe jól látszik, a magas dolgok (templom, karácsonyfa) északon és középen.
@@ -315,8 +341,8 @@ kamera felől a közepe jól látszik, a magas dolgok (templom, karácsonyfa) é
 2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
 3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
 4. ✅ A domb 5 csibészsége (Hógolyó-orvlövész, Havas fenyő, Apa a kisszánkón, Szánkóverseny Lilivel, Hóember apa ruhájában; Petyus szánkózása ✅), a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” és „Az adventi vásár” oldal) ✅, ⭐ a HUD-on és a csempén ✅.
-5. ⬜ Utazás oda-vissza (`ep5/meta.js`, `goPlace`, átvezető, napszak-kártya, `?resz=5&hely=vasar`), a közös rész kiemelése
-   (`common5.js`), majd az adventi vásár helyszíne (`src/ep5/market/`, külön csomag): a tér, a bódék, a fa, a fények, az élet.
+5. ✅ Utazás oda-vissza (`ep5/meta.js`, `travel5.js`, átvezető, napszak-kártya, `?resz=5&hely=vasar`), a közös rész kiemelése
+   (`common5.js`, `cups5.js`) ✅, az adventi vásár helyszíne (`src/ep5/market/`, külön csomag): a tér, a bódék, a fa, a fények, az élet ✅.
 6. ⬜ A vásár 5 csibészsége, „Az adventi vásár” oldal.
 7. ⬜ Pályaleírások (`docs/palyak/5-domb.md`, `5-vasar.md`), zene (téli / karácsonyi), hangok (hó ropogása, szánkó súrlódása, csengők).
 

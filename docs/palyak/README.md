@@ -11,6 +11,7 @@ Játékosoknak szóló leírások: mi történik a pályán, milyen csibészség
 | 3. Október | Túra a szurdokban | 10 (30 ★) | [Leírás](3-tura.md) |
 | 4. November | Biciklitúra a Duna-parton | hamarosan | [Leírás](4-bicikli.md) |
 | 5. December | A szánkódomb | hamarosan | [Leírás](5-domb.md) |
+| 5. December | Az adventi vásár | hamarosan | [Leírás](5-vasar.md) |
 
 - **Csillagok:** minden csibészség legfeljebb 3 ★ (★ teljesítés, ★★ / ★★★ mérhető eredményért); mindig a **legjobb** eredmény számít, minden újrajátszható. A kezdőképernyőn minden rész csempéjén ott a saját ⭐ megszerzett / megszerezhető száma.
 - **A 2. rész** az 1. rész **15 ★**-ja után nyílik meg; a 2. rész 30 ★-ja külön számít. **A 3. rész** összesen **25 ★**, **a 4. rész** összesen **35 ★** után nyílik meg (az addigi részek csillagai összeadódnak).

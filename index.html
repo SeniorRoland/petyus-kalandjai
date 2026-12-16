@@ -118,13 +118,13 @@
   #skipBtn { display:none; }
   #menuBtn { display:none; }
   /* back to the main menu: a small confirmation (backmenu.js) */
-  #backDlg { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5); padding:16px; }
-  #backDlg.open { display:flex; }
-  #backDlg .box { background:#fffdf3; color:#222; border:3px solid #151515; border-radius:16px; padding:18px 22px 16px; max-width:430px; box-shadow:0 10px 0 rgba(0,0,0,.35); font-family:'Patrick Hand', 'Comic Sans MS', cursive; font-size:20px; line-height:1.25; }
-  #backDlg h3 { margin:0 0 8px; font-family:'Bangers', Impact, sans-serif; font-weight:normal; letter-spacing:1px; font-size:28px; }
-  #backDlg .row { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
-  #backDlg .row .btn { font-size:17px; }
-  #backDlg #backYes { background:#ff7a3d; }
+  #backDlg, #tripDlg { position:fixed; inset:0; z-index:70; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5); padding:16px; }
+  #backDlg.open, #tripDlg.open { display:flex; }
+  #backDlg .box, #tripDlg .box { background:#fffdf3; color:#222; border:3px solid #151515; border-radius:16px; padding:18px 22px 16px; max-width:430px; box-shadow:0 10px 0 rgba(0,0,0,.35); font-family:'Patrick Hand', 'Comic Sans MS', cursive; font-size:20px; line-height:1.25; }
+  #backDlg h3, #tripDlg h3 { margin:0 0 8px; font-family:'Bangers', Impact, sans-serif; font-weight:normal; letter-spacing:1px; font-size:28px; }
+  #backDlg .row, #tripDlg .row { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+  #backDlg .row .btn, #tripDlg .row .btn { font-size:17px; }
+  #backDlg #backYes, #tripDlg #tripYes { background:#ff7a3d; }
 
   #charge { position:fixed; left:50%; bottom:34px; transform:translateX(-50%); width:220px; height:16px; z-index:10;
     background:rgba(43,45,66,.55); border-radius:9px; padding:3px; display:none; }
@@ -492,6 +492,7 @@
 <div id="big">GÓÓÓL!</div>
 <div id="toast"></div>
 <div id="backDlg" role="dialog" aria-label="Vissza a főmenübe"><div class="box"><h3>Vissza a főmenübe?</h3><div id="backTxt"></div><div class="row"><button class="btn" id="backNo" type="button">Mégse</button><button class="btn" id="backYes" type="button">Igen, főmenü</button></div></div></div>
+<div id="tripDlg" role="dialog" aria-label="Indulás"><div class="box"><h3 id="tripTitle"></h3><div id="tripTxt"></div><div class="row"><button class="btn" id="tripNo" type="button">Maradunk</button><button class="btn" id="tripYes" type="button">Igen, induljunk!</button></div></div></div>
 <div id="prompt"></div>
 
 <div id="touch">
