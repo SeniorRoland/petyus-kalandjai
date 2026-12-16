@@ -11,7 +11,7 @@ import { G } from '../state.js';
 import { camTarget, scene } from '../scene.js';
 import { say } from '../ui.js';
 import { partMesh } from '../world.js';
-import { clamp, damp, dampAngle, pick } from '../util.js';
+import { clamp, damp, dampAngle, lerp, pick } from '../util.js';
 import { soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
 import { MAT, heightAt, matAt } from '../ep3/terrain.js';
@@ -40,19 +40,23 @@ function buildKids() {
     const k = { a, sled, run, lane, st: 'up', t: 0, v: 0, y: 0, vy: 0, air: false, off: 0, runT: 0, said: 0, yell: 0, sy: 0 };
     // spread over the cycle: some on their way up, one ready at the top, one at the bottom
     const z0 = [8, -12, -28, 6, -20, -34][i];
-    a.place(lane, z0, Math.PI); k.sy = heightAt(HILL.T, lane, z0); a.walkTo([[lane, TOP_Z]], R(1.0, 1.25));
+    a.place(lane, z0, Math.PI); k.sy = heightAt(HILL.T, lane, z0); k.yaw = Math.PI; sled.position.set(lane, k.sy, z0 + ROPE); a.walkTo([[lane, TOP_Z]], R(1.0, 1.25));
     LIFE5.kids.push(k);
   });
 }
-// the sled behind a walking child (on the rope, 0.95 m back) or under a sitting one
+// the sled on its rope behind a walking child: pulled only when the rope is taut (0.95 m), it turns to follow the pull –
+// so after getting off it lies still until the child walks away, then swings round behind him (no jumps)
+const ROPE = 0.95;
 function sledFollow(k, dt) {
-  const a = k.a, s = k.sled, hx = Math.sin(a.heading), hz = Math.cos(a.heading), x = a.pos.x - hx * 0.95, z = a.pos.z - hz * 0.95;
-  k.sy = damp(k.sy, heightAt(HILL.T, x, z), 10, dt);
-  s.position.set(x, k.sy + 0.01, z); s.rotation.set(0, a.heading, 0);
+  const a = k.a, s = k.sled; let dx = a.pos.x - s.position.x, dz = a.pos.z - s.position.z; const d = Math.hypot(dx, dz);
+  if (d > ROPE) { s.position.x = a.pos.x - dx / d * ROPE; s.position.z = a.pos.z - dz / d * ROPE; }
+  if (d > 0.5) k.yaw = dampAngle(k.yaw, Math.atan2(dx, dz), 5, dt);
+  k.sy = damp(k.sy, heightAt(HILL.T, s.position.x, s.position.z), 10, dt);
+  s.position.y = k.sy + 0.01; s.rotation.set(damp(s.rotation.x, 0, 8, dt), k.yaw, 0);
 }
 // may this child start? nobody sliding just below on the same run, Petyus not right in front
 function clearBelow(k) {
-  for (const o of LIFE5.kids) if (o !== k && o.run === k.run && (o.st === 'slide' || o.st === 'stop') && o.a.pos.z > k.a.pos.z && o.a.pos.z - k.a.pos.z < 14 && Math.abs(o.a.pos.x - k.a.pos.x) < 1.6) return false;
+  for (const o of LIFE5.kids) if (o !== k && o.run === k.run && (o.st === 'slide' || o.st === 'stop' || o.st === 'getup') && o.a.pos.z > k.a.pos.z && o.a.pos.z - k.a.pos.z < 14 && Math.abs(o.a.pos.x - k.a.pos.x) < 1.6) return false;
   const P = G.petike.pos; return !(Math.abs(P.x - k.a.pos.x) < 1.2 && P.z > k.a.pos.z && P.z - k.a.pos.z < 6);
 }
 function kidTick(k, dt) {
@@ -66,13 +70,14 @@ function kidTick(k, dt) {
   }
   if (k.st === 'cross') {   // onto the run, the sled set down facing downhill, sit on it
     a.update(dt); sledFollow(k, dt);
-    if (!a.path) { k.st = 'sit'; k.t = R(1.2, 2.6); a.targetHeading = 0; k.y = hillH(L, a.pos.x, a.pos.z); k.sled.position.set(a.pos.x, k.y, a.pos.z); k.sled.rotation.set(0, 0, 0); a.seatH = 0.14; a.sitTarget = 1; }
+    if (!a.path) { k.st = 'sit'; k.t = R(1.2, 2.6); a.targetHeading = 0; k.y = hillH(L, a.pos.x, a.pos.z); a.seatH = 0.14; a.sitTarget = 1; }
     return;
   }
   if (k.st === 'sit') {   // sitting on the sled, waiting for a clear run
     a.heading = dampAngle(a.heading, 0, 6, dt); a.seatBase = k.y + 0.04;
+    const sl = k.sled.position; sl.x = damp(sl.x, a.pos.x, 9, dt); sl.z = damp(sl.z, a.pos.z, 9, dt); sl.y = damp(sl.y, k.y, 9, dt); k.yaw = dampAngle(k.yaw, 0, 9, dt); k.sled.rotation.set(0, k.yaw, 0);
     a.animate(dt, false, 0); a.rig.sh[0].rotation.x = a.rig.sh[1].rotation.x = -0.8; a.sync();
-    if (k.t <= 0 && a.sit > 0.95 && clearBelow(k)) {
+    if (k.t <= 0 && a.sit > 0.95 && Math.hypot(sl.x - a.pos.x, sl.z - a.pos.z) < 0.05 && clearBelow(k)) {
       k.st = 'slide'; k.v = 0.6; k.vy = 0; k.air = false; k.runT = 0;
       if (Math.random() < 0.4 && Math.hypot(P.x - a.pos.x, P.z - a.pos.z) < 25) say(a, pick(['Juhúúú!', 'Indulááás!', 'Jöviiik!', 'Wiiii!']), 1.4);
     } else if (k.t <= -6 && !k.yell && Math.abs(P.x - a.pos.x) < 1.4 && P.z > a.pos.z && P.z - a.pos.z < 6) { k.yell = 8; say(a, pick(['Állj már arrébb!', 'Hé, a pályán állsz!', 'Menj már le a pályáról!']), 2); }
@@ -100,18 +105,34 @@ function kidTick(k, dt) {
     }
     if (k.air) { k.vy -= 9.8 * dt; k.y += k.vy * dt; if (k.y <= g1) { k.y = g1; k.air = false; k.vy = 0; soundAt(nx, nz, () => sfx.snowThump(0.7), 0.9); if (Math.random() < 0.5) say(a, pick(['Hopp!', 'Juhú!', 'Ugrattam!']), 1.2); } }
     const pitch = k.air ? -k.vy * 0.04 : Math.atan(s) * 0.9;
-    k.sled.position.set(nx, k.y, nz); k.sled.rotation.set(pitch, 0, 0);
+    k.sled.position.set(nx, k.y, nz); k.sled.rotation.set(pitch, 0, 0); k.yaw = 0;
     a.seatBase = k.y + 0.04; a.heading = 0;
     a.animate(dt, false, 0); a.rig.sh[0].rotation.x = a.rig.sh[1].rotation.x = -0.9; a.sync();
     a.rig.root.rotation.x = pitch; a.rig.root.position.y = k.y + 0.04;
     if ((k.runT -= dt) <= 0 && k.v > 2) { k.runT = 0.42; soundAt(nx, nz, () => sfx.sledRun(Math.min(1.5, k.v / 6)), 0.7); }
-    if ((nz > L.HILL.footZ + 2 && k.v < 0.25) || nz > L.HILL.footZ + 13) { k.st = 'stop'; k.t = R(0.6, 1.4); }
+    if ((nz > L.HILL.footZ + 2 && k.v < 0.25) || nz > L.HILL.footZ + 13) { k.st = 'stop'; k.t = R(0.5, 1.1); k.v = 0; k.side = Math.sign(k.lane - nx) || 1; k.sled.rotation.x = 0; }
     return;
   }
-  if (k.st === 'stop') {   // up off the sled, the rope in hand, out of the run to its side, up again
-    a.rig.root.rotation.x = 0; a.sitTarget = 0; a.seatBase = heightAt(T, a.pos.x, a.pos.z);
+  if (k.st === 'stop') {   // still on the sled for a moment, then up – stepping out to the side of it
+    a.seatBase = k.y + 0.04; a.animate(dt, false, 0); a.rig.sh[0].rotation.x = a.rig.sh[1].rotation.x = -0.5; a.sync();
+    a.rig.root.rotation.x = 0; a.rig.root.position.y = k.y + 0.04;
+    if (k.t <= 0) { k.st = 'getup'; a.sitTarget = 0; k.gx = a.pos.x + k.side * 0.55; }
+    return;
+  }
+  if (k.st === 'getup') {
+    const g = heightAt(T, a.pos.x, a.pos.z), s = a.sit;
+    a.pos.x = damp(a.pos.x, k.gx, 6, dt);
+    a.seatBase = lerp(g, k.y + 0.04, s);   // (from the sled's height to the snow, as he rises)
+    a.heading = dampAngle(a.heading, k.side * 0.6, 5, dt);
     a.animate(dt, false, 0); a.sync();
-    if (k.t <= 0 && a.sit < 0.05) { k.st = 'up'; a.walkTo([[k.lane, Math.min(a.pos.z, L.HILL.footZ + 6)], [k.lane, TOP_Z]], R(1.0, 1.25)); }
+    if (s > 0) a.rig.root.position.y = a.seatBase;
+    if (s <= 0 && Math.abs(a.pos.x - k.gx) < 0.06) { k.st = 'grab'; k.t = 0.45; a.targetHeading = Math.atan2(k.sled.position.x - a.pos.x, k.sled.position.z - a.pos.z); }
+    return;
+  }
+  if (k.st === 'grab') {   // bends to the rope at the sled's nose, then off uphill, the sled in tow
+    a.heading = dampAngle(a.heading, a.targetHeading, 8, dt);
+    a.animate(dt, false, 0); a.rig.sh[0].rotation.x = -0.9 * Math.min(1, (0.45 - k.t) * 4); a.rig.inner.rotation.x = 0.25 * Math.sin(Math.min(1, (0.45 - k.t) / 0.45) * Math.PI); a.sync();
+    if (k.t <= 0) { a.rig.inner.rotation.x = 0; k.st = 'up'; a.walkTo([[k.lane, Math.min(a.pos.z, L.HILL.footZ + 6)], [k.lane, TOP_Z]], R(1.0, 1.25)); }
   }
 }
 
