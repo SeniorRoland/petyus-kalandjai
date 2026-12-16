@@ -148,7 +148,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - ✅ Havas fenyők (hósapka az ágakon: `snow_pine`), kopasz fák, havas bokrok (`voxels-winter.js`).
 - ✅ **Szánkózó gyerekek** (`life5.js`): hat gyerek a két pályán – a pálya mellett, a szánkót maguk után húzva felsétálnak, fent
   beállnak, ráülnek, és ha szabad előttük az út (`clearBelow`), lecsúsznak: a sík tetőn kézzel lökik magukat, a lejtő szerint
-  gyorsulnak (`hillH` – a sima domborzat), a meredek pálya buckáján elrugaszkodnak (`air`), lent kifutnak, egy pillanatig még ülnek, aztán oldalra kilépve felállnak a szánkóról, lehajolnak a kötélért, és felfelé indulnak – a szánkó a kötélen húzva magától fordul be mögéjük (`sledFollow`: csak feszes kötélnél mozdul, nem ugrik).
+  gyorsulnak (`hillH` – a sima domborzat), a meredek pálya buckáján elrugaszkodnak (`air`), lent kifutnak, egy pillanatig még ülnek, aztán felállnak, egy lépést oldalra lépnek (ki a szánkóból), lehajolnak a szánkó orrán lévő kötélért, oldalt indulnak, majd fel – a szánkót az orránál kötött, látható kötél húzza, utánfutóként fordul be mögéjük (`sledFollow`, `ropeTo`); fent a szánkót körbeemelik maguk elé, lefelé fordítva leteszik, és ráülnek (`place`). A feljáró sáv a célzászlók rúdján kívül van.
   Ha Petyus a pályán áll, kikerülik és kiabálnak; aki elé kerül, azt félrelökik. Hang: `sledRun`, `snowThump`.
 - ✅ **A büfé körül** (`world5.js` `buildRestArea`, `L.REST`): több pad, tábortűz rönkpadokkal (`FIRE_PIT`), három tűzkosár
   (`fire_basket`, `FIRE_BASKETS`), két állóasztal (`stand_table`); a tüzek lobognak, szikráznak, füstölnek, pattognak (`fire5.js`,
@@ -204,6 +204,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 
 - [x] **Élet a pályán** ✅ – szánkózó gyerekek mindkét pályán, a felnőttek a büfé körül pihennek (`life5.js`).
 - [x] **Padok és melegedők a büfé körül** ✅ – több pad, tábortűz rönkpadokkal, tűzkosarak, állóasztalok (`buildRestArea`, `fire5.js`).
+- [x] **A szánkóról leszállás (2.)** ✅ – a gyerek a szánkó mellett állt fel, a szánkó a helyén pördült: most kilép, a kötélért hajol, a szánkó az orránál kötött kötélen utánfutóként fordul meg; a kötél látszik; fent a szánkót maga elé emeli és leteszi; a feljáró nem megy át a zászlórúdon.
 - [x] **A szánkóról leszállás** ✅ – a gyerek nem a szánkóban áll fel és a szánkó nem ugrik mögé: oldalra kilép, a kötélért nyúl, a szánkót a kötél fordítja meg (`stop → getup → grab` a `life5.js`-ben).
 - [x] **Hóesés** ✅ – `snow5.js`.
 - [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
