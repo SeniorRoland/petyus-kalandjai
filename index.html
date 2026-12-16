@@ -349,6 +349,16 @@
     background:rgba(255,122,61,.85); color:#fff; font-weight:bold; font-size:18px; box-shadow:0 6px 0 #b8501f; }
   #runBtn { position:fixed; right:150px; bottom:30px; width:76px; height:76px; border-radius:50%; z-index:11; border:0;
     background:rgba(43,45,66,.6); color:#fff; font-weight:bold; font-size:14px; }
+  /* the look stick (right hand) – only in the first-person view; the buttons then move up round it, in an arc */
+  #lookJoy { position:fixed; right:24px; bottom:24px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.14);
+    border:3px dashed rgba(255,255,255,.45); z-index:11; display:none; }
+  #lookKnob { position:absolute; left:calc(50% - 25px); top:calc(50% - 25px); width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.6); }
+  #lookJoy span { position:absolute; left:6px; top:2px; font-size:16px; opacity:.7; pointer-events:none; }
+  body.fps #lookJoy { display:block; }
+  body.fps #kickBtn { right:40px; bottom:186px; width:92px; height:92px; }
+  body.fps #useBtn { right:176px; bottom:120px; }
+  body.fps #runBtn { right:180px; bottom:26px; }
+  body.fps #ballBtn { right:44px; bottom:290px; }
   /* long labels (FRÖCSKÖL, KUTYASZÁN …) in a smaller type, so they fit the round buttons */
   #kickBtn.long { font-size:14px; } #useBtn.long, #runBtn.long { font-size:11px; }
   /* the ball far away (kicked off): it comes back to Petyus (on a keyboard: R) */
@@ -381,6 +391,11 @@
     #runBtn { right:112px; bottom:14px; width:60px; height:60px; font-size:11px; }
     #ballBtn { right:20px; bottom:112px; width:76px; height:36px; font-size:12px; }
     #kickBtn.long { font-size:12px; } #useBtn.long, #runBtn.long { font-size:9px; }
+    #lookJoy { right:14px; bottom:14px; width:112px; height:112px; } #lookKnob { left:calc(50% - 23px); top:calc(50% - 23px); width:46px; height:46px; }
+    body.fps #kickBtn { right:22px; bottom:140px; width:74px; height:74px; }
+    body.fps #useBtn { right:136px; bottom:96px; width:56px; height:56px; }
+    body.fps #runBtn { right:140px; bottom:18px; width:56px; height:56px; }
+    body.fps #ballBtn { right:21px; bottom:222px; }
     #polaroids { top:42px; } #polaroids .pol { width:78px; }
     #fishTip { top:42px; font-size:14px; }
     #big { font-size:min(18vh, 64px); }
@@ -481,6 +496,7 @@
 
 <div id="touch">
   <div id="joy"><div id="joyKnob"></div></div>
+  <div id="lookJoy"><div id="lookKnob"></div><span>👁</span></div>
   <button id="useBtn">HASZNÁL</button>
   <button id="runBtn">FUTÁS</button>
   <button id="kickBtn">RÚGÁS</button>
