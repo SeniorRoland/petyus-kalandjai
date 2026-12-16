@@ -14,8 +14,9 @@ anya a nyomában, Lili a domb tetején) · ✅ élet a pályán: szánkózó gye
     felé lejt, így a lecsúszás jól látszik), két szánkópálya (egy szelíd és egy meredek, buckával), fenyves a domb oldalán, a domb
     lábánál befagyott tavacska, egy kis büfé (tea, forralt bor, kürtőskalács), a parkoló DNy-on (rajt).
   - **Este: az adventi vásár** a főtéren – faházas bódék (lángos, kürtőskalács, forralt bor, célbadobó), nagy karácsonyfa,
-    adventi koszorú, kis korcsolyapálya, élő betlehem a szamárral, fényfüzérek, Mikulás. Napszak-kártyával lehet átmenni a
-    dombról (ha Petyus a parkolóban beül az autóba – E), és csak ott töltődik le a kódja.
+    adventi koszorú, kis korcsolyapálya, élő betlehem a szamárral, fényfüzérek, Mikulás. A dombról a parkolóban az autónál
+    (E) lehet átmenni – rövid átvezető, napszak-kártya –, és onnan ugyanígy vissza; a vásár kódja csak ott töltődik le
+    (lent: „Utazás a domb és a vásár között”).
 - **Napszak:** a domb napsütéses, havas délelőtt (alacsony, fehér nap, kék ég); a vásár sötét, a fények adják a hangulatot
   (mint a 2. rész esti otthona: `setEvening`).
 - **Csibészségek:** 10 – 5 a dombon, 5 a vásárban (lent).
@@ -231,10 +232,75 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   leül a jégre).
 - ⬜ Hóembert építő gyerekek.
 
+## Utazás a domb és a vásár között  ⬜
+
+A két helyszín között **szabadon lehet oda-vissza járni**, a családi kombival (a felhasználó döntése, 2026. 12. 16.).
+
+- **Indulás a dombról:** a parkolóban, a kombi bal első ajtajánál **E** → kérdés (`#backDlg` stílusú kis ablak):
+  „Indulunk a vásárba?” – *Igen* / *Maradunk*. Bármikor lehet indulni, nincs feltétele. Ha a szülők messze vannak, Petyus
+  kiabál („Apa! Anya! Menjünk a vásárba!”), és csak akkor indul, ha mindketten odaértek (B-vel is hívhatók).
+  - Ha Petyus épp szánkót húz, a szánkó a csomagtartóba kerül (nem kell letenni).
+  - Csibészség közben (pl. apa a kisszánkón, verseny Lilivel) az autó nem használható: „Előbb fejezzük be!”.
+- **Átvezető (kb. 6 mp, Enterrel átugorható):** mindenki beszáll (a 4. rész `intro4.js` kiszállásának fordítottja: az ajtók
+  nyitva, a szereplők becsúsznak), a kombi kitolat és elindul; közben gyorsított alkonyat – a nap lebukik, az ég narancs →
+  sötétkék, kigyulladnak a fényszórók. Apa: „Na, irány a vásár! De csak egy lángos, megbeszéltük!”
+- **Napszak-kártya** (a 2. rész `showPhaseCard`-ja szerint): „Az adventi vásár” · „Szombat este · 17:30” · alatta egy sor
+  (pl. „A főtéren már égnek a fények.”), Tovább ▶; a vásár betöltése alatt „Betöltés…”.
+- **Érkezés:** a vásár parkolójában (a tér nyugati szélén) a kombi beáll, kiszállnak – a dombi nyitány kiszállása, rövidítve
+  (kb. 4 mp) –, Angi: „Jaj, de szép! Nézd, Petyus, a karácsonyfa!”. Innen szabad a játék.
+- **Vissza a dombra:** a vásár parkolójában ugyanígy, E a kombinál → „Visszamegyünk szánkózni?” → átvezető (beszállás,
+  indulás) → kártya: „A szánkódomb” · „Vasárnap délelőtt · 10:00” · „Éjjel esett egy kis friss hó.” → érkezés a domb parkolójába.
+  Másnap délelőtt van, így a domb világos változata marad (nem kell sötét domb). A friss hó: a lábnyomok, a letaposott
+  sávok szélei, a hóember a „tegnapi” helyén nincs (a domb mindig tiszta lappal indul).
+- **Csillagok:** a két helyszín csillagai közösek (`MISCHIEFS5`, `petyus.r5.csibeszsegek`), oda-vissza járva bármelyik
+  hiányzó bepótolható.
+- **Megvalósítás (terv):**
+  - mint a 2. rész napszakváltása (`goPhase` → mentés, újraindulás, kártya, `takeEp2Next`): `src/ep5/meta.js` (könnyű, a
+    kezdőképernyőnek): `PLACE_KEY = 'petyus.r5.hely'` (`'domb' | 'vasar'`), `NEXT_KEY = 'petyus.r5.tovabb'` (a kártya adatai,
+    `sessionStorage`), `takeEp5Next()`, `savedPlace()`; `goPlace(place)` az `ep5.js`-ben: ment, `#filmDip`, újratölt.
+  - `main.js`: a boot a `takeEp5Next()` szerint a kártyát mutatja, majd `startEp5(place)`; a domb kódja (`ep5.js` és társai)
+    és a vásáré (`src/ep5/market/*.js` – `market5.js` belépési pont) külön csomag, mindig csak az egyik töltődik le.
+  - Közös rész (Petyus mozgása, a szülők követése, belső nézet, hóesés, lábnyomok, napló): ami a vásárban is kell, az
+    `ep5.js`-ből kiemelve egy közös modulba (`ep5/common5.js`), hogy a vásár ne húzza be a domb kódját.
+  - A decemberi csempe: ha van mentett hely, „Folytatás ▶” – ott folytatódik, ahol abbahagyta (domb vagy vásár); dev
+    szerveren `?resz=5&hely=vasar` egyből a vásárba visz.
+  - A 🏠 gomb (vissza a főmenübe) a helyet menti (`G.saveHook`).
+
 ## Az adventi vásár  ⬜
 
-- Külön pálya (este), a dombról napszak-kártyával: faházas bódék, nagy karácsonyfa, korcsolyapálya, élő betlehem, színpad,
-  fényfüzérek, sok járókelő; Lili a szüleivel.
+**Tököl főtere, este** (a felhasználó döntése: közepes méret, 2026. 12. 16.). Egy áttekinthető tér, mint a domb: a délkeleti
+kamera felől a közepe jól látszik, a magas dolgok (templom, karácsonyfa) északon és középen.
+
+- **Méret és elrendezés:** kb. **90 × 70 m** (`BOUNDS` x −45…45, z −35…35); a tér burkolt (kockakő, havas szélekkel), körben
+  alacsony házsor (földszintes / emeletes polgárházak kivilágított ablakokkal – csak a homlokzatuk, a pálya szélén).
+  - **Észak:** a **templom** (tornyos, megvilágított homlokzat) a háttérben, előtte a **színpad** (kórus / kis zenekar este 18:00-tól,
+    nagy adventi koszorú, mind a négy gyertyája ég).
+  - **Közép:** a **nagy karácsonyfa** (kb. 12 m, fényfüzér, csúcsdísz), körülötte padok, a fa tövében ajándékdobozok; a fáról
+    fényfüzérek futnak a bódék felé (sugárban, a tér fölött).
+  - **Körben 12–16 faházas bódé** két sorban (a kamera felőli sor alacsonyabb, áttetszővé válik, ha takar – mint a büfé):
+    lángos, kürtőskalács, forralt bor / puncs, sült gesztenye, mézeskalács, gyertya és dísz, **játékbódé** (rénszarvas-agancs,
+    piros orr – 6.), **célbadobó** (plüssmaci – 10.), **fagyöngyös** bódé (8.), kézműves (kötött sapka, sál), sajt / kolbász,
+    vattacukor. Mindegyik pult előtt 1–2 sorban álló vevő.
+  - **Kelet:** kis **korcsolyapálya** (kb. 20 × 12 m, palánkkal, kölcsönzővel – 7.), a Mikulás a pálya mellett ül a trónján, a
+    gyerekek sorban állnak hozzá.
+  - **Nyugat:** a **parkoló** (a család kombija – érkezés és indulás) és mellette az **élő betlehem** (fa istálló, szalma, a
+    szamár a karámban, bárányok; Mária, József a jászolnál – 9.).
+  - **Dél (a kamera felé):** nyitott, alacsony: padok, egy-két lámpaoszlop, a tér bejárata az utcáról – nem takar.
+- **Fények (az este a lényeg):** sötétkék ég, csillagok, alacsony holdfény; a fényt a dolgok adják: a fa fényfüzére (színes,
+  lassan villódzó), a bódék meleg sárga lámpái és a tetőik fényfüzérei, a lámpaoszlopok, a templom megvilágítása, a színpad
+  reflektora. Árnyékot csak a hold vet; a pontfények száma korlátozott (a 2. rész esti otthonának `setEvening` / `addFillLights`
+  megoldása: néhány valódi fény + világító anyagok, `emissive`), mobilon kevesebb.
+- **Élet:** sok járókelő (párok karonfogva, családok babakocsival, gyerekek vattacukorral, idősek), a bódéknál sorban állók,
+  a padokon ülők bögrével (a domb `CUPS` / `holdCup` megoldása), a korcsolyapályán korcsolyázók (`skate5.js` hurkai), a kórus a
+  színpadon; Lili a szüleivel sétál, időnként megáll egy bódénál – Petyus odamehet (E: köszön). Az árusok: a lángosos néni (8.),
+  a játékbódés, a célbadobós, a kürtőskalácsos (a dombi Marika néni testvére?).
+- **Hangulat, hang:** csengettyűk, a kórus (karácsonyi dal a mintás hangszerekkel), zsivaj, a bódékból sistergés, a korcsolyák
+  csikorgása; enyhe hóesés (`snow5.js`), a tér szélein hó, a közepén letaposott, nedves kockakő.
+- **Szülők:** a vásárban is Petyus nyomában (a domb laza követése: `FOLLOW`, `SLACK`), de időnként megállnak egy bódénál
+  (apa sorba áll lángosért – háttal: a 6. csibészség alapja; Angi a dísztárgyakat nézi).
+- **Mire épül:** a domb pályájának felépítése (`terrain5.js` rácsa – itt sík, enyhe lépcsőkkel a templom előtt), a bódéhoz a
+  `hut5.js` faháza (nyitott pultos változat, `kiosk` voxelmodell), a `stall5.js` sütőpultjai, a `life5.js` felnőttjei, a
+  `skate5.js` korcsolyázói, a `prints5.js` lábnyomai (csak a havas szélen).
 
 ## A szánkózás  ⬜
 
@@ -249,7 +315,8 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
 3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
 4. ✅ A domb 5 csibészsége (Hógolyó-orvlövész, Havas fenyő, Apa a kisszánkón, Szánkóverseny Lilivel, Hóember apa ruhájában; Petyus szánkózása ✅), a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” és „Az adventi vásár” oldal) ✅, ⭐ a HUD-on és a csempén ✅.
-5. ⬜ Napszakváltás és az adventi vásár helyszíne (külön fájl, csak ott töltődik le).
+5. ⬜ Utazás oda-vissza (`ep5/meta.js`, `goPlace`, átvezető, napszak-kártya, `?resz=5&hely=vasar`), a közös rész kiemelése
+   (`common5.js`), majd az adventi vásár helyszíne (`src/ep5/market/`, külön csomag): a tér, a bódék, a fa, a fények, az élet.
 6. ⬜ A vásár 5 csibészsége, „Az adventi vásár” oldal.
 7. ⬜ Pályaleírások (`docs/palyak/5-domb.md`, `5-vasar.md`), zene (téli / karácsonyi), hangok (hó ropogása, szánkó súrlódása, csengők).
 
@@ -261,6 +328,8 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   ismerőse”). A nővér nem szerepel.
 - A 10 csibészség a fenti listával jóváhagyva (2026. 12. 15.).
 - Megnyitás: **összesen 45 ★ után** az 1–4. részből (`need: 45, from: 4`); fejlesztői szerveren mindig nyitva.
+- Utazás (2026. 12. 16.): **autóval + napszak-kártyával**, bármikor indulhat; **szabadon oda-vissza** (vissza a dombra „másnap
+  délelőtt”, így nincs sötét domb); a vásár **Tököl főterén, közepes méretű** (kb. 90 × 70 m).
 
 ## Javítandók (felvéve: 2026. 12. 15.)
 
