@@ -5,7 +5,7 @@
 // konyhabútor (alsó és felső szekrények, munkalap, mosogató csappal, szárító), hűtő, munkapad a pultablak alatt, kályha – benne
 // lobog a tűz, a füstcső a kéménybe megy, a kéményből füst száll –, mennyezeti lámpa, tűzifa.
 import * as THREE from 'three';
-import { camTarget, scene } from '../scene.js';
+import { CAM_OFF, camTarget, scene } from '../scene.js';
 import { G } from '../state.js';
 import { addBoxCol, addCircleCol, colliders, partMesh } from '../world.js';
 import { spawnFx } from '../actors.js';
@@ -161,17 +161,21 @@ function buildStove(K, F) {
 // ---------------------------------------------------------------- every frame
 const inHut = (x, z) => Math.abs(x - L.KIOSK.x) < 1.98 && Math.abs(z - L.KIOSK.z) < 1.48;
 export const hutFloor = (x, z) => (inHut(x, z) ? 0.1 : 0);   // (the floor boards: 10 cm above the snow – ep5.js)
-// is the hut between the (south-east) camera and Petyus? (then it goes see-through)
+// is the hut between the camera and Petyus? (then it goes see-through; the camera may be turned to any side: along CAM_OFF)
 function hutHides(x, z) {
-  for (let t = 0.4; t < 9; t += 0.4) { const px = x + t * 0.707, pz = z + t * 0.707; if (Math.abs(px - L.KIOSK.x) < 2.3 && Math.abs(pz - L.KIOSK.z) < 1.8) return true; }
+  const hl = Math.hypot(CAM_OFF.x, CAM_OFF.z), dx = CAM_OFF.x / hl, dz = CAM_OFF.z / hl;
+  for (let t = 0.4; t < 9; t += 0.4) { const px = x + t * dx, pz = z + t * dz; if (Math.abs(px - L.KIOSK.x) < 2.3 && Math.abs(pz - L.KIOSK.z) < 1.8) return true; }
   return false;
 }
+// inside, the always-standing part holds the north and west walls: with the view turned away from the south-east they come
+// between the camera and Petyus – then that part goes see-through too
+const backWallsFront = () => CAM_OFF.x < -4 || CAM_OFF.z < -4;
 export function updateHut5(dt) {
   if (!HUT.parts) return;
   const P = G.petike.pos, inside = inHut(P.x, P.z), cut = inside && !G.fps;
   HUT.inside = inside;
   HUT.parts.roof.visible = HUT.parts.cam.visible = HUT.parts.sign.visible = !cut;
-  const want = !inside && !G.fps && hutHides(P.x, P.z) ? 0.35 : 1;
+  const want = !G.fps && (inside ? backWallsFront() : hutHides(P.x, P.z)) ? 0.35 : 1;
   HUT.fade += (want - HUT.fade) * Math.min(1, dt * 6);
   const tr = HUT.fade < 0.99; if (HUT.mat.transparent !== tr) { HUT.mat.transparent = tr; HUT.mat.depthWrite = !tr; HUT.mat.needsUpdate = true; }
   HUT.mat.opacity = HUT.fade;

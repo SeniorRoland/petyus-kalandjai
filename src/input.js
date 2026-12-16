@@ -10,6 +10,7 @@ import { journalOpen, toggleJournal } from './mischief.js';
 import { guideOpen, toggleGuide } from './guide.js';
 import { settingsOpen, toggleSettings } from './settings.js';
 import { CAM_FWD, CAM_RIGHT } from './player.js';
+import { rotateView } from './viewturn.js';
 
 // ---------------------------------------------------------------- input
 // the ball back to Petyus (B, the ⚽ IDE button): the park's ball, or at school the field's (G.ballHereHook – school.js)
@@ -55,8 +56,8 @@ $('skipBtn').onclick = () => skipIntro();
 // touch joystick
 // looking around (panning): drag the game view with the mouse (desktop) or one finger (touch – not on the joystick / buttons).
 // Screen pixels → ground metres: the orthographic view is 2·viewSize tall; the ground is seen at an angle (CAM_OFF: sin ≈ 0.52).
-// screen right / forward on the ground: CAM_RIGHT / CAM_FWD (player.js – they turn with the camera in part 2)
-const PAN_SIN = 34 / Math.hypot(40, 34, 40), PAN_MAX = 28;
+// screen right / forward on the ground: CAM_RIGHT / CAM_FWD (player.js – they turn with the camera, to any angle: viewturn.js)
+const PAN_SIN = 34 / Math.hypot(40, 34, 40), PAN_MAX = 28, TURN_PX = 0.008;   // (TURN_PX: rad per pixel of a middle-button drag)
 function panBy(dx, dy) {
   const u = 2 * G.viewSize / window.innerHeight;
   let x = G.pan.x - (CAM_RIGHT.x * dx - CAM_FWD.x * dy / PAN_SIN) * u, z = G.pan.z - (CAM_RIGHT.z * dx - CAM_FWD.z * dy / PAN_SIN) * u;
@@ -64,22 +65,43 @@ function panBy(dx, dy) {
   G.pan.x = x; G.pan.z = z; G.pan.t = 0;
 }
 {
-  const app = $('app'); let mx = null, my = null, tid = null, tx = 0, ty = 0;
-  app.addEventListener('mousedown', (e) => { if (e.button !== 0 && e.button !== 1) return; mx = e.clientX; my = e.clientY; app.classList.add('panning'); });
-  window.addEventListener('mousemove', (e) => { if (mx === null || G.fps) return; panBy(e.clientX - mx, e.clientY - my); mx = e.clientX; my = e.clientY; });
-  window.addEventListener('mouseup', () => { mx = null; app.classList.remove('panning'); });
+  // left button: panning · middle button: turning the view smoothly (a horizontal drag – viewturn.js; grabbing the near ground)
+  const app = $('app'); let mx = null, my = null, mb = 0, tid = null, tx = 0, ty = 0;
+  app.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 && e.button !== 1) return;
+    if (e.button === 1) e.preventDefault();   // (no auto-scroll)
+    mx = e.clientX; my = e.clientY; mb = e.button; app.classList.add(mb === 1 ? 'turning' : 'panning');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (mx === null || G.fps) return;
+    if (mb === 1) rotateView(-(e.clientX - mx) * TURN_PX); else panBy(e.clientX - mx, e.clientY - my);
+    mx = e.clientX; my = e.clientY;
+  });
+  window.addEventListener('mouseup', () => { mx = null; app.classList.remove('panning', 'turning'); });
+  app.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
   app.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { const t = e.touches[0]; tid = t.identifier; tx = t.clientX; ty = t.clientY; } else tid = null; }, { passive: true });
   app.addEventListener('touchmove', (e) => { if (e.touches.length !== 1 || tid === null) return; const t = e.touches[0]; if (t.identifier !== tid || G.fps) return; panBy(t.clientX - tx, t.clientY - ty); tx = t.clientX; ty = t.clientY; }, { passive: true });
   app.addEventListener('touchend', () => { tid = null; });
 }
-// two-finger pinch on the game view
+// two fingers on the game view: pinch – zoom; twist – turning the view smoothly (viewturn.js). Both at once; the twist only starts
+// after the fingers have turned TWIST_DEAD (so a plain pinch doesn't turn the view), then follows the fingers exactly.
 {
-  let d0 = 0, z0 = 1;
+  let d0 = 0, z0 = 1, a0 = 0, twisting = false;
+  const TWIST_DEAD = 0.14;
   const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const ang = (t) => Math.atan2(t[1].clientY - t[0].clientY, t[1].clientX - t[0].clientX);
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const app = $('app');
-  app.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = G.zoom; } }, { passive: true });
-  app.addEventListener('touchmove', (e) => { if (e.touches.length === 2 && d0 > 0) { G.zoom = clamp(z0 * d0 / Math.max(10, dist(e.touches)), ZOOM_MIN, G.zoomMax || ZOOM_MAX); e.preventDefault(); } }, { passive: false });
-  app.addEventListener('touchend', (e) => { if (e.touches.length < 2) d0 = 0; });
+  app.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = G.zoom; a0 = ang(e.touches); twisting = false; } }, { passive: true });
+  app.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 2 || d0 <= 0) return;
+    G.zoom = clamp(z0 * d0 / Math.max(10, dist(e.touches)), ZOOM_MIN, G.zoomMax || ZOOM_MAX);
+    const a = ang(e.touches), da = wrap(a - a0);
+    if (!twisting && Math.abs(da) > TWIST_DEAD) { twisting = true; a0 = a; }
+    else if (twisting) { rotateView(da); a0 = a; }   // (clockwise fingers: the picture turns clockwise with them)
+    e.preventDefault();
+  }, { passive: false });
+  app.addEventListener('touchend', (e) => { if (e.touches.length < 2) { d0 = 0; twisting = false; } });
 }
 export const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 if (isTouch) {

@@ -26,9 +26,10 @@
 | N | csibészség-napló |
 | L | a pálya leírása (ez) |
 | O | beállítások: a zene és az effektek hangereje |
-| Q / R · , . | nézet forgatása 90°-onként |
+| Q / R · , . | nézet forgatása 90°-onként (a ⟲ ⟳ gombot nyomva tartva folyamatosan) |
+| középső gombbal húzva | nézet forgatása finoman, tetszőleges szögbe |
 | görgő / + − / 0 | zoom |
-| egérrel húzva | körülnézés |
+| bal gombbal húzva | körülnézés |
 | M · H | hang: minden → csak effektek (zene nélkül) → néma · súgó |
 
 Telefonon: lásd [Játék telefonon](mobil.md).

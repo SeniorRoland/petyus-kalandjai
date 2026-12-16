@@ -4,7 +4,7 @@
 // felálláskor lecsukja), Szóköz – pisilés (a 2. rész pee.js-e: célzás A / D-vel; ami a lyuk mellé megy, a padra vagy a
 // padlóra jut). Ha Petyus bent van, a tető eltűnik, a kamera felőli falak és az ajtó áttetszők (belső nézetben nem).
 import * as THREE from 'three';
-import { scene } from '../scene.js';
+import { CAM_OFF, scene } from '../scene.js';
 import { G } from '../state.js';
 import { say } from '../ui.js';
 import { pick } from '../util.js';
@@ -30,7 +30,7 @@ export function buildOuthouse(T) {
   Object.assign(OUT, { x: x0, z: z0, y, open: 0, lidOpen: 0, lidWant: 0, inside: false, fade: [] });
   const root = new THREE.Group(); root.position.set(x0, y, z0); scene.add(root);
   const roofH = (z) => BACK_H + (FRONT_H - BACK_H) * (z + W) / (2 * W);   // (the roof slopes down to the back)
-  // the back and the west wall: always solid; the east and the front (with the door): see-through while he is inside
+  // while he is inside, the walls facing the camera (whichever way the view is turned) go see-through; each wall its own material
   const plank = (b, x, z, w, d, h, c) => b.bx(x, 0, z, w, h, d, c, 0, 0.04);
   // the walls are four separate pieces, each hinged at its foot (they can fall outwards: the frog prank – frogwc.js);
   // the floor, the bench (with the hole and the pit) stay
@@ -46,14 +46,16 @@ export function buildOuthouse(T) {
     }
     b.bx(0, 0.36, HOLE_Z, 0.26, 0.02, 0.3, 0x1c140c, 0, 0);
   }));
-  const wallN = hinge(partMesh((b) => {
+  const northMesh = partMesh((b) => {
     for (let i = 0; i < NP; i++) { const x = -W + PW / 2 + i * PW; plank(b, x, -W + 0.03, PW - 0.004, 0.06, BACK_H, i % 2 ? PLANK : PLANK2); }
     b.bx(0.5, 1.1, -W + 0.07, 0.1, 0.12, 0.05, 0xf3f1ec, 0, 0);   // a roll of paper on the wall
-  }), 0, -W);
-  const wallW = hinge(partMesh((b) => { for (let i = 0; i < NP; i++) { const z = -W + PW / 2 + i * PW; plank(b, -W + 0.03, z, 0.06, PW - 0.004, roofH(z), i % 2 ? PLANK2 : PLANK); } }), -W, 0);
-  const fadeMat = vcMat.clone();   // the east wall, the front and the door: see-through while he is inside
+  });
+  const matN = vcMat.clone(); northMesh.material = matN; const wallN = hinge(northMesh, 0, -W);
+  const westMesh = partMesh((b) => { for (let i = 0; i < NP; i++) { const z = -W + PW / 2 + i * PW; plank(b, -W + 0.03, z, 0.06, PW - 0.004, roofH(z), i % 2 ? PLANK2 : PLANK); } });
+  const matW = vcMat.clone(); westMesh.material = matW; const wallW = hinge(westMesh, -W, 0);
+  const matE = vcMat.clone(), fadeMat = vcMat.clone();   // (fadeMat: the front and the door)
   const eastMesh = partMesh((b) => { for (let i = 0; i < NP; i++) { const z = -W + PW / 2 + i * PW; plank(b, W - 0.03, z, 0.06, PW - 0.004, roofH(z), i % 2 ? PLANK : PLANK2); } });
-  eastMesh.material = fadeMat; const wallE = hinge(eastMesh, W, 0);
+  eastMesh.material = matE; const wallE = hinge(eastMesh, W, 0);
   const frontMesh = partMesh((b) => {
     const side = (2 * W - DOOR_W) / 2;
     for (const s of [-1, 1]) plank(b, s * (W - side / 2), W - 0.03, side, 0.06, FRONT_H, PLANK2);
@@ -97,7 +99,7 @@ export function buildOuthouse(T) {
   addBoxCol(x0 - W, z0 + BENCH_Z[0], x0 + W, z0 + BENCH_Z[1], 0.45);
   addBoxCol(x0 - DOOR_W / 2, z0 + W - 0.06, x0 + DOOR_W / 2, z0 + W + 0.02, 2.0); doorCol = colliders[colliders.length - 1]; OUT.wantOpen = false;
   root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  Object.assign(OUT, { W, root, door, lid, roof, bolt, turn, walls: [wallN, wallW, wallE, wallS], wallCols, roofRest: { y: roof.position.y, rx: roof.rotation.x }, fade: [front.material], locked: false, outLock: false, lockT: 0, knockT: 0, occupant: null, frogIn: false, broken: false });
+  Object.assign(OUT, { W, root, door, lid, roof, bolt, turn, walls: [wallN, wallW, wallE, wallS], wallCols, roofRest: { y: roof.position.y, rx: roof.rotation.x }, fade: [{ m: matN, n: [0, -1] }, { m: matW, n: [-1, 0] }, { m: matE, n: [1, 0] }, { m: front.material, n: [0, 1] }], locked: false, outLock: false, lockT: 0, knockT: 0, occupant: null, frogIn: false, broken: false });
   // pee.js: this toilet (it faces +z, like the flat's); the pit is the "water", the bench round the hole the "seat"
   // (its group: only lifted to the floor – pee.js works in world x / z, so not the hut's own group, which is moved there too)
   const peeRoot = new THREE.Group(); peeRoot.position.y = y; scene.add(peeRoot);
@@ -195,6 +197,10 @@ export function updateOuthouse(dt) {
   } else { OUT.lockT = 0; OUT.knockT = 0; }
   const see = inside && !fp.on;
   OUT.roof.visible = !see;
-  for (const m of OUT.fade) { const t = see ? 0.22 : 1; if (m.opacity !== t) { m.transparent = t < 1; m.opacity = t; m.depthWrite = t >= 1; m.needsUpdate = true; } }
+  const hl = Math.hypot(CAM_OFF.x, CAM_OFF.z);
+  for (const { m, n } of OUT.fade) {   // (a wall faces the camera: its outward side towards CAM_OFF)
+    const t = see && (n[0] * CAM_OFF.x + n[1] * CAM_OFF.z) / hl > 0.15 ? 0.22 : 1;
+    if (m.opacity !== t) { m.transparent = t < 1; m.opacity = t; m.depthWrite = t >= 1; m.needsUpdate = true; }
+  }
 }
 export const outhouseLine = () => pick(['Ez egy igazi budi!', 'Hű, de büdös…', 'Van itt papír?']);
