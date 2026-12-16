@@ -73,3 +73,13 @@
 ## Egységes gombok (felvéve: 2026. 12. 01.)  ✅ kész
 
 - [x] **Ugyanaz a funkció minden pályán azonos gombbal.** ✅ A felhasználó döntései: a dekázás mindenhol **E** (érintőn HASZNÁL), a nézetforgatás mindenhol **Q / R** és **, .**, a „labda ide” **B** (a parkban és az iskolában is; érintőn ⚽ IDE – az iskolában is megjelenik, ha messze a labda). A súgók, a pályaleírások, a telefonos leírás frissítve.
+
+## Belső nézet telefonon (felvéve: 2026. 12. 16.)  ⬜
+
+- [ ] **Jobb kezes joystick a belső nézethez.** ⬜ Csak belső (FPS) nézetben (V / 👁) jelenik meg, a képernyő jobb oldalán; vele
+  a kamerát lehet irányítani – körülnézés (vízszintesen forgat, függőlegesen fel-le néz), a bal joystick marad a mozgásé.
+  Alapnézetben nem látszik.
+- [ ] **A vezérlőgombok átrendezése.** ⬜ A jobb joystick miatt belső nézetben a FUTÁS / HASZNÁL / RÚGÁS gombokat (és az
+  esetleges továbbiakat) úgy kell elrendezni, hogy ne takarják a joystickot, és hüvelykujjal elérhetők maradjanak (pl. a joystick
+  fölé / mellé ívben); alapnézetben a mostani elrendezés maradhat. Minden pályán (2–5. rész) ki kell próbálni fekvő telefonos
+  képen.
