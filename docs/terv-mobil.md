@@ -74,12 +74,18 @@
 
 - [x] **Ugyanaz a funkció minden pályán azonos gombbal.** ✅ A felhasználó döntései: a dekázás mindenhol **E** (érintőn HASZNÁL), a nézetforgatás mindenhol **Q / R** és **, .**, a „labda ide” **B** (a parkban és az iskolában is; érintőn ⚽ IDE – az iskolában is megjelenik, ha messze a labda). A súgók, a pályaleírások, a telefonos leírás frissítve.
 
-## Belső nézet telefonon (felvéve: 2026. 12. 16.)  ⬜
+## Belső nézet telefonon (felvéve: 2026. 12. 16.)  ✅ kész
 
-- [ ] **Jobb kezes joystick a belső nézethez.** ⬜ Csak belső (FPS) nézetben (V / 👁) jelenik meg, a képernyő jobb oldalán; vele
+- [x] **Jobb kezes joystick a belső nézethez.** ✅ Megoldás: `#lookJoy` (szaggatott keretes kör 👁 jellel, a bal joystick
+  tükörképe), csak `body.fps` alatt látszik – az `input.js` tartja a `G.fps`-sel összhangban; a kar állása `lookStick`, a
+  belső nézet kamerái (`updateFpsCam` a 2. részben, `updateFpsCam3` a 3–5. részben) minden képkockán `stickLook(fp)`-pel
+  forgatnak (négyzetes válasz – kis kitérés lassan, célzáshoz; legfeljebb 2,4 rad/s oldalra, 1,5 rad/s fel-le). A húzásos
+  körülnézés megmaradt. Eredeti kérés: Csak belső (FPS) nézetben (V / 👁) jelenik meg, a képernyő jobb oldalán; vele
   a kamerát lehet irányítani – körülnézés (vízszintesen forgat, függőlegesen fel-le néz), a bal joystick marad a mozgásé.
   Alapnézetben nem látszik.
-- [ ] **A vezérlőgombok átrendezése.** ⬜ A jobb joystick miatt belső nézetben a FUTÁS / HASZNÁL / RÚGÁS gombokat (és az
+- [x] **A vezérlőgombok átrendezése.** ✅ Megoldás: `body.fps` alatt a RÚGÁS a jobb joystick fölé, a HASZNÁL és a FUTÁS
+  balra mellé, a ⚽ IDE a RÚGÁS fölé kerül (`index.html`, telefonon és nagyobb érintős képernyőn külön méretekkel); kipróbálva
+  740×360-as fekvő képen a 2., 4. és 5. részben, mind a négy gombbal. Eredeti kérés: A jobb joystick miatt belső nézetben a FUTÁS / HASZNÁL / RÚGÁS gombokat (és az
   esetleges továbbiakat) úgy kell elrendezni, hogy ne takarják a joystickot, és hüvelykujjal elérhetők maradjanak (pl. a joystick
   fölé / mellé ívben); alapnézetben a mostani elrendezés maradhat. Minden pályán (2–5. rész) ki kell próbálni fekvő telefonos
   képen.

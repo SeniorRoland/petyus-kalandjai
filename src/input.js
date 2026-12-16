@@ -104,6 +104,16 @@ function panBy(dx, dy) {
   app.addEventListener('touchend', (e) => { if (e.touches.length < 2) { d0 = 0; twisting = false; } });
 }
 export const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+// the right-hand stick (touch, first-person view only): looking round. x: right, y: up (−1 … 1); the first-person cameras
+// (ep2.js updateFpsCam, ep3/fps3.js updateFpsCam3) turn by it every frame – `stickLook`
+export const lookStick = { x: 0, y: 0, active: false, t: 0 };
+const LOOK_YAW = 2.4, LOOK_PITCH = 1.5;   // (rad/s at full tilt; squared response: small tilts turn slowly, for aiming)
+export function stickLook(fp, lo = -1.35, hi = 1.3) {
+  const now = performance.now(), dt = Math.min(0.1, (now - (lookStick.t || now)) / 1000); lookStick.t = now;
+  if (!lookStick.active) return;
+  const sx = lookStick.x * Math.abs(lookStick.x), sy = lookStick.y * Math.abs(lookStick.y);
+  fp.yaw -= sx * LOOK_YAW * dt; fp.pitch = clamp(fp.pitch + sy * LOOK_PITCH * dt, lo, hi);
+}
 if (isTouch) {
   // the stick: centre and travel come from its actual size (the phone layout makes it smaller – index.html), not fixed pixels
   const joy = $('joy'), knob = $('joyKnob'); let jid = null, jcx = 0, jcy = 0, home = 45, travel = 45, reach = 55;
@@ -113,7 +123,15 @@ if (isTouch) {
   window.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === jid) { let dx = (t.clientX - jcx) / reach, dy = (t.clientY - jcy) / reach; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } touch.x = dx; touch.y = -dy; knob.style.left = (home + dx * travel) + 'px'; knob.style.top = (home - touch.y * travel) + 'px'; } }, { passive: false });
   for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, (e) => { for (const t of e.changedTouches) if (t.identifier === jid) release(); });
   // turning the phone changes the layout (and the stick's size): back to the CSS centre of the new size
-  window.addEventListener('resize', () => { if (jid === null) { knob.style.left = knob.style.top = ''; } });
+  window.addEventListener('resize', () => { if (jid === null) { knob.style.left = knob.style.top = ''; } if (lid === null) lknob.style.left = lknob.style.top = ''; });
+  // the look stick (right hand): shown only in the first-person view (body.fps – kept in step with G.fps here)
+  const ljoy = $('lookJoy'), lknob = $('lookKnob'); let lid = null, lcx = 0, lcy = 0, lhome = 45, ltravel = 45, lreach = 55;
+  const lrelease = () => { lid = null; lookStick.active = false; lookStick.x = lookStick.y = 0; lknob.style.left = lknob.style.top = ''; };
+  ljoy.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; lid = t.identifier; const w = ljoy.clientWidth || 140, k = lknob.offsetWidth || 50; lhome = ltravel = (w - k) / 2; lreach = w * 0.4; const r = ljoy.getBoundingClientRect(); lcx = r.left + r.width / 2; lcy = r.top + r.height / 2; lookStick.active = true; e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  window.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === lid) { let dx = (t.clientX - lcx) / lreach, dy = (t.clientY - lcy) / lreach; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } lookStick.x = dx; lookStick.y = -dy; lknob.style.left = (lhome + dx * ltravel) + 'px'; lknob.style.top = (lhome + dy * ltravel) + 'px'; } }, { passive: false });
+  for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, (e) => { for (const t of e.changedTouches) if (t.identifier === lid) lrelease(); });
+  let fpsShown = false;
+  setInterval(() => { const on = !!G.fps; if (on !== fpsShown) { fpsShown = on; document.body.classList.toggle('fps', on); if (!on) lrelease(); } }, 150);
   $('kickBtn').addEventListener('touchstart', (e) => { kickHeld = true; G.kickPressed = true; e.preventDefault(); }, { passive: false });
   $('kickBtn').addEventListener('touchend', (e) => { kickHeld = false; G.kickReleased = true; e.preventDefault(); }, { passive: false });
   $('useBtn').addEventListener('touchstart', (e) => { G.usePressed = true; e.preventDefault(); }, { passive: false });

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { updateFx } from '../actors.js';
 import { updateCamera } from '../camera.js';
-import { isTouch, keys, touch } from '../input.js';
+import { isTouch, keys, stickLook, touch } from '../input.js';
 import { NEXT_KEY, SAVE_KEY, savedPhase } from './meta.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CFG, rigFromGLTF } from '../rigs.js';
@@ -296,7 +296,7 @@ export function toggleFps(on = !fp.on) {
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.1;
     fpsCam.aspect = window.innerWidth / window.innerHeight; fpsCam.updateProjectionMatrix(); screen.cam = fpsCam;
-    toast(isTouch ? 'Belső nézet – húzással körülnézel' : 'Belső nézet – <b>kattints a képre</b>, és az egérrel nézel körül · Esc: egér vissza · <b>V</b>: felülnézet', 4);
+    toast(isTouch ? 'Belső nézet – a jobb oldali 👁 joystickkal (vagy húzással) nézel körül' : 'Belső nézet – <b>kattints a képre</b>, és az egérrel nézel körül · Esc: egér vissza · <b>V</b>: felülnézet', 4);
   } else { screen.cam = camera; if (document.pointerLockElement) document.exitPointerLock(); }
 }
 // mouse look: gentle (pointer lock reports raw pixels, often many per event); one event's jump is capped (browser spikes)
@@ -333,7 +333,7 @@ function lookAngle(w, size = 0.12) {
 // his body in first person: the head (its inside would fill the view) shrunk away – the rig may change (dressing), so every frame
 function fpsBody(on) { const a = G.petike; a.rig.root.visible = true; for (const r of Object.values(rigs)) if (r && r.headBone) r.headBone.scale.setScalar(on && r === a.rig ? 0.001 : 1); }
 function updateFpsCam() {
-  fpsBody(true);
+  fpsBody(true); stickLook(fp, -1.45, 1.35);   // (the right-hand look stick – touch)
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
   const eye = (ep2.phase === 'school' ? 0 : FY) + 1.4 - (a.sit || 0) * 0.42;   // lower when he sits (the armchair)
   fpsCam.position.set(a.pos.x + fx * 0.22, eye, a.pos.z + fz * 0.22);   // (in front of his face: his chest below)
