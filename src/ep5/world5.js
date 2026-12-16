@@ -102,14 +102,11 @@ function buildFoot(T) {
 }
 // the snack hut: the kiosk (its counter to the south), benches (HILL.benches: where people sit), a bin
 function buildKiosk(T) {
-  const K = L.KIOSK; put5('kiosk', K.x, K.z, K.rot, 0);
+  const K = L.KIOSK;   // (the hut itself – walls, roof, door, inside: hut5.js)
   { const c = Math.cos(K.rot), z0 = K.z + c * 1.5, z1 = K.z + c * 2.25; addBoxCol(K.x - 1.85, Math.min(z0, z1), K.x + 1.85, Math.max(z0, z1), 1.0); }   // (the counter out in front)
   for (const [x, z, h] of L.BENCHES) { put5('bench', x, z, h, 0); HILL.benches.push({ x, z, h }); for (const o of [-0.5, 0.5]) HILL.seats.push({ x: x + Math.cos(h) * o, z: z - Math.sin(h) * o, h, base: heightAt(T, x, z), seatH: 0.45 }); }
   buildRestArea(T);
   put5('bin', K.x + 3, K.z + 2.6, 0, 0);
-  // a sign over the counter: „BÜFÉ – tea · forralt bor · kürtőskalács” (a red board)
-  const y = heightAt(T, K.x, K.z);
-  scene.add(partMesh((b) => { b.bx(K.x, y + 2.55, K.z + 1.62, 2.4, 0.42, 0.06, 0xb0302a, 0, 0); b.bx(K.x, y + 2.6, K.z + 1.66, 2.0, 0.16, 0.02, 0xf4e9d0, 0, 0); }));
 }
 // the rest area: a campfire ring with four log benches round it, fire baskets, standing tables (HILL.seats / spots: life5.js)
 function buildRestArea(T) {

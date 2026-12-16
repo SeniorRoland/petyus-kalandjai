@@ -167,6 +167,18 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   fenyők alatt – közelről felszaladnak a törzsön, onnan cserregnek. Riasztja őket Petyus, a szülők, a gyerekek és a felnőttek.
 - ✅ **Fák a parkoló körül** (`buildParkTrees` a `world5.js`-ben): mögötte (észak) havas fenyves, nyugaton a ködbe nyúló fenyők,
   keleten kopasz fák sora bokrokkal (a büfé felé vezető út szabad), délen (a kamera felől) csak alacsony bokrok.
+- ✅ **Téli ruha** (`makePerson({ winter: true })` a `rigs.js`-ben): steppelt kabát cipzárral combközépig, sál, bojtos kötött
+  sapka, kesztyű, hótaposó; behajlítható alkar (`rig.fore`). Minden ember a dombon így öltözik (gyerekek, felnőttek, Lili;
+  Marika néni kendővel, kötény a kabátján).
+- ✅ **Bögrék** (`life5.js`: `CUPS`, `holdCup`, `cupArm`, `cupTick`): forralt bor piros, fehér csíkos bögrében, tea fehér
+  bögrében kilógó filccímkével, kávé papírpohárban fedővel, kürtőskalács szalvétában. A jobb kesztyűben, behajlított alkarral,
+  derékmagasságban tartják, mindig függőlegesen; kortyoláskor a szájukhoz emelik és megdöntik. A forró ital gőzölög.
+- ✅ **A büfé belül** (`hut5.js`): a gerendaház (`kiosk`) három hálóra bontva – alja + hátsó falak · kamera felőli falak ·
+  tető a mennyezettel –; bent a tető és a kamera felőli falak eltűnnek, ha a ház takarja Petyust, áttetsző. Nyitható ajtó a
+  nyugati falon (E – `toggleDoor`, csukva ütköző). Konyhabútor (alsó és felső szekrények, munkalap, mosogató csappal,
+  szárító, fűszerpolc, kelő tészta, vízforraló), hűtő mágnesekkel, munkapad a pultablak alatt (kinyújtott tészta, sodrófa,
+  kürtőstálca, ládák), mennyezeti lámpa, tűzifa; öntöttvas kályha üvegajtóval – lobogó láng, parázs, pislákoló fény –, a
+  füstcső a kéménybe megy, a kéményből füst száll. A padló 10 cm-rel a hó fölött (`hutFloor`).
 - ⬜ Lábnyomok a hóban, hóembert építő gyerekek.
 
 ## Az adventi vásár  ⬜
@@ -207,6 +219,10 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - [x] **A szánkóról leszállás (3.)** ✅ – a kötél felvételekor a szánkó egy pillanatra a levegőbe ugrott (a domb tetejéről beragadt magasságból esett vissza): a szánkó magassága most a saját helyéről indul. A szánkót húzó gyerek mindenen átment: most kitér az útjában állók elől (Petyus, szülők, Lili, a büfés, a többi gyerek, a felnőttek – `walkAround`), a rögzített tárgyakon (rúd, pad, fa) elcsúszik; a húzott szánkót is kitolja belőlük (`keepSledClear`).
 - [x] **A szánkóról leszállás (2.)** ✅ – a gyerek a szánkó mellett állt fel, a szánkó a helyén pördült: most kilép, a kötélért hajol, a szánkó az orránál kötött kötélen utánfutóként fordul meg; a kötél látszik; fent a szánkót maga elé emeli és leteszi; a feljáró nem megy át a zászlórúdon.
 - [x] **A szánkóról leszállás** ✅ – a gyerek nem a szánkóban áll fel és a szánkó nem ugrik mögé: oldalra kilép, a kötélért nyúl, a szánkót a kötél fordítja meg (`stop → getup → grab` a `life5.js`-ben).
+- [x] **Téli ruha az embereken** ✅ – sapka, kabát, sál, kesztyű, hótaposó (`makePerson({ winter: true })`).
+- [x] **A bögre felismerhető, jól fogják** ✅ – bögrék, papírpohár, kürtős; behajlított alkar, függőlegesen tartva, kortyoláskor a szájhoz (`cupArm`, `cupTick`).
+- [x] **Gőzölgő ital** ✅ – a forró italokból gőz száll (`cupTick`).
+- [x] **A büfé berendezése, ajtó, kályha** ✅ – `hut5.js`: konyhabútor, munkapad, mosogató, hűtő, nyitható ajtó, kályha tűzzel, füst a kéményből.
 - [x] **Hóesés** ✅ – `snow5.js`.
 - [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
 - [x] **Több fa a parkoló körül** ✅ – `buildParkTrees` a `world5.js`-ben.

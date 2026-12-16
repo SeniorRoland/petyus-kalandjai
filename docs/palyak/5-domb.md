@@ -12,6 +12,7 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - A friss hóban lassabban lehet menni, mint a letaposott ösvényen; a befagyott tavon csúszik a jég!
+- **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
 - **Q / R** – a nézet forgatása · **görgő** – zoom · **egérrel húzva** – körülnézés
@@ -21,7 +22,8 @@ Apa és anya a nyomodban jön.
 ## Helyek
 
 - **A parkoló** – itt indul a nap.
-- **A büfé** – tea, forralt bor, kürtőskalács, padokkal.
+- **A büfé** – Marika néni sütőpultja (kürtőskalács, sült gesztenye, forralt bor, tea, kávé), padok, tábortűz,
+  tűzkosarak. A faházba az oldalajtón be lehet menni: konyha mosogatóval, hűtő, munkapad, és egy kályha, amiben ég a tűz.
 - **A szánkópályák** – a szelíd és a meredek (buckával); a domb tetejéről indulnak, az aljukon célzászló.
 - **A fenyves** – havas fenyők a domb két oldalán.
 - **A befagyott tó** – a domb lábánál, csúszós.

@@ -30,6 +30,7 @@ import { STALL, buildStall5, stallBodies, updateStall5 } from './stall5.js';
 import { LIFE5, buildLife5, lifeBodies5, updateLife5 } from './life5.js';
 import { FAUNA5, buildFauna5, updateFauna5 } from './fauna5.js';
 import { SNOW, buildSnow5, updateSnow5 } from './snow5.js';
+import { HUT, buildHut5, doorNear, hutFloor, toggleDoor, updateHut5 } from './hut5.js';
 
 const me = { y: 0, vx: 0, vz: 0, spd: 0, stepN: 0, place: '', lineT: 8, slip: 0 };
 const crumbs = [];   // Petyus's trail (the parents follow it)
@@ -56,7 +57,7 @@ export async function startEp5() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildLili(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
+  buildHut5(); buildLili(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HILL.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -76,7 +77,7 @@ export async function startEp5() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.lineT = 8;
-  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5, FAUNA5, SNOW };   // (debugging, tests)
+  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5, FAUNA5, SNOW, HUT };   // (debugging, tests)
   setTimeout(() => say(G.angi, 'Húzd fel a sapkád, Petyus, hideg van!', 2.8), 1200);
   setTimeout(() => say(G.petya, 'Na, fel a dombra! Ki ér fel elsőnek?', 2.6), 4400);
   return true;
@@ -85,7 +86,7 @@ export async function startEp5() {
 // ---------------------------------------------------------------- Lili: Petyus's classmate, at the top of the steep run with her sled
 // (a box figure for now: makePerson, Petyus's height, blond plaits, a red coat, a white hat)
 function buildLili() {
-  const rig = makePerson({ scale: 0.82, dress: false, skin: 0xf3d2b8, hair: 0xe8c45a, shirt: 0xd63a3a, pants: 0x2f3a56, shoe: 0xf2f0ea, longHair: false, hat: true, hatColor: 0xf6f6f2 });
+  const rig = makePerson({ scale: 0.82, dress: false, skin: 0xf3d2b8, hair: 0xe8c45a, shirt: 0xd63a3a, pants: 0x2f3a56, longHair: false, winter: true, hatColor: 0xf6f6f2, pom: 0xd63a3a, scarf: 0xf6f6f2, mitten: 0xf6f6f2, boot: 0xf2f0ea, zipColor: 0xf6f6f2 });
   // the plaits: two blond braids from behind her ears down to her shoulders, a red band at their ends
   rig.S.add(partMesh((b) => { for (const s of [-1, 1]) { b.bx(s * 0.2, 1.12, -0.06, 0.08, 0.36, 0.08, 0xe8c45a, 0, 0); b.bx(s * 0.2, 1.08, -0.06, 0.09, 0.05, 0.09, 0xd63a3a, 0, 0); } }));
   const a = new Actor(rig, 'Lili'); a.stride = 5.5;
@@ -152,7 +153,9 @@ function movePetyus5(dt) {
   if (moving && (!ice || il > 0.1)) a.targetHeading = Math.atan2(me.vx, me.vz);
   a.heading = dampAngle(a.heading, a.targetHeading, 10, dt);
   if (fp.on) a.heading = a.targetHeading = fp.yaw;
-  me.y = damp(me.y, heightAt(T, a.pos.x, a.pos.z), 14, dt);
+  me.y = damp(me.y, heightAt(T, a.pos.x, a.pos.z) + hutFloor(a.pos.x, a.pos.z), 14, dt);
+  // the hut's door (E: open / shut)
+  if (doorNear(a.pos.x, a.pos.z)) { setPrompt(HUT.door.want ? 'E – becsukod az ajtót' : 'E – kinyitod a büfé ajtaját'); if (G.usePressed) { G.usePressed = false; toggleDoor(); } }
   a.animate(dt, moving && !(ice && il < 0.1), spd); a.sync(); a.rig.root.position.y = me.y;
   if (ice && spd > 2.2 && (me.slip -= dt) <= 0) { me.slip = 8; say(a, pick(['Hűű, de csúszik!', 'Wiii!', 'Vigyááázz!']), 1.4); }
   // footsteps: the snow crunches (the trodden softer)
@@ -213,7 +216,7 @@ export function stepEp5(dt) {
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     liliTick(dt);
-    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt);
+    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt);
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e5Stars'); if (el) el.textContent = episodeStars(5); }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e5Place'); if (el) el.textContent = pl; }

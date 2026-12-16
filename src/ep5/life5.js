@@ -5,7 +5,7 @@
 // rönkpadokon ülnek bögrével, kürtőskaláccsal; a tűzkosaraknál a kezüket melengetik; az állóasztaloknál beszélgetnek; néhányan
 // időnként a pulthoz mennek egy újabb forralt borért (stall5.js: requestServe).
 import * as THREE from 'three';
-import { Actor } from '../actors.js';
+import { Actor, spawnFx } from '../actors.js';
 import { makePerson } from '../rigs.js';
 import { G } from '../state.js';
 import { camTarget, scene } from '../scene.js';
@@ -33,7 +33,7 @@ const KID_NAMES = ['Bence', 'Zsófi', 'Marci', 'Dóri', 'Ádám', 'Panni'];
 function buildKids() {
   KIDS.forEach((o, i) => {
     const run = L.RUNS[o.run], girl = i % 2 === 1;
-    const rig = makePerson({ scale: R(0.62, 0.74), dress: false, shirt: COATS[(i * 3) % COATS.length], pants: pick([0x2b2f38, 0x3c4a5e, 0x4a3a5a]), shoe: pick([0x222222, 0x6b4226, 0xe63946]), longHair: girl, hat: true, hatColor: COATS[(i * 5 + 2) % COATS.length] });
+    const rig = makePerson({ scale: R(0.62, 0.74), dress: false, shirt: COATS[(i * 3) % COATS.length], pants: pick([0x2b2f38, 0x3c4a5e, 0x4a3a5a]), shoe: pick([0x222222, 0x6b4226, 0xe63946]), longHair: girl, winter: true, hatColor: COATS[(i * 5 + 2) % COATS.length] });
     const a = new Actor(rig, KID_NAMES[i]); a.stride = 7.5; a.swing = 0.8;
     const sled = makeSled(SLEDS[i]); scene.add(sled); scene.add(rig.root);
     const rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x3a3a3a })); rope.frustumCulled = false; scene.add(rope);
@@ -201,17 +201,44 @@ const ADULT_LOOKS = [
   { shirt: 0x5a6a7a, pants: 0x3c3c48, hair: 0xe8e8e8, hat: true, hatColor: 0x3d405b }, { shirt: 0x3aa35a, pants: 0x2b2f38, hair: 0x2b1d14 },
 ];
 const CHAT = ['Ilyen hidegben jólesik a forralt bor.', 'Láttad, hogy repült az a gyerek a buckán?', 'Holnap is jövünk, ha marad a hó.', 'Ez a kürtős isteni!', 'Brr, a lábam már jégcsap.', 'Még egy teát kérek, aztán megyünk.'];
-const CUP = { bor: 0xc0392b, tea: 0xf2f2f2, 'kávé': 0x3a2a1a };
+// what they hold: a mug of mulled wine (red, a white band of stars), a mug of tea (white, the tea bag's tag hanging out), a paper
+// cup of coffee (kraft, a white lid), a chimney cake in a napkin. Held in the right mitten (rig.fore: the elbow), kept upright
+// whatever the arm does (cupTick), tipped to the lips when sipping; the hot drinks steam
+const CUPS = {
+  bor: (b) => { b.bx(0, -0.07, 0.08, 0.11, 0.13, 0.11, 0xb8282a, 0, 0); b.bx(0, -0.02, 0.08, 0.115, 0.03, 0.115, 0xf6f2ea, 0, 0); for (const x of [-0.03, 0.03]) b.bx(x, -0.015, 0.138, 0.015, 0.015, 0.005, 0xb8282a, 0, 0); b.bx(0, 0.05, 0.08, 0.09, 0.012, 0.09, 0x6a1020, 0, 0); b.bx(0, -0.04, 0.012, 0.03, 0.08, 0.03, 0xb8282a, 0, 0); },
+  tea: (b) => { b.bx(0, -0.07, 0.08, 0.11, 0.13, 0.11, 0xf6f4ee, 0, 0); b.bx(0, 0.05, 0.08, 0.09, 0.012, 0.09, 0xc8963a, 0, 0); b.bx(0.05, -0.02, 0.14, 0.004, 0.08, 0.004, 0xe8e0d0, 0, 0); b.bx(0.05, -0.05, 0.142, 0.03, 0.035, 0.006, 0xf2c14e, 0, 0); b.bx(0, -0.04, 0.012, 0.03, 0.08, 0.03, 0xf6f4ee, 0, 0); },
+  'kávé': (b) => { b.bx(0, -0.08, 0.08, 0.1, 0.15, 0.1, 0xc8a070, 0, 0); b.bx(0, -0.04, 0.08, 0.106, 0.05, 0.106, 0x3a2a1a, 0, 0); b.bx(0, 0.07, 0.08, 0.11, 0.02, 0.11, 0xf6f6f2, 0, 0); b.bx(0.025, 0.09, 0.1, 0.02, 0.008, 0.02, 0x2a2a2a, 0, 0); },
+  'kürtős': (b) => { b.bx(0, -0.12, 0.08, 0.11, 0.3, 0.11, 0xc98634, 0, 0.05); for (let j = 0; j < 5; j++) b.bx(0, -0.08 + j * 0.05, 0.08, 0.115, 0.012, 0.115, 0xa8641e, 0, 0); b.bx(0, -0.13, 0.08, 0.14, 0.07, 0.14, 0xf6f6f2, 0, 0); },
+};
+const HOT = { bor: true, tea: true, 'kávé': true };
 function holdCup(a, kind) {
   if (a.cup) { a.cup.removeFromParent(); a.cup = null; }
-  if (!kind) return;
-  const m = kind === 'kürtős'
-    ? partMesh((b) => { b.bx(0, -0.12, 0, 0.09, 0.24, 0.09, 0xc98634, 0, 0.03); b.bx(0, -0.15, 0, 0.11, 0.04, 0.11, 0xf2ead8, 0, 0); })
-    : partMesh((b) => { b.bx(0, -0.04, 0, 0.08, 0.1, 0.08, CUP[kind] || 0xf2f2f2, 0, 0); b.bx(0, 0.06, 0, 0.07, 0.01, 0.07, kind === 'bor' ? 0x7a1628 : kind === 'kávé' ? 0x2a1a10 : 0xc8963a, 0, 0); });
-  a.rig.sh[0].add(m); m.position.set(0, -0.6, 0.1); a.cup = m;
+  a.cupKind = kind || null; if (!kind || !a.rig.fore) return;
+  const h = new THREE.Group(); h.position.set(0, -0.22, 0); a.rig.fore[0].add(h);   // (the mitten's middle)
+  h.add(partMesh(CUPS[kind] || CUPS.tea)); a.cup = h; a.steamT = Math.random() * 0.4;
+}
+// the arm holding it: forearm forward at the waist; sipping: the elbow up, the hand to the mouth (the arm in towards the chin)
+const QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), EU = new THREE.Euler(), VS = new THREE.Vector3();
+function cupArm(a, sip) {
+  const r = a.rig; if (!r.fore) return;
+  r.sh[0].rotation.x = -0.3 - 0.45 * sip; r.sh[0].rotation.z = 0.5 * sip; r.fore[0].rotation.x = -1.3 - 0.95 * sip;
+}
+function cupTick(a, dt, sip = 0) {
+  const h = a.cup; if (!h) return;
+  a.rig.root.updateMatrixWorld(true);
+  h.parent.getWorldQuaternion(QA).invert();
+  EU.set(-0.9 * sip, a.heading, 0, 'YXZ'); QB.setFromEuler(EU);   // (upright, facing his way; tipped to the lips while sipping)
+  h.quaternion.copy(QA.multiply(QB));
+  if (HOT[a.cupKind] && (a.steamT -= dt) <= 0) {
+    a.steamT = 0.28 + Math.random() * 0.2;
+    if (Math.abs(a.pos.x - camTarget.x) < 18 && Math.abs(a.pos.z - camTarget.z) < 18) {
+      h.updateMatrixWorld(true); h.localToWorld(VS.set(R(-0.02, 0.02), 0.09, 0.08));
+      spawnFx(VS, new THREE.Vector3(R(-0.04, 0.04), R(0.18, 0.3), R(-0.04, 0.04)), 0xf4f6f8, R(0.035, 0.06), R(1.0, 1.5), -0.05);
+    }
+  }
 }
 function addAdult(look, name, place, role) {
-  const rig = makePerson({ dress: false, shoe: pick([0x222222, 0x3a2a1a, 0x5a3a22]), ...look }), a = new Actor(rig, name);
+  const rig = makePerson({ dress: false, winter: true, ...look, hat: false }), a = new Actor(rig, name);
   a.place(place.x, place.z, place.h); scene.add(rig.root);
   const p = { a, role, place, t: R(15, 50), st: 'stay', said: 0, chatT: R(20, 60), ph: R(0, 6) };
   if (role === 'sit') { a.seatH = place.seatH || 0.45; a.sit = a.sitTarget = 1; a.seatBase = place.base; a.sync(); }
@@ -231,25 +258,31 @@ function adultTick(p, dt) {
   const a = p.a, P = G.petike.pos, r = a.rig, k = G.clockT + p.ph;
   p.t -= dt;
   if (p.st === 'toCounter' || p.st === 'back') {
-    a.update(dt);
+    a.update(dt); if (a.cup) { cupArm(a, 0); cupTick(a, dt); } else if (r.fore) r.fore[0].rotation.x = r.fore[1].rotation.x = -0.15;
     if (!a.path) {
       if (p.st === 'toCounter') { p.st = 'queue'; a.targetHeading = Math.PI; requestServe(p, (item) => { holdCup(a, item); p.st = 'back'; a.walkTo([[p.place.x, p.place.z]], 1.1); say(a, pick(['Köszönöm szépen!', 'Isten áldja!', 'Hű, de forró!']), 1.6); }); }
       else { p.st = 'stay'; p.t = R(30, 70); a.targetHeading = p.place.h; }
     }
     return;
   }
-  if (p.st === 'queue') { a.heading = dampAngle(a.heading, Math.PI, 6, dt); a.animate(dt, false, 0); a.sync(); return; }
+  if (p.st === 'queue') { a.heading = dampAngle(a.heading, Math.PI, 6, dt); a.animate(dt, false, 0); if (r.fore) r.fore[0].rotation.x = r.fore[1].rotation.x = -0.15; a.sync(); return; }
   a.heading = dampAngle(a.heading, p.place.h, 4, dt);
   a.animate(dt, false, 0);
-  if (p.role === 'warm') {   // the hands held out to the fire, rubbed now and then
+  let sip = 0;
+  if (r.fore) r.fore[0].rotation.x = r.fore[1].rotation.x = p.role === 'sit' ? -0.5 : -0.12;
+  if (p.role === 'warm') {   // the hands held out to the fire (palms to it), rubbed now and then
     const rub = Math.sin(k * 7) * (Math.sin(k * 0.6) > 0.3 ? 0.12 : 0);
-    r.sh[0].rotation.x = r.sh[1].rotation.x = -1.15; r.sh[0].rotation.z = 0.32 + rub; r.sh[1].rotation.z = -0.32 + rub;
-  } else if (a.cup) {   // a sip now and then: the right hand to the mouth
-    const sip = Math.max(0, Math.sin(k * 0.45) - 0.6) / 0.4;
-    r.sh[0].rotation.x = -0.55 - sip * 1.35; r.sh[0].rotation.z = -sip * 0.25; if (p.role !== 'sit') r.sh[1].rotation.x = -0.15;
+    r.sh[0].rotation.x = r.sh[1].rotation.x = -0.75; r.sh[0].rotation.z = 0.3 + rub; r.sh[1].rotation.z = -0.3 + rub;
+    if (r.fore) r.fore[0].rotation.x = r.fore[1].rotation.x = -0.6;
+  } else if (a.cup) {   // a sip now and then (a slow lift, a moment at the lips, down again)
+    sip = Math.max(0, Math.sin(k * 0.45) - 0.55) / 0.45; sip = sip * sip * (3 - 2 * sip);
+    if (a.cupKind === 'kürtős') sip *= 0.7;   // (a bite)
+    cupArm(a, sip);
+    if (p.role !== 'sit') { r.sh[1].rotation.x = -0.1; if (r.fore) r.fore[1].rotation.x = -0.25; }
   }
   a.sync();
   if (p.role === 'sit') a.rig.root.position.y = p.place.base;
+  cupTick(a, dt, sip);
   const d = Math.hypot(P.x - a.pos.x, P.z - a.pos.z);
   if (d < 2.6 && !p.said) { p.said = 1; say(a, pick(['Szia! Jó a szánkózás?', 'Vigyázz, forró a tűz!', 'Nem fázol, kisfiam?', 'Hű, de piros az orrod!']), 2.2); }
   if (d > 9) p.said = 0;

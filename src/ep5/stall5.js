@@ -26,11 +26,11 @@ export const STALL = { man: null, st: 'kurtos', t: 8, y: 0, spits: [], pan: null
 
 // ---------------------------------------------------------------- Marika néni: a headscarf, a warm cardigan, an apron
 function makeVendor() {
-  const rig = makePerson({ scale: 0.95, shirt: 0x7a3e5a, pants: 0x3a3a44, shoe: 0x2a2a2a, hair: 0x8a8a8a, skin: 0xeec4a6, hat: false, dress: false, longHair: false });
+  const rig = makePerson({ scale: 0.95, shirt: 0x7a3e5a, pants: 0x3a3a44, hair: 0x8a8a8a, skin: 0xeec4a6, hat: false, dress: false, longHair: false, winter: true, winterHat: false, scarf: 0x7a3e5a, mitten: 0x5a2a3a });
   rig.S.add(partMesh((b) => {
-    b.bx(0, 0.5, 0.135, 0.44, 0.76, 0.02, 0xf2efe6, 0, 0);       // the apron
-    b.bx(0, 1.1, 0.135, 0.28, 0.16, 0.02, 0xf2efe6, 0, 0);        // its bib
-    b.bx(0, 0.86, 0.145, 0.12, 0.08, 0.01, 0xc98a4a, 0, 0);       // a smear of cinnamon
+    b.bx(0, 0.5, 0.152, 0.44, 0.76, 0.02, 0xf2efe6, 0, 0);       // the apron (over her coat)
+    b.bx(0, 1.1, 0.152, 0.28, 0.16, 0.02, 0xf2efe6, 0, 0);        // its bib
+    b.bx(0, 0.86, 0.162, 0.12, 0.08, 0.01, 0xc98a4a, 0, 0);       // a smear of cinnamon
     b.bx(0, 1.64, -0.02, 0.38, 0.14, 0.36, 0xc0392b, 0, 0);       // the headscarf: over the top…
     b.bx(0, 1.36, -0.16, 0.38, 0.34, 0.06, 0xc0392b, 0, 0);       // …down the back
     for (const s of [-1, 1]) b.bx(s * 0.18, 1.4, 0.02, 0.04, 0.28, 0.3, 0xc0392b, 0, 0);   // …the sides
