@@ -289,4 +289,4 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   egyenesen, ha szabad, különben A* 0,5 m-es rácson az ütközők és a fenyők körül, a sarkok levágva (`src/ep5/route5.js`:
   `findWay5`, `walkRound`).
 - [x] **Apa sálja a száját takarta** ✅ – a sál magassága a vállakhoz igazodik, a teteje az áll alatt marad (`addScarf`).
-- [x] **Angi sapkája túl nagy, a szemébe lógott** ✅ – a konty miatt a fej mért mérete nagy volt: Angi sapkája saját illesztést kap (`hatFit` a `HIKE_WEAR.angi`-ban: keskenyebb, laposabb, feljebb ül) – a 4. részben is.
+- [x] **Angi sapkája túl nagy, a szemébe lógott** ✅ – a konty miatt a fej mért mérete nagy volt: a sapka alatt a konty eltűnik (`bunZ` a `HIKE_WEAR.angi`-ban – a konty csúcsai a fejbe húzva), a sapka a koponyához illeszkedik, a szemöldök fölött ül (`hatFit`) – a 3–4. részben is.

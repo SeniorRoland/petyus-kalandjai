@@ -6,7 +6,7 @@ import { partMesh } from '../world.js';
 
 export const HIKE_WEAR = {
   petya: { neck: 1.53, jacket: 0x2f5f4c, yoke: 0x1f3b31, pants: 0x4a4f57, boot: 0x5a3a22, sole: 0x2a2420, hat: 0xa83232, pom: 0xf1e9dc, pack: 0x2f4f7a, pack2: 0x22395a, mat: 0x6fae3c, helmet: 0x30343a },
-  angi: { neck: 1.52, hand: 0.07, jacket: 0x7c3f6e, yoke: 0x4a2a4a, pants: 0x3a3f4a, boot: 0x6b4226, sole: 0x2a2420, hat: 0xe0a82e, pom: 0xfff4e0, pack: 0x3f6f5a, pack2: 0x2a4a3c, mat: 0xd96a8a, helmet: 0xd94f70, hatFit: { w: 0.8, d: 0.78, h: 0.3, up: 0.07, fwd: 0.03 } },   // (4. rész; hatFit: her bun makes the head's extent big – the beanie fitted to the skull)
+  angi: { neck: 1.52, hand: 0.07, jacket: 0x7c3f6e, yoke: 0x4a2a4a, pants: 0x3a3f4a, boot: 0x6b4226, sole: 0x2a2420, hat: 0xe0a82e, pom: 0xfff4e0, pack: 0x3f6f5a, pack2: 0x2a4a3c, mat: 0xd96a8a, helmet: 0xd94f70, bunZ: -0.165, hatFit: { w: 1, d: 1, h: 0.4, up: 0.035, fwd: 0 } },   // (4. rész; bunZ: her bun – the head's vertices behind it – is put away under the beanie, then the beanie fits the skull)
   petyus: { neck: 1.29, jacket: 0xe0782a, yoke: 0x2a5a8a, pants: 0x3c4a5e, boot: 0x6b4226, sole: 0x2a2420, hat: 0x3a7bd5, pom: 0xffffff, pack: 0xc0392b, pack2: 0x8e2a20, mat: 0xf2c14e, helmet: 0xf2c14e },
 };
 
@@ -70,6 +70,11 @@ function extent(rig, sm, names) {
 function addGear(rig, sm, w) {
   // the beanie: over the top of the head (the hair too), a folded brim, a pom-pom
   const head = boneOf(sm, 'Head');
+  if (head && w.bunZ != null) {   // (the bun's vertices pulled into the head: its faces vanish – a beanie over a bun looked huge)
+    const hi = sm.skeleton.bones.indexOf(head), P = sm.geometry.attributes.position, SI = sm.geometry.attributes.skinIndex;
+    for (let i = 0; i < P.count; i++) if (SI.getX(i) === hi && P.getZ(i) < w.bunZ) P.setXYZ(i, P.getX(i) * 0.5, P.getY(i), -0.08);
+    P.needsUpdate = true; sm.geometry.computeBoundingBox(); sm.geometry.computeBoundingSphere();
+  }
   if (head) {
     const hb = extent(rig, sm, ['Head', 'HeadTop_End']), F = w.hatFit || { w: 1, d: 1, h: 0.42, up: 0, fwd: 0 };
     const cx = (hb.min.x + hb.max.x) / 2, cz = (hb.min.z + hb.max.z) / 2 + F.fwd;
