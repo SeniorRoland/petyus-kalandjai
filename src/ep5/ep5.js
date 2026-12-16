@@ -189,7 +189,9 @@ function movePetyus5(dt) {
 }
 
 // ---------------------------------------------------------------- mum and dad: on his trail (dad 2.2 m behind, mum 3.8 m)
-const FOLLOW = [{ who: 'petya', gap: 2.2 }, { who: 'angi', gap: 3.8 }];
+// they let him roam: they watch from a few metres off, and set off after him only when he is well away (slack) –
+// so he can get far enough (and behind dad) for a snowball; B (called) brings them right up to him
+const FOLLOW = [{ who: 'petya', gap: 7, near: 1.3 }, { who: 'angi', gap: 8.5, near: 2.0 }], SLACK = 3;
 let called = 0;
 function callParents() { called = 6; say(G.petike, pick(['Apa, anya, gyertek!', 'Gyertek már!', 'Ide nézzetek!']), 1.8); }
 function routeFor(a, gap) {
@@ -221,9 +223,9 @@ function followParents(dt) {
   for (const F of FOLLOW) {
     if (F.who === 'petya' && (dadBusy() || dadSledBusy())) continue;   // (a snowball hit him: snowball5.js has him)
     if (F.who === 'petya' && pineDadBusy()) { G.petya.update(dt); continue; }   // (snow down his collar: hopping – pine5.js)
-    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = called ? Math.min(F.gap, F.who === 'petya' ? 1.3 : 2.0) : F.gap;   // (called: they come right up to him)
+    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = called ? F.near : F.gap;   // (called: they come right up to him)
     if (dist > 40) { const c = crumbs[Math.max(0, crumbs.length - 12)]; a.place(c[0], c[1]); a.path = null; }   // (left far behind: catch up off-screen)
-    if (dist > gap + 0.9 && !a.path) { const r = routeFor(a, gap); if (r.length) a.walkTo(r, 2.4); }
+    if (dist > gap + (called ? 0.9 : SLACK) && !a.path) { const r = routeFor(a, gap); if (r.length) a.walkTo(r, 2.4); }
     else if (a.path && dist < gap) a.path = null;
     if (a.path) a.speed = called || dist > gap + 6 ? 4.2 : dist > gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry)
     if (!a.path && !lookAround(F, a, dt)) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
