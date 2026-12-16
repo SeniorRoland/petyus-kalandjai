@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { camera, scene, view } from '../scene.js';
 import { G } from '../state.js';
-import { isTouch } from '../input.js';
+import { isTouch, stickLook } from '../input.js';
 import { toast } from '../ui.js';
 import { $, clamp } from '../util.js';
 
@@ -58,7 +58,7 @@ export function toggleFps3(on = !fp.on, quiet = false) {
   if (on) {
     fp.yaw = G.petike.heading; fp.pitch = -0.08;
     fpsCam.aspect = window.innerWidth / window.innerHeight; fpsCam.updateProjectionMatrix(); view.cam = fpsCam;
-    if (!quiet) toast(isTouch ? 'Belső nézet – húzással körülnézel' : 'Belső nézet – <b>kattints a képre</b>, és az egérrel nézel körül · Esc: egér vissza · <b>V</b>: felülnézet', 4);
+    if (!quiet) toast(isTouch ? 'Belső nézet – a jobb oldali 👁 joystickkal (vagy húzással) nézel körül' : 'Belső nézet – <b>kattints a képre</b>, és az egérrel nézel körül · Esc: egér vissza · <b>V</b>: felülnézet', 4);
   } else { view.cam = camera; if (document.pointerLockElement) document.exitPointerLock(); }
 }
 // mouse look (as in part 2): gentle, one event's jump capped
@@ -101,6 +101,7 @@ function keepOutOfRock(c) {
 }
 export function updateFpsCam3() {
   if (!fp.on) return;
+  stickLook(fp);   // (the right-hand look stick – touch)
   const a = G.petike, fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw), cp = Math.cos(fp.pitch);
   // (his eyes: the model is 1.5 m tall, the big voxel head from 1.1 m; in the leaf pile: low, at the mound's edge, looking out between the leaves)
   const hid = src.hide(), y = src.y(), eye = hid ? y + 0.6 : src.eye ? src.eye() : y + 1.4 - (a.sit || 0) * 0.42, ex = hid ? 0.62 : src.body ? 0.34 : 0.1;   // (his body seen: the eyes at his face's front, past the chest – looking down: his knees, the bike)

@@ -16,7 +16,8 @@ Minden pályán ugyanaz a gomb ugyanazt csinálja: **E** (HASZNÁL) – használ
 | **⚽ IDE** | a parkban és az iskolában, ha a labda messze van | B | a labda ide |
 | **⟲ ⟳** | jobb fent | Q / R · , . | koppintva: a nézet forgatása 90°-onként · nyomva tartva: folyamatosan forog, amíg el nem engeded |
 | **🧱** | 2. rész | T | a falak: átlátszó / lesüllyedő |
-| **👁** | 2. rész | V | belső nézet; húzással körülnézel |
+| **👁** | 2–5. rész | V | belső nézet; a jobb oldali joystickkal (vagy húzással) körülnézel |
+| **jobb joystick** (jobb alul, 👁) | csak belső nézetben | egér | körülnézés: oldalra forgat, fel-le néz; ilyenkor a RÚGÁS, HASZNÁL, FUTÁS és ⚽ IDE gomb ívben fölé és mellé húzódik |
 | **⚙️** | jobb fent | O | beállítások: a zene és az effektek hangereje külön, hangmód (a kezdőképernyőn: „⚙️ Beállítások”) |
 | **📖** | jobb fent | L | a pálya leírása (ez a leírás, a játékban; a kezdőképernyőn: „📖 Pályaleírások”) |
 | **🏠 · 📒 · 🔊** | jobb fent | – · N · M | vissza a főmenübe (mentéssel) · csibészség-napló · hang: 🔊 minden → 🔉 csak effektek, zene nélkül → 🔇 néma |
