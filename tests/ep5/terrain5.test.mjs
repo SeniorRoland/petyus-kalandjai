@@ -1,7 +1,7 @@
 // 5. rész – a szánkódomb: a domborzat (node --test)
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as L from '../../src/ep5/layout.js';
-import { buildTerrain5 } from '../../src/ep5/terrain5.js';
+import { buildTerrain5, inPond } from '../../src/ep5/terrain5.js';
 import { MAT, canStep, heightAt, matAt } from '../../src/ep3/terrain.js';
 import { faceCount } from '../../src/ep3/terrainMesh.js';
 const T = buildTerrain5(L);
@@ -12,3 +12,7 @@ test('a meredek pályán bucka van', () => { const B = L.BUMP; assert.ok(heightA
 test('a tó jég, a parkolóból a büfén át a pályák aljáig el lehet sétálni', () => { assert.equal(matAt(T, L.POND.x, L.POND.z), MAT.ICE); for (const p of L.PATHS) assert.equal(walkable(p), null); assert.equal(walkable([[L.START.x, L.START.z], L.PATHS[0][0]]), null); });
 test('a domb oldala is járható', () => { assert.equal(walkable([[-50, 10], [-50, -45], [50, -45], [50, 10]]), null); });
 test('a domborzat kevesebb, mint 200 000 háromszög', () => { const n = faceCount(T) * 2; assert.ok(n > 1000 && n < 200000, String(n)); });
+test('a tó nem ér a szánkópályák kifutójába és az ösvényekre', () => {
+  for (const r of L.RUNS) for (let z = L.RUN_Z[0]; z <= L.HILL.footZ + 14; z += 0.5) for (let x = r.x - r.w - 1; x <= r.x + r.w + 1; x += 0.5) assert.ok(!inPond(L, x, z), `${x},${z}`);
+  for (const p of L.PATHS) for (const [x, z] of p) assert.ok(!inPond(L, x, z, 1.5), `${x},${z}`);
+});

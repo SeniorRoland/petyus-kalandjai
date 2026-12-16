@@ -20,7 +20,10 @@ export function distToPolyline(pts, x, z) {
 export const runAt = (L, x, z) => (z >= L.RUN_Z[0] && z <= L.RUN_Z[1] ? L.RUNS.find((r) => Math.abs(x - r.x) <= r.w) || null : null);
 // the rest area round the hut: trodden snow (a ragged edge)
 const restAt = (L, x, z) => { const B = L.REST, e = 1.2 * Math.sin(x * 0.9 + z * 0.4); return x > B.x0 + 2 + e && x < B.x1 - 2 - e && z > L.KIOSK.z && z < B.z1 - 3 + e; };
-export const inPond = (L, x, z) => ((x - L.POND.x) / L.POND.rx) ** 2 + ((z - L.POND.z) / L.POND.rz) ** 2 <= 1;
+// the pond's outline: the ellipse's radius at angle a (in the ellipse's own, scaled space) wobbles – bays and points
+export const pondR = (a) => 1 + 0.13 * Math.sin(2 * a + 0.7) + 0.09 * Math.sin(3 * a + 2.1) + 0.05 * Math.sin(5 * a + 0.4);
+// inside the pond (m: a margin round it, metres)
+export const inPond = (L, x, z, m = 0) => { const P = L.POND, u = (x - P.x) / (P.rx + m), v = (z - P.z) / (P.rz + m); return u * u + v * v <= pondR(Math.atan2(v, u)) ** 2; };
 // the hill's smooth height (before the 0.25 m steps): a cosine slope from the foot up to the top, the sides falling off, a gentle
 // wave on the open snow (none on the runs: they stay even), the bump across the steep run
 export function hillH(L, x, z) {

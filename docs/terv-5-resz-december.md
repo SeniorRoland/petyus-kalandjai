@@ -186,6 +186,13 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   felváltva bal és jobb nyoma marad, a haladás irányába fordítva; a húzott szánkó két talpa csíkot húz (a szánkó félig
   belesüllyed). A nyom kékes árnyék, lassan a hó színébe fakul, `PRINT_LIFE` (150 mp) múlva eltűnik; egy `InstancedMesh`,
   2500 nyomos körpuffer.
+- ✅ **A tó és a korcsolyázók:** a tó nagyobb (`POND` 12 × 8 m sugár) és szabálytalan partú (`pondR`: a sugár a szög
+  szerint hullámzik – öblök, kiszögellések; `inPond(L, x, z, margó)`). Hat korcsolyázó (`skate5.js`, `SKATE`) köröz a jégen,
+  mindenki a maga kisebb, a partot követő hurkán, a maga irányában és tempójában; korcsolyapenge a bakancs alatt, oldalra
+  lökő lábak, hajlított térd; karlengetés / hátratett kéz / a kezdő (Tomi) kitárt karral billeg és időnként elesik; aki az
+  útjukba áll, azt kikerülik, lassítanak. Petyus korcsolya nélkül alig tapad a jégen (`grip` 0,45: nehéz elindulni, megállni,
+  kanyarodni; a lába oldalra csúszkál, kitárt karral egyensúlyoz); gyors futásból hirtelen visszafordulva elesik (`me.fall`,
+  leül a jégre).
 - ⬜ Hóembert építő gyerekek.
 
 ## Az adventi vásár  ⬜
@@ -232,6 +239,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - [x] **A büfé berendezése, ajtó, kályha** ✅ – `hut5.js`: konyhabútor, munkapad, mosogató, hűtő, nyitható ajtó, kályha tűzzel, füst a kéményből.
 - [x] **A hónak legyen mélysége** ✅ – 16 cm-es friss hóréteg a letaposott részeken kívül, beléjük süllyedő lábak (`SNOW_DEPTH`, `snowView`).
 - [x] **Maradjon meg a lábnyom a hóban** ✅ – `prints5.js`: lábnyomok és szánkócsík a friss hóban, kb. 2,5 perc alatt fakulnak el.
+- [x] **Nagyobb, szabálytalan tó korcsolyázókkal; gyalog jobban csússzon** ✅ – `POND`, `pondR`, `skate5.js`; a jégen kisebb tapadás, csúszkáló láb, elesés éles fordulónál.
 - [x] **Hóesés** ✅ – `snow5.js`.
 - [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
 - [x] **Több fa a parkoló körül** ✅ – `buildParkTrees` a `world5.js`-ben.
