@@ -141,10 +141,17 @@ function fishTick(dt) {
 function makeRowingBoat() {
   const g = new THREE.Group();
   g.add(partMesh((b) => {
-    b.bx(0, -0.25, 0, 1.0, 0.12, 3.0, 0x2f5a3a, 0, 0.03);                                   // the bottom
-    for (const s of [-1, 1]) { b.bx(s * 0.52, -0.2, 0, 0.08, 0.5, 2.8, 0x3a6a46, 0, 0.03); b.bx(s * 0.53, 0.28, 0, 0.1, 0.05, 2.8, 0x7a5c3c, 0, 0.02); }   // the sides, the gunwale
-    b.bx(0, -0.2, 1.45, 0.7, 0.5, 0.12, 0x3a6a46, 0, 0.03); b.bx(0, -0.2, -1.5, 0.95, 0.5, 0.1, 0x3a6a46, 0, 0.03);   // the bow, the stern
-    b.bx(0, -0.2, 1.62, 0.3, 0.42, 0.16, 0x3a6a46, 0, 0.03);
+    // the hull, closed at every edge: the walls stand on the bottom (y −0.25) and reach the gunwale (0.28); the bow narrows in
+    // overlapping steps to the stem, the transom closes the stern – the walls run into it, nothing meets edge to edge
+    const HULL = 0x3a6a46, FLOOR = 0x2f5a3a, RAIL = 0x7a5c3c, TOP = 0.28, WH = TOP + 0.25;
+    const part = (hw, z0, z1) => {   // a section of the hull: its floor, its two walls, their gunwale
+      const zc = (z0 + z1) / 2, d = z1 - z0;
+      b.bx(0, -0.25, zc, hw * 2, 0.12, d, FLOOR, 0, 0.03);
+      for (const sd of [-1, 1]) { b.bx(sd * (hw - 0.06), -0.25, zc, 0.12, WH, d, HULL, 0, 0.03); b.bx(sd * (hw - 0.06), TOP, zc, 0.14, 0.05, d, RAIL, 0, 0.02); }
+    };
+    part(0.58, -1.52, 1.02); part(0.48, 0.98, 1.27); part(0.37, 1.23, 1.5); part(0.25, 1.46, 1.68);
+    b.bx(0, -0.25, 1.7, 0.26, WH + 0.06, 0.12, HULL, 0, 0.03); b.bx(0, TOP + 0.06, 1.7, 0.28, 0.04, 0.14, RAIL, 0, 0.02);   // the stem
+    b.bx(0, -0.25, -1.52, 1.16, WH, 0.1, HULL, 0, 0.03); b.bx(0, TOP, -1.52, 1.18, 0.05, 0.12, RAIL, 0, 0.02);           // the transom
     b.bx(0, 0.06, 0.1, 0.96, 0.05, 0.3, 0x8a6a44, 0, 0.02); b.bx(0, 0.06, -1.1, 0.96, 0.05, 0.3, 0x8a6a44, 0, 0.02);   // the thwarts (seats)
     b.bx(0.25, -0.13, 0.9, 0.3, 0.24, 0.3, 0x5a5f66, 0, 0.02); b.bx(0.25, 0.11, 0.9, 0.32, 0.03, 0.02, 0x2a2a2a, 0, 0);   // a bucket
     b.bx(-0.3, -0.13, 0.95, 0.12, 0.12, 0.4, 0x2a3a6a, 0, 0.02);                            // the tackle box
@@ -187,16 +194,35 @@ function makeShip() {
   for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.add(makePerson({ dress: false, shirt: pickOf([0xc0392b, 0x2e86c1, 0x27ae60, 0xf1c40f, 0x8e44ad]), pants: 0x2c3e50, scale: 0.9 }).root); p.position.set(R(-0.8, 0.8), -0.06, -3.6 + R(-0.4, 0.4)); p.rotation.y = R(0, 6.28); g.add(p); people.push(p); }
   return { g, people };
 }
+// the rowing boat's lane: out beyond the piers' ends (they reach z −34), so it never rows through them
+export const BOAT_LANE = L.RIVER.bankZ - 8.7;
+// sent somewhere (the anglers' rescue – anglers4.js): along a route of [x, z] points, then it holds there, turned to h
+export function boatGoTo(route, h, onArrive) {
+  const B = RIVER4.boat; if (!B) return;
+  Object.assign(B, { st: 'go', route: route.map((p) => [p[0], p[1]]), hHold: h, onArrive }); B.rod.visible = false;
+}
+// back to its lane, then rowing up and down again
+export function boatRelease() {
+  const B = RIVER4.boat; if (!B) return;
+  boatGoTo([[B.x, BOAT_LANE]], B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, () => { B.st = 'row'; B.t = R(20, 40); });
+}
+function rowStroke(B, dt, rest) {   // the oars and the rower's body (rest: the oars still)
+  B.ph += dt * 2.2; const stroke = rest ? 0 : Math.sin(B.ph);
+  for (let i = 0; i < 2; i++) { const o = B.oars[i]; o.rotation.y = (i ? -1 : 1) * stroke * 0.55; o.rotation.z = rest ? 0 : (i ? 1 : -1) * (Math.cos(B.ph) > 0 ? -0.12 : 0.18); }
+  B.man.animate(dt, false, 0); B.man.rig.inner.rotation.x = -stroke * 0.32 + 0.05;
+  holdOars(B);
+  return stroke;
+}
 function buildBoats() {
   // the rowing boat: an old angler in it, rowing along the near water, stopping to fish
   const B = makeRowingBoat(); scene.add(B.g);
   const man = new Actor(makePerson({ dress: false, shirt: 0x3a5a3a, pants: 0x3a3a3a, hat: true, hatColor: 0x6a5a3a, scale: 0.95 }), 'Csónakos bácsi');
   B.g.add(man.rig.root); man.rig.root.position.set(0, -0.32, 0.1); man.rig.root.rotation.y = Math.PI;   // (on the front thwart, facing the stern – as rowers do)
   man.sit = man.sitTarget = 1; man.seatH = 0.43;
-  RIVER4.boat = { ...B, man, x: -40, z: L.RIVER.bankZ - 6.5, h: Math.PI / 2, dir: 1, st: 'row', t: R(15, 30), ph: 0 };
+  RIVER4.boat = { ...B, man, x: -40, z: BOAT_LANE, h: Math.PI / 2, dir: 1, st: 'row', t: R(15, 30), ph: 0 };
   // the little cruise ship: up and down the far side of the river
   const S = makeShip(); scene.add(S.g);
-  RIVER4.ship = { ...S, x: -120, z: L.RIVER.bankZ - 10.5, h: Math.PI / 2, dir: 1, st: 'go', t: 0, hornT: R(10, 30), wakeT: 0 };
+  RIVER4.ship = { ...S, x: -120, z: L.RIVER.bankZ - 13, h: Math.PI / 2, dir: 1, st: 'go', t: 0, hornT: R(10, 30), wakeT: 0 };
 }
 // the rower's hands: on the oars' handles (or what else is given – the rod)
 const _h = new V3();
@@ -216,7 +242,12 @@ function holdOars(B, ends) {
 function boatTick(dt) {
   const B = RIVER4.boat; if (!B) return;
   B.t -= dt;
-  if (B.st === 'row') {
+  if (B.st === 'go') {   // rowing to a spot (faster: someone is in the water)
+    const pull = Math.max(0, rowStroke(B, dt * 1.3)), [gx, gz] = B.route[0], dx = gx - B.x, dz = gz - B.z, d = Math.hypot(dx, dz);
+    if (d < 0.12) { B.route.shift(); if (!B.route.length) { B.st = 'hold'; const f = B.onArrive; B.onArrive = null; if (f) f(); } }
+    else { const st = Math.min(d, (1.0 + pull * 2.0) * dt); B.x += dx / d * st; B.z += dz / d * st; B.hGoal = B.route.length === 1 && d < 1.6 ? B.hHold : d > 0.6 ? Math.atan2(dx, dz) : B.hGoal; }   // (the last bit: turning to lie alongside)
+  } else if (B.st === 'hold') rowStroke(B, dt, true);
+  else if (B.st === 'row') {
     B.ph += dt * 2.2; const stroke = Math.sin(B.ph), pull = Math.max(0, stroke);
     B.x += B.dir * (0.4 + pull * 0.9) * dt;
     for (let i = 0; i < 2; i++) { const o = B.oars[i]; o.rotation.y = (i ? -1 : 1) * stroke * 0.55; o.rotation.z = (i ? 1 : -1) * (Math.cos(B.ph) > 0 ? -0.12 : 0.18); }
@@ -233,14 +264,14 @@ function boatTick(dt) {
     B.man.animate(dt, false, 0); B.man.rig.inner.rotation.x = 0.1; holdOars(B, B.rod.userData.hands);   // (both hands on the rod's butt)
     if (B.t < 0) { B.st = 'row'; B.t = R(20, 40); B.rod.visible = false; }
   }
-  B.h = dampAngle(B.h, B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0.6, dt);
+  B.h = B.st === 'go' ? dampAngle(B.h, B.hGoal ?? B.h, 2, dt) : B.st === 'hold' ? dampAngle(B.h, B.hHold ?? B.h, 2, dt) : dampAngle(B.h, B.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0.6, dt);
   B.g.position.set(B.x, LV() + 0.12 + Math.sin(G.clockT * 1.4) * 0.03, B.z); B.g.rotation.set(Math.sin(G.clockT * 1.1) * 0.02, B.h, Math.sin(G.clockT * 1.3) * 0.03);
 }
 function shipTick(dt) {
   const S = RIVER4.ship; if (!S) return;
   // along the river at ~2.2 m/s; at the ferry's rope (x ≈ 58) it turns round in a wide arc, out west it turns in the fog
   if (S.st === 'go') {
-    S.x += Math.sin(S.h) * 2.2 * dt; S.z += Math.cos(S.h) * 2.2 * dt;
+    const sp = S.sp || 2.2; S.x += Math.sin(S.h) * sp * dt; S.z += Math.cos(S.h) * sp * dt;   // (S.sp: the captain shows off – ship4.js)
     if ((S.dir > 0 && S.x > 52) || (S.dir < 0 && S.x < -125)) { S.st = 'turn'; S.turnTo = S.dir > 0 ? -Math.PI / 2 : Math.PI / 2; S.turnSign = S.dir > 0 ? 1 : -1; S.dir = -S.dir; S.turned = 0; }
   } else {   // (always round through the far side: heading −z)
     S.h += S.turnSign * 0.35 * dt; S.turned += 0.35 * dt; S.x += Math.sin(S.h) * 1.5 * dt; S.z += Math.cos(S.h) * 1.5 * dt;
@@ -251,13 +282,13 @@ function shipTick(dt) {
   for (const p of S.people) p.rotation.y += Math.sin(G.clockT * 0.3 + p.position.x) * dt * 0.3;
   const close = Math.hypot(S.x - camTarget.x, S.z - camTarget.z) < 50;
   if (close && (S.wakeT -= dt) < 0) {   // the foam behind it, the bow wave
-    S.wakeT = 0.12;
+    S.wakeT = S.sp > 3 ? 0.05 : 0.12;
     const bx = S.x - Math.sin(S.h) * 4.6, bz = S.z - Math.cos(S.h) * 4.6;
     spawnFx(new V3(bx + R(-0.8, 0.8), LV() + 0.06, bz + R(-0.3, 0.3)), new V3(R(-0.4, 0.4), 0.25, R(-0.4, 0.4)), 0xf2f6f8, 0.09, 1.4, 0.5);
     spawnFx(new V3(S.x + Math.sin(S.h) * 5 + R(-0.6, 0.6), LV() + 0.06, S.z + Math.cos(S.h) * 5), new V3(R(-0.6, 0.6), 0.3, R(-0.6, 0.6)), 0xe6f0f4, 0.06, 0.8, 0.5);
     if (Math.random() < 0.15) ripple(bx, bz, 2.5);
   }
-  if (close && (S.hornT -= dt) < 0) { S.hornT = R(25, 60); soundAt(S.x, S.z, () => sfx.shipHorn(), 1); }
+  if (close && !S.noHorn && (S.hornT -= dt) < 0) { S.hornT = R(25, 60); soundAt(S.x, S.z, () => sfx.shipHorn(), 1); }
   if (close && Math.random() < dt * 0.8) soundAt(S.x, S.z, () => sfx.shipEngine(), 0.5);
 }
 

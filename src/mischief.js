@@ -48,21 +48,35 @@ export const MISCHIEFS3 = [
 // part 4 (November – biciklitúra): docs/terv-4-resz-november.md; the 2nd is still to be thought up (the bell went into the 10th)
 export const MISCHIEFS4 = [
   { id: 'r4-tocsa', title: 'Tócsafröccs', hint: 'Egy jó nagy tócsa… és valaki pont mellette teker. (biciklivel, gyorsan át az erdei ösvény tócsáin)', fmt: (v, x) => (v >= 3 ? 'apa, anya és egy túrázó – egyetlen fröccsel' : v === 2 ? 'apa és anya is sáros' : 'apa sáros'), stars: (v) => v },
-  { id: 'r4-uj', title: 'Új csibészség', hint: 'Ez a csibészség még készül…', stars: (v) => v },
-  { id: 'r4-gesztenye', title: 'Gesztenye a zsebben', hint: 'A sült gesztenye forró… nagyon forró.', stars: (v) => v },
-  { id: 'r4-kacsa', title: 'Kacsakaraván', hint: 'A kacsák mindenkit követnek, akinél kenyér van.', stars: (v) => v },
-  { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel.', stars: (v) => v },
-  { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet.', stars: (v) => v },
-  { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni.', stars: (v) => v },
-  { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is.', stars: (v) => v },
-  { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni!', stars: (v) => v },
-  { id: 'r4-csengo', title: 'Csengőkoncert', hint: 'A horgászok nagyon szeretik a csendet… (biciklivel, hátulról)', stars: (v) => v },
+  { id: 'r4-kukorica', title: 'Búú a kukoricásban', hint: 'Valaki néha nagyon elmélyülten guggol a kukoricásban… (gyalog, lassan, hátulról)', fmt: (v) => (v >= 3 ? 'öt BÚÚ – a bácsi a Dunában mosakodott' : v === 2 ? 'három BÚÚ egymás után' : 'egy BÚÚ – a bácsi pörgött'), stars: (v) => v },
+  { id: 'r4-gesztenye', title: 'Gesztenye a zsebben', hint: 'A sült gesztenye forró… nagyon forró. (a büfé pultjánál; ha apa leül…)', fmt: (v) => (v >= 3 ? 'anya lefilmezte apa táncát' : v === 2 ? 'apa ugrál – égeti a zsebét' : 'gesztenye apa zsebében'), stars: (v) => v },
+  { id: 'r4-kacsa', title: 'Kacsakaraván', hint: 'A kacsák mindenkit követnek, akinél kenyér van. (a halsütőnél kérj zsemlét)', fmt: (v) => (v >= 3 ? '5 kacsa libasorban a biciklid után a gáton' : v === 2 ? 'a kacsák körbevették apát' : 'a kacsák követnek'), stars: (v) => v },
+  { id: 'r4-gumi', title: 'Lapos gumi', hint: 'A szelepet könnyű kitekerni, ha senki sem figyel. (a büfénél, amíg teát kérnek)', fmt: (v) => (v >= 3 ? 'apáé és anyáé is lapos – egymást gyanúsítják' : v === 2 ? 'apa pumpál, és nem tudja, ki volt' : 'apa kereke lapos – de látott'), stars: (v) => v },
+  { id: 'r4-verseny', title: 'Verseny a gáton', hint: 'Aki elől teker, az fogja a szelet. (biciklivel a gáton, egy biciklis nyomában)', fmt: (v) => (v >= 3 ? 'apa is versenyre kelt – a szántásban kötött ki' : v === 2 ? 'szélárnyékból megelőzted az országúti bringást' : 'lehagytál egy biciklist'), stars: (v) => v },
+  { id: 'r4-komp', title: 'Komp a túlpartra', hint: 'A kompot egy kötélen kézzel kell húzni. (a kompkikötő végén, bicikli nélkül)', fmt: (v) => (v >= 3 ? 'apa a Duna közepén ragadt' : v === 2 ? 'apa a parton maradt, és kiabált' : 'a komppal a Duna közepéig'), stars: (v) => v },
+  { id: 'r4-hajo', title: 'Dudálj, hajó!', hint: 'A hajósok visszaintegetnek… néha dudálnak is. (a kilátó tetejéről)', fmt: (v) => (v >= 3 ? 'a hullám apát is eláztatta' : v === 2 ? 'a hullám eláztatta a horgászt' : 'a hajó visszadudált'), stars: (v) => v },
+  { id: 'r4-pumpa', title: 'Pumpapálya-bajnok', hint: 'Pumpálni kell, nem tekerni! (lejtőn Shift, halom tetején Szóköz)', fmt: (v) => (v >= 3 ? 'apa is kipróbálta – a bokorban kötött ki' : v === 2 ? 'egy kör három ugrással' : 'egy kör esés nélkül'), stars: (v) => v },
+  { id: 'r4-csengo', title: 'Csengőkoncert', hint: 'A horgászok nagyon szeretik a csendet… (biciklivel, lassan, hátulról)', fmt: (v) => (v >= 3 ? 'mindhárom horgász egyszerre csuromvizes' : v === 2 ? 'két horgász egyszerre a vízben' : 'egy horgász a Dunában'), stars: (v) => Math.min(3, v) },
+];
+// part 5 (December – szánkódomb, adventi vásár): docs/terv-5-resz-december.md – the hill's five, then the market's five
+export const MISCHIEFS5 = [
+  { id: 'r5-hogolyo', title: 'Hógolyó-orvlövész', hint: 'Egy fa mögül senki sem látja, ki dobta… (Szóköz – hógolyó)', fmt: (v) => (v >= 3 ? 'leverted apa sapkáját' : v === 2 ? 'három találat lebukás nélkül' : 'eltaláltad apát'), stars: (v) => v },
+  { id: 'r5-kisszanko', title: 'Apa a kisszánkón', hint: 'Apa szerint a kisszánkó gyerekeknek való. Vajon?', fmt: (v) => (v >= 3 ? 'apa a hóemberbe csapódott' : v === 2 ? 'apa ugratott a buckán' : 'apa lecsúszott'), stars: (v) => v },
+  { id: 'r5-fenyo', title: 'Havas fenyő', hint: 'A fenyőágakon rengeteg hó van… (E egy fenyő mellett)', fmt: (v) => (v >= 3 ? 'apa, anya és egy idegen egyszerre' : v === 2 ? 'apa és anya is havas' : 'apa nyakába hullott a hó'), stars: (v) => v },
+  { id: 'r5-hoember', title: 'Hóember apa ruhájában', hint: 'Apa leteszi a sálját, ha melege lesz…', fmt: (v) => (v >= 3 ? 'apa ráköszönt a hóemberre' : v === 2 ? 'apa sálja és sapkája a hóemberen' : 'kész a hóember'), stars: (v) => v },
+  { id: 'r5-lili', title: 'Szánkóverseny Lilivel', hint: 'Lili szerint ő a leggyorsabb szánkós a 6. b-ben.', fmt: (v) => (v >= 3 ? 'apa a tavon pörgött ki' : v === 2 ? 'megnyerted' : 'lecsúsztatok együtt'), stars: (v) => v },
+  { id: 'r5-agancs', title: 'Rénszarvas apa', hint: 'A vásárban rénszarvas-agancsot is árulnak…', fmt: (v) => (v >= 3 ? 'gyerekek sorban fotózkodtak vele' : v === 2 ? 'agancs és piros orr' : 'agancs apa fején'), stars: (v) => v },
+  { id: 'r5-korcsolya', title: 'Korcsolyázó apa', hint: 'Apa szerint ő fiatalon jól korcsolyázott.', fmt: (v) => (v >= 3 ? 'a Mikulást is magával rántotta' : v === 2 ? 'a palánkig csúszott' : 'apa elesett'), stars: (v) => v },
+  { id: 'r5-fagyongy', title: 'Fagyöngy', hint: 'Aki a fagyöngy alatt áll, annak puszi jár…', fmt: (v) => (v >= 3 ? 'apa a lángosos nénivel – anya féltékeny' : v === 2 ? 'a tömeg tapsolt' : 'puszi a fagyöngy alatt'), stars: (v) => v },
+  { id: 'r5-szamar', title: 'Szamár a betlehemben', hint: 'A betlehem szamara nagyon szereti a répát.', fmt: (v) => (v >= 3 ? 'a szamár végigvonult a vásáron' : v === 2 ? 'megette apa sálját' : 'a szamár kijött'), stars: (v) => v },
+  { id: 'r5-maci', title: 'Maci Lilinek', hint: 'A célbadobónál nagy plüssmacit lehet nyerni…', fmt: (v) => (v >= 3 ? 'apa is próbálkozott, és mindent elveszített' : v === 2 ? 'odaadtad Lilinek' : 'nyertél egy macit'), stars: (v) => v },
 ];
 const BOOKS = {
   1: { list: MISCHIEFS, key: 'petyus.r1.csibeszsegek', sub: '1. rész: Augusztus – Egy nap a parkban', tab: '1. Augusztus' },
   2: { list: MISCHIEFS2, key: 'petyus.r2.csibeszsegek', sub: '2. rész: Szeptember – Otthon és iskola', tab: '2. Szeptember' },
   3: { list: MISCHIEFS3, key: 'petyus.r3.csibeszsegek', sub: '3. rész: Október – Túra a szurdokban', tab: '3. Október' },
   4: { list: MISCHIEFS4, key: 'petyus.r4.csibeszsegek', sub: '4. rész: November – Biciklitúra a Duna-parton', tab: '4. November' },
+  5: { list: MISCHIEFS5, key: 'petyus.r5.csibeszsegek', sub: '5. rész: December – Szánkódomb és adventi vásár', tab: '5. December' },
 };
 for (const b of Object.values(BOOKS)) {
   try { b.saved = JSON.parse(localStorage.getItem(b.key) || '{}') || {}; } catch (e) { b.saved = {}; }   // storage blocked → this session only
@@ -129,11 +143,13 @@ const PAGES = [
   { ep: 2, key: '2-otthon-este', icon: '🌙', name: 'Este otthon', n: 3 },
   { ep: 3, key: '3-tura', icon: '🍂', name: 'A túra', n: 10 },
   { ep: 4, key: '4-bicikli', icon: '🚲', name: 'A biciklitúra', n: 10 },
+  { ep: 5, key: '5-domb', icon: '🛷', name: 'A szánkódomb', n: 5 },
+  { ep: 5, key: '5-vasar', icon: '🎄', name: 'Az adventi vásár', n: 5 },
 ];
 { const at = {}; for (const pg of PAGES) { at[pg.ep] = at[pg.ep] || 0; pg.from = at[pg.ep]; at[pg.ep] += pg.n; } }
 const pageItems = (pg) => BOOKS[pg.ep].list.slice(pg.from, pg.from + pg.n);
 const pageStars = (pg) => pageItems(pg).reduce((s, m) => s + ((BOOKS[pg.ep].saved[m.id] && BOOKS[pg.ep].saved[m.id].stars) || 0), 0);
-const MONTH = { 1: 'Augusztus', 2: 'Szeptember', 3: 'Október', 4: 'November' };
+const MONTH = { 1: 'Augusztus', 2: 'Szeptember', 3: 'Október', 4: 'November', 5: 'December' };
 let jrPage = PAGES[0];
 const inGame = () => G.mode === 'play' || G.mode === 'intro';
 const herePage = () => PAGES.find((pg) => pg.key === (G.guidePage || '1-park') && pg.ep === (G.episode || 1)) || PAGES.find((pg) => pg.ep === (G.episode || 1)) || PAGES[0];

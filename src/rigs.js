@@ -279,10 +279,13 @@ const SKINS = [0xf1c9a5, 0xe0ac84, 0xc68863, 0x8d5a3b, 0xf5d6c0];
 const HAIRS = [0x2b1d14, 0x5a3825, 0x8a5a2b, 0xd8b45c, 0x1a1a1a, 0xb0b0b0, 0xe8e8e8, 0xa0402a];
 const SHIRTS = [0xe63946, 0x457b9d, 0x2a9d8f, 0xf4a261, 0x6a4c93, 0xffffff, 0x8ac926, 0xff70a6, 0x1d3557, 0xffca3a];
 const PANTS = [0x264653, 0x3d405b, 0x6b705c, 0x1d3557, 0x5e503f, 0x22223b, 0x8d99ae];
+const shade = (c, k) => (Math.round(((c >> 16) & 255) * k) << 16) | (Math.round(((c >> 8) & 255) * k) << 8) | Math.round((c & 255) * k);
 export function makePerson(o = {}) {
   const rig = makeRigShell(o.scale || 1);
   const skin = o.skin ?? pick(SKINS), hair = o.hair ?? pick(HAIRS), shirt = o.shirt ?? pick(SHIRTS), pants = o.pants ?? pick(PANTS), shoe = o.shoe ?? pick([0x222222, 0xffffff, 0x6b4226, 0xe63946]);
   const dress = o.dress ?? rand() < 0.3;
+  // winter clothes (part 5): a padded coat down to mid-thigh with a zip, a scarf, a knitted bobble hat, mittens, snow boots
+  const W = o.winter ? { coat: shirt, zip: o.zipColor ?? 0x2a2a2a, scarf: o.scarf ?? pick([0xc0392b, 0xf2c14e, 0x3aa35a, 0xf2f0ea, 0x2f7fd6, 0x7c3f6e]), hat: o.hatColor ?? pick([0xc0392b, 0xf2f0ea, 0x3d405b, 0xe0a82e, 0x2f7fd6]), pom: o.pom ?? 0xf6f6f2, mitt: o.mitten ?? pick([0x3a3a44, 0xc0392b, 0x6b4226, 0x2f4f7a]), boot: o.boot ?? pick([0x3a2a1e, 0x2a2a2a, 0x5a3a22]) } : null;
   const body = partMesh((b) => {
     b.bx(0, 0.74, 0, 0.42, 0.14, 0.24, dress ? shirt : pants, 0, 0);
     b.bx(0, 0.86, 0, 0.44, 0.52, 0.25, shirt, 0, 0);
@@ -294,7 +297,19 @@ export function makePerson(o = {}) {
     if (o.longHair ?? rand() < 0.4) b.bx(0, 1.12, -0.15, 0.34, 0.5, 0.08, hair, 0, 0);
     b.bx(-0.07, 1.55, 0.151, 0.05, 0.05, 0.02, 0x222222, 0, 0); b.bx(0.07, 1.55, 0.151, 0.05, 0.05, 0.02, 0x222222, 0, 0);
     b.bx(0, 1.47, 0.151, 0.1, 0.03, 0.02, 0xb5544a, 0, 0);
-    if (o.hat ?? rand() < 0.2) { const hc = o.hatColor ?? pick([0x3d405b, 0xe63946, 0xf4a261, 0xffffff]); b.bx(0, 1.74, 0, 0.38, 0.14, 0.36, hc, 0, 0); b.bx(0, 1.74, 0.2, 0.32, 0.04, 0.16, hc, 0, 0); }
+    if (W) {
+      b.bx(0, 0.48, 0, 0.48, 0.4, 0.29, W.coat, 0, 0);                                     // the coat's skirt (over the hips)
+      b.bx(0, 0.86, 0, 0.47, 0.5, 0.28, W.coat, 0, 0);                                     // padded: a little wider
+      for (const y of [0.62, 0.96, 1.18]) b.bx(0, y, 0, 0.49, 0.03, 0.3, shade(W.coat, 0.82), 0, 0.12);   // the quilting's seams (a shade off)
+      b.bx(0, 0.5, 0.142, 0.025, 0.86, 0.01, W.zip, 0, 0);                                 // the zip
+      b.bx(0, 1.28, 0, 0.38, 0.11, 0.3, W.scarf, 0, 0);                                    // the scarf round the neck…
+      b.bx(0.1, 0.96, 0.15, 0.09, 0.34, 0.03, W.scarf, 0, 0); b.bx(0.1, 0.94, 0.165, 0.09, 0.03, 0.01, 0xf6f6f2, 0, 0);   // …its end down the front
+      if (o.winterHat !== false) {   // (the vendor wears her headscarf instead)
+        b.bx(0, 1.66, -0.005, 0.37, 0.2, 0.35, W.hat, 0, 0.04);                            // the bobble hat
+        b.bx(0, 1.64, -0.005, 0.38, 0.07, 0.36, W.hat, 0, 0.12);                           // its turned-up brim
+        b.bx(0, 1.85, -0.005, 0.13, 0.11, 0.13, W.pom, 0, 0.05);                           // the bobble
+      }
+    } else if (o.hat ?? rand() < 0.2) { const hc = o.hatColor ?? pick([0x3d405b, 0xe63946, 0xf4a261, 0xffffff]); b.bx(0, 1.74, 0, 0.38, 0.14, 0.36, hc, 0, 0); b.bx(0, 1.74, 0.2, 0.32, 0.04, 0.16, hc, 0, 0); }
     if (o.glasses) { b.bx(0, 1.55, 0.16, 0.26, 0.03, 0.02, 0x222222, 0, 0); }
   });
   rig.S.add(body);
@@ -302,9 +317,21 @@ export function makePerson(o = {}) {
     const hip = new THREE.Group(); hip.position.set(s * 0.11, 0.8, 0); rig.S.add(hip);
     hip.add(partMesh((b) => b.bx(0, -0.4, 0, 0.17, 0.4, 0.2, dress ? skin : pants, 0, 0)));
     const knee = new THREE.Group(); knee.position.set(0, -0.4, 0); hip.add(knee);
-    knee.add(partMesh((b) => { b.bx(0, -0.32, 0, 0.16, 0.32, 0.19, dress ? skin : pants, 0, 0); b.bx(0, -0.4, 0.03, 0.18, 0.08, 0.26, shoe, 0, 0); }));
+    knee.add(partMesh((b) => {
+      b.bx(0, -0.32, 0, 0.16, 0.32, 0.19, dress ? skin : pants, 0, 0);
+      if (W) { b.bx(0, -0.36, 0, 0.19, 0.17, 0.21, W.boot, 0, 0.05); b.bx(0, -0.39, 0.035, 0.2, 0.09, 0.28, W.boot, 0, 0.05); b.bx(0, -0.4, 0.035, 0.21, 0.03, 0.29, 0x1a1a1a, 0, 0); b.bx(0, -0.2, 0, 0.2, 0.03, 0.22, 0xe8e0d0, 0, 0); }   // snow boots: a shaft, a thick sole, a fur rim
+      else b.bx(0, -0.4, 0.03, 0.18, 0.08, 0.26, shoe, 0, 0);
+    }));
     const sh = new THREE.Group(); sh.position.set(s * 0.29, 1.32, 0); rig.S.add(sh);
-    sh.add(partMesh((b) => { b.bx(0, -0.22, 0, 0.13, 0.26, 0.15, shirt, 0, 0); b.bx(0, -0.5, 0, 0.12, 0.28, 0.13, skin, 0, 0); }));
+    sh.add(partMesh((b) => {
+      if (W) b.bx(0, -0.3, 0, 0.15, 0.34, 0.17, W.coat, 0, 0);   // the padded upper sleeve (the forearm: below, on its elbow)
+      else { b.bx(0, -0.22, 0, 0.13, 0.26, 0.15, shirt, 0, 0); b.bx(0, -0.5, 0, 0.12, 0.28, 0.13, skin, 0, 0); }
+    }));
+    if (W) {   // the forearm on an elbow (rig.fore: rotation.x < 0 bends it forward / up – holding a mug, drinking)
+      const fo = new THREE.Group(); fo.position.set(0, -0.28, 0); sh.add(fo);
+      fo.add(partMesh((b) => { b.bx(0, -0.17, 0, 0.14, 0.2, 0.15, W.coat, 0, 0); b.bx(0, -0.18, 0, 0.15, 0.03, 0.16, W.zip, 0, 0.1); b.bx(0, -0.28, 0, 0.13, 0.12, 0.14, W.mitt, 0, 0.04); }));
+      (rig.fore ||= []).push(fo);
+    }
     rig.hip.push(hip); rig.knee.push(knee); rig.sh.push(sh);
   }
   // order: [R, L] where R = -x

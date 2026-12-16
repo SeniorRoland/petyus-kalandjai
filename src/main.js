@@ -82,7 +82,11 @@ const startEp3 = () => loadEp3().then((m) => m.startEp3()).then(() => true).catc
 let EP4 = null;
 const loadEp4 = () => (EP4 ? Promise.resolve(EP4) : import('./ep4/ep4.js').then((m) => (EP4 = m)));
 const startEp4 = () => loadEp4().then((m) => m.startEp4()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 4. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
-const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : G.episode === 4 ? EP4.stepEp4 : step);
+// part 5 (December, the sledding hill – and later the Advent market): the same – its own file
+let EP5 = null;
+const loadEp5 = () => (EP5 ? Promise.resolve(EP5) : import('./ep5/ep5.js').then((m) => (EP5 = m)));
+const startEp5 = () => loadEp5().then((m) => m.startEp5()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni az 5. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
+const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : G.episode === 4 ? EP4.stepEp4 : G.episode === 5 ? EP5.stepEp5 : step);
 import { setupBackToMenu, updateBackButton } from './backmenu.js';
 import { setupTurnButtons, updateViewTurn } from './viewturn.js';
 
@@ -229,7 +233,18 @@ async function boot() {
       startEp4().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b4.disabled = false; setStartLabel('Indítás ▶', b4); } });
     };
   }
+  // 5. rész: December – a szánkódomb: opens with 45 ⭐ from parts 1–4 together
+  const b5 = $('ep5Btn');
+  if (b5) {
+    b5.disabled = false; setStartLabel('Indítás ▶', b5);
+    b5.addEventListener('pointerenter', () => loadEp5().catch(() => {}), { once: true });
+    b5.onclick = () => {
+      initAudio(); if (MOBILE) goFullscreen(); b5.disabled = true; setStartLabel('Betöltés…', b5);
+      startEp5().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b5.disabled = false; setStartLabel('Indítás ▶', b5); } });
+    };
+  }
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('promo')) import('./promo/stills.js');   // dev: the promo video's pictures (tools/promo)
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '5') { initAudio(); startEp5().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=5
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '4') { initAudio(); startEp4().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=4
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place

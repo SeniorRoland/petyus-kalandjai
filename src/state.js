@@ -17,7 +17,7 @@ export const EPISODES = [
   { n: 2, month: 'Szeptember', sub: 'Otthon és iskola', art: { img: SZEPT }, need: 15, from: 1 },   // opens with 15 ⭐ from part 1 (ep2/ep2.js); a whole picture of its own: the family on the way to school
   { n: 3, month: 'Október', sub: 'Túra a szurdokban', art: { img: OSZTEL, col: 0, row: 0 }, need: 25, from: 2 },   // opens with 25 ⭐ from parts 1–2 together (ep3/ep3.js)
   { n: 4, month: 'November', sub: 'Biciklitúra a Duna-parton', art: { img: OSZTEL, col: 1, row: 0 }, need: 35, from: 3 },   // opens with 35 ⭐ from parts 1–3 together (ep4/ep4.js)
-  { n: 5, month: 'December', art: { img: OSZTEL, col: 0, row: 1 } },
+  { n: 5, month: 'December', sub: 'Szánkódomb és adventi vásár', art: { img: OSZTEL, col: 0, row: 1 }, need: 45, from: 4 },   // opens with 45 ⭐ from parts 1–4 together (ep5/ep5.js)
   { n: 6, month: 'Január', art: { img: OSZTEL, col: 1, row: 1 } },
   { n: 7, month: 'Február', art: { img: TAVASZ, col: 0, row: 0 } },
   { n: 8, month: 'Március', art: { img: TAVASZ, col: 1, row: 0 } },

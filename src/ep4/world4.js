@@ -18,7 +18,7 @@ import { buildRim, buildTerrainMeshes, buildWater } from '../ep3/terrainMesh.js'
 import { buildCar } from '../ep3/car3.js';
 import { buildTerrain4, distToPolyline } from './terrain4.js';
 
-export const BIKE = { T: null, car: null, raft: null, benches: [], seats: [], decks: [], deckBox: null, lookoutRoof: null, lookoutY: 0 };   // (decks: the lookout's walkable timber – ep4.js)
+export const BIKE = { T: null, car: null, raft: null, benches: [], seats: [], decks: [], trees: [], deckBox: null, lookoutRoof: null, lookoutY: 0 };   // (decks: the lookout's walkable timber – ep4.js)
 
 let seed = 4242;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -28,10 +28,12 @@ const R = (a, b) => a + rnd() * (b - a);
 const lists = new Map();
 const DEF = (id) => CATALOG.find((d) => d.id === id);
 const CELL = 16, SMALL = new Set(['grass', 'wildflower', 'mushroom', 'leaf_pile']);
+const TREE_IDS = new Set(['autumn_tree', 'birch', 'oak']);
 function put4(id, x, z, rot = 0, v = 0, o = {}) {
   const y = o.y ?? heightAt(BIKE.T, x, z), cs0 = SMALL.has(id) ? 64 : CELL, K = `${id}:${v}:${Math.floor(x / cs0)}:${Math.floor(z / cs0)}`;
   if (!lists.has(K)) lists.set(K, []);
   lists.get(K).push({ x, y, z, rot, s: o.s || 1, occ: !o.noOcc });
+  if (TREE_IDS.has(id)) BIKE.trees.push([x, z, o.s || 1]);   // (the falling leaves come from these: leaves4.js)
   const c = !o.noCol && DEF(id).collider;
   if (c) {
     const s = o.s || 1;
@@ -280,6 +282,7 @@ function buildPump(T) {
   scene.add(partMesh((b) => {
     b.bx(P.x - P.rx - 2.2, 0, P.z, 0.1, 1.3, 0.1, 0x5e4a33, 0, 0.02); b.bx(P.x - P.rx - 2.2, 1.0, P.z, 1.0, 0.5, 0.06, 0xf2c94c, 0, 0.02);   // the board
   }));
+  put4('autumn_bush', P.x + P.rx + 3.2, P.z + 0.6, 0.4, 1, { s: 1.5 });   // (past the east end: where dad lands – pump4.js BUSH)
 }
 // the field's north-west edge: a row of poplars along the car park's west side (far from the camera), straw bales on the field
 // the field's edges: rows of trees round the ploughland (tree rows between the fields, as in the Csepel island's flat country) –

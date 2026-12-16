@@ -35,6 +35,16 @@ import { SHORE, buildShore4, shoreBodies, updateShore4 } from './shore4.js';
 import { FARM, buildFarm4, farmBodies, updateFarm4 } from './farm4.js';
 import { footActions, parentPark, parkBike, takeBike, wetAt } from './park4.js';
 import { PD, puddleTick } from './puddle4.js';
+import { AS, anglersTick } from './anglers4.js';
+import { FL, flatParent, flatTick } from './flat4.js';
+import { RC, raceDad, raceTick } from './race4.js';
+import { SH, shipTick4 } from './ship4.js';
+import { DK, ducksTick } from './ducks4.js';
+import { CN, chestnutParent, chestnutTick } from './chestnut4.js';
+import { FY, ferryKid, ferryParent } from './ferry4.js';
+import { PU, pumpDad, pumpTick } from './pump4.js';
+import { KK, cornTick } from './corn4.js';
+import { LEAVES, WIND, buildLeaves4, updateLeaves4 } from './leaves4.js';
 import { episodeStars } from '../mischief.js';
 
 const me = { wetSaid: 0, y: 0, vx: 0, vz: 0, stepN: 0, place: '', riverT: 0, lineT: 6, topSaid: false, bx: null, bz: null };
@@ -63,7 +73,7 @@ export async function startEp4() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildLife4(); buildFryer4(); buildFauna4(); buildRiver4(); buildShore4(); buildFarm4();
+  buildLife4(); buildFryer4(); buildFauna4(); buildRiver4(); buildShore4(); buildFarm4(); buildLeaves4();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(BIKE.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -76,14 +86,14 @@ export async function startEp4() {
   const ep = EPISODES[3];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">🚲 November · biciklitúra</span> <span class="chip">⭐ <span id="e4Stars">0</span>/30</span> <span class="chip">📍 <span id="e4Place"></span></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás · biciklin: gyorsabban</dd><dt>E</dt><dd>fel a biciklire / le róla · leülés a padra</dd><dt>F</dt><dd>a bicikli letámasztása (E: újra tolod)</dd><dt>Szóköz</dt><dd>csengő (biciklin)</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Egérrel húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás · biciklin: gyorsabban</dd><dt>E</dt><dd>fel a biciklire / le róla · leülés a padra</dd><dt>F</dt><dd>a bicikli letámasztása (E: újra tolod)</dd><dt>Szóköz</dt><dd>csengő (biciklin)</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása 90°-kal (⟲ ⟳; nyomva tartva folyamatosan)</dd><dt>Középső gombbal húzva</dt><dd>nézet forgatása finoman</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Bal gombbal húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'fpsBtn4'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // (V: fps3.js)
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.y = 0;
-  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD };   // (debugging, tests)
+  if (window.__game) window.__game.ep4 = { me, BIKE, L, crumbs, LIFE, FRY, BIKES, it4, finish4, FAUNA, RIVER4, SHORE, FARM, PD, LEAVES, WIND, AS, FL, RC, SH, DK, CN, FY, PU, KK };   // (debugging, tests)
   // the opening film (intro4.js): the car rolls in, dad lifts the bikes off the roof – then the game
   startIntro4(() => { const K = G.petike.pos; crumbs.length = 0; crumbs.push([K.x, K.z]); me.y = heightAt(BIKE.T, K.x, K.z); setTimeout(() => say(G.angi, 'Húzd fel a cipzárad, Petyus, hideg van!', 2.8), 1200); });
   return true;
@@ -142,6 +152,7 @@ function pushOffFarm(p) {
 function movePetyus4(dt) {
   const a = G.petike, T = BIKE.T;
   setPrompt('');
+  if (ferryKid(dt, me)) return;   // (on the ferry, pulling the rope: ferry4.js)
   let ix = 0, iy = 0;
   if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
   if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
@@ -231,6 +242,11 @@ function followParents(dt) {
   for (const [k, F] of FOLLOW.entries()) {
     const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = a.onBike ? F.bikeGap : F.gap;
     if (a.onBike && !G.petike.onBike && !a.path) dismountBike(a);   // (he got off: they too, once they have stopped)
+    if (pumpDad(a, dt)) continue;   // (dad on the pump track, into the bush: pump4.js)
+    if (ferryParent(a, dt)) continue;   // (the ferry: dad aboard, or waiting on the landing – ferry4.js)
+    if (chestnutParent(a, dt)) continue;   // (dad hopping with the chestnut, mum filming: chestnut4.js)
+    if (raceDad(a, dt)) continue;   // (dad's race down into the field: race4.js)
+    if (!kidUp() && flatParent(a, dt)) continue;   // (the tea at the kiosk, a flat tyre: flat4.js)
     if (!kidUp() && parentPark(a, k)) {   // (his bike leant somewhere: theirs too; he sits: they sit by him – park4.js)
       const x0 = a.pos.x, z0 = a.pos.z; a.update(dt); pushPose(a, Math.hypot(a.pos.x - x0, a.pos.z - z0));
       if (a.seat) a.rig.root.position.y = a.seatBase;
@@ -256,7 +272,7 @@ function followParents(dt) {
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
   if (dd < 0.7 && dd > 1e-4) { m.pos.x = d.pos.x + dx / dd * 0.7; m.pos.z = d.pos.z + dz / dd * 0.7; }
   // now and then a line (the place he is at)
-  if ((me.lineT -= dt) <= 0 && !(PD.quiet > 0)) {   // (not over their outcry at the mud: puddle4.js)
+  if ((me.lineT -= dt) <= 0 && !(PD.quiet > 0) && !(FL.quiet > 0) && !FL.tea && !RC.dad && !RC.race) {   // (not over their outcry at the mud: puddle4.js)
     me.lineT = 14 + Math.random() * 10;
     const pl = me.place, who = Math.random() < 0.55 ? G.petya : G.angi;
     const LINES = {
@@ -281,14 +297,22 @@ export function stepEp4(dt) {
   waterTime.value += dt;
   if (BIKE.fogBanks) BIKE.fogBanks.forEach((m, i) => { m.material.opacity = (i % 2 ? 1 : 0.75) * (0.85 + 0.15 * Math.sin(G.clockT * 0.25 + i)); });   // (the fog breathes)
   if (BIKE.raft) BIKE.raft.position.y = L.RIVER.level + Math.sin(G.clockT * 1.3) * 0.03;   // (bobbing on the river)
-  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
+  if (G.mode === 'intro') { introTick4(dt); updateLife4(dt, 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); updateLeaves4(dt); G.usePressed = false; G.kickPressed = G.kickReleased = false; }
   if (G.mode === 'play') {
     movePetyus4(dt);
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     puddleTick(dt);   // Tócsafröccs (puddle4.js)
+    anglersTick(dt);   // Csengőkoncert – a horgászijesztés (anglers4.js)
+    flatTick(dt);   // Lapos gumi (flat4.js)
+    raceTick(dt);   // Verseny a gáton (race4.js)
+    shipTick4(dt, kidUp() && me.y > BIKE.lookoutY + 3.2);   // Dudálj, hajó! (ship4.js)
+    cornTick(dt);   // Búú a kukoricásban (corn4.js – before the ducks: its Space wins)
+    ducksTick(dt);   // Kacsakaraván (ducks4.js)
+    chestnutTick(dt);   // Gesztenye a zsebben (chestnut4.js)
+    pumpTick(dt, me);   // Pumpapálya-bajnok (pump4.js)
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e4Stars'); if (el) el.textContent = episodeStars(4); }
-    updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt);
+    updateLife4(dt, me.spd || 0); updateFryer4(dt); updateFauna4(dt); updateRiver4(dt); updateShore4(dt); updateFarm4(dt); updateLeaves4(dt);
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e4Place'); if (el) el.textContent = pl; }
     G.usePressed = false; G.qPressed = false; G.kickPressed = G.kickReleased = false; G.invPressed = false;

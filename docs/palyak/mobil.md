@@ -14,7 +14,7 @@ Minden pályán ugyanaz a gomb ugyanazt csinálja: **E** (HASZNÁL) – használ
 | **FUTÁS** | mozgás közben | Shift | futás; rolleren GYORS; a fotónál GRIMASZ |
 | **← ↑ →** | dekázáskor | nyilak | bal láb · fej · jobb láb, amikor a kör ráér a gombra |
 | **⚽ IDE** | a parkban és az iskolában, ha a labda messze van | B | a labda ide |
-| **⟲ ⟳** | jobb fent | Q / R · , . | a nézet forgatása 90°-onként |
+| **⟲ ⟳** | jobb fent | Q / R · , . | koppintva: a nézet forgatása 90°-onként · nyomva tartva: folyamatosan forog, amíg el nem engeded |
 | **🧱** | 2. rész | T | a falak: átlátszó / lesüllyedő |
 | **👁** | 2. rész | V | belső nézet; húzással körülnézel |
 | **⚙️** | jobb fent | O | beállítások: a zene és az effektek hangereje külön, hangmód (a kezdőképernyőn: „⚙️ Beállítások”) |
@@ -22,7 +22,8 @@ Minden pályán ugyanaz a gomb ugyanazt csinálja: **E** (HASZNÁL) – használ
 | **🏠 · 📒 · 🔊** | jobb fent | – · N · M | vissza a főmenübe (mentéssel) · csibészség-napló · hang: 🔊 minden → 🔉 csak effektek, zene nélkül → 🔇 néma |
 | **Kihagyás ⏭** | filmes jeleneteknél | Enter | a nyitány átugrása |
 | két ujjas csippentés | mindig | görgő / + − | zoom |
-| egy ujjal húzás | a játéktéren | egérrel húzás | körülnézés (3 mp után visszaáll) |
+| két ujjal csavarás | mindig | középső egérgombbal húzás | a nézet finom forgatása (a csippentéssel együtt is megy; egy kis csavarás után indul) |
+| egy ujjal húzás | a játéktéren | bal egérgombbal húzás | körülnézés (3 mp után visszaáll) |
 | koppintás a leltár egy tárgyára | 2. rész | 1–9 / Tab | tárgy kiválasztása |
 
 A súgó (H) telefonon rejtve van; a képernyő alján megjelenő felirat (pl. „HASZNÁL – hűtő kinyitása · RÚGÁS – bögre töltése”) mindig a gombok nevét mondja.

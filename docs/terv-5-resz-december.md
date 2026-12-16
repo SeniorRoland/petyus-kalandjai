@@ -1,0 +1,274 @@
+# 5. rész (December – Szánkódomb és adventi vásár): terv
+
+Egy havas decemberi szombat: a család – Petya, Angi és Petyus – délelőtt a Tököl melletti szánkódombon szánkózik, este
+az adventi vásárba megy a főtérre; mindkét helyen ott van **Lili**, Petyus osztálytársa, akinek Petyus nagyon szeretne imponálni.
+
+**Állapot:** ◐ a szánkódomb helyszíne (váz: havas domborzat, befagyott tó, fenyők, büfé, parkoló; Petyus gyalog bejárja, apa és
+anya a nyomában, Lili a domb tetején) · ✅ élet a pályán: szánkózó gyerekek, pihenő felnőttek a büfé körül, tüzek, a büfés sütőpultja · ⬜ szánkózás · ⬜ az adventi vásár (esti napszak) · ⬜ filmes nyitány · ⬜ a 10 csibészség ·
+✅ megnyitás: összesen 45 ★ után az 1–4. részből (`need: 45, from: 4`).
+
+## Röviden
+
+- **Helyszínek – két napszak, mint a 2. részben:**
+  - **Délelőtt: a szánkódomb** (`src/ep5/`, „domb”) – Tököl szélén egy hosszú, havas domb; a teteje északon (a délkeleti kamera
+    felé lejt, így a lecsúszás jól látszik), két szánkópálya (egy szelíd és egy meredek, buckával), fenyves a domb oldalán, a domb
+    lábánál befagyott tavacska, egy kis büfé (tea, forralt bor, kürtőskalács), a parkoló DNy-on (rajt).
+  - **Este: az adventi vásár** a főtéren – faházas bódék (lángos, kürtőskalács, forralt bor, célbadobó), nagy karácsonyfa,
+    adventi koszorú, kis korcsolyapálya, élő betlehem a szamárral, fényfüzérek, Mikulás. Napszak-kártyával lehet átmenni a
+    dombról (ha Petyus a parkolóban beül az autóba – E), és csak ott töltődik le a kódja.
+- **Napszak:** a domb napsütéses, havas délelőtt (alacsony, fehér nap, kék ég); a vásár sötét, a fények adják a hangulatot
+  (mint a 2. rész esti otthona: `setEvening`).
+- **Csibészségek:** 10 – 5 a dombon, 5 a vásárban (lent).
+- **Szereplők:** Petyus (irányítható), Petya (apa – dirigál és pórul jár), Angi (anya – nevet, filmez), **Lili** (Petyus
+  osztálytársa a 6. b-ből: szőke copf, piros kabát, fehér sapka; a dombon a szánkójával, este a szüleivel a vásárban);
+  járókelők: szánkózó családok, hóembert építő gyerekek, a büfés, este árusok, a Mikulás, a betlehem szamara.
+- **Nézet:** a megszokott izometrikus, Q / R-rel forgatható, V – belső nézet (a 3–4. rész `fps3.js`-ével); szánkózás közben a
+  kamera kissé lejjebb és kijjebb.
+
+## Pontozás és csibészség-napló
+
+Mint az előző részekben: csibészségenként legfeljebb 3 csillag (★ teljesítés, ★★ / ★★★ mérhető eredményért, a legjobb
+számít), összesen ⭐ 30. Saját lista (`MISCHIEFS5` a `mischief.js`-ben) és mentés (`petyus.r5.csibeszsegek`); a napló
+(📒 / N) két pályaoldallal: „A szánkódomb” (`5-domb`) és „Az adventi vásár” (`5-vasar`). ⭐ x/30 a HUD-on és a decemberi
+csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, from: 4`).
+
+| # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
+|---|---|---|---|---|---|---|---|
+| 1 | Hógolyó-orvlövész | domb | eltalálod apát egy hógolyóval | 3 találat lebukás nélkül | leveri apa sapkáját | „Egy fa mögül senki sem látja, ki dobta… (Szóköz – hógolyó)” | ✅ |
+| 2 | Apa a kisszánkón | domb, szánkópálya | apa lecsúszik a kisszánkón | ugrat a buckán | belecsapódik a hóemberbe | „Apa szerint a kisszánkó gyerekeknek való. Vajon?” | ✅ |
+| 3 | Havas fenyő | fenyves | megrázod: apa nyakába hullik a hó | apa és anya is | apa, anya és egy idegen egyszerre | „A fenyőágakon rengeteg hó van… (E egy fenyő mellett)” | ✅ |
+| 4 | Hóember apa ruhájában | a domb lába | megépül a hóember | apa sálja, sapkája rajta | apa ráköszön a hóemberre | „Apa leteszi a sálját, ha melege lesz…” | ⬜ |
+| 5 | Szánkóverseny Lilivel | szánkópálya | lecsúsztok együtt | megnyered | apa is beszáll, és a befagyott tavon pörög ki | „Lili szerint ő a leggyorsabb szánkós a 6. b-ben.” | ✅ |
+| 6 | Rénszarvas apa | vásár | agancs apa fején (észrevétlenül) | + piros orr | gyerekek sorban fotózkodnak vele | „A vásárban rénszarvas-agancsot is árulnak…” | ⬜ |
+| 7 | Korcsolyázó apa | korcsolyapálya | apa elesik a jégen | a palánkig csúszik | magával rántja a Mikulást | „Apa szerint ő fiatalon jól korcsolyázott.” | ⬜ |
+| 8 | Fagyöngy | vásár, a fagyöngyös bódé | apa és anya a fagyöngy alatt – puszi | a tömeg tapsol | apa a lángosos néni mellett is alá kerül – Angi féltékeny | „Aki a fagyöngy alatt áll, annak puszi jár…” | ⬜ |
+| 9 | Szamár a betlehemben | élő betlehem | a szamár kijön a répáért | megeszi apa sálját | végigvonul a vásáron, te vezeted | „A betlehem szamara nagyon szereti a répát.” | ⬜ |
+| 10 | Maci Lilinek | célbadobó bódé | nyersz egy macit | odaadod Lilinek | apa is próbálkozik, és mindent elveszít | „A célbadobónál nagy plüssmacit lehet nyerni…” | ⬜ |
+
+---
+
+## 1. Hógolyó-orvlövész  ✅
+
+- **Megvalósítás:** `src/ep5/snowball5.js` (`SB`): Szóköz a havon (nem a jégen, nem a büfében) – `snowballInput` a
+  `movePetyus5` elején: lehajol, gyúr (0,6 mp, `throwPose`), dob; célzás a menetirány ±30°-ában 18 m-en belüli emberre
+  (`petyusAim`, kis szórással – néha fejre), különben egyenesen előre; egyszerre legfeljebb 3 golyó. A golyó szétporlik
+  fenyőn (`HILL.pines`), a büfén, a földön (`snowTop`), emberen (apa, anya, a `LIFE5` emberei, Lili, a korcsolyázók – felkiáltanak).
+  Apa: `dadHit` – ha szemből jött és látja Petyust (`dadSees`: 12 m, előtte ±70°, `lineClear` – fenyő, büfé takar), lebukás és
+  visszadobás (`payback`); különben odafordul a dobás helye felé, 1 mp múlva újra néz – ha akkor sem látja, Angit gyanúsítja,
+  és a találat számít (`SB.streak`). Fejtalálat: `rig.beanie` lerepül, 7 mp múlva visszakerül. Amíg tart, apa követése szünetel
+  (`dadBusy` a `followParents`-ben).
+- **Játék:** a dombon bárhol, ahol hó van, **Szóköz** – Petyus lehajol, gyúr egy hógolyót (0,6 mp), majd eldobja arra, amerre néz
+  (íves pálya, `ball.js`-szerű egyszerű fizika). Ha apát a hátán vagy a sapkáján találja, apa megpördül, keresi a tettest: ha Petyust
+  dobás közben vagy 2 mp-en belül látja (szemből, 12 m-en belül), lebukik („PETYUS!! Na megállj!”), és apa visszadob.
+  Fák, fenyők, hóbuckák mögött nem látja.
+- **Poén:** apa először Angit gyanúsítja („Angi, ez nem vicces!”), Angi nevet; a harmadik találatnál a sapkája lerepül, apa
+  kopasz fejtetején olvad a hó.
+- **Mire épül:** a dekázás / labda röppályája, a 4. rész `sees`-e (`flat4.js`), apa követése.
+- **Csillagok:** ★ egy találat · ★★ 3 találat lebukás nélkül · ★★★ a sapkáját leveri (fejtalálat).
+
+## 2. Apa a kisszánkón  ✅
+
+- **Megvalósítás:** `src/ep5/sled5.js` (`PS`, `startDadSled`, `dadSledTick`): a domb tetején apánál E – apa leül Petyus
+  szánkójára (felhúzott térd), 2,6 mp-ig Szóköz – lökések (`sc.n`), a kezdősebesség ebből; a közös csúszás (`slide`) viszi,
+  a buckán elrugaszkodik (★★). Legalább 8 lökés után a meredek pálya alján nem tud kitérni: a gyerekek hóemberébe csapódik
+  (`PS.snowman`, `snowmanBurst` – 45 mp múlva újra áll), fejjel benne, a lába kapálózik, utána havas (★★★); Angi nevet. A lesiklást
+  átvezető követi (`cineStart` / `cineEnd`), utána a szánkó ott marad, ahol apa leszállt (`PS.st = 'left'`, E – a kötél).
+  Eltérés a tervtől: a lökés nem ütemes, csak a lökések száma számít. Ha a sík tetőn megáll, apa csillag nélkül feláll; ülés és
+  lökés közben E – mégse.
+- **Játék:** Petyus a domb tetején E-vel odaadja apának a saját kis műanyag szánkóját („Apa, próbáld ki!”); apa leül rá (nem fér
+  el, a térde a füléig ér), Petyus **Szóköz**-zel meglöki. A lökés ereje (ütemre, mint a komp kötélhúzása) dönti el, melyik pályán,
+  milyen gyorsan megy le.
+- **Poén:** apa „Ez gyerekeknek való…” – aztán sikítva száguld le; a buckán ugrat, a domb alján a hóemberbe csapódik, csak a lába
+  lóg ki belőle. Angi filmez.
+- **Mire épül:** a szánkózás fizikája (lent), a 4. rész ütemes felülete (`G.jugAlt`).
+- **Csillagok:** ★ lecsúszik · ★★ ugrat a buckán · ★★★ a hóemberbe csapódik.
+
+## 3. Havas fenyő  ✅
+
+- **Megvalósítás:** `src/ep5/pine5.js` (`PN`): egy fenyő (`HILL.pines`) törzsétől 1,4 m-en belül E – `pineInput`, rázó póz
+  (`shakePose`), 0,35 mp múlva `avalanche`: hópelyhek a koronáról, por a földön; aki a törzs körüli gyűrűben (0,75 m … 2,5 m × a
+  fa mérete) áll, havas lesz – `splatter` havas színekkel (az `outfit.js` `splatter`-e színt is kap) –, apa ugrál, prüszköl
+  (`sfx.sneeze`, `pineDadBusy`), anya nevet / sikít, az idegenek kiabálnak. A fa 40 mp-ig üres. Kinek: a hívott szülők (B)
+  egészen Petyus mellé jönnek (`followParents`: 1,3 / 2,0 m), a fotós néni (`buildPine5`, `ladyTick`) a fenyves alján fáról fára
+  jár, és mindegyik alatt fényképez.
+- **Játék:** a fenyves fái alatt sokan megállnak (a szülők pihennek, szánkózók húzzák fel a szánkót). Egy fenyő mellett **E** –
+  Petyus megrázza a törzsét, a fa ágairól a hó lezúdul (2,2 m-es körben); aki alatta áll, hófehér lesz.
+- **Poén:** apa prüszköl, hóember-formájú lesz, a gallérjába csúszott hótól ugrál; Angi először nevet, aztán őt is eléri.
+- **Mire épül:** a fenyők listája (`HILL.pines`), a szülők megállásai, a 4. rész `splatter`-e (fehér foltokkal).
+- **Csillagok:** ★ apa havas · ★★ apa és anya is (egy rázással vagy külön) · ★★★ apa, anya és egy idegen egy rázással.
+
+## 4. Hóember apa ruhájában  ⬜
+
+- **Játék:** a domb lábánál a hógolyók görgetésével hóember építhető (E a hóban: golyó gurítása – nő, ahogy gördül; három golyó
+  egymásra). Ha apának melege lesz (szánkóhúzás után), leveszi a sálját és a sapkáját, a padra teszi: Petyus felveheti (E) és a
+  hóemberre adhatja (F).
+- **Poén:** apa visszajön, és a hóemberhez beszél: „Angi, láttad a sálamat?” – Angi a háta mögül: „Én itt vagyok, drágám.”
+- **Mire épül:** felvehető tárgyak (`carry`), apa sétái.
+- **Csillagok:** ★ a hóember kész · ★★ apa sálja és sapkája rajta · ★★★ apa ráköszön.
+
+## 5. Szánkóverseny Lilivel  ✅
+
+- **Megvalósítás:** `src/ep5/sled5.js`: Petyus szánkója (`buildSled5`, kötélen húzza – `tow`; a domboldalon E – ráül,
+  `sledTakeover` / `ride`: A / D kormányoz, Shift hason gyorsabb, S fék, W lökdösés a sík tetőn, indulásnál magától ellöki magát;
+  ütközés fenyővel, ütközővel, emberrel, hóemberrel – felborul; a sík lábnál a hó fékez, a jégen a szánkó a mozgás irányába csúszik
+  tovább). Lilinél E – `startRace`: rajtvonal a meredek pálya tetején, 3-2-1-RAJT (`bigText`, `sfx.countdown`), Lili a pálya
+  vonalán, kis véletlen végsebességgel; a cél a zászló vonala (`raceCross`). Ha apa 15 m-en belül van, nejlonzacskón beszáll, a
+  lábnál a tó felé kanyarodik, a jégen pörög (★★★), Angi filmez (`filmPose`). Utána Lili visszasétál a helyére a szánkójával
+  (`liliSledTick`), újra lehet versenyezni. F – a szánkó letétele (`PS.st = 'left'`), mellette E / F – fel.
+- **Játék:** a domb tetején Lilinél **E** – „Versenyezzünk!”; visszaszámlálás, mindketten lecsúsznak a meredek pályán. Kormányzás
+  (A / D), Shift – hasra fekve gyorsabb, de nehezebb kormányozni; a fenyők és a buckák lassítanak. Aki előbb ér a célzászlóhoz, nyer.
+- **Poén:** ha Petyus nyer, Lili: „Csak hagytalak!”; apa beszáll („Most megmutatom!”), a tóra csúszik, és körbe-körbe pörög a
+  jégen, amíg Angi filmez.
+- **Mire épül:** a szánkózás, a 4. rész versenye (`race4.js`).
+- **Csillagok:** ★ lecsúsztok együtt · ★★ megnyered · ★★★ apa is beszáll, és a tavon pörög ki.
+
+## 6. Rénszarvas apa  ⬜
+
+- **Játék:** a vásárban a játékbódénál **E** – rénszarvas-agancs (és világító piros orr) vehető. Ha apa egy bódénál sorban áll
+  (háttal), mögé osonva **F** – a fejére kerül; észrevétlenül kell (mint a gesztenye a 4. részben).
+- **Poén:** apa nem veszi észre, gyerekek mutogatnak rá, sorba állnak, hogy fotózkodjanak vele; apa azt hiszi, a Mikulásnak
+  nézik („Hát… boldog karácsonyt!”).
+- **Csillagok:** ★ agancs a fején · ★★ piros orr is · ★★★ gyerekek sorban fotózkodnak vele.
+
+## 7. Korcsolyázó apa  ⬜
+
+- **Játék:** a korcsolyapálya mellett Petyus rábeszéli apát (E: „Apa, gyere korcsolyázni!”); apa magabiztosan indul, Petyus
+  korcsolyán körözve (Szóköz – „Apa, nézd!”) eltereli a figyelmét: ha apa utánafordul, megcsúszik.
+- **Poén:** pingvintartás, kalimpálás, hasra esés; a palánkig csúszik, végül a Mikulást is magával rántja („Ho-ho-HOOPPÁ!”).
+- **Csillagok:** ★ apa elesik · ★★ a palánkig csúszik · ★★★ magával rántja a Mikulást.
+
+## 8. Fagyöngy  ⬜
+
+- **Játék:** a vásár egyik bódéja fölött fagyöngy lóg. Ha Petyus odahívja apát (B, „Apa, gyere ide!”) és anyát is, és mindketten a
+  fagyöngy alatt állnak, a tömeg rájuk szól („Puszi! Puszi!”).
+- **Poén:** apa elpirul, Angi nevet; ★★★-hoz apát a lángosos néni mellé kell csalni a fagyöngy alá – a néni csücsörít, Angi
+  féltékenyen: „PETYA!!”
+- **Csillagok:** ★ puszi · ★★ a tömeg tapsol · ★★★ apa a lángosos nénivel – Angi féltékeny.
+
+## 9. Szamár a betlehemben  ⬜
+
+- **Játék:** az élő betlehem karámjánál a szamár bóbiskol; a büfében répa kérhető (E). A répával a karám kapujánál **E** – a szamár
+  kijön, és követi Petyust (mint a kacsák a 4. részben).
+- **Poén:** a szamár apa sálját kezdi rágni („Ez KASMÍR!!”), aztán Petyus után végigvonul a vásáron, az árusok kiabálnak, a
+  Mikulás szánja elé áll.
+- **Csillagok:** ★ a szamár kijön · ★★ megeszi apa sálját · ★★★ végigvonul a vásáron.
+
+## 10. Maci Lilinek  ⬜
+
+- **Játék:** a célbadobó bódénál (E) labdával dobozpiramist kell ledönteni (íves dobás, időzítés – a hógolyó célzása); három
+  piramis = nagy plüssmaci. Lilinél **F** – odaadja.
+- **Poén:** Lili elpirul („Köszi… de ezt el ne mondd senkinek!”); apa is megpróbál nyerni Anginak, minden pénzét elkölti, és egy
+  kulcstartót kap.
+- **Csillagok:** ★ nyersz egy macit · ★★ odaadod Lilinek · ★★★ apa is próbálkozik, és mindent elveszít.
+
+---
+
+## A szánkódomb  ◐
+
+- **Megvalósítás (váz):** `src/ep5/layout.js` (a pálya adatai: `BOUNDS`, `HILL`, `RUNS`, `BUMP`, `POND`, `KIOSK`, `PARKING`,
+  `START`), `src/ep5/terrain5.js` (`buildTerrain5`: a 3. rész rácsán – 0,5 m-es oszlopok, 0,25 m-es lépcsők –, új anyagok a
+  `MAT`-ban: `SNOW`, `ICE`, `TRACKS` – letaposott hó), `src/ep5/world5.js` (`buildHill`, `HILL`: a domborzat és a 3. rész hálói,
+  fenyők, kopasz fák, bokrok, a büfé, padok, a parkoló a családi kombival), `src/ep5/ep5.js` (`startEp5`, `stepEp5`: Petyus
+  gyalog, a szülők a nyomában – B: odasietnek –, Lili a domb tetején, a helyek neve a HUD-on, belső nézet V).
+- **A pálya:** kb. 120 × 90 m; a domb teteje északon (z ≈ −40, 9 m magasan), dél felé lejt a domb lábáig (z ≈ 10); két
+  szánkópálya: nyugaton a szelíd, keleten a meredek, buckával; a fenyves a domb két oldalán; a domb lábánál a befagyott tavacska
+  (DK), a büfé és a padok (D), a parkoló (DNy, rajt).
+- ✅ Havas fenyők (hósapka az ágakon: `snow_pine`), kopasz fák, havas bokrok (`voxels-winter.js`).
+- ✅ **Szánkózó gyerekek** (`life5.js`): hat gyerek a két pályán – a pálya mellett, a szánkót maguk után húzva felsétálnak, fent
+  beállnak, ráülnek, és ha szabad előttük az út (`clearBelow`), lecsúsznak: a sík tetőn kézzel lökik magukat, a lejtő szerint
+  gyorsulnak (`hillH` – a sima domborzat), a meredek pálya buckáján elrugaszkodnak (`air`), lent kifutnak, egy pillanatig még ülnek, aztán felállnak, egy lépést oldalra lépnek (ki a szánkóból), lehajolnak a szánkó orrán lévő kötélért, oldalt indulnak, majd fel – a szánkót az orránál kötött, látható kötél húzza, utánfutóként fordul be mögéjük (`sledFollow`, `ropeTo`); fent a szánkót körbeemelik maguk elé, lefelé fordítva leteszik, és ráülnek (`place`). A feljáró sáv a célzászlók rúdján kívül van. Felfelé menet kitérnek az útjukban állók elől, a szánkó sem megy át senkin és semmin.
+  Ha Petyus a pályán áll, kikerülik és kiabálnak; aki elé kerül, azt félrelökik. Hang: `sledRun`, `snowThump`.
+- ✅ **A büfé körül** (`world5.js` `buildRestArea`, `L.REST`): több pad, tábortűz rönkpadokkal (`FIRE_PIT`), három tűzkosár
+  (`fire_basket`, `FIRE_BASKETS`), két állóasztal (`stand_table`); a tüzek lobognak, szikráznak, füstölnek, pattognak (`fire5.js`,
+  `sfx.fireCrackle`); letaposott hó körben.
+- ✅ **Pihenő felnőttek** (`life5.js`): a padokon, rönkpadokon ülnek bögrével / kürtőskaláccsal, kortyolnak; a tűzkosaraknál a
+  kezüket melengetik, dörzsölik; az állóasztaloknál beszélgetnek; hárman időnként a pulthoz mennek egy újabb italért
+  (`requestServe`); megszólítják Petyust.
+- ✅ **A büfés sütőpultja** (`stall5.js`, `L.STALL`): Marika néni (kendő, kötény) a ponyvás pult mögött: kürtőskalács-sütő
+  (parázs, három forgó nyárs, a tészta lassan aranybarnára sül), gesztenyesütő (rázott serpenyő, ugráló gesztenyék, füst), forralt
+  boros fazék (gőzölög, merőkanál), teás üst, kávéfőző, poharak; felváltva dolgozik az állomásokon, a vevőknek tölt és átad;
+  krétás árlap (forralt bor, tea, kávé, kürtőskalács, sült gesztenye). Hang: `chestnutShake`, `ladle`.
+- ✅ **Hóesés** (`snow5.js`): pelyhek a kép körül (belső nézetben Petyus körül), imbolyogva hullanak, a szél sodorja őket,
+  időnként sűrűbben esik; egy `InstancedMesh`, a minőség szerint 600–2200 pehely.
+- ✅ **Állatok** (`fauna5.js`): varjak a havon a domb lábánál – ugrálnak, csipegetnek, kárognak, ha valaki közel jön, felrebbennek,
+  máshol szállnak le; mezei nyulak a fenyves szélén – ülnek, fülelnek, odébb ugrálnak, közelről cikázva menekülnek; mókusok a
+  fenyők alatt – közelről felszaladnak a törzsön, onnan cserregnek. Riasztja őket Petyus, a szülők, a gyerekek és a felnőttek.
+- ✅ **Fák a parkoló körül** (`buildParkTrees` a `world5.js`-ben): mögötte (észak) havas fenyves, nyugaton a ködbe nyúló fenyők,
+  keleten kopasz fák sora bokrokkal (a büfé felé vezető út szabad), délen (a kamera felől) csak alacsony bokrok.
+- ✅ **Téli ruha** (`makePerson({ winter: true })` a `rigs.js`-ben): steppelt kabát cipzárral combközépig, sál, bojtos kötött
+  sapka, kesztyű, hótaposó; behajlítható alkar (`rig.fore`). Minden ember a dombon így öltözik (gyerekek, felnőttek, Lili;
+  Marika néni kendővel, kötény a kabátján).
+- ✅ **Bögrék** (`life5.js`: `CUPS`, `holdCup`, `cupArm`, `cupTick`): forralt bor piros, fehér csíkos bögrében, tea fehér
+  bögrében kilógó filccímkével, kávé papírpohárban fedővel, kürtőskalács szalvétában. A jobb kesztyűben, behajlított alkarral,
+  derékmagasságban tartják, mindig függőlegesen; kortyoláskor a szájukhoz emelik és megdöntik. A forró ital gőzölög.
+- ✅ **A büfé belül** (`hut5.js`): a gerendaház (`kiosk`) három hálóra bontva – alja + hátsó falak · kamera felőli falak ·
+  tető a mennyezettel –; bent a tető és a kamera felőli falak eltűnnek, ha a ház takarja Petyust, áttetsző. Nyitható ajtó a
+  nyugati falon (E – `toggleDoor`, csukva ütköző). Konyhabútor (alsó és felső szekrények, munkalap, mosogató csappal,
+  szárító, fűszerpolc, kelő tészta, vízforraló), hűtő mágnesekkel, munkapad a pultablak alatt (kinyújtott tészta, sodrófa,
+  kürtőstálca, ládák), mennyezeti lámpa, tűzifa; öntöttvas kályha üvegajtóval – lobogó láng, parázs, pislákoló fény –, a
+  füstcső a kéménybe megy, a kéményből füst száll. A padló 10 cm-rel a hó fölött (`hutFloor`).
+- ✅ **Mély hó** (`terrain5.js`: `SNOW_DEPTH` 16 cm, `T.snow`, `snowView`, `snowTop`): a talaj (`T.h`) marad, a friss hó
+  felszíne fölötte rajzolódik – a letaposott részek (pályák, ösvények, parkoló, a büfé környéke) szélén hófal; aki a friss hóban
+  jár, bokáig belesüllyed; a varjak, nyulak, mókusok és a hópelyhek a hó tetején.
+- ✅ **Lábnyomok** (`prints5.js`, `PRINTS`): aki a friss hóban lép (Petyus, a szülők, Lili, a gyerekek, a felnőttek), annak
+  felváltva bal és jobb nyoma marad, a haladás irányába fordítva; a húzott szánkó két talpa csíkot húz (a szánkó félig
+  belesüllyed). A nyom kékes árnyék, lassan a hó színébe fakul, `PRINT_LIFE` (150 mp) múlva eltűnik; egy `InstancedMesh`,
+  2500 nyomos körpuffer.
+- ✅ **A tó és a korcsolyázók:** a tó nagyobb (`POND` 12 × 8 m sugár) és szabálytalan partú (`pondR`: a sugár a szög
+  szerint hullámzik – öblök, kiszögellések; `inPond(L, x, z, margó)`). Hat korcsolyázó (`skate5.js`, `SKATE`) köröz a jégen,
+  mindenki a maga kisebb, a partot követő hurkán, a maga irányában és tempójában; korcsolyapenge a bakancs alatt, oldalra
+  lökő lábak, hajlított térd; karlengetés / hátratett kéz / a kezdő (Tomi) kitárt karral billeg és időnként elesik; aki az
+  útjukba áll, azt kikerülik, lassítanak. Petyus korcsolya nélkül alig tapad a jégen (`grip` 0,45: nehéz elindulni, megállni,
+  kanyarodni; a lába oldalra csúszkál, kitárt karral egyensúlyoz); gyors futásból hirtelen visszafordulva elesik (`me.fall`,
+  leül a jégre).
+- ⬜ Hóembert építő gyerekek.
+
+## Az adventi vásár  ⬜
+
+- Külön pálya (este), a dombról napszak-kártyával: faházas bódék, nagy karácsonyfa, korcsolyapálya, élő betlehem, színpad,
+  fényfüzérek, sok járókelő; Lili a szüleivel.
+
+## A szánkózás  ⬜
+
+- E a szánkónál: fel / le; lejtőn gyorsul, sík terepen áll meg, A / D kormányoz, Shift – hasra fekve gyorsabb; Petyus felfelé húzza
+  a szánkót (gyalog). Buckán ugrat, fának ütközve borul. A szülők a domb alján várnak, vagy maguk is lecsúsznak (nagy szánkón).
+
+## Fejlesztési lépések
+
+1. ◐ A szánkódomb helyszíne: ✅ `src/ep5/` váz (`layout.js`, `terrain5.js`, `world5.js`, `ep5.js`), `startEp5`, `loadEp5` a
+   `main.js`-ben, dev `?resz=5`, a decemberi csempe (`need: 45, from: 4`, `sub: 'Szánkódomb és adventi vásár'`) · ⬜ havas
+   fenyők ✅, élet a pályán ✅ (szánkózó gyerekek, felnőttek a büfénél, a büfés), hóesés ✅, állatok ✅, ⬜ lábnyomok.
+2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
+3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
+4. ◐ A domb 5 csibészsége (kész: Hógolyó-orvlövész, Havas fenyő, Apa a kisszánkón, Szánkóverseny Lilivel; Petyus szánkózása ✅), a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” és „Az adventi vásár” oldal) ✅, ⭐ a HUD-on és a csempén ✅.
+5. ⬜ Napszakváltás és az adventi vásár helyszíne (külön fájl, csak ott töltődik le).
+6. ⬜ A vásár 5 csibészsége, „Az adventi vásár” oldal.
+7. ⬜ Pályaleírások (`docs/palyak/5-domb.md`, `5-vasar.md`), zene (téli / karácsonyi), hangok (hó ropogása, szánkó súrlódása, csengők).
+
+## Döntések
+
+- A december (a felhasználó választása, 2026. 12. 15.): **szánkódomb + adventi vásár**, két napszakkal (délelőtt domb → este vásár),
+  mint a 2. részben.
+- Szereplők: Petya, Angi, Petyus, és **Lili** – Petyus osztálytársa, szőke copf (a felhasználó ötlete: „egy csinos kislány, Petyus
+  ismerőse”). A nővér nem szerepel.
+- A 10 csibészség a fenti listával jóváhagyva (2026. 12. 15.).
+- Megnyitás: **összesen 45 ★ után** az 1–4. részből (`need: 45, from: 4`); fejlesztői szerveren mindig nyitva.
+
+## Javítandók (felvéve: 2026. 12. 15.)
+
+- [x] **Élet a pályán** ✅ – szánkózó gyerekek mindkét pályán, a felnőttek a büfé körül pihennek (`life5.js`).
+- [x] **Padok és melegedők a büfé körül** ✅ – több pad, tábortűz rönkpadokkal, tűzkosarak, állóasztalok (`buildRestArea`, `fire5.js`).
+- [x] **A szánkóról leszállás (3.)** ✅ – a kötél felvételekor a szánkó egy pillanatra a levegőbe ugrott (a domb tetejéről beragadt magasságból esett vissza): a szánkó magassága most a saját helyéről indul. A szánkót húzó gyerek mindenen átment: most kitér az útjában állók elől (Petyus, szülők, Lili, a büfés, a többi gyerek, a felnőttek – `walkAround`), a rögzített tárgyakon (rúd, pad, fa) elcsúszik; a húzott szánkót is kitolja belőlük (`keepSledClear`).
+- [x] **A szánkóról leszállás (2.)** ✅ – a gyerek a szánkó mellett állt fel, a szánkó a helyén pördült: most kilép, a kötélért hajol, a szánkó az orránál kötött kötélen utánfutóként fordul meg; a kötél látszik; fent a szánkót maga elé emeli és leteszi; a feljáró nem megy át a zászlórúdon.
+- [x] **A szánkóról leszállás** ✅ – a gyerek nem a szánkóban áll fel és a szánkó nem ugrik mögé: oldalra kilép, a kötélért nyúl, a szánkót a kötél fordítja meg (`stop → getup → grab` a `life5.js`-ben).
+- [x] **Téli ruha az embereken** ✅ – sapka, kabát, sál, kesztyű, hótaposó (`makePerson({ winter: true })`).
+- [x] **A bögre felismerhető, jól fogják** ✅ – bögrék, papírpohár, kürtős; behajlított alkar, függőlegesen tartva, kortyoláskor a szájhoz (`cupArm`, `cupTick`).
+- [x] **Gőzölgő ital** ✅ – a forró italokból gőz száll (`cupTick`).
+- [x] **A büfé berendezése, ajtó, kályha** ✅ – `hut5.js`: konyhabútor, munkapad, mosogató, hűtő, nyitható ajtó, kályha tűzzel, füst a kéményből.
+- [x] **A hónak legyen mélysége** ✅ – 16 cm-es friss hóréteg a letaposott részeken kívül, beléjük süllyedő lábak (`SNOW_DEPTH`, `snowView`).
+- [x] **Maradjon meg a lábnyom a hóban** ✅ – `prints5.js`: lábnyomok és szánkócsík a friss hóban, kb. 2,5 perc alatt fakulnak el.
+- [x] **Nagyobb, szabálytalan tó korcsolyázókkal; gyalog jobban csússzon** ✅ – `POND`, `pondR`, `skate5.js`; a jégen kisebb tapadás, csúszkáló láb, elesés éles fordulónál.
+- [x] **Hóesés** ✅ – `snow5.js`.
+- [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
+- [x] **Több fa a parkoló körül** ✅ – `buildParkTrees` a `world5.js`-ben.
+- [x] **A büfé süt és főz** ✅ – gesztenye, kürtőskalács, forralt bor, tea, kávé (`stall5.js`).

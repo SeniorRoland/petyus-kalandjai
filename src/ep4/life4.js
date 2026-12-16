@@ -99,6 +99,7 @@ function riderTick(r, dt) {
   // who is in the way: the family, the hikers on the dike – ahead of him, near his line
   let block = null, bd = 1e9;
   for (const o of [G.petike, G.petya, G.angi, ...LIFE.hikers.map((h) => h.a)]) {
+    if (r.racing && o === G.petike) continue;   // (racing: he is the rival, not in the way)
     const ahead = (o.pos.x - r.x) * r.dir, side = o.pos.z - r.z;
     if (ahead > 0.3 && ahead < 7 && Math.abs(side) < 1.1 && Math.abs(o.pos.z - (D.z0 + D.z1) / 2) < 3) { if (ahead < bd) { bd = ahead; block = o; } }
   }
@@ -112,7 +113,7 @@ function riderTick(r, dt) {
   r.rang = Math.max(0, r.rang - dt);
   const tz = r.side && block ? clamp(block.pos.z + r.side * 1.35, D.z0 + 0.35, D.z1 - 0.25) : r.lane;
   r.z = damp(r.z, tz, 1.6, dt);
-  r.sp = damp(r.sp, want, want < r.sp ? 3 : 0.8, dt);
+  r.sp = damp(r.sp, want, want < r.sp ? 3 : r.acc || 0.8, dt);   // (r.acc: racing Petyus – race4.js)
   const d = r.sp * r.dir * dt; r.x += d; spinBike(r.bike, Math.abs(d));
   // past the map's edge, in the fog: back from the other end (another day, another rider)
   if (r.x > B.x1 + 8) r.x = B.x0 - 6; else if (r.x < B.x0 - 8) r.x = B.x1 + 6;
@@ -201,11 +202,11 @@ function buildAnglers() {
     const fz = s.z - 4.6; float.position.set(tip.x, lv - 0.03, fz); scene.add(float);
     const line = new THREE.Mesh(new THREE.BoxGeometry(0.008, 1, 0.008), mat(0xe8e8e8)); scene.add(line);
     const fish = fishModel(pick(['carp', 'bream', 'pike']), 0.3); fish.visible = false; scene.add(fish);
-    LIFE.anglers.push({ a, s, tip, float, line, fish, fz, base, t: R(25, 60), st: 'wait', u: 0, hush: 0, said: 0 });
+    LIFE.anglers.push({ a, s, tip, rod, float, line, fish, fz, base, t: R(25, 60), st: 'wait', u: 0, hush: 0, said: 0 });
   }
 }
 function anglerTick(h, dt) {
-  if (h.deliver) return;   // (taking his catch to the kiosk: fryer4.js moves him)
+  if (h.deliver || h.scare) return;   // (taking his catch to the kiosk: fryer4.js moves him; scared into the river: anglers4.js)
   const lv = L.RIVER.level, P = G.petike.pos, dk = Math.hypot(P.x - h.s.x, P.z - h.s.z);
   h.t -= dt; h.hush = Math.max(0, h.hush - dt);
   let fy = lv - 0.03 + Math.sin(G.clockT * 1.7 + h.fz) * 0.015;
