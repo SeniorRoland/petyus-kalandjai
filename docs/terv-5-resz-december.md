@@ -160,7 +160,14 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   (parázs, három forgó nyárs, a tészta lassan aranybarnára sül), gesztenyesütő (rázott serpenyő, ugráló gesztenyék, füst), forralt
   boros fazék (gőzölög, merőkanál), teás üst, kávéfőző, poharak; felváltva dolgozik az állomásokon, a vevőknek tölt és átad;
   krétás árlap (forralt bor, tea, kávé, kürtőskalács, sült gesztenye). Hang: `chestnutShake`, `ladle`.
-- ⬜ Hóesés, lábnyomok a hóban, hóembert építő gyerekek.
+- ✅ **Hóesés** (`snow5.js`): pelyhek a kép körül (belső nézetben Petyus körül), imbolyogva hullanak, a szél sodorja őket,
+  időnként sűrűbben esik; egy `InstancedMesh`, a minőség szerint 600–2200 pehely.
+- ✅ **Állatok** (`fauna5.js`): varjak a havon a domb lábánál – ugrálnak, csipegetnek, kárognak, ha valaki közel jön, felrebbennek,
+  máshol szállnak le; mezei nyulak a fenyves szélén – ülnek, fülelnek, odébb ugrálnak, közelről cikázva menekülnek; mókusok a
+  fenyők alatt – közelről felszaladnak a törzsön, onnan cserregnek. Riasztja őket Petyus, a szülők, a gyerekek és a felnőttek.
+- ✅ **Fák a parkoló körül** (`buildParkTrees` a `world5.js`-ben): mögötte (észak) havas fenyves, nyugaton a ködbe nyúló fenyők,
+  keleten kopasz fák sora bokrokkal (a büfé felé vezető út szabad), délen (a kamera felől) csak alacsony bokrok.
+- ⬜ Lábnyomok a hóban, hóembert építő gyerekek.
 
 ## Az adventi vásár  ⬜
 
@@ -176,7 +183,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 
 1. ◐ A szánkódomb helyszíne: ✅ `src/ep5/` váz (`layout.js`, `terrain5.js`, `world5.js`, `ep5.js`), `startEp5`, `loadEp5` a
    `main.js`-ben, dev `?resz=5`, a decemberi csempe (`need: 45, from: 4`, `sub: 'Szánkódomb és adventi vásár'`) · ⬜ havas
-   fenyők ✅, élet a pályán ✅ (szánkózó gyerekek, felnőttek a büfénél, a büfés), ⬜ hóesés, lábnyomok.
+   fenyők ✅, élet a pályán ✅ (szánkózó gyerekek, felnőttek a büfénél, a büfés), hóesés ✅, állatok ✅, ⬜ lábnyomok.
 2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
 3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
 4. ⬜ A domb 5 csibészsége, a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” oldal), ⭐ a HUD-on és a csempén.
@@ -198,4 +205,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - [x] **Élet a pályán** ✅ – szánkózó gyerekek mindkét pályán, a felnőttek a büfé körül pihennek (`life5.js`).
 - [x] **Padok és melegedők a büfé körül** ✅ – több pad, tábortűz rönkpadokkal, tűzkosarak, állóasztalok (`buildRestArea`, `fire5.js`).
 - [x] **A szánkóról leszállás** ✅ – a gyerek nem a szánkóban áll fel és a szánkó nem ugrik mögé: oldalra kilép, a kötélért nyúl, a szánkót a kötél fordítja meg (`stop → getup → grab` a `life5.js`-ben).
+- [x] **Hóesés** ✅ – `snow5.js`.
+- [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
+- [x] **Több fa a parkoló körül** ✅ – `buildParkTrees` a `world5.js`-ben.
 - [x] **A büfé süt és főz** ✅ – gesztenye, kürtőskalács, forralt bor, tea, kávé (`stall5.js`).

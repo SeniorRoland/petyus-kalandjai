@@ -61,7 +61,7 @@ export function buildHill() {
   setGround((x, z) => heightAt(T, x, z));
   for (const m of buildTerrainMeshes(T)) scene.add(m);
   scene.add(buildRim(T, 30));
-  buildWoods(T); buildFoot(T); buildKiosk(T); buildFlags(T); buildParking(T);
+  buildWoods(T); buildFoot(T); buildKiosk(T); buildFlags(T); buildParking(T); buildParkTrees(T);
   flush5();
   return HILL;
 }
@@ -147,6 +147,37 @@ function buildParking(T) {
   addBoxCol(C.x - 2.45, C.z - 1.0, C.x + 2.45, C.z + 1.0, 1.6);
   for (const [cz, v] of [[21.5, 2], [32.5, 5]]) { put5('car', C.x, cz, Math.PI / 2, v, { y }); addBoxCol(C.x - 2.2, cz - 1.0, C.x + 2.2, cz + 1.0, 1.5); }
 }
+
+// trees round the car park: a snowy pine wood behind it (north) and past its west end (out into the fog), a row of bare trees
+// and bushes along its east side (the way out to the hut stays open); on the camera's side (south) only low bushes – a tall
+// tree there would hide the car and the start
+function buildParkTrees(T) {
+  const P = L.PARKING, near = (x, z) => x > P.x0 - 1.5 && x < P.x1 + 1.5 && z > P.z0 - 1.5 && z < P.z1 + 1.5;
+  const pathOpen = (x, z) => L.PATHS.some((p) => distToPolyline(p, x, z) < 2.6);
+  // north: a pine wood between the car park and the hill's foot
+  for (let k = 0; k < 70; k++) {
+    const x = R(P.x0 - 8, P.x1 + 4), z = R(P.z0 - 11, P.z0 - 2);
+    if (near(x, z) || pathOpen(x, z) || keepOpenTree(x, z)) continue;
+    if (rnd() < 0.75) put5('snow_pine', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.9, 1.3) });
+    else put5('bare_tree', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.9, 1.15) });
+  }
+  // west: pines along the edge and on into the fog beyond it
+  for (let k = 0; k < 40; k++) {
+    const x = R(P.x0 - 12, P.x0 - 1.8), z = R(P.z0 - 4, P.z1 + 6);
+    if (near(x, z)) continue;
+    put5(rnd() < 0.8 ? 'snow_pine' : 'bare_tree', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.9, 1.3) });
+  }
+  // east: a loose row of bare trees, bushes between them (they go see-through when Petyus is behind them: occlude.js)
+  for (let z = P.z0 - 1; z < P.z1 + 3; z += R(2.4, 3.6)) {
+    const x = P.x1 + R(1.8, 3.2); if (pathOpen(x, z)) continue;
+    if (rnd() < 0.6) put5('bare_tree', x, z, R(0, 6.28), Math.floor(R(0, 4)), { s: R(0.85, 1.1) });
+    else put5('snow_bush', x, z, R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.8, 1.2) });
+  }
+  // south (the camera's side): low snowy bushes only
+  for (let x = P.x0 - 1; x < P.x1 + 3; x += R(1.6, 2.8)) { const z = P.z1 + R(1.4, 3.2); if (!pathOpen(x, z)) put5('snow_bush', x, z, R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.7, 1.15) }); }
+}
+// (the car park's own woods: only the runs, the paths and the hut matter here)
+const keepOpenTree = (x, z) => onRun(x, z, 2.2) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || (x > L.REST.x0 && x < L.REST.x1 && z > L.REST.z0 && z < L.REST.z1);
 
 // ---------------------------------------------------------------- a small plastic sled (Lili's; later the family's too)
 export function makeSled(color = 0xd63a3a) {
