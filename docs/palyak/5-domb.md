@@ -14,6 +14,11 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
 - A friss hóban lassabban lehet menni, mint a letaposott ösvényen; a befagyott tavon korcsolya nélkül nagyon csúszik a jég: nehéz elindulni,
   megállni és kanyarodni, és ha gyors futásból hirtelen visszafordulsz, Petyus elesik!
 - **Szóköz** – a havon: hógolyó gyúrása és dobása (ha valaki előtted áll, arra céloz)
+- **E** – a domboldalon a szánkód mellett: ráülsz (Petyus mindig húzza maga után a piros kisszánkóját)
+- **Szánkón:** **A / D** – kormányzás · **Shift** – hasra fekve gyorsabb, de nehezebb kormányozni · **S** – fékezés ·
+  **W** – a sík domb tetején lökdösöd magad · **E** – lassan leszállás. Fenyőnek, padnak, embernek, hóembernek ütközve felborulsz.
+  A jégen a szánkó arra csúszik, amerre ment, akárhogy fordulsz.
+- **E** – Lilinél (a meredek pálya tetején): verseny · apánál a domb tetején: „Apa, próbáld ki a szánkót!”
 - **E** – egy fenyő törzsénél: megrázod, és lezúdul róla a hó
 - **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek, egészen melléd
@@ -27,7 +32,8 @@ Apa és anya a nyomodban jön.
 - **A parkoló** – itt indul a nap.
 - **A büfé** – Marika néni sütőpultja (kürtőskalács, sült gesztenye, forralt bor, tea, kávé), padok, tábortűz,
   tűzkosarak. A faházba az oldalajtón be lehet menni: konyha mosogatóval, hűtő, munkapad, és egy kályha, amiben ég a tűz.
-- **A szánkópályák** – a szelíd és a meredek (buckával); a domb tetejéről indulnak, az aljukon célzászló.
+- **A szánkópályák** – a szelíd és a meredek (buckával); a domb tetejéről indulnak, az aljukon célzászló. A meredek pálya
+  alján, kicsit oldalt a gyerekek hóembere áll.
 - **A fenyves** – havas fenyők a domb két oldalán.
 - **A befagyott tó** – a domb lábánál, csúszós; korcsolyázók köröznek rajta (az egyik még kezdő, időnként elesik).
 
@@ -53,4 +59,24 @@ fotós néni járja a fákat, és mindegyik alatt fényképez egy darabig. Egy f
 - ★★ apa és anya is (egy rázással vagy külön)
 - ★★★ apa, anya és egy idegen egyetlen rázással
 
-Hamarosan: Apa a kisszánkón, Hóember apa ruhájában, Szánkóverseny Lilivel.
+### Apa a kisszánkón
+
+Apa szerint a kisszánkó gyerekeknek való. A domb tetején menj apához a szánkóddal, és **E** – „Apa, próbáld ki!”. Apa leül rá
+(a térde a füléig ér), te pedig **Szóközzel** meglököd – minél többször nyomod, annál gyorsabban indul. A meredek pályán a
+buckán ugrat, és ha nagyon erősen lökted (legalább 8-szor), a pálya alján nem tud kikerülni semmit…
+
+- ★ apa lecsúszik
+- ★★ ugrat a buckán
+- ★★★ belecsapódik a hóemberbe
+
+### Szánkóverseny Lilivel
+
+Lili szerint ő a leggyorsabb szánkós a 6. b-ben. A meredek pálya tetején **E** Lilinél – „Versenyezzünk!”: visszaszámlálás,
+és indul a verseny. Aki előbb ér a célzászló vonalához, nyer. Hason (**Shift**) gyorsabb vagy. Ha apa is a pálya tetején
+van, ő is beszáll egy nejlonzacskón – de nem tud megállni…
+
+- ★ lecsúsztok együtt
+- ★★ megnyered
+- ★★★ apa is beszáll, és a befagyott tavon pörög ki
+
+Hamarosan: Hóember apa ruhájában.
