@@ -280,3 +280,11 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - [x] **Varjak, nyulak, mókusok** ✅ – `fauna5.js`.
 - [x] **Több fa a parkoló körül** ✅ – `buildParkTrees` a `world5.js`-ben.
 - [x] **A büfé süt és főz** ✅ – gesztenye, kürtőskalács, forralt bor, tea, kávé (`stall5.js`).
+
+## Javítandók (felvéve: 2026. 12. 16.)
+
+- [x] **Apa sálja vibrál** ✅ – a sál felülete a kabátéval egybeesett (becsült méret): most a nyak körüli csúcsokból mért
+  méretnél kicsit nagyobb, a vége a mellkas előtt lóg, egy kicsit lejjebb ül (`addScarf` az `outfit.js`-ben).
+- [x] **Apa átment a tárgyakon a büféhez menet** ✅ – a sétái (pad, büfé, hóember, Petyushoz) most útkereséssel mennek:
+  egyenesen, ha szabad, különben A* 0,5 m-es rácson az ütközők és a fenyők körül, a sarkok levágva (`src/ep5/route5.js`:
+  `findWay5`, `walkRound`).

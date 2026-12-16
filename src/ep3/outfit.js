@@ -171,15 +171,24 @@ export function packOn(rig) { const P = rig.pack; if (!P) return; P.bone.add(P.m
 export function addScarf(rig, color = 0xc0392b) {
   const sm = skinnedOf(rig); if (!sm || rig.scarf) return rig.scarf || null;
   const spine = boneOf(sm, 'Spine2') || boneOf(sm, 'Spine1') || boneOf(sm, 'Spine'); if (!spine) return null;
-  const hb = extent(rig, sm, ['Head']), tb = extent(rig, sm, ['Spine2']);
-  const cx = (hb.min.x + hb.max.x) / 2, cz = (tb.min.z + tb.max.z) / 2, W = (hb.max.x - hb.min.x) * 0.92, D = (tb.max.z - tb.min.z) * 0.8;
+  const hb = extent(rig, sm, ['Head']), y0 = hb.min.y - 0.11;
+  // the body where the scarf goes (the neck, the top of the chest – measured, not guessed): the scarf a little outside it all
+  // round, so its faces never lie on the jacket's (they flickered, fighting for the same depth)
+  const ids = ['Spine2', 'Neck', 'Head', 'RightShoulder', 'LeftShoulder'].map((n) => sm.skeleton.bones.indexOf(boneOf(sm, n))).filter((i) => i >= 0);
+  const si = sm.geometry.attributes.skinIndex, P = sm.geometry.attributes.position, v = new THREE.Vector3(), nb = new THREE.Box3();
+  rig.root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(rig.root.matrixWorld).invert();
+  const hx = (hb.min.x + hb.max.x) / 2, hw = (hb.max.x - hb.min.x) / 2;
+  for (let i = 0; i < P.count; i++) if (ids.includes(si.getX(i))) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld).applyMatrix4(inv); if (v.y > y0 - 0.02 && v.y < y0 + 0.17 && Math.abs(v.x - hx) < hw * 1.05) nb.expandByPoint(v); }
+  if (nb.isEmpty()) nb.copy(extent(rig, sm, ['Spine2']));
+  const cx = (nb.min.x + nb.max.x) / 2, cz = (nb.min.z + nb.max.z) / 2, W = nb.max.x - nb.min.x + 0.05, D = nb.max.z - nb.min.z + 0.05;
+  const tb = extent(rig, sm, ['Spine2']), front = Math.max(D / 2, tb.max.z - cz) + 0.02;   // (its end hangs over the chest: clear of it)
   const m = partMesh((b) => {
-    b.bx(0, 0, 0, W, 0.11, D, color, 0, 0.04);
-    b.bx(0, 0.1, 0, W * 0.8, 0.04, D * 0.8, color, 0, 0.04);
-    b.bx(W * 0.2, -0.34, D / 2 + 0.005, 0.1, 0.36, 0.035, color, 0, 0.03);   // the end down the front…
-    for (let i = 0; i < 3; i++) b.bx(W * 0.2 - 0.035 + i * 0.035, -0.38, D / 2 + 0.01, 0.018, 0.05, 0.02, 0xf6f6f2, 0, 0);   // …its fringe
+    b.bx(0, 0, 0, W, 0.11, D, color, 0, 0);
+    b.bx(0, 0.1, 0, W - 0.03, 0.04, D - 0.03, color, 0, 0);
+    b.bx(W * 0.2, -0.34, front, 0.1, 0.36, 0.035, color, 0, 0);   // the end down the front…
+    for (let i = 0; i < 3; i++) b.bx(W * 0.2 - 0.035 + i * 0.035, -0.38, front + 0.01, 0.018, 0.05, 0.02, 0xf6f6f2, 0, 0);   // …its fringe
   });
-  m.position.set(cx, hb.min.y - 0.07, cz); hang(rig, spine, m); rig.scarf = m;
+  m.position.set(cx, y0, cz); hang(rig, spine, m); rig.scarf = m;
   return m;
 }
 // something on the right shoulder, by the collar – where his own right hand reaches (gags3.js: the bird's dropping; dad wipes it

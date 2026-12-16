@@ -20,6 +20,7 @@ import { addScarf } from '../ep3/outfit.js';
 import * as L from './layout.js';
 import { HILL } from './world5.js';
 import { snowTop } from './terrain5.js';
+import { walkRound } from './route5.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
 const R0 = 0.12, RMAX = 0.5, GROW = 0.015;   // a new ball's radius; the largest; growth per metre rolled on fresh snow
@@ -169,7 +170,7 @@ function dadTick(dt) {
     const bench = nearestBench(d.pos.x, d.pos.z);
     SM.dad = { st: 'toBench', t: 0, bench };
     say(d, pick(['Hű, de melegem lett!', 'Uff, megizzadtam ebben a sálban.', 'Melegem van, leveszem a sapkát.']), 2.2);
-    d.walkTo([[bench[0] + Math.sin(bench[2]) * 0.9, bench[1] + Math.cos(bench[2]) * 0.9]], 1.4);
+    walkRound(d, bench[0] + Math.sin(bench[2]) * 0.9, bench[1] + Math.cos(bench[2]) * 0.9, 1.4);
   }
   const S = SM.dad, C = SM.clo, a = G.petike; S.t += dt;
   d.update(dt);
@@ -180,11 +181,11 @@ function dadTick(dt) {
     if (S.t > 0.6 && C.st === 'dad') { C.bench = S.bench; cloAt('bench'); }
     if (S.t > 1.4) {
       S.st = 'away'; S.t = 0; say(d, pick(['Ideteszem, mindjárt jövök. Hozok egy forralt bort!', 'Itt hagyom a padon. Megyek egy forralt borért!']), 2.6);
-      d.walkTo([[L.STALL.x, L.STALL.z + 1.7]], 1.3);
+      walkRound(d, L.STALL.x, L.STALL.z + 1.7, 1.3);
     }
   } else if (S.st === 'away') {
     if (!d.path) { d.targetHeading = Math.PI; if (!S.ordered) { S.ordered = true; say(d, 'Egy forralt bort kérek szépen!', 1.8); } }
-    if (S.t > AWAY) { S.st = 'back'; S.t = 0; d.walkTo([[S.bench[0] + Math.sin(S.bench[2]) * 0.9, S.bench[1] + Math.cos(S.bench[2]) * 0.9]], 1.3); }
+    if (S.t > AWAY) { S.st = 'back'; S.t = 0; walkRound(d, S.bench[0] + Math.sin(S.bench[2]) * 0.9, S.bench[1] + Math.cos(S.bench[2]) * 0.9, 1.3); }
   } else if (S.st === 'back' && !d.path) {
     if (C.st === 'bench') { say(d, 'Na, így már jobb.', 1.6); cloAt('dad'); return done(); }
     if (C.st === 'carry') { S.st = 'fetch'; S.t = 0; say(d, 'Petyus! Az én sapkám van nálad?!', 2); return; }
@@ -192,7 +193,7 @@ function dadTick(dt) {
   } else if (S.st === 'look') {
     d.targetHeading += dt * 2.2;
     if (S.t > 2.6) {
-      if (C.st === 'man') { const m = SM.man; S.st = 'toMan'; S.t = 0; const f = m.face; d.walkTo([[m.x + Math.sin(f) * (m.r + 0.9), m.z + Math.cos(f) * (m.r + 0.9)]], 1.3); }
+      if (C.st === 'man') { const m = SM.man; S.st = 'toMan'; S.t = 0; const f = m.face; walkRound(d, m.x + Math.sin(f) * (m.r + 0.9), m.z + Math.cos(f) * (m.r + 0.9), 1.3); }
       else if (C.st === 'carry') { S.st = 'fetch'; S.t = 0; say(d, 'Petyus! Az én sapkám van nálad?!', 2); }
     }
   } else if (S.st === 'toMan') {
@@ -210,7 +211,7 @@ function dadTick(dt) {
     }
   } else if (S.st === 'fetch') {
     if (C.st !== 'carry') { S.st = C.st === 'man' ? 'look' : 'back'; S.t = 2.6; return; }
-    if (!d.path || S.t > 1) { S.t = 0; d.walkTo([[a.pos.x, a.pos.z]], 2.2); }
+    if (!d.path || S.t > 1) { S.t = 0; walkRound(d, a.pos.x, a.pos.z, 2.2); }
     if (Math.hypot(a.pos.x - d.pos.x, a.pos.z - d.pos.z) < 1.1) { d.path = null; cloAt('dad'); say(d, 'Köszönöm. Nem játék ez, Petyus!', 1.8); return done(); }
   }
 }
