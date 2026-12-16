@@ -63,7 +63,9 @@ fotós néni járja a fákat, és mindegyik alatt fényképez egy darabig. Egy f
 
 Apa szerint a kisszánkó gyerekeknek való. A domb tetején menj apához a szánkóddal, és **E** – „Apa, próbáld ki!”. Apa leül rá
 (a térde a füléig ér), te pedig **Szóközzel** meglököd – minél többször nyomod, annál gyorsabban indul. A meredek pályán a
-buckán ugrat, és ha nagyon erősen lökted (legalább 8-szor), a pálya alján nem tud kikerülni semmit…
+buckán ugrat, és ha nagyon erősen lökted (legalább 8-szor), a pálya alján nem tud kikerülni semmit… Ha túl gyengén
+lökted, a domb tetején megáll és feláll – próbáld újra! Lökés előtt **E** – mégse. A szánkót utána ott találod, ahol apa
+leszállt (**E** – fogod a kötelét).
 
 - ★ apa lecsúszik
 - ★★ ugrat a buckán

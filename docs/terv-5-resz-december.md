@@ -73,7 +73,8 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   a buckán elrugaszkodik (★★). Legalább 8 lökés után a meredek pálya alján nem tud kitérni: a gyerekek hóemberébe csapódik
   (`PS.snowman`, `snowmanBurst` – 45 mp múlva újra áll), fejjel benne, a lába kapálózik, utána havas (★★★); Angi nevet. A lesiklást
   átvezető követi (`cineStart` / `cineEnd`), utána a szánkó ott marad, ahol apa leszállt (`PS.st = 'left'`, E – a kötél).
-  Eltérés a tervtől: a lökés nem ütemes, csak a lökések száma számít.
+  Eltérés a tervtől: a lökés nem ütemes, csak a lökések száma számít. Ha a sík tetőn megáll, apa csillag nélkül feláll; ülés és
+  lökés közben E – mégse.
 - **Játék:** Petyus a domb tetején E-vel odaadja apának a saját kis műanyag szánkóját („Apa, próbáld ki!”); apa leül rá (nem fér
   el, a térde a füléig ér), Petyus **Szóköz**-zel meglöki. A lökés ereje (ütemre, mint a komp kötélhúzása) dönti el, melyik pályán,
   milyen gyorsan megy le.

@@ -321,8 +321,11 @@ function dadSledTick(dt) {
     if (sc.t > 1.8) { sc.st = 'push'; sc.t = 0; a.pos.x = r.x; a.pos.z = r.z - 0.95; a.heading = a.targetHeading = 0; }
     return;
   }
+  if ((sc.st === 'sit' || sc.st === 'push') && G.usePressed) {   // E: never mind – he gets up
+    G.usePressed = false; say(d, pick(['Na, akkor nem.', 'Jó, úgyis fázik a fenekem.']), 1.8); finishDad(r, 0, 0); return;
+  }
   if (sc.st === 'push') {
-    setPrompt(`Szóköz – meglököd apát! (${sc.n})`);
+    setPrompt(`Szóköz – meglököd apát! (${sc.n}) · E – mégse`);
     if (G.kickPressed) { G.kickPressed = false; sc.n++; r.z += 0.06; a.pos.z = r.z - 0.95; soundAt(r.x, r.z, () => sfx.crunch(), 0.7); }
     seat();
     if (sc.t > 2.6) {
@@ -344,6 +347,11 @@ function dadSledTick(dt) {
       award('r5-kisszanko', 3); PS.dadBest = 3;
       setTimeout(() => cineEnd(10), 4200);
       setTimeout(() => say(G.angi, pick(['Hahaha! Ezt felvettem!', 'Petya! Jól vagy?! Hihihi…']), 2.4), 1600);
+      return;
+    }
+    if (r.v < 0.15 && r.z <= L.HILL.footZ - 2 && sc.t > 1.5) {   // stuck up on the flat: not pushed hard enough
+      sc.st = 'stopped'; sc.t = 0; cineEnd(10);
+      say(d, pick(['Ennyi? Meg se mozdul!', 'Na, ez nem ment. Majd legközelebb.', 'Petyus, ezt jobban kell lökni!']), 2.2);
       return;
     }
     if (r.v < 0.15 && r.z > L.HILL.footZ - 2 && sc.t > 1.5) {
