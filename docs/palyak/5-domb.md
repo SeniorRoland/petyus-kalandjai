@@ -16,7 +16,7 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
 - **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
-- **Q / R** – a nézet forgatása · **görgő** – zoom · **egérrel húzva** – körülnézés
+- **Q / R** – a nézet forgatása 90°-kal · **középső gombbal húzva** – finom forgatás · **görgő** – zoom · **bal gombbal húzva** – körülnézés
 
 Apa és anya a nyomodban jön.
 

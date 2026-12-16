@@ -22,7 +22,7 @@ sajátját, és odatolják a gát felé. (Enterrel vagy a Kihagyás gombbal átu
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés; lefelé nézve látod a kezed és a biciklit).
   Biciklin: **A / D** – kormányzás, **W** – tekerés, **S** – fék
-- **Q / R** – a nézet forgatása · **görgő** – zoom · **egérrel húzva** – körülnézés
+- **Q / R** – a nézet forgatása 90°-kal · **középső gombbal húzva** – finom forgatás · **görgő** – zoom · **bal gombbal húzva** – körülnézés
 
 Apa és anya a nyomodban jön – ha te biciklire ülsz, ők is. A sárban és a szántáson lassabban lehet haladni, a vízben gázolni is.
 

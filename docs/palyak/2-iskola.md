@@ -23,10 +23,11 @@
 | Szóköz | rúgás a labda mellett · a pótszék visszatolása a helyére · a WC-nél pisilés (felnyitott fedélnél) |
 | ← → ↑ | dekázáskor: bal láb · jobb láb · fej |
 | B | a labda ide (ha messze gurult) |
-| Q / R · , . | nézet forgatása 90°-onként |
+| Q / R · , . | nézet forgatása 90°-onként (a ⟲ ⟳ gombot nyomva tartva folyamatosan) |
+| középső gombbal húzva | nézet forgatása finoman, tetszőleges szögbe |
 | T | a falak: átlátszó / lesüllyedő |
 | V | belső nézet (FPS) |
-| görgő / + − / 0 · egérrel húzva | zoom · körülnézés |
+| görgő / + − / 0 · bal gombbal húzva | zoom · körülnézés |
 | N · L · O · M · H | napló · a pálya leírása (ez) · beállítások (hangerő) · hang (minden → zene nélkül → néma) · súgó |
 
 Telefonon: lásd [Játék telefonon](mobil.md).

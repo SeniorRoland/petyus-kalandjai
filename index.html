@@ -25,6 +25,7 @@
   html,body { margin:0; height:100%; overflow:hidden; background:#9fd6f0; font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; user-select:none; -webkit-user-select:none; }
   #app canvas { display:block; touch-action:none; cursor:grab; }
   #app.panning canvas { cursor:grabbing; }
+  #app.turning canvas { cursor:ew-resize; }
   /* phones: no pull-to-refresh / bounce, no grey tap flash, no long-press menu, no double-tap zoom on the buttons */
   html, body { overscroll-behavior:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
   button { touch-action:manipulation; }
@@ -465,9 +466,10 @@
   <dt>N</dt><dd>csibészség-napló</dd>
   <dt>L</dt><dd>a pálya leírása</dd>
   <dt>O</dt><dd>beállítások (hangerő)</dd>
-  <dt>Q / R  ·  , .</dt><dd>nézet forgatása (⟲ ⟳)</dd>
+  <dt>Q / R  ·  , .</dt><dd>nézet forgatása 90°-kal (⟲ ⟳; nyomva tartva folyamatosan)</dd>
+  <dt>Középső gombbal húzva</dt><dd>nézet forgatása finoman</dd>
   <dt>Görgő / + −</dt><dd>zoom (0: alap)</dd>
-  <dt>Egérrel húzva</dt><dd>körülnézés</dd>
+  <dt>Bal gombbal húzva</dt><dd>körülnézés</dd>
   <dt>M</dt><dd>hang: minden · zene nélkül · néma</dd>
   <dt>H</dt><dd>súgó elrejtése</dd>
 </dl></div>

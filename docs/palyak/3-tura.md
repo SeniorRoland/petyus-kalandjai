@@ -183,7 +183,7 @@ lemegy. Ha felér, úgy tesz, mintha semmiség lett volna – pedig remeg a láb
 - **Szóköz** az avarkupacban – kiugrás · a büfé pultjánál – pogácsa elcsenése · a kilátó tetején – kiáltás (ha apa telefonál: integetés)
 - **N** – csibészség-napló · **B** – apa hívása („Apa, gyere ide!”)
 - **V** (vagy 👁) – belső nézet: Petyus szemével látod a pályát; kattints a képre, és az egérrel nézel körül (Esc: egér vissza), ← → fordul
-- **Q / R** – a nézet forgatása · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
+- **Q / R** – a nézet forgatása 90°-kal · **középső gombbal húzva** – finom forgatás · **görgő** – zoom · **L** – ez a leírás · **O** – beállítások
 
 ## Apa
 
