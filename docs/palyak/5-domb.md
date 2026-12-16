@@ -15,6 +15,7 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
   megállni és kanyarodni, és ha gyors futásból hirtelen visszafordulsz, Petyus elesik!
 - **Szóköz** – a havon: hógolyó gyúrása és dobása (ha valaki előtted áll, arra céloz)
 - **E** – a domboldalon a szánkód mellett: ráülsz (Petyus mindig húzza maga után a piros kisszánkóját)
+- **F** – a szánkó letétele; mellette **E** (a domboldalon **F**) – újra fogod a kötelét
 - **Szánkón:** **A / D** – kormányzás · **Shift** – hasra fekve gyorsabb, de nehezebb kormányozni · **S** – fékezés ·
   **W** – a sík domb tetején lökdösöd magad · **E** – lassan leszállás. Fenyőnek, padnak, embernek, hóembernek ütközve felborulsz.
   A jégen a szánkó arra csúszik, amerre ment, akárhogy fordulsz.
@@ -44,6 +45,8 @@ Apa és anya a nyomodban jön.
 Gyúrj egy hógolyót (**Szóköz** a havon), és dobd meg vele apát! Ha eltalálod, apa megpördül, és keresi, ki volt. Ha meglát –
 mert szemből dobtad, vagy mert odafordulva ott állsz előtte (12 m-en belül, a nyílt havon) –, lebuksz: „PETYUS!! Na megállj!”, és
 visszadob. Ha egy fenyő vagy a büfé mögé bújsz, mielőtt odanéz, anyát gyanúsítja. Ha a fejét találod el, lerepül a sapkája.
+Várd ki, amíg apa elfordul: álldogálás közben időnként néhány másodpercig máshová néz – a szánkózó gyerekeket, a tájat
+figyeli. Ilyenkor lehet a háta mögé lopózni.
 
 - ★ eltalálod apát
 - ★★ háromszor eltalálod egymás után, lebukás nélkül

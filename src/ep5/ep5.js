@@ -75,7 +75,7 @@ export async function startEp5() {
   const ep = EPISODES[4];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">❄️ December · szánkódomb</span> <span class="chip">⭐ <span id="e5Stars">0</span>/30</span> <span class="chip">📍 <span id="e5Place"></span></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása 90°-kal (⟲ ⟳; nyomva tartva folyamatosan)</dd><dt>Középső gombbal húzva</dt><dd>nézet forgatása finoman</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Bal gombbal húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>hógolyó (gyúrás, dobás)</dd><dt>E</dt><dd>ráülsz a szánkóra · fenyő rázása · ajtó · Lili: verseny · apa: szánkó</dd><dt>F</dt><dd>a szánkó letétele / felvétele</dd><dt>Szánkón: A / D · Shift · S · W</dt><dd>kormány · hason · fék · lökés</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása 90°-kal (⟲ ⟳; nyomva tartva folyamatosan)</dd><dt>Középső gombbal húzva</dt><dd>nézet forgatása finoman</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Bal gombbal húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'fpsBtn5'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // (V: fps3.js)
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
@@ -199,6 +199,23 @@ function routeFor(a, gap) {
   const out = []; for (let i = Math.max(0, j); i <= k; i += 2) out.push(crumbs[i]); if (out.length && out.at(-1) !== crumbs[k]) out.push(crumbs[k]);
   return out;
 }
+// standing about, now and then they look away – at the children sledding, at the hill, the trees – for a few seconds
+// (that's when a snowball can catch dad unawares: snowball5.js `dadSees`)
+function lookAround(F, a, dt) {
+  if (called) { F.look = 0; return false; }
+  if (F.look > 0) { F.look -= dt; a.targetHeading = F.lookH; if (F.look <= 0) F.lookCd = 4 + Math.random() * 6; return true; }
+  if ((F.lookCd = (F.lookCd ?? 3) - dt) > 0) return false;
+  const p = G.petike.pos, toP = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
+  let h = toP + Math.PI + (Math.random() - 0.5) * 2.2, best = 1e9;   // (by default: away from him)
+  for (const k of LIFE5.kids) {   // or at a sledding child, if one is in sight away from Petyus
+    if (k.st !== 'slide') continue;
+    const d = Math.hypot(k.a.pos.x - a.pos.x, k.a.pos.z - a.pos.z), kh = Math.atan2(k.a.pos.x - a.pos.x, k.a.pos.z - a.pos.z);
+    if (d < 30 && d < best && Math.cos(kh - toP) < 0.3) { best = d; h = kh; }
+  }
+  F.look = 4 + Math.random() * 5; F.lookH = h;
+  if (F.who === 'petya' && Math.random() < 0.35) say(a, pick(['Nézd, az a gyerek milyen gyorsan megy!', 'Szép ez a havas táj…', 'Hm, a büfénél van forralt bor…']), 2.2);
+  return true;
+}
 function followParents(dt) {
   const p = G.petike.pos; called = Math.max(0, called - dt);
   for (const F of FOLLOW) {
@@ -209,7 +226,7 @@ function followParents(dt) {
     if (dist > gap + 0.9 && !a.path) { const r = routeFor(a, gap); if (r.length) a.walkTo(r, 2.4); }
     else if (a.path && dist < gap) a.path = null;
     if (a.path) a.speed = called || dist > gap + 6 ? 4.2 : dist > gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry)
-    if (!a.path) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
+    if (!a.path && !lookAround(F, a, dt)) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
     a.update(dt);
   }
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
@@ -232,6 +249,7 @@ function followParents(dt) {
   }
 }
 
+window.addEventListener('keydown', (e) => { if (G.episode === 5 && G.mode === 'play' && !G.paused && !e.repeat && e.code === 'KeyF') G.invPressed = true; });   // (F: putting the sled down – sled5.js)
 export function stepEp5(dt) {
   G.clockT += dt;
   setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);

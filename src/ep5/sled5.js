@@ -188,11 +188,17 @@ function holdOnSled(a, r, me) { r.v = 0; r.age = 0; placeOnSled(a, r, me); }
 export function sledPrompts(dt) {
   dt0 = dt;
   const a = G.petike, s = PS.sled.position;
-  if (PS.st === 'left') {   // (dad left it somewhere: pick up the rope)
-    if (Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 1.4) { setPrompt('E – fogod a szánkó kötelét'); if (G.usePressed) { G.usePressed = false; PS.st = 'tow'; } }
+  if (PS.st === 'left') {   // (put down – by him (F) or by dad: E picks up the rope; on the slope E sits on it)
+    if (!PS.scene && Math.hypot(a.pos.x - s.x, a.pos.z - s.z) < 1.4) {
+      const slope = a.pos.z < L.HILL.footZ - 1;
+      setPrompt(slope ? 'E – ráülsz a szánkóra · F – fogod a kötelét' : 'E – fogod a szánkó kötelét');
+      if (G.usePressed) { G.usePressed = false; if (slope) { PS.st = 'mount'; PS.t = 0; } else PS.st = 'tow'; }
+      else if (G.invPressed) { G.invPressed = false; PS.st = 'tow'; }
+    }
     tow(dt); return;
   }
   if (PS.st !== 'tow') return;
+  if (G.invPressed && !PS.scene) { G.invPressed = false; PS.st = 'left'; soundAt(s.x, s.z, () => sfx.crunch(), 0.6); tow(dt); return; }   // F: put it down
   tow(dt);
   if (PS.scene) return;
   const li = PS.lili && PS.lili.a, onHill = a.pos.z < L.HILL.footZ - 1;

@@ -114,7 +114,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
   tovább). Lilinél E – `startRace`: rajtvonal a meredek pálya tetején, 3-2-1-RAJT (`bigText`, `sfx.countdown`), Lili a pálya
   vonalán, kis véletlen végsebességgel; a cél a zászló vonala (`raceCross`). Ha apa 15 m-en belül van, nejlonzacskón beszáll, a
   lábnál a tó felé kanyarodik, a jégen pörög (★★★), Angi filmez (`filmPose`). Utána Lili visszasétál a helyére a szánkójával
-  (`liliSledTick`), újra lehet versenyezni.
+  (`liliSledTick`), újra lehet versenyezni. F – a szánkó letétele (`PS.st = 'left'`), mellette E / F – fel.
 - **Játék:** a domb tetején Lilinél **E** – „Versenyezzünk!”; visszaszámlálás, mindketten lecsúsznak a meredek pályán. Kormányzás
   (A / D), Shift – hasra fekve gyorsabb, de nehezebb kormányozni; a fenyők és a buckák lassítanak. Aki előbb ér a célzászlóhoz, nyer.
 - **Poén:** ha Petyus nyer, Lili: „Csak hagytalak!”; apa beszáll („Most megmutatom!”), a tóra csúszik, és körbe-körbe pörög a
