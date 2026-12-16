@@ -91,7 +91,7 @@ function buildLili() {
   const a = new Actor(rig, 'Lili'); a.stride = 5.5;
   const P = L.LILI; a.place(P.x, P.z, P.h); scene.add(rig.root);
   const sled = makeSled(0x2f7fd6); sled.position.set(P.x - 1.2, heightAt(HILL.T, P.x - 1.2, P.z), P.z); sled.rotation.y = Math.PI; scene.add(sled);
-  lili.a = a; lili.sled = sled; lili.met = false; lili.lineT = 0;
+  lili.a = a; lili.sled = sled; lili.met = false; lili.lineT = 0; LIFE5.extra.length = 0; LIFE5.extra.push(a);
 }
 function liliTick(dt) {
   const a = lili.a; if (!a) return;

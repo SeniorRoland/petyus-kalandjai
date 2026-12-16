@@ -10,7 +10,7 @@ import { makePerson } from '../rigs.js';
 import { G } from '../state.js';
 import { camTarget, scene } from '../scene.js';
 import { say } from '../ui.js';
-import { partMesh } from '../world.js';
+import { collide, partMesh } from '../world.js';
 import { clamp, damp, dampAngle, lerp, pick } from '../util.js';
 import { soundAt } from '../audio.js';
 import * as sfx from '../sfx.js';
@@ -18,11 +18,11 @@ import { MAT, heightAt, matAt } from '../ep3/terrain.js';
 import * as L from './layout.js';
 import { HILL, makeSled } from './world5.js';
 import { hillH } from './terrain5.js';
-import { counterSpot, requestServe } from './stall5.js';
+import { counterSpot, requestServe, stallBodies } from './stall5.js';
 import { nearestFire } from './fire5.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
-export const LIFE5 = { kids: [], adults: [] };
+export const LIFE5 = { kids: [], adults: [], extra: [] };   // (extra: Lili – ep5.js puts her in)
 const TOP_Z = L.HILL.topZ + 0.5;
 
 // ---------------------------------------------------------------- the children and their sleds
@@ -58,9 +58,41 @@ function sledFollow(k, dt) {
     const bx = nx - s.x, bz = nz - s.z, bl = Math.hypot(bx, bz) || 1;
     s.x = nx - bx / bl * NOSE; s.z = nz - bz / bl * NOSE; k.yaw = Math.atan2(bx, bz);   // (the tail follows the nose)
   }
-  k.sy = damp(k.sy, heightAt(HILL.T, s.x, s.z), 10, dt);
-  s.y = k.sy + 0.01; k.sled.rotation.set(damp(k.sled.rotation.x, 0, 8, dt), k.yaw, 0);
+  keepSledClear(k);
+  s.y = damp(s.y, heightAt(HILL.T, s.x, s.z) + 0.01, 10, dt); k.sled.rotation.set(damp(k.sled.rotation.x, 0, 8, dt), k.yaw, 0);
   ropeTo(k, true);
+}
+// everyone who stands or walks about: Petyus, mum and dad, Lili (ep5.js: LIFE5.extra), the vendor, the other children, the grown-ups
+function others(k) {
+  const L5 = [G.petike, G.petya, G.angi, ...LIFE5.extra, ...stallBodies()];
+  for (const o of LIFE5.kids) if (o !== k && o.st !== 'slide') L5.push(o.a);
+  for (const p of LIFE5.adults) L5.push(p.a);
+  return L5.filter(Boolean);
+}
+// a walking child: steps aside for whoever is ahead on his way (before reaching them), never walks into anyone, slides along
+// the fixed things (poles, benches, trees: the colliders)
+function walkAround(k, dt) {
+  const a = k.a, hx = Math.sin(a.heading), hz = Math.cos(a.heading); let side = 0;
+  for (const o of others(k)) {
+    const dx = o.pos.x - a.pos.x, dz = o.pos.z - a.pos.z, d = Math.hypot(dx, dz);
+    if (d > 2.4) continue;
+    const ahead = dx * hx + dz * hz, lat = dx * hz - dz * hx;   // (lat > 0: on his left)
+    if (ahead > 0 && Math.abs(lat) < 0.9) side += (lat >= 0 ? -1 : 1) * (1 - ahead / 2.4);
+    if (d < 0.6 && d > 1e-4) { a.pos.x = o.pos.x - dx / d * 0.6; a.pos.z = o.pos.z - dz / d * 0.6; }
+  }
+  if (side) { const m = clamp(side, -1, 1) * 1.3 * dt; a.pos.x += hz * m; a.pos.z -= hx * m; }
+  collide(a.pos, 0.25, 0, null);
+}
+// the towed sled is pushed off people and fixed things (it slides round them, it is never dragged through them)
+function keepSledClear(k) {
+  const s = k.sled.position;
+  for (const p of [s, { x: s.x + Math.sin(k.yaw) * NOSE * 0.8, z: s.z + Math.cos(k.yaw) * NOSE * 0.8 }]) {   // (the middle and the front)
+    for (const o of others(k)) {
+      const dx = p.x - o.pos.x, dz = p.z - o.pos.z, d = Math.hypot(dx, dz);
+      if (d < 0.55 && d > 1e-4) { s.x += dx / d * (0.55 - d); s.z += dz / d * (0.55 - d); }
+    }
+  }
+  const c = { x: s.x, z: s.z }; collide(c, 0.3, 0, null); s.x = c.x; s.z = c.z;
 }
 function ropeTo(k, on) {
   const r = k.rope; r.visible = on; if (!on) return;
@@ -78,13 +110,13 @@ function kidTick(k, dt) {
   const a = k.a, T = HILL.T, P = G.petike.pos;
   k.t -= dt; k.yell = Math.max(0, k.yell - dt);
   if (k.st === 'up') {   // up beside the run, pulling the sled
-    a.update(dt); a.rig.sh[0].rotation.x = 0.45; a.rig.sh[0].rotation.z = -0.1; a.sync();
+    a.update(dt); walkAround(k, dt); a.rig.sh[0].rotation.x = 0.45; a.rig.sh[0].rotation.z = -0.1; a.sync();
     sledFollow(k, dt);
     if (!a.path) { k.off = clamp(R(-1.1, 1.1), -k.run.w + 0.6, k.run.w - 0.6); k.st = 'cross'; a.walkTo([[k.run.x + k.off, TOP_Z + 0.3]], 1.0); }
     return;
   }
   if (k.st === 'cross') {   // onto the run, the sled set down facing downhill, sit on it
-    a.update(dt); sledFollow(k, dt);
+    a.update(dt); walkAround(k, dt); a.sync(); sledFollow(k, dt);
     if (!a.path) { k.st = 'place'; k.pu = 0; a.targetHeading = 0; k.y = hillH(L, a.pos.x, a.pos.z); k.from = [k.sled.position.x, k.sled.position.y, k.sled.position.z, k.yaw]; ropeTo(k, false); }
     return;
   }
@@ -230,7 +262,7 @@ function adultTick(p, dt) {
 
 // ---------------------------------------------------------------- build, tick
 export function buildLife5() {
-  for (const k of Object.keys(LIFE5)) LIFE5[k].length = 0;
+  LIFE5.kids.length = LIFE5.adults.length = 0;
   buildKids(); buildAdults();
 }
 let cullT = 0;
