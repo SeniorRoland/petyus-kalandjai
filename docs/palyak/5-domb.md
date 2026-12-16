@@ -13,6 +13,7 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
 - **WASD / nyilak** – mozgás · **Shift** – futás
 - A friss hóban lassabban lehet menni, mint a letaposott ösvényen; a befagyott tavon korcsolya nélkül nagyon csúszik a jég: nehéz elindulni,
   megállni és kanyarodni, és ha gyors futásból hirtelen visszafordulsz, Petyus elesik!
+- **Szóköz** – a havon: hógolyó gyúrása és dobása (ha valaki előtted áll, arra céloz)
 - **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
@@ -31,4 +32,14 @@ Apa és anya a nyomodban jön.
 
 ## A csibészségek
 
-Hamarosan: Hógolyó-orvlövész, Apa a kisszánkón, Havas fenyő, Hóember apa ruhájában, Szánkóverseny Lilivel.
+### Hógolyó-orvlövész
+
+Gyúrj egy hógolyót (**Szóköz** a havon), és dobd meg vele apát! Ha eltalálod, apa megpördül, és keresi, ki volt. Ha meglát –
+mert szemből dobtad, vagy mert odafordulva ott állsz előtte (12 m-en belül, a nyílt havon) –, lebuksz: „PETYUS!! Na megállj!”, és
+visszadob. Ha egy fenyő vagy a büfé mögé bújsz, mielőtt odanéz, anyát gyanúsítja. Ha a fejét találod el, lerepül a sapkája.
+
+- ★ eltalálod apát
+- ★★ háromszor eltalálod egymás után, lebukás nélkül
+- ★★★ fejtalálat: leveri apa sapkáját
+
+Hamarosan: Apa a kisszánkón, Havas fenyő, Hóember apa ruhájában, Szánkóverseny Lilivel.
