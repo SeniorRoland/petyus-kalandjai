@@ -14,8 +14,9 @@ export const RUNS = [{ x: -18, w: 2.6, name: 'szelíd' }, { x: 18, w: 2.6, name:
 export const RUN_Z = [-38, 12];
 // the bump on the steep run (a jump): across the run at z, its height and half length
 export const BUMP = { x: 18, z: -8, h: 0.75, len: 2.4 };
-// the frozen pond at the foot (south-east): an ellipse of ice a step lower than the snow
-export const POND = { x: 26, z: 24, rx: 10, rz: 6.5 };
+// the frozen pond at the foot (south-east): ice a step lower than the snow; an irregular outline round an ellipse (its radius
+// wobbles with the angle: pondR in terrain5.js), skaters on it
+export const POND = { x: 33.5, z: 26, rx: 12, rz: 8 };
 // the snack hut at the foot (its counter to the south: the camera), benches beside it
 export const KIOSK = { x: -6, z: 20, rot: 0 };
 export const BENCHES = [[-12, 24.5, 0], [-0.5, 24.5, 0], [4, 17, -Math.PI / 2], [-5.5, 30.6, Math.PI], [1.5, 30.2, Math.PI], [8.6, 26.5, -Math.PI / 2], [-11.5, 32, Math.PI]];

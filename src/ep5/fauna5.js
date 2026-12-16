@@ -13,13 +13,13 @@ import * as sfx from '../sfx.js';
 import { Q } from '../quality.js';
 import { clamp, damp, dampAngle } from '../util.js';
 import * as L from './layout.js';
-import { heightAt } from '../ep3/terrain.js';
+import { snowTop } from './terrain5.js';
 import { HILL } from './world5.js';
 import { inPond, runAt } from './terrain5.js';
 import { LIFE5 } from './life5.js';
 
 const R = (a, b) => a + Math.random() * (b - a);
-const ground = (x, z) => heightAt(HILL.T, x, z);
+const ground = (x, z) => snowTop(HILL.T, x, z);   // (on top of the fresh snow)
 // who scares them: Petyus, mum and dad, the children (walking), the grown-ups
 const watchers = () => [G.petike, G.petya, G.angi, ...LIFE5.kids.map((k) => k.a), ...LIFE5.adults.map((p) => p.a)].filter(Boolean);
 const nearest = (x, z) => { let d = 1e9, who = null; for (const a of watchers()) { const e = Math.hypot(a.pos.x - x, a.pos.z - z); if (e < d) { d = e; who = a; } } return [d, who]; };

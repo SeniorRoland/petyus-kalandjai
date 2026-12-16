@@ -11,7 +11,8 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
 ## Irányítás
 
 - **WASD / nyilak** – mozgás · **Shift** – futás
-- A friss hóban lassabban lehet menni, mint a letaposott ösvényen; a befagyott tavon csúszik a jég!
+- A friss hóban lassabban lehet menni, mint a letaposott ösvényen; a befagyott tavon korcsolya nélkül nagyon csúszik a jég: nehéz elindulni,
+  megállni és kanyarodni, és ha gyors futásból hirtelen visszafordulsz, Petyus elesik!
 - **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
@@ -26,7 +27,7 @@ Apa és anya a nyomodban jön.
   tűzkosarak. A faházba az oldalajtón be lehet menni: konyha mosogatóval, hűtő, munkapad, és egy kályha, amiben ég a tűz.
 - **A szánkópályák** – a szelíd és a meredek (buckával); a domb tetejéről indulnak, az aljukon célzászló.
 - **A fenyves** – havas fenyők a domb két oldalán.
-- **A befagyott tó** – a domb lábánál, csúszós.
+- **A befagyott tó** – a domb lábánál, csúszós; korcsolyázók köröznek rajta (az egyik még kezdő, időnként elesik).
 
 ## A csibészségek
 

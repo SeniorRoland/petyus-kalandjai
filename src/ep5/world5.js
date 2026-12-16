@@ -14,7 +14,7 @@ import * as L from './layout.js';
 import { heightAt } from '../ep3/terrain.js';
 import { buildRim, buildTerrainMeshes } from '../ep3/terrainMesh.js';
 import { buildCar } from '../ep3/car3.js';
-import { buildTerrain5, distToPolyline, inPond } from './terrain5.js';
+import { buildTerrain5, distToPolyline, inPond, pondR, snowView } from './terrain5.js';
 
 export const HILL = { T: null, car: null, benches: [], seats: [], fires: [], spots: [], trees: [], pines: [] };   // (seats: where people sit – life5.js; fires: the flames – fire5.js; spots: around the fires and the tables, standing)
 
@@ -59,8 +59,9 @@ export function buildHill() {
   seed = 5151; lists.clear(); for (const k of ['benches', 'seats', 'fires', 'spots', 'pines']) HILL[k].length = 0;
   const T = buildTerrain5(L); HILL.T = T;
   setGround((x, z) => heightAt(T, x, z));
-  for (const m of buildTerrainMeshes(T)) scene.add(m);
-  scene.add(buildRim(T, 30));
+  const TV = snowView(T);   // (drawn with the fresh snow's depth on top)
+  for (const m of buildTerrainMeshes(TV)) scene.add(m);
+  scene.add(buildRim(TV, 30));
   buildWoods(T); buildFoot(T); buildKiosk(T); buildFlags(T); buildParking(T); buildParkTrees(T);
   flush5();
   return HILL;
@@ -68,7 +69,7 @@ export function buildHill() {
 
 // what must stay open: the runs (and 2 m beside them), the paths, the hut, the pond, the car park, Lili's place
 const onRun = (x, z, m) => z > L.RUN_Z[0] - 3 && z < L.RUN_Z[1] + 3 && L.RUNS.some((r) => Math.abs(x - r.x) < r.w + m);
-const keepOpen = (x, z) => onRun(x, z, 2.2) || L.PATHS.some((p) => distToPolyline(p, x, z) < 2) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || inPond(L, x, z) || ((x - L.POND.x) / (L.POND.rx + 2)) ** 2 + ((z - L.POND.z) / (L.POND.rz + 2)) ** 2 < 1
+const keepOpen = (x, z) => onRun(x, z, 2.2) || L.PATHS.some((p) => distToPolyline(p, x, z) < 2) || Math.hypot(x - L.KIOSK.x, z - L.KIOSK.z) < 7 || inPond(L, x, z, 2)
   || (x > L.REST.x0 && x < L.REST.x1 && z > L.REST.z0 && z < L.REST.z1) || (x > L.PARKING.x0 - 2 && x < L.PARKING.x1 + 2 && z > L.PARKING.z0 - 2) || Math.hypot(x - L.LILI.x, z - L.LILI.z) < 4;
 // a tall pine between the (south-east) camera and a run would hide the sledding: none in that strip
 const hidesRun = (x, z) => [2, 4, 6, 8].some((k) => onRun(x - k * 0.707, z - k * 0.707, 0.5));
@@ -98,7 +99,7 @@ function buildFoot(T) {
     else put5('snow_bush', x, z, R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.7, 1.2) });
   }
   // the pond's edge: bushes, a bench facing the ice
-  for (let a = 0; a < 6.28; a += 0.5) { const x = L.POND.x + Math.cos(a) * (L.POND.rx + 1.6), z = L.POND.z + Math.sin(a) * (L.POND.rz + 1.6); if (rnd() < 0.5 && z < 30) put5('snow_bush', x, z, R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.7, 1) }); }
+  for (let a = 0; a < 6.28; a += 0.4) { const r = pondR(a), x = L.POND.x + Math.cos(a) * (L.POND.rx * r + 1.6), z = L.POND.z + Math.sin(a) * (L.POND.rz * r + 1.6); if (rnd() < 0.5 && z < 30) put5('snow_bush', x, z, R(0, 6.28), Math.floor(R(0, 3)), { s: R(0.7, 1) }); }
 }
 // the snack hut: the kiosk (its counter to the south), benches (HILL.benches: where people sit), a bin
 function buildKiosk(T) {

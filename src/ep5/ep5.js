@@ -30,9 +30,11 @@ import { STALL, buildStall5, stallBodies, updateStall5 } from './stall5.js';
 import { LIFE5, buildLife5, lifeBodies5, updateLife5 } from './life5.js';
 import { FAUNA5, buildFauna5, updateFauna5 } from './fauna5.js';
 import { SNOW, buildSnow5, updateSnow5 } from './snow5.js';
+import { buildPrints5, updatePrints5 } from './prints5.js';
+import { SKATE, buildSkate5, skateBodies, updateSkate5 } from './skate5.js';
 import { HUT, buildHut5, doorNear, hutFloor, toggleDoor, updateHut5 } from './hut5.js';
 
-const me = { y: 0, vx: 0, vz: 0, spd: 0, stepN: 0, place: '', lineT: 8, slip: 0 };
+const me = { y: 0, vx: 0, vz: 0, spd: 0, stepN: 0, place: '', lineT: 8, slip: 0, fall: 0, wob: 0 };
 const crumbs = [];   // Petyus's trail (the parents follow it)
 const lili = { a: null, sled: null, met: false, lineT: 0 };
 
@@ -57,7 +59,7 @@ export async function startEp5() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildHut5(); buildLili(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
+  buildHut5(); buildPrints5(); buildLili(); buildSkate5(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HILL.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -77,7 +79,7 @@ export async function startEp5() {
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.lineT = 8;
-  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5, FAUNA5, SNOW, HUT };   // (debugging, tests)
+  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5, FAUNA5, SNOW, HUT, SKATE };   // (debugging, tests)
   setTimeout(() => say(G.angi, 'Húzd fel a sapkád, Petyus, hideg van!', 2.8), 1200);
   setTimeout(() => say(G.petya, 'Na, fel a dombra! Ki ér fel elsőnek?', 2.6), 4400);
   return true;
@@ -136,17 +138,25 @@ function movePetyus5(dt) {
     if (keys.ArrowLeft || keys.ArrowRight) ix = (keys.KeyA ? -1 : 0) + (keys.KeyD ? 1 : 0);
     const fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw); wx = fx * iy - fz * ix; wz = fz * iy + fx * ix;
   }
-  const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
   const m = matAt(T, a.pos.x, a.pos.z), ice = m === MAT.ICE, deep = m === MAT.SNOW;
-  // fresh snow is slower than the trodden; on the ice he slides (slow to start, slow to stop)
+  if (me.fall > 0) { me.fall -= dt; wx = wz = 0; }   // (sitting on the ice after a fall: no control)
+  const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
+  // fresh snow is slower than the trodden; on the ice (in boots, no skates) he slides: hardly gets going, hardly stops, hardly
+  // turns – the old speed carries on –, his feet wander off sideways; a sharp turn or a stop at speed: down he goes
   const maxSp = (keys.ShiftLeft || keys.ShiftRight || touch.run ? 4.0 : 2.4) * (deep ? 0.85 : 1);
-  const grip = ice ? 1.6 : 10;
+  const grip = ice ? (me.fall > 0 ? 0.9 : 0.45) : 10;
+  if (ice && me.fall <= 0) {
+    const sp0 = Math.hypot(me.vx, me.vz), turn = sp0 > 1e-3 && il > 0.1 ? (me.vx * wx + me.vz * wz) / (sp0 * Math.hypot(wx, wz)) : 1;
+    if (sp0 > 1.9 && turn < -0.2 && Math.random() < dt * 2.5) { me.fall = 1.6; say(a, pick(['Hoppá!', 'Aúú, a fenekem!', 'Bumm!', 'Ez csúszik!']), 1.4); }
+    me.wob += dt * 1.9; const w = 0.55 * Math.min(1, sp0 / 1.5 + 0.3);   // (the feet wander)
+    me.vx += Math.sin(me.wob) * w * dt; me.vz += Math.cos(me.wob * 1.3) * w * dt;
+  }
   me.vx = damp(me.vx, wx * maxSp, grip, dt); me.vz = damp(me.vz, wz * maxSp, grip, dt);
   const n = moveStep(T, a.pos, me.vx * dt, me.vz * dt);
   a.pos.x = n.x; a.pos.z = n.z;
   collide(a.pos, 0.22, 0, null);
   if (Math.abs(heightAt(T, a.pos.x, a.pos.z) - heightAt(T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a step: back)
-  for (const o of [...lifeBodies5(), ...stallBodies()]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }   // (the people about)
+  for (const o of [...lifeBodies5(), ...stallBodies(), ...skateBodies()]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }   // (the people about)
   for (const o of [G.petya, G.angi, lili.a]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
   const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
   me.spd = spd;
@@ -156,7 +166,10 @@ function movePetyus5(dt) {
   me.y = damp(me.y, heightAt(T, a.pos.x, a.pos.z) + hutFloor(a.pos.x, a.pos.z), 14, dt);
   // the hut's door (E: open / shut)
   if (doorNear(a.pos.x, a.pos.z)) { setPrompt(HUT.door.want ? 'E – becsukod az ajtót' : 'E – kinyitod a büfé ajtaját'); if (G.usePressed) { G.usePressed = false; toggleDoor(); } }
-  a.animate(dt, moving && !(ice && il < 0.1), spd); a.sync(); a.rig.root.position.y = me.y;
+  a.seatH = 0.02; a.sitTarget = me.fall > 0.5 ? 1 : 0;   // (a fall: sat down on the ice)
+  a.animate(dt, moving && !(ice && il < 0.1) && a.sit < 0.05, spd);
+  if (ice && a.sit < 0.05 && me.fall <= 0) { const w = Math.sin(G.clockT * 7) * 0.5; a.rig.sh[0].rotation.z = -0.7 + w * 0.3; a.rig.sh[1].rotation.z = 0.7 + w * 0.3; }   // (arms out for balance)
+  a.sync(); a.rig.root.position.y = me.y;
   if (ice && spd > 2.2 && (me.slip -= dt) <= 0) { me.slip = 8; say(a, pick(['Hűű, de csúszik!', 'Wiii!', 'Vigyááázz!']), 1.4); }
   // footsteps: the snow crunches (the trodden softer)
   if (moving && !ice) {
@@ -216,7 +229,7 @@ export function stepEp5(dt) {
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     liliTick(dt);
-    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt);
+    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt); updatePrints5(dt); updateSkate5(dt);
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e5Stars'); if (el) el.textContent = episodeStars(5); }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e5Place'); if (el) el.textContent = pl; }

@@ -17,7 +17,7 @@ import * as sfx from '../sfx.js';
 import { MAT, heightAt, matAt } from '../ep3/terrain.js';
 import * as L from './layout.js';
 import { HILL, makeSled } from './world5.js';
-import { hillH } from './terrain5.js';
+import { hillH, snowTop } from './terrain5.js';
 import { counterSpot, requestServe, stallBodies } from './stall5.js';
 import { nearestFire } from './fire5.js';
 
@@ -59,7 +59,7 @@ function sledFollow(k, dt) {
     s.x = nx - bx / bl * NOSE; s.z = nz - bz / bl * NOSE; k.yaw = Math.atan2(bx, bz);   // (the tail follows the nose)
   }
   keepSledClear(k);
-  s.y = damp(s.y, heightAt(HILL.T, s.x, s.z) + 0.01, 10, dt); k.sled.rotation.set(damp(k.sled.rotation.x, 0, 8, dt), k.yaw, 0);
+  s.y = damp(s.y, snowTop(HILL.T, s.x, s.z) - (snowTop(HILL.T, s.x, s.z) > heightAt(HILL.T, s.x, s.z) ? 0.07 : -0.01), 10, dt);   // (in the fresh snow: half sunk in) k.sled.rotation.set(damp(k.sled.rotation.x, 0, 8, dt), k.yaw, 0);
   ropeTo(k, true);
 }
 // everyone who stands or walks about: Petyus, mum and dad, Lili (ep5.js: LIFE5.extra), the vendor, the other children, the grown-ups
