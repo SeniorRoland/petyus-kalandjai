@@ -23,6 +23,7 @@ const COLORS = {
   [MAT.SNOW]: [0xf4f7fb, 0xeef3f8, 0xe7eef5, 0xf8fafc],   // part 5: fresh snow
   [MAT.TRACKS]: [0xcdd7e3, 0xc6d1de, 0xd3dce7],   // … trodden, packed snow (the sled runs, the paths)
   [MAT.ICE]: [0xa9cbe0, 0xb4d3e5, 0x9fc3da],   // … the frozen pond
+  [MAT.COBBLE]: [0x6f6a66, 0x7a746e, 0x67625e, 0x75706b],   // … the market square's cobbles (wet, in the evening)
 };
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const colorOf = (mat, i, j) => { const list = COLORS[mat] || COLORS[MAT.GRASS]; return list[Math.floor(hash(Math.floor(i / 4), Math.floor(j / 4)) * list.length)]; };
@@ -69,7 +70,7 @@ export function buildTerrainMeshes(T) {
     eachSide(T, ci, cj, i1, j1, (i, j, di, dj, h, hn) => {
       const x = T.x0 + i * T.cell, z = T.z0 + j * T.cell, c = T.cell, tall = h - hn > 1.2;
       // the cliffs: rock in bands; a small step: earth
-      const snowy = T.mat[j * T.cols + i] >= MAT.SNOW;   // (part 5: a step in the snow is white)
+      const snowy = T.mat[j * T.cols + i] >= MAT.SNOW && T.mat[j * T.cols + i] !== MAT.COBBLE;   // (part 5: a step in the snow is white)
       if (tall) { col.setHex(0x8a847c); c2.setHex(0x6f6a64); } else if (snowy) { col.setHex(0xcfdae7); c2.setHex(0xcfdae7); } else { col.setHex(0x7a5a3c); c2.setHex(0x664a30); }
       const band = (y) => (tall && Math.floor(y * 1.3 + hash(i, j) * 2) % 2 ? c2 : col);
       // one quad per 1 m of height (for the bands on the cliffs)
@@ -92,7 +93,7 @@ export function buildTerrainMeshes(T) {
 
 // beyond the map's edge: the edge cells' ground goes on outwards (W m) – flat strips at their heights, steps between them – and
 // the fog swallows it (fps3.js edgeFog); not walkable, no collider: only the edge is not a cut-off any more
-const RIM_COLOR = { [MAT.GRASS]: 0x86a042, [MAT.ROCK]: 0x8a8580, [MAT.BED]: 0x7b746a, [MAT.GRAVEL]: 0x9a958c, [MAT.ASPHALT]: 0x55575a, [MAT.FIELD]: 0x6c5035, [MAT.FIELD2]: 0x6c5035, [MAT.SAND]: 0xb9a780, [MAT.PATH]: 0x9c7a52, [MAT.SNOW]: 0xf1f5f9, [MAT.TRACKS]: 0xe6ecf2, [MAT.ICE]: 0xf1f5f9 };
+const RIM_COLOR = { [MAT.GRASS]: 0x86a042, [MAT.ROCK]: 0x8a8580, [MAT.BED]: 0x7b746a, [MAT.GRAVEL]: 0x9a958c, [MAT.ASPHALT]: 0x55575a, [MAT.FIELD]: 0x6c5035, [MAT.FIELD2]: 0x6c5035, [MAT.SAND]: 0xb9a780, [MAT.PATH]: 0x9c7a52, [MAT.SNOW]: 0xf1f5f9, [MAT.TRACKS]: 0xe6ecf2, [MAT.ICE]: 0xf1f5f9, [MAT.COBBLE]: 0x6f6a66 };
 export function buildRim(T, W = 24) {
   const P = [], N = [], C = [], col = new THREE.Color(), c = T.cell;
   const X0 = T.x0, Z0 = T.z0, X1 = T.x0 + T.cols * c, Z1 = T.z0 + T.rows * c;

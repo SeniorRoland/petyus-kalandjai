@@ -32,7 +32,8 @@ Apa és anya a nyomodban jön.
 
 ## Helyek
 
-- **A parkoló** – itt indul a nap.
+- **A parkoló** – itt indul a nap. A kombi bal első ajtajánál **E**: indulás este az adventi vásárba (bármikor; onnan
+  ugyanígy vissza lehet jönni – lásd „Az adventi vásár” leírását).
 - **A büfé** – Marika néni sütőpultja (kürtőskalács, sült gesztenye, forralt bor, tea, kávé), padok, tábortűz,
   tűzkosarak. A faházba az oldalajtón be lehet menni: konyha mosogatóval, hűtő, munkapad, és egy kályha, amiben ég a tűz.
 - **A szánkópályák** – a szelíd és a meredek (buckával); a domb tetejéről indulnak, az aljukon célzászló. A meredek pálya

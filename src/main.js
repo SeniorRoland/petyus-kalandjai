@@ -69,6 +69,7 @@ import { setupWakeLock } from './wakelock.js';
 import { updateOcclusion } from './occlude.js';
 import { buildClouds, updateClouds } from './clouds.js';
 import { ep2DevStart, ep2HasSave, ep2Unlocked, takeEp2Next } from './ep2/meta.js';
+import { devPlace as devPlace5, savedPlace as savedPlace5, showPlaceCard, takeEp5Next } from './ep5/meta.js';
 // part 2 is downloaded only when it starts (its code is a separate file: the park never needs it)
 let EP2 = null;
 const loadEp2 = () => (EP2 ? Promise.resolve(EP2) : import('./ep2/ep2.js').then((m) => (EP2 = m)));
@@ -83,9 +84,10 @@ let EP4 = null;
 const loadEp4 = () => (EP4 ? Promise.resolve(EP4) : import('./ep4/ep4.js').then((m) => (EP4 = m)));
 const startEp4 = () => loadEp4().then((m) => m.startEp4()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni a 4. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
 // part 5 (December, the sledding hill – and later the Advent market): the same – its own file
-let EP5 = null;
-const loadEp5 = () => (EP5 ? Promise.resolve(EP5) : import('./ep5/ep5.js').then((m) => (EP5 = m)));
-const startEp5 = () => loadEp5().then((m) => m.startEp5()).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni az 5. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
+// part 5 has two places, each its own download (the sledding hill: ep5.js, the Advent market: market/market5.js) – only one per page
+let EP5 = null, EP5_AT = null;
+const loadEp5 = (place = 'domb') => (EP5 && EP5_AT === place ? Promise.resolve(EP5) : (place === 'vasar' ? import('./ep5/market/market5.js') : import('./ep5/ep5.js')).then((m) => { EP5 = m; EP5_AT = place; return m; }));
+const startEp5 = (place = 'domb', o = {}) => loadEp5(place).then((m) => m.startEp5(o)).then(() => true).catch((e) => { console.error(e); toast('Nem sikerült betölteni az 5. részt – ellenőrizd az internetkapcsolatot!', 5); return false; });
 const stepFn = () => (G.episode === 2 ? EP2.stepEp2 : G.episode === 3 ? EP3.stepEp3 : G.episode === 4 ? EP4.stepEp4 : G.episode === 5 ? EP5.stepEp5 : step);
 import { setupBackToMenu, updateBackButton } from './backmenu.js';
 import { setupTurnButtons, updateViewTurn } from './viewturn.js';
@@ -236,15 +238,19 @@ async function boot() {
   // 5. rész: December – a szánkódomb: opens with 45 ⭐ from parts 1–4 together
   const b5 = $('ep5Btn');
   if (b5) {
-    b5.disabled = false; setStartLabel('Indítás ▶', b5);
-    b5.addEventListener('pointerenter', () => loadEp5().catch(() => {}), { once: true });
+    const at5 = savedPlace5() || 'domb', label5 = savedPlace5() ? 'Folytatás ▶' : 'Indítás ▶';   // (where the player left off: the hill or the market)
+    b5.disabled = false; setStartLabel(label5, b5);
+    b5.addEventListener('pointerenter', () => loadEp5(at5).catch(() => {}), { once: true });
     b5.onclick = () => {
       initAudio(); if (MOBILE) goFullscreen(); b5.disabled = true; setStartLabel('Betöltés…', b5);
-      startEp5().then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b5.disabled = false; setStartLabel('Indítás ▶', b5); } });
+      startEp5(at5).then((ok) => { if (ok) $('overlay').classList.add('hide'); else { b5.disabled = false; setStartLabel(label5, b5); } });
     };
   }
+  // the car drove to the other place (ep5/travel5.js goPlace): its card, then that place – the family getting out of the car
+  const next5 = takeEp5Next();
+  if (next5) { $('overlay').classList.add('hide'); loadEp5(next5.place).catch(() => {}); showPlaceCard(next5, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp5(next5.place, { arrive: true }); }); }
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('promo')) import('./promo/stills.js');   // dev: the promo video's pictures (tools/promo)
-  if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '5') { initAudio(); startEp5().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=5
+  if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '5') { initAudio(); startEp5(devPlace5() || 'domb').then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=5 (&hely=vasar: the market)
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '4') { initAudio(); startEp4().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=4
   if (import.meta.env.DEV && new URLSearchParams(location.search).get('resz') === '3') { initAudio(); startEp3().then(() => $('overlay').classList.add('hide')); }   // dev: ?resz=3
   if (next2) { $('overlay').classList.add('hide'); loadEp2().then((m) => m.showPhaseCard(next2, () => { initAudio(); if (MOBILE) goFullscreen(); return startEp2(); })); }   // the next part of the day: its card, then that place
