@@ -30,6 +30,7 @@ import { STALL, buildStall5, stallBodies, updateStall5 } from './stall5.js';
 import { LIFE5, buildLife5, lifeBodies5, updateLife5 } from './life5.js';
 import { FAUNA5, buildFauna5, updateFauna5 } from './fauna5.js';
 import { SNOW, buildSnow5, updateSnow5 } from './snow5.js';
+import { buildPrints5, updatePrints5 } from './prints5.js';
 import { HUT, buildHut5, doorNear, hutFloor, toggleDoor, updateHut5 } from './hut5.js';
 
 const me = { y: 0, vx: 0, vz: 0, spd: 0, stepN: 0, place: '', lineT: 8, slip: 0 };
@@ -57,7 +58,7 @@ export async function startEp5() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildHut5(); buildLili(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
+  buildHut5(); buildPrints5(); buildLili(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HILL.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -216,7 +217,7 @@ export function stepEp5(dt) {
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     liliTick(dt);
-    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt);
+    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt); updatePrints5(dt);
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e5Stars'); if (el) el.textContent = episodeStars(5); }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e5Place'); if (el) el.textContent = pl; }
