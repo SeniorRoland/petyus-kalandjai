@@ -6,7 +6,7 @@ import { partMesh } from '../world.js';
 
 export const HIKE_WEAR = {
   petya: { neck: 1.53, jacket: 0x2f5f4c, yoke: 0x1f3b31, pants: 0x4a4f57, boot: 0x5a3a22, sole: 0x2a2420, hat: 0xa83232, pom: 0xf1e9dc, pack: 0x2f4f7a, pack2: 0x22395a, mat: 0x6fae3c, helmet: 0x30343a },
-  angi: { neck: 1.52, hand: 0.07, jacket: 0x7c3f6e, yoke: 0x4a2a4a, pants: 0x3a3f4a, boot: 0x6b4226, sole: 0x2a2420, hat: 0xe0a82e, pom: 0xfff4e0, pack: 0x3f6f5a, pack2: 0x2a4a3c, mat: 0xd96a8a, helmet: 0xd94f70 },   // (4. rész)
+  angi: { neck: 1.52, hand: 0.07, jacket: 0x7c3f6e, yoke: 0x4a2a4a, pants: 0x3a3f4a, boot: 0x6b4226, sole: 0x2a2420, hat: 0xe0a82e, pom: 0xfff4e0, pack: 0x3f6f5a, pack2: 0x2a4a3c, mat: 0xd96a8a, helmet: 0xd94f70, hatFit: { w: 0.8, d: 0.78, h: 0.3, up: 0.07, fwd: 0.03 } },   // (4. rész; hatFit: her bun makes the head's extent big – the beanie fitted to the skull)
   petyus: { neck: 1.29, jacket: 0xe0782a, yoke: 0x2a5a8a, pants: 0x3c4a5e, boot: 0x6b4226, sole: 0x2a2420, hat: 0x3a7bd5, pom: 0xffffff, pack: 0xc0392b, pack2: 0x8e2a20, mat: 0xf2c14e, helmet: 0xf2c14e },
 };
 
@@ -71,8 +71,9 @@ function addGear(rig, sm, w) {
   // the beanie: over the top of the head (the hair too), a folded brim, a pom-pom
   const head = boneOf(sm, 'Head');
   if (head) {
-    const hb = extent(rig, sm, ['Head', 'HeadTop_End']), cx = (hb.min.x + hb.max.x) / 2, cz = (hb.min.z + hb.max.z) / 2;
-    const W = hb.max.x - hb.min.x + 0.03, D = hb.max.z - hb.min.z + 0.03, H = (hb.max.y - hb.min.y) * 0.42, y = hb.max.y - H + 0.02;
+    const hb = extent(rig, sm, ['Head', 'HeadTop_End']), F = w.hatFit || { w: 1, d: 1, h: 0.42, up: 0, fwd: 0 };
+    const cx = (hb.min.x + hb.max.x) / 2, cz = (hb.min.z + hb.max.z) / 2 + F.fwd;
+    const W = (hb.max.x - hb.min.x) * F.w + 0.03, D = (hb.max.z - hb.min.z) * F.d + 0.03, H = (hb.max.y - hb.min.y) * F.h, y = hb.max.y - H + 0.02 + F.up;
     const m = partMesh((b) => {
       b.bx(0, 0, 0, W, H, D, w.hat, 0, 0.04);
       b.bx(0, 0, 0, W + 0.012, H * 0.3, D + 0.012, w.hat, 0, 0);   // the brim
@@ -171,7 +172,8 @@ export function packOn(rig) { const P = rig.pack; if (!P) return; P.bone.add(P.m
 export function addScarf(rig, color = 0xc0392b) {
   const sm = skinnedOf(rig); if (!sm || rig.scarf) return rig.scarf || null;
   const spine = boneOf(sm, 'Spine2') || boneOf(sm, 'Spine1') || boneOf(sm, 'Spine'); if (!spine) return null;
-  const hb = extent(rig, sm, ['Head']), y0 = hb.min.y - 0.11;
+  // its height: from just below the shoulders' top (Spine2) up to under the chin – its top (y0 + 0.14) never over the head's bottom
+  const hb = extent(rig, sm, ['Head']), y0 = Math.min(hb.min.y - 0.155, extent(rig, sm, ['Spine2']).max.y - 0.02);
   // the body where the scarf goes (the neck, the top of the chest – measured, not guessed): the scarf a little outside it all
   // round, so its faces never lie on the jacket's (they flickered, fighting for the same depth)
   const ids = ['Spine2', 'Neck', 'Head', 'RightShoulder', 'LeftShoulder'].map((n) => sm.skeleton.bones.indexOf(boneOf(sm, n))).filter((i) => i >= 0);
@@ -181,7 +183,7 @@ export function addScarf(rig, color = 0xc0392b) {
   for (let i = 0; i < P.count; i++) if (ids.includes(si.getX(i))) { sm.getVertexPosition(i, v); v.applyMatrix4(sm.matrixWorld).applyMatrix4(inv); if (v.y > y0 - 0.02 && v.y < y0 + 0.17 && Math.abs(v.x - hx) < hw * 1.05) nb.expandByPoint(v); }
   if (nb.isEmpty()) nb.copy(extent(rig, sm, ['Spine2']));
   const cx = (nb.min.x + nb.max.x) / 2, cz = (nb.min.z + nb.max.z) / 2, W = nb.max.x - nb.min.x + 0.05, D = nb.max.z - nb.min.z + 0.05;
-  const tb = extent(rig, sm, ['Spine2']), front = Math.max(D / 2, tb.max.z - cz) + 0.02;   // (its end hangs over the chest: clear of it)
+  const tb = extent(rig, sm, ['Spine2']), front = Math.max(D / 2, tb.max.z - cz) + 0.02;
   const m = partMesh((b) => {
     b.bx(0, 0, 0, W, 0.11, D, color, 0, 0);
     b.bx(0, 0.1, 0, W - 0.03, 0.04, D - 0.03, color, 0, 0);
