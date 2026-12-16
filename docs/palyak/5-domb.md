@@ -14,8 +14,9 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
 - A friss hóban lassabban lehet menni, mint a letaposott ösvényen; a befagyott tavon korcsolya nélkül nagyon csúszik a jég: nehéz elindulni,
   megállni és kanyarodni, és ha gyors futásból hirtelen visszafordulsz, Petyus elesik!
 - **Szóköz** – a havon: hógolyó gyúrása és dobása (ha valaki előtted áll, arra céloz)
+- **E** – egy fenyő törzsénél: megrázod, és lezúdul róla a hó
 - **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
-- **B** – „Apa, anya, gyertek!”: a szülők odasietnek
+- **B** – „Apa, anya, gyertek!”: a szülők odasietnek, egészen melléd
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
 - **Q / R** – a nézet forgatása 90°-kal · **középső gombbal húzva** – finom forgatás · **görgő** – zoom · **bal gombbal húzva** – körülnézés
 
@@ -42,4 +43,14 @@ visszadob. Ha egy fenyő vagy a büfé mögé bújsz, mielőtt odanéz, anyát g
 - ★★ háromszor eltalálod egymás után, lebukás nélkül
 - ★★★ fejtalálat: leveri apa sapkáját
 
-Hamarosan: Apa a kisszánkón, Havas fenyő, Hóember apa ruhájában, Szánkóverseny Lilivel.
+### Havas fenyő
+
+A fenyők ágain rengeteg hó van. Állj egy fenyő törzséhez, és **E** – megrázod: a hó lezúdul a fa körül, és aki ott áll, hófehér
+lesz (a törzs mellett száraz marad – te ott állsz). Hívd oda a szülőket (**B**), és már alatta is vannak! A fenyves alján egy
+fotós néni járja a fákat, és mindegyik alatt fényképez egy darabig. Egy fa 40 másodperc múlva megint havas.
+
+- ★ apa havas lesz
+- ★★ apa és anya is (egy rázással vagy külön)
+- ★★★ apa, anya és egy idegen egyetlen rázással
+
+Hamarosan: Apa a kisszánkón, Hóember apa ruhájában, Szánkóverseny Lilivel.
