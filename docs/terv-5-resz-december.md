@@ -34,11 +34,11 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 
 | # | Csibészség | Helyszín | ★ | ★★ | ★★★ | Tipp a naplóban | Állapot |
 |---|---|---|---|---|---|---|---|
-| 1 | Hógolyó-orvlövész | domb | eltalálod apát egy hógolyóval | 3 találat lebukás nélkül | leveri apa sapkáját | „Egy fa mögül senki sem látja, ki dobta… (Szóköz – hógolyó)” | ⬜ |
-| 2 | Apa a kisszánkón | domb, szánkópálya | apa lecsúszik a kisszánkón | ugrat a buckán | belecsapódik a hóemberbe | „Apa szerint a kisszánkó gyerekeknek való. Vajon?” | ⬜ |
-| 3 | Havas fenyő | fenyves | megrázod: apa nyakába hullik a hó | apa és anya is | apa, anya és egy idegen egyszerre | „A fenyőágakon rengeteg hó van… (E egy fenyő mellett)” | ⬜ |
+| 1 | Hógolyó-orvlövész | domb | eltalálod apát egy hógolyóval | 3 találat lebukás nélkül | leveri apa sapkáját | „Egy fa mögül senki sem látja, ki dobta… (Szóköz – hógolyó)” | ✅ |
+| 2 | Apa a kisszánkón | domb, szánkópálya | apa lecsúszik a kisszánkón | ugrat a buckán | belecsapódik a hóemberbe | „Apa szerint a kisszánkó gyerekeknek való. Vajon?” | ✅ |
+| 3 | Havas fenyő | fenyves | megrázod: apa nyakába hullik a hó | apa és anya is | apa, anya és egy idegen egyszerre | „A fenyőágakon rengeteg hó van… (E egy fenyő mellett)” | ✅ |
 | 4 | Hóember apa ruhájában | a domb lába | megépül a hóember | apa sálja, sapkája rajta | apa ráköszön a hóemberre | „Apa leteszi a sálját, ha melege lesz…” | ⬜ |
-| 5 | Szánkóverseny Lilivel | szánkópálya | lecsúsztok együtt | megnyered | apa is beszáll, és a befagyott tavon pörög ki | „Lili szerint ő a leggyorsabb szánkós a 6. b-ben.” | ⬜ |
+| 5 | Szánkóverseny Lilivel | szánkópálya | lecsúsztok együtt | megnyered | apa is beszáll, és a befagyott tavon pörög ki | „Lili szerint ő a leggyorsabb szánkós a 6. b-ben.” | ✅ |
 | 6 | Rénszarvas apa | vásár | agancs apa fején (észrevétlenül) | + piros orr | gyerekek sorban fotózkodnak vele | „A vásárban rénszarvas-agancsot is árulnak…” | ⬜ |
 | 7 | Korcsolyázó apa | korcsolyapálya | apa elesik a jégen | a palánkig csúszik | magával rántja a Mikulást | „Apa szerint ő fiatalon jól korcsolyázott.” | ⬜ |
 | 8 | Fagyöngy | vásár, a fagyöngyös bódé | apa és anya a fagyöngy alatt – puszi | a tömeg tapsol | apa a lángosos néni mellett is alá kerül – Angi féltékeny | „Aki a fagyöngy alatt áll, annak puszi jár…” | ⬜ |
@@ -47,8 +47,16 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 
 ---
 
-## 1. Hógolyó-orvlövész  ⬜
+## 1. Hógolyó-orvlövész  ✅
 
+- **Megvalósítás:** `src/ep5/snowball5.js` (`SB`): Szóköz a havon (nem a jégen, nem a büfében) – `snowballInput` a
+  `movePetyus5` elején: lehajol, gyúr (0,6 mp, `throwPose`), dob; célzás a menetirány ±30°-ában 18 m-en belüli emberre
+  (`petyusAim`, kis szórással – néha fejre), különben egyenesen előre; egyszerre legfeljebb 3 golyó. A golyó szétporlik
+  fenyőn (`HILL.pines`), a büfén, a földön (`snowTop`), emberen (apa, anya, a `LIFE5` emberei, Lili, a korcsolyázók – felkiáltanak).
+  Apa: `dadHit` – ha szemből jött és látja Petyust (`dadSees`: 12 m, előtte ±70°, `lineClear` – fenyő, büfé takar), lebukás és
+  visszadobás (`payback`); különben odafordul a dobás helye felé, 1 mp múlva újra néz – ha akkor sem látja, Angit gyanúsítja,
+  és a találat számít (`SB.streak`). Fejtalálat: `rig.beanie` lerepül, 7 mp múlva visszakerül. Amíg tart, apa követése szünetel
+  (`dadBusy` a `followParents`-ben).
 - **Játék:** a dombon bárhol, ahol hó van, **Szóköz** – Petyus lehajol, gyúr egy hógolyót (0,6 mp), majd eldobja arra, amerre néz
   (íves pálya, `ball.js`-szerű egyszerű fizika). Ha apát a hátán vagy a sapkáján találja, apa megpördül, keresi a tettest: ha Petyust
   dobás közben vagy 2 mp-en belül látja (szemből, 12 m-en belül), lebukik („PETYUS!! Na megállj!”), és apa visszadob.
@@ -58,8 +66,15 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - **Mire épül:** a dekázás / labda röppályája, a 4. rész `sees`-e (`flat4.js`), apa követése.
 - **Csillagok:** ★ egy találat · ★★ 3 találat lebukás nélkül · ★★★ a sapkáját leveri (fejtalálat).
 
-## 2. Apa a kisszánkón  ⬜
+## 2. Apa a kisszánkón  ✅
 
+- **Megvalósítás:** `src/ep5/sled5.js` (`PS`, `startDadSled`, `dadSledTick`): a domb tetején apánál E – apa leül Petyus
+  szánkójára (felhúzott térd), 2,6 mp-ig Szóköz – lökések (`sc.n`), a kezdősebesség ebből; a közös csúszás (`slide`) viszi,
+  a buckán elrugaszkodik (★★). Legalább 8 lökés után a meredek pálya alján nem tud kitérni: a gyerekek hóemberébe csapódik
+  (`PS.snowman`, `snowmanBurst` – 45 mp múlva újra áll), fejjel benne, a lába kapálózik, utána havas (★★★); Angi nevet. A lesiklást
+  átvezető követi (`cineStart` / `cineEnd`), utána a szánkó ott marad, ahol apa leszállt (`PS.st = 'left'`, E – a kötél).
+  Eltérés a tervtől: a lökés nem ütemes, csak a lökések száma számít. Ha a sík tetőn megáll, apa csillag nélkül feláll; ülés és
+  lökés közben E – mégse.
 - **Játék:** Petyus a domb tetején E-vel odaadja apának a saját kis műanyag szánkóját („Apa, próbáld ki!”); apa leül rá (nem fér
   el, a térde a füléig ér), Petyus **Szóköz**-zel meglöki. A lökés ereje (ütemre, mint a komp kötélhúzása) dönti el, melyik pályán,
   milyen gyorsan megy le.
@@ -68,8 +83,14 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - **Mire épül:** a szánkózás fizikája (lent), a 4. rész ütemes felülete (`G.jugAlt`).
 - **Csillagok:** ★ lecsúszik · ★★ ugrat a buckán · ★★★ a hóemberbe csapódik.
 
-## 3. Havas fenyő  ⬜
+## 3. Havas fenyő  ✅
 
+- **Megvalósítás:** `src/ep5/pine5.js` (`PN`): egy fenyő (`HILL.pines`) törzsétől 1,4 m-en belül E – `pineInput`, rázó póz
+  (`shakePose`), 0,35 mp múlva `avalanche`: hópelyhek a koronáról, por a földön; aki a törzs körüli gyűrűben (0,75 m … 2,5 m × a
+  fa mérete) áll, havas lesz – `splatter` havas színekkel (az `outfit.js` `splatter`-e színt is kap) –, apa ugrál, prüszköl
+  (`sfx.sneeze`, `pineDadBusy`), anya nevet / sikít, az idegenek kiabálnak. A fa 40 mp-ig üres. Kinek: a hívott szülők (B)
+  egészen Petyus mellé jönnek (`followParents`: 1,3 / 2,0 m), a fotós néni (`buildPine5`, `ladyTick`) a fenyves alján fáról fára
+  jár, és mindegyik alatt fényképez.
 - **Játék:** a fenyves fái alatt sokan megállnak (a szülők pihennek, szánkózók húzzák fel a szánkót). Egy fenyő mellett **E** –
   Petyus megrázza a törzsét, a fa ágairól a hó lezúdul (2,2 m-es körben); aki alatta áll, hófehér lesz.
 - **Poén:** apa prüszköl, hóember-formájú lesz, a gallérjába csúszott hótól ugrál; Angi először nevet, aztán őt is eléri.
@@ -85,8 +106,15 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - **Mire épül:** felvehető tárgyak (`carry`), apa sétái.
 - **Csillagok:** ★ a hóember kész · ★★ apa sálja és sapkája rajta · ★★★ apa ráköszön.
 
-## 5. Szánkóverseny Lilivel  ⬜
+## 5. Szánkóverseny Lilivel  ✅
 
+- **Megvalósítás:** `src/ep5/sled5.js`: Petyus szánkója (`buildSled5`, kötélen húzza – `tow`; a domboldalon E – ráül,
+  `sledTakeover` / `ride`: A / D kormányoz, Shift hason gyorsabb, S fék, W lökdösés a sík tetőn, indulásnál magától ellöki magát;
+  ütközés fenyővel, ütközővel, emberrel, hóemberrel – felborul; a sík lábnál a hó fékez, a jégen a szánkó a mozgás irányába csúszik
+  tovább). Lilinél E – `startRace`: rajtvonal a meredek pálya tetején, 3-2-1-RAJT (`bigText`, `sfx.countdown`), Lili a pálya
+  vonalán, kis véletlen végsebességgel; a cél a zászló vonala (`raceCross`). Ha apa 15 m-en belül van, nejlonzacskón beszáll, a
+  lábnál a tó felé kanyarodik, a jégen pörög (★★★), Angi filmez (`filmPose`). Utána Lili visszasétál a helyére a szánkójával
+  (`liliSledTick`), újra lehet versenyezni. F – a szánkó letétele (`PS.st = 'left'`), mellette E / F – fel.
 - **Játék:** a domb tetején Lilinél **E** – „Versenyezzünk!”; visszaszámlálás, mindketten lecsúsznak a meredek pályán. Kormányzás
   (A / D), Shift – hasra fekve gyorsabb, de nehezebb kormányozni; a fenyők és a buckák lassítanak. Aki előbb ér a célzászlóhoz, nyer.
 - **Poén:** ha Petyus nyer, Lili: „Csak hagytalak!”; apa beszáll („Most megmutatom!”), a tóra csúszik, és körbe-körbe pörög a
@@ -212,7 +240,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
    fenyők ✅, élet a pályán ✅ (szánkózó gyerekek, felnőttek a büfénél, a büfés), hóesés ✅, állatok ✅, ⬜ lábnyomok.
 2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
 3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
-4. ⬜ A domb 5 csibészsége, a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” oldal), ⭐ a HUD-on és a csempén.
+4. ◐ A domb 5 csibészsége (kész: Hógolyó-orvlövész, Havas fenyő, Apa a kisszánkón, Szánkóverseny Lilivel; Petyus szánkózása ✅), a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” és „Az adventi vásár” oldal) ✅, ⭐ a HUD-on és a csempén ✅.
 5. ⬜ Napszakváltás és az adventi vásár helyszíne (külön fájl, csak ott töltődik le).
 6. ⬜ A vásár 5 csibészsége, „Az adventi vásár” oldal.
 7. ⬜ Pályaleírások (`docs/palyak/5-domb.md`, `5-vasar.md`), zene (téli / karácsonyi), hangok (hó ropogása, szánkó súrlódása, csengők).

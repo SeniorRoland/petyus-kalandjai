@@ -31,6 +31,9 @@ import { LIFE5, buildLife5, lifeBodies5, updateLife5 } from './life5.js';
 import { FAUNA5, buildFauna5, updateFauna5 } from './fauna5.js';
 import { SNOW, buildSnow5, updateSnow5 } from './snow5.js';
 import { buildPrints5, updatePrints5 } from './prints5.js';
+import { PS, buildSled5, dadSledBusy, sledPrompts, sledTakeover, updateSled5 } from './sled5.js';
+import { PN, buildPine5, ladyBodies, pineDadBusy, pineInput, shakePose, updatePine5 } from './pine5.js';
+import { SB, dadBusy, resetSnowballs, snowballInput, throwPose, updateSnowballs } from './snowball5.js';
 import { SKATE, buildSkate5, skateBodies, updateSkate5 } from './skate5.js';
 import { HUT, buildHut5, doorNear, hutFloor, toggleDoor, updateHut5 } from './hut5.js';
 
@@ -59,7 +62,7 @@ export async function startEp5() {
   G.petike.riding = false; G.petike.setRig(rigs.foci); G.petike.stride = 6.5; G.petike.swing = 0.7;
   scene.add(G.petya.rig.root); scene.add(G.angi.rig.root);
   dressHike(rigs.foci, 'petyus'); dressHike(rigs.petya, 'petya'); dressHike(rigs.angi, 'angi');
-  buildHut5(); buildPrints5(); buildLili(); buildSkate5(); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
+  buildHut5(); buildPrints5(); buildLili(); buildSkate5(); resetSnowballs(); buildPine5(); buildSled5(lili); buildFires5(); buildStall5(); buildLife5(); buildFauna5(); buildSnow5();
   const S = L.START;
   G.petike.place(S.x, S.z, S.h); me.y = heightAt(HILL.T, S.x, S.z);
   for (const [a, dx, dz] of [[G.petya, -1.4, 1.2], [G.angi, 0.2, 2.2]]) { a.path = null; a.sit = a.sitTarget = 0; a.place(S.x + dx, S.z + dz, S.h); }
@@ -72,14 +75,14 @@ export async function startEp5() {
   const ep = EPISODES[4];
   document.title = `${SERIES} – ${ep.n}. rész: ${ep.month}`;
   $('hud').innerHTML = '<span class="chip">❄️ December · szánkódomb</span> <span class="chip">⭐ <span id="e5Stars">0</span>/30</span> <span class="chip">📍 <span id="e5Place"></span></span>';
-  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása 90°-kal (⟲ ⟳; nyomva tartva folyamatosan)</dd><dt>Középső gombbal húzva</dt><dd>nézet forgatása finoman</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Bal gombbal húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
+  $('help').innerHTML = '<dl><dt>WASD / nyilak</dt><dd>mozgás</dd><dt>Shift</dt><dd>futás</dd><dt>Szóköz</dt><dd>hógolyó (gyúrás, dobás)</dd><dt>E</dt><dd>ráülsz a szánkóra · fenyő rázása · ajtó · Lili: verseny · apa: szánkó</dd><dt>F</dt><dd>a szánkó letétele / felvétele</dd><dt>Szánkón: A / D · Shift · S · W</dt><dd>kormány · hason · fék · lökés</dd><dt>V · 👁</dt><dd>belső nézet (← → fordul)</dd><dt>B</dt><dd>„Apa, anya, gyertek!” – odasietnek</dd><dt>Q / R  ·  , .</dt><dd>nézet forgatása 90°-kal (⟲ ⟳; nyomva tartva folyamatosan)</dd><dt>Középső gombbal húzva</dt><dd>nézet forgatása finoman</dd><dt>N · L · O</dt><dd>csibészség-napló · a pálya leírása · beállítások</dd><dt>Görgő / + −</dt><dd>zoom (0: alap)</dd><dt>Bal gombbal húzva</dt><dd>körülnézés</dd><dt>M</dt><dd>hang: minden · zene nélkül · néma</dd><dt>H</dt><dd>súgó elrejtése</dd></dl>';
   { const b = document.createElement('button'); b.className = 'btn'; b.id = 'fpsBtn5'; b.textContent = '👁'; b.title = 'Belső nézet (V)'; b.onclick = (e) => { toggleFps3(); e.currentTarget.blur(); }; $('topright').insertBefore(b, $('menuBtn')); }   // (V: fps3.js)
   for (const id of ['skipBtn', 'ballBtn']) { const el = $(id); if (el) el.style.display = 'none'; }
   $('hud').style.display = 'block'; $('help').style.display = isTouch ? 'none' : 'block';
   if (isTouch) $('touch').style.display = 'block';
   try { renderer.compile(scene, camera); } catch (e) { /* best effort */ }
   me.place = ''; me.lineT = 8;
-  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5, FAUNA5, SNOW, HUT, SKATE };   // (debugging, tests)
+  if (window.__game) window.__game.ep5 = { me, HILL, L, crumbs, lili, FIRES, STALL, LIFE5, FAUNA5, SNOW, HUT, SKATE, SB, PN, PS };   // (debugging, tests)
   setTimeout(() => say(G.angi, 'Húzd fel a sapkád, Petyus, hideg van!', 2.8), 1200);
   setTimeout(() => say(G.petya, 'Na, fel a dombra! Ki ér fel elsőnek?', 2.6), 4400);
   return true;
@@ -97,7 +100,7 @@ function buildLili() {
   lili.a = a; lili.sled = sled; lili.met = false; lili.lineT = 0; LIFE5.extra.length = 0; LIFE5.extra.push(a);
 }
 function liliTick(dt) {
-  const a = lili.a; if (!a) return;
+  const a = lili.a; if (!a || (PS.scene && PS.scene.kind === 'race')) return;   // (racing: sled5.js has her)
   const p = G.petike.pos, d = Math.hypot(p.x - a.pos.x, p.z - a.pos.z);
   if (d < 9) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);   // (she turns to him)
   a.update(dt);
@@ -128,6 +131,8 @@ function placeName(x, z) {
 function movePetyus5(dt) {
   const a = G.petike, T = HILL.T;
   setPrompt('');
+  if (sledTakeover(dt, me)) return;   // (on his sled: sled5.js moves him)
+  const throwing = me.fall <= 0 && !PS.scene && (snowballInput(dt, me) || (!SB.throw && pineInput(dt, me)));   // (Space: a snowball – snowball5.js; E at a pine: shake it – pine5.js)
   let ix = 0, iy = 0;
   if (keys.KeyA || keys.ArrowLeft) ix -= 1; if (keys.KeyD || keys.ArrowRight) ix += 1;
   if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
@@ -139,7 +144,8 @@ function movePetyus5(dt) {
     const fx = Math.sin(fp.yaw), fz = Math.cos(fp.yaw); wx = fx * iy - fz * ix; wz = fz * iy + fx * ix;
   }
   const m = matAt(T, a.pos.x, a.pos.z), ice = m === MAT.ICE, deep = m === MAT.SNOW;
-  if (me.fall > 0) { me.fall -= dt; wx = wz = 0; }   // (sitting on the ice after a fall: no control)
+  if (me.fall > 0) { me.fall -= dt; wx = wz = 0; }
+  if (throwing) wx = wz = 0;   // (sitting on the ice after a fall: no control)
   const il = Math.hypot(wx, wz); if (il > 1) { wx /= il; wz /= il; }
   // fresh snow is slower than the trodden; on the ice (in boots, no skates) he slides: hardly gets going, hardly stops, hardly
   // turns – the old speed carries on –, his feet wander off sideways; a sharp turn or a stop at speed: down he goes
@@ -156,7 +162,7 @@ function movePetyus5(dt) {
   a.pos.x = n.x; a.pos.z = n.z;
   collide(a.pos, 0.22, 0, null);
   if (Math.abs(heightAt(T, a.pos.x, a.pos.z) - heightAt(T, n.x, n.z)) > 0.5) { a.pos.x = n.x; a.pos.z = n.z; }   // (pushed off a collider onto a step: back)
-  for (const o of [...lifeBodies5(), ...stallBodies(), ...skateBodies()]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }   // (the people about)
+  for (const o of [...lifeBodies5(), ...stallBodies(), ...skateBodies(), ...ladyBodies()]) { const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }   // (the people about)
   for (const o of [G.petya, G.angi, lili.a]) { if (!o) continue; const dx = a.pos.x - o.pos.x, dz = a.pos.z - o.pos.z, d = Math.hypot(dx, dz); if (d < 0.5 && d > 1e-4) { a.pos.x = o.pos.x + dx / d * 0.5; a.pos.z = o.pos.z + dz / d * 0.5; } }
   const spd = Math.hypot(me.vx, me.vz), moving = spd > 0.15;
   me.spd = spd;
@@ -169,6 +175,8 @@ function movePetyus5(dt) {
   a.seatH = 0.02; a.sitTarget = me.fall > 0.5 ? 1 : 0;   // (a fall: sat down on the ice)
   a.animate(dt, moving && !(ice && il < 0.1) && a.sit < 0.05, spd);
   if (ice && a.sit < 0.05 && me.fall <= 0) { const w = Math.sin(G.clockT * 7) * 0.5; a.rig.sh[0].rotation.z = -0.7 + w * 0.3; a.rig.sh[1].rotation.z = 0.7 + w * 0.3; }   // (arms out for balance)
+  if (SB.throw) throwPose(a.rig, SB.throw.t);
+  if (PN.shake) shakePose(a.rig, PN.shake.t);
   a.sync(); a.rig.root.position.y = me.y;
   if (ice && spd > 2.2 && (me.slip -= dt) <= 0) { me.slip = 8; say(a, pick(['Hűű, de csúszik!', 'Wiii!', 'Vigyááázz!']), 1.4); }
   // footsteps: the snow crunches (the trodden softer)
@@ -176,6 +184,7 @@ function movePetyus5(dt) {
     const k = Math.floor(a.phase / Math.PI);
     if (k !== me.stepN) { me.stepN = k; sStep('grass', spd > 3 ? 1 : 0); }
   }
+  sledPrompts(dt);   // (his sled in tow; E: sit on it · race Lili · dad on the sled)
   const last = crumbs.at(-1); if (!last || Math.hypot(a.pos.x - last[0], a.pos.z - last[1]) > 0.5) { crumbs.push([a.pos.x, a.pos.z]); if (crumbs.length > 600) crumbs.shift(); }
 }
 
@@ -190,15 +199,34 @@ function routeFor(a, gap) {
   const out = []; for (let i = Math.max(0, j); i <= k; i += 2) out.push(crumbs[i]); if (out.length && out.at(-1) !== crumbs[k]) out.push(crumbs[k]);
   return out;
 }
+// standing about, now and then they look away – at the children sledding, at the hill, the trees – for a few seconds
+// (that's when a snowball can catch dad unawares: snowball5.js `dadSees`)
+function lookAround(F, a, dt) {
+  if (called) { F.look = 0; return false; }
+  if (F.look > 0) { F.look -= dt; a.targetHeading = F.lookH; if (F.look <= 0) F.lookCd = 4 + Math.random() * 6; return true; }
+  if ((F.lookCd = (F.lookCd ?? 3) - dt) > 0) return false;
+  const p = G.petike.pos, toP = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
+  let h = toP + Math.PI + (Math.random() - 0.5) * 2.2, best = 1e9;   // (by default: away from him)
+  for (const k of LIFE5.kids) {   // or at a sledding child, if one is in sight away from Petyus
+    if (k.st !== 'slide') continue;
+    const d = Math.hypot(k.a.pos.x - a.pos.x, k.a.pos.z - a.pos.z), kh = Math.atan2(k.a.pos.x - a.pos.x, k.a.pos.z - a.pos.z);
+    if (d < 30 && d < best && Math.cos(kh - toP) < 0.3) { best = d; h = kh; }
+  }
+  F.look = 4 + Math.random() * 5; F.lookH = h;
+  if (F.who === 'petya' && Math.random() < 0.35) say(a, pick(['Nézd, az a gyerek milyen gyorsan megy!', 'Szép ez a havas táj…', 'Hm, a büfénél van forralt bor…']), 2.2);
+  return true;
+}
 function followParents(dt) {
   const p = G.petike.pos; called = Math.max(0, called - dt);
   for (const F of FOLLOW) {
-    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = F.gap;
+    if (F.who === 'petya' && (dadBusy() || dadSledBusy())) continue;   // (a snowball hit him: snowball5.js has him)
+    if (F.who === 'petya' && pineDadBusy()) { G.petya.update(dt); continue; }   // (snow down his collar: hopping – pine5.js)
+    const a = G[F.who], dist = Math.hypot(p.x - a.pos.x, p.z - a.pos.z), gap = called ? Math.min(F.gap, F.who === 'petya' ? 1.3 : 2.0) : F.gap;   // (called: they come right up to him)
     if (dist > 40) { const c = crumbs[Math.max(0, crumbs.length - 12)]; a.place(c[0], c[1]); a.path = null; }   // (left far behind: catch up off-screen)
     if (dist > gap + 0.9 && !a.path) { const r = routeFor(a, gap); if (r.length) a.walkTo(r, 2.4); }
     else if (a.path && dist < gap) a.path = null;
     if (a.path) a.speed = called || dist > gap + 6 ? 4.2 : dist > gap + 2.5 ? 3.4 : 2.4;   // (falling behind: they hurry)
-    if (!a.path) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
+    if (!a.path && !lookAround(F, a, dt)) a.targetHeading = Math.atan2(p.x - a.pos.x, p.z - a.pos.z);
     a.update(dt);
   }
   const d = G.petya, m = G.angi, dx = m.pos.x - d.pos.x, dz = m.pos.z - d.pos.z, dd = Math.hypot(dx, dz);
@@ -221,6 +249,7 @@ function followParents(dt) {
   }
 }
 
+window.addEventListener('keydown', (e) => { if (G.episode === 5 && G.mode === 'play' && !G.paused && !e.repeat && e.code === 'KeyF') G.invPressed = true; });   // (F: putting the sled down – sled5.js)
 export function stepEp5(dt) {
   G.clockT += dt;
   setBaseMusic('hike'); setMusicCue(null); setSpace('park'); setOutdoor(1);
@@ -229,7 +258,7 @@ export function stepEp5(dt) {
     G.petike.pos.y = me.y;   // (occlude.js reads it)
     followParents(dt);
     liliTick(dt);
-    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt); updatePrints5(dt); updateSkate5(dt);
+    updateLife5(dt); updateStall5(dt); updateFires5(dt); updateFauna5(dt); updateSnow5(dt); updateHut5(dt); updatePrints5(dt); updateSkate5(dt); updateSnowballs(dt); updatePine5(dt); updateSled5(dt);
     if ((me.starT = (me.starT || 0) - dt) <= 0) { me.starT = 1; const el = $('e5Stars'); if (el) el.textContent = episodeStars(5); }
     const P = G.petike.pos, pl = placeName(P.x, P.z);
     if (pl !== me.place) { me.place = pl; const el = $('e5Place'); if (el) el.textContent = pl; }
