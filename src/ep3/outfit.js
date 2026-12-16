@@ -166,6 +166,22 @@ export function packOff(rig, x, y, z, h) {
   sc.attach(m); m.position.set(x, y + 0.02, z); m.rotation.set(-Math.PI / 2 + 0.2, h, 0); m.scale.setScalar(rig.S.scale.y || 1);
 }
 export function packOn(rig) { const P = rig.pack; if (!P) return; P.bone.add(P.mesh); P.mesh.position.copy(P.pos); P.mesh.quaternion.copy(P.quat); P.mesh.scale.copy(P.scale); }
+// a knitted scarf round the neck, one end down the front (5. rész: dad's – he takes it off when he is warm: snowman5.js).
+// On the chest's bone; rig.scarf. Returns the mesh (null: no skinned model)
+export function addScarf(rig, color = 0xc0392b) {
+  const sm = skinnedOf(rig); if (!sm || rig.scarf) return rig.scarf || null;
+  const spine = boneOf(sm, 'Spine2') || boneOf(sm, 'Spine1') || boneOf(sm, 'Spine'); if (!spine) return null;
+  const hb = extent(rig, sm, ['Head']), tb = extent(rig, sm, ['Spine2']);
+  const cx = (hb.min.x + hb.max.x) / 2, cz = (tb.min.z + tb.max.z) / 2, W = (hb.max.x - hb.min.x) * 0.92, D = (tb.max.z - tb.min.z) * 0.8;
+  const m = partMesh((b) => {
+    b.bx(0, 0, 0, W, 0.11, D, color, 0, 0.04);
+    b.bx(0, 0.1, 0, W * 0.8, 0.04, D * 0.8, color, 0, 0.04);
+    b.bx(W * 0.2, -0.34, D / 2 + 0.005, 0.1, 0.36, 0.035, color, 0, 0.03);   // the end down the front…
+    for (let i = 0; i < 3; i++) b.bx(W * 0.2 - 0.035 + i * 0.035, -0.38, D / 2 + 0.01, 0.018, 0.05, 0.02, 0xf6f6f2, 0, 0);   // …its fringe
+  });
+  m.position.set(cx, hb.min.y - 0.07, cz); hang(rig, spine, m); rig.scarf = m;
+  return m;
+}
 // something on the right shoulder, by the collar – where his own right hand reaches (gags3.js: the bird's dropping; dad wipes it
 // off there). On the chest's bone, so it moves with him; false: no skinned model
 // mesh: the thing, or a builder (span) => thing – span: the jacket's front and back there ({ front, back }: z from the spot, local)

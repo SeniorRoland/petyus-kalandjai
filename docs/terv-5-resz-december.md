@@ -37,7 +37,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 | 1 | Hógolyó-orvlövész | domb | eltalálod apát egy hógolyóval | 3 találat lebukás nélkül | leveri apa sapkáját | „Egy fa mögül senki sem látja, ki dobta… (Szóköz – hógolyó)” | ✅ |
 | 2 | Apa a kisszánkón | domb, szánkópálya | apa lecsúszik a kisszánkón | ugrat a buckán | belecsapódik a hóemberbe | „Apa szerint a kisszánkó gyerekeknek való. Vajon?” | ✅ |
 | 3 | Havas fenyő | fenyves | megrázod: apa nyakába hullik a hó | apa és anya is | apa, anya és egy idegen egyszerre | „A fenyőágakon rengeteg hó van… (E egy fenyő mellett)” | ✅ |
-| 4 | Hóember apa ruhájában | a domb lába | megépül a hóember | apa sálja, sapkája rajta | apa ráköszön a hóemberre | „Apa leteszi a sálját, ha melege lesz…” | ⬜ |
+| 4 | Hóember apa ruhájában | a domb lába | megépül a hóember | apa sálja, sapkája rajta | apa ráköszön a hóemberre | „Apa leteszi a sálját, ha melege lesz…” | ✅ |
 | 5 | Szánkóverseny Lilivel | szánkópálya | lecsúsztok együtt | megnyered | apa is beszáll, és a befagyott tavon pörög ki | „Lili szerint ő a leggyorsabb szánkós a 6. b-ben.” | ✅ |
 | 6 | Rénszarvas apa | vásár | agancs apa fején (észrevétlenül) | + piros orr | gyerekek sorban fotózkodnak vele | „A vásárban rénszarvas-agancsot is árulnak…” | ⬜ |
 | 7 | Korcsolyázó apa | korcsolyapálya | apa elesik a jégen | a palánkig csúszik | magával rántja a Mikulást | „Apa szerint ő fiatalon jól korcsolyázott.” | ⬜ |
@@ -97,8 +97,16 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
 - **Mire épül:** a fenyők listája (`HILL.pines`), a szülők megállásai, a 4. rész `splatter`-e (fehér foltokkal).
 - **Csillagok:** ★ apa havas · ★★ apa és anya is (egy rázással vagy külön) · ★★★ apa, anya és egy idegen egy rázással.
 
-## 4. Hóember apa ruhájában  ⬜
+## 4. Hóember apa ruhájában  ✅
 
+- **Megvalósítás:** `src/ep5/snowman5.js` (`SM`): a domb lábánál a friss hóban E – golyó gurítása (`snowmanInput`): Petyus előtt
+  gördül, forog, a friss havon métereként 1,5 cm-rel nő (legfeljebb 1 m átmérő), lassítja Petyust (`snowmanSlow`); E – otthagyja
+  (ütközővel), egy nem nagyobb golyót a nagyobbhoz gurítva E – ráteszi (kicsit összenyomódik); a harmadiknál arc, répaorr, gallykarok,
+  gombok (`finishMan`) – ★. Apa sálat kapott (`addScarf` az `outfit.js`-ben); `WARM_FIRST` (150 mp) után, egy szánkózás után
+  (`dadWarmSoon` a `sled5.js`-ből) 6 mp múlva melege lesz: a legközelebbi padra teszi a sálat és a sapkát, a büfébe megy forralt borért
+  (32 mp), visszajön. A padnál E – elvenni, a hóember mellett F – ráadni (★★). Ha a holmija a hóemberen van: körülnéz, odamegy,
+  „Angi, láttad a sálamat?” – Angi: „Én itt vagyok, drágám.” (★★★), visszaveszi; ha Petyusnál van, elkéri; ha a padon, felveszi.
+  A golyó gurítása és a hóember elsőbb az E-nél, mint a szánkó (a `sledPrompts` `busy`).
 - **Játék:** a domb lábánál a hógolyók görgetésével hóember építhető (E a hóban: golyó gurítása – nő, ahogy gördül; három golyó
   egymásra). Ha apának melege lesz (szánkóhúzás után), leveszi a sálját és a sapkáját, a padra teszi: Petyus felveheti (E) és a
   hóemberre adhatja (F).
@@ -240,7 +248,7 @@ csempén. A megnyitáshoz összesen 45 ★ kell az 1–4. részből (`need: 45, 
    fenyők ✅, élet a pályán ✅ (szánkózó gyerekek, felnőttek a büfénél, a büfés), hóesés ✅, állatok ✅, ⬜ lábnyomok.
 2. ⬜ A szánkózás (`sled5.js`), Lili szánkója.
 3. ⬜ Filmes nyitány: érkezés a dombhoz, Lili feltűnik.
-4. ◐ A domb 5 csibészsége (kész: Hógolyó-orvlövész, Havas fenyő, Apa a kisszánkón, Szánkóverseny Lilivel; Petyus szánkózása ✅), a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” és „Az adventi vásár” oldal) ✅, ⭐ a HUD-on és a csempén ✅.
+4. ✅ A domb 5 csibészsége (Hógolyó-orvlövész, Havas fenyő, Apa a kisszánkón, Szánkóverseny Lilivel, Hóember apa ruhájában; Petyus szánkózása ✅), a napló (`MISCHIEFS5`, `petyus.r5.csibeszsegek`, „A szánkódomb” és „Az adventi vásár” oldal) ✅, ⭐ a HUD-on és a csempén ✅.
 5. ⬜ Napszakváltás és az adventi vásár helyszíne (külön fájl, csak ott töltődik le).
 6. ⬜ A vásár 5 csibészsége, „Az adventi vásár” oldal.
 7. ⬜ Pályaleírások (`docs/palyak/5-domb.md`, `5-vasar.md`), zene (téli / karácsonyi), hangok (hó ropogása, szánkó súrlódása, csengők).

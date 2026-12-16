@@ -21,6 +21,8 @@ Lili vár a szánkójával – Petyus osztálytársa a 6. b-ből.
   A jégen a szánkó arra csúszik, amerre ment, akárhogy fordulsz.
 - **E** – Lilinél (a meredek pálya tetején): verseny · apánál a domb tetején: „Apa, próbáld ki a szánkót!”
 - **E** – egy fenyő törzsénél: megrázod, és lezúdul róla a hó
+- **E** – a domb lábánál a friss hóban: hógolyót kezdesz gurítani · újra **E**: otthagyod, vagy egy nagyobbra ráteszed ·
+  egy otthagyott golyónál **E**: tovább gurítod · **F** – apa holmiját a hóemberre adod
 - **E** – a büfé ajtajánál (a nyugati oldalán): az ajtó kinyitása / becsukása – be lehet menni!
 - **B** – „Apa, anya, gyertek!”: a szülők odasietnek, egészen melléd
 - **V / 👁** – belső nézet: Petyus szemével (← → fordulás, egérrel körülnézés)
@@ -85,4 +87,15 @@ van, ő is beszáll egy nejlonzacskón – de nem tud megállni…
 - ★★ megnyered
 - ★★★ apa is beszáll, és a befagyott tavon pörög ki
 
-Hamarosan: Hóember apa ruhájában.
+### Hóember apa ruhájában
+
+A domb lábánál építs hóembert! A friss hóban **E** – elkezdesz gurítani egy hógolyót: ahogy gördül a friss havon, egyre nagyobb
+lesz (a letaposott havon nem nő). **E** – otthagyod. Gurítsd a következőt egy nagyobb mellé, és **E** – ráteszed. Három golyó
+egymáson: kész a hóember, szemmel, répaorral, gallykarokkal.
+
+Apának egyszer csak melege lesz (egy szánkózás után hamarabb): a sálját és a sapkáját egy padra teszi, és elmegy egy forralt
+borért a büfébe. A padnál **E** – elveszed, a hóember mellett **F** – ráadod. Vajon mit szól apa, ha visszajön?
+
+- ★ kész a hóember
+- ★★ apa sálja és sapkája rajta
+- ★★★ apa ráköszön a hóemberre
